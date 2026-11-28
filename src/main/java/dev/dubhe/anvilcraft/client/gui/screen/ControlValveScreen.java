@@ -18,7 +18,6 @@ import dev.dubhe.anvilcraft.util.FluidUtil;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.EditBox;
-import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.renderer.Rect2i;
 import net.minecraft.client.renderer.RenderPipelines;
@@ -42,7 +41,7 @@ import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 
-public class ControlValveScreen extends AbstractContainerScreen<ControlValveMenu> implements IGhostIngredientScreen {
+public class ControlValveScreen extends NumberInputScreen<ControlValveMenu> implements IGhostIngredientScreen {
     public static final Identifier BACKGROUND = SharedTextures.bg("machine", "control_valve");
     public static final Identifier BUTTON_MAX = SharedTextures.textureGui("misc/slider_like/button_max");
     public static final Identifier BUTTON_ADD = SharedTextures.textureGui("misc/slider_like/button_add");
@@ -95,6 +94,7 @@ public class ControlValveScreen extends AbstractContainerScreen<ControlValveMenu
         this.valueBox.setBordered(false);
         this.valueBox.setMaxLength(Integer.toString(FluidPipeNetwork.MAX_CONFIGURABLE_FLOW_RATE).length());
         this.valueBox.setResponder(this::onValueInput);
+        var stepRate = this.bindNumber(this.valueBox, this::stepSlider);
 
         this.addRenderableWidget(new TexturedButton(
             offsetX + 8,
@@ -116,7 +116,7 @@ public class ControlValveScreen extends AbstractContainerScreen<ControlValveMenu
             16,
             16,
             32,
-            _ -> this.stepSlider(-1)
+            _ -> stepRate.accept(-1)
         ));
         this.addRenderableWidget(this.slider);
         this.addRenderableWidget(new TexturedButton(
@@ -128,7 +128,7 @@ public class ControlValveScreen extends AbstractContainerScreen<ControlValveMenu
             16,
             16,
             32,
-            _ -> this.stepSlider(1)
+            _ -> stepRate.accept(1)
         ));
         this.addRenderableWidget(new TexturedButton(
             offsetX + 152,

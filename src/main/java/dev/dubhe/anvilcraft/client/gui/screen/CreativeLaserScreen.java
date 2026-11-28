@@ -11,7 +11,6 @@ import dev.dubhe.anvilcraft.network.CreativeLaserUpdatePacket;
 import dev.dubhe.anvilcraft.util.Callback;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.EditBox;
-import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
@@ -23,7 +22,7 @@ import org.jspecify.annotations.Nullable;
 import java.util.ArrayList;
 import java.util.List;
 
-public class CreativeLaserScreen extends AbstractContainerScreen<CreativeLaserMenu> {
+public class CreativeLaserScreen extends NumberInputScreen<CreativeLaserMenu> {
     public static final Identifier BACKGROUND = SharedTextures.bg("machine", "creative_laser");
     private static final Identifier LENS_NONE = SharedTextures.textureGui("machine/creative_laser/lens_none");
     private static final Identifier LENS_ROYAL = SharedTextures.textureGui("machine/creative_laser/lens_royal");
@@ -119,6 +118,8 @@ public class CreativeLaserScreen extends AbstractContainerScreen<CreativeLaserMe
         this.addRenderableWidget(gamma);
         EditBox valueBox = this.value;
         LinearSlider sliderBox = this.slider;
+        var stepLevel = this.bindNumber(valueBox, step ->
+            valueBox.setValue(Integer.toString(Math.clamp(sliderBox.getValue() + step, 0, 64))));
         TexturedButton min = new TexturedButton(
             8 + offsetX, CONTROL_BUTTON_Y + offsetY, 16, 16,
             BUTTON_MIN, 16, 16, 32,
@@ -126,11 +127,11 @@ public class CreativeLaserScreen extends AbstractContainerScreen<CreativeLaserMe
         TexturedButton minus = new TexturedButton(
             26 + offsetX, CONTROL_BUTTON_Y + offsetY, 16, 16,
             BUTTON_MINUS, 16, 16, 32,
-            btn -> valueBox.setValue("" + Math.clamp(sliderBox.getValue() - 1, 0, 64)));
+            btn -> stepLevel.accept(-1));
         TexturedButton add = new TexturedButton(
             134 + offsetX, CONTROL_BUTTON_Y + offsetY, 16, 16,
             BUTTON_ADD, 16, 16, 32,
-            btn -> valueBox.setValue("" + Math.clamp(sliderBox.getValue() + 1, 0, 64)));
+            btn -> stepLevel.accept(1));
         TexturedButton max = new TexturedButton(
             152 + offsetX, CONTROL_BUTTON_Y + offsetY, 16, 16,
             BUTTON_MAX, 16, 16, 32,

@@ -8,14 +8,13 @@ import dev.dubhe.anvilcraft.constant.SharedTextures;
 import dev.dubhe.anvilcraft.inventory.ExpCollectorMenu;
 import dev.dubhe.anvilcraft.network.ExpCollectorSyncPacket;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Inventory;
 import net.neoforged.neoforge.client.network.ClientPacketDistributor;
 
-public class ExpCollectorScreen extends AbstractContainerScreen<ExpCollectorMenu> {
+public class ExpCollectorScreen extends NumberInputScreen<ExpCollectorMenu> {
     private static final Identifier BACKGROUND = SharedTextures.bg("machine", "exp_collector");
     private static final int FLUID_X = 94;
     private static final int FLUID_Y = 23;
@@ -31,22 +30,12 @@ public class ExpCollectorScreen extends AbstractContainerScreen<ExpCollectorMenu
         super.init();
         this.titleLabelX = (this.getImageWidth() - this.font.width(this.title)) / 2;
         this.titleLabelY = Constant.SCREEN_TITLE_Y;
-        this.addRenderableWidget(new TextWidget(
-            this.leftPos + 57,
-            this.topPos + 24,
-            20,
-            8,
-            this.font,
-            () -> Component.literal(this.menu.getBlockEntity().getRangeRadius().get().toString())
-        ));
-        this.addRenderableWidget(new TextWidget(
-            this.leftPos + 57,
-            this.topPos + 38,
-            20,
-            8,
-            this.font,
-            () -> Component.literal(this.menu.getBlockEntity().getCooldown().get().toString())
-        ));
+        var range = this.addNumber(
+            this.leftPos + 57, this.topPos + 24, this.menu.getBlockEntity().getRangeRadius()
+        );
+        var cooldown = this.addNumber(
+            this.leftPos + 57, this.topPos + 38, this.menu.getBlockEntity().getCooldown()
+        );
         this.addRenderableWidget(new TextWidget(
             this.leftPos + 38,
             this.topPos + 51,
@@ -59,41 +48,25 @@ public class ExpCollectorScreen extends AbstractContainerScreen<ExpCollectorMenu
             this.leftPos + 43,
             this.topPos + 23,
             "minus",
-            ignored -> {
-                if (ScreenEditing.isReadOnly()) return;
-                this.menu.getBlockEntity().getRangeRadius().previous();
-                this.menu.getBlockEntity().getRangeRadius().notifyServer();
-            }
+            _ -> range.accept(-1)
         ));
         this.addRenderableWidget(new ItemCollectorButton(
             this.leftPos + 81,
             this.topPos + 23,
             "add",
-            ignored -> {
-                if (ScreenEditing.isReadOnly()) return;
-                this.menu.getBlockEntity().getRangeRadius().next();
-                this.menu.getBlockEntity().getRangeRadius().notifyServer();
-            }
+            _ -> range.accept(1)
         ));
         this.addRenderableWidget(new ItemCollectorButton(
             this.leftPos + 43,
             this.topPos + 37,
             "minus",
-            ignored -> {
-                if (ScreenEditing.isReadOnly()) return;
-                this.menu.getBlockEntity().getCooldown().previous();
-                this.menu.getBlockEntity().getCooldown().notifyServer();
-            }
+            _ -> cooldown.accept(-1)
         ));
         this.addRenderableWidget(new ItemCollectorButton(
             this.leftPos + 81,
             this.topPos + 37,
             "add",
-            ignored -> {
-                if (ScreenEditing.isReadOnly()) return;
-                this.menu.getBlockEntity().getCooldown().next();
-                this.menu.getBlockEntity().getCooldown().notifyServer();
-            }
+            _ -> cooldown.accept(1)
         ));
         this.addRenderableWidget(new FluidDisplayWidget(
             this.leftPos + ExpCollectorScreen.FLUID_X,

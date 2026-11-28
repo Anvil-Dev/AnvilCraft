@@ -5,7 +5,6 @@ import dev.dubhe.anvilcraft.block.entity.ItemDetectorBlockEntity.OutputMode;
 import dev.dubhe.anvilcraft.client.gui.component.CycleFilterModeButton;
 import dev.dubhe.anvilcraft.client.gui.component.ItemCollectorButton;
 import dev.dubhe.anvilcraft.client.gui.component.SwitchableButton;
-import dev.dubhe.anvilcraft.client.gui.component.TextWidget;
 import dev.dubhe.anvilcraft.constant.Constant;
 import dev.dubhe.anvilcraft.constant.SharedTextures;
 import dev.dubhe.anvilcraft.inventory.ItemDetectorMenu;
@@ -14,9 +13,7 @@ import dev.dubhe.anvilcraft.network.ItemDetectorChangeRangePacket;
 import dev.dubhe.anvilcraft.network.MachineCycleFilterModePacket;
 import dev.dubhe.anvilcraft.network.SlotFilterChangePacket;
 import net.minecraft.ChatFormatting;
-import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
@@ -31,7 +28,7 @@ import org.jspecify.annotations.Nullable;
 import java.util.List;
 import java.util.Optional;
 
-public class ItemDetectorScreen extends AbstractContainerScreen<ItemDetectorMenu>
+public class ItemDetectorScreen extends NumberInputScreen<ItemDetectorMenu>
     implements IFilterScreen<ItemDetectorMenu> {
 
     private static final Identifier BACKGROUND = SharedTextures.bg("machine", "item_detector");
@@ -109,38 +106,28 @@ public class ItemDetectorScreen extends AbstractContainerScreen<ItemDetectorMenu
         this.outputModeButton.setCurrent(this.menu.getBlockEntity().getOutputMode().ordinal());
         this.addRenderableWidget(this.outputModeButton);
         // range
-        this.addRenderableWidget(new TextWidget(
-            this.leftPos + 57,
-            this.topPos + 24,
-            20,
-            8,
-            Minecraft.getInstance().font,
-            () -> Component.literal(String.valueOf(this.menu.getBlockEntity().getRange()))
-        ));
+        var range = this.addNumber(
+            this.leftPos + 57, this.topPos + 24, this.menu.getBlockEntity()::getRange, step -> {
+                var detector = this.menu.getBlockEntity();
+                int previous = detector.getRange();
+                detector.setRange(previous + step);
+                if (detector.getRange() != previous) {
+                    ClientPacketDistributor.sendToServer(new ItemDetectorChangeRangePacket(detector.getRange()));
+                }
+            }
+        );
         // range - +
         this.addRenderableWidget(new ItemCollectorButton(
             this.leftPos + 43,
             this.topPos + 23,
             "minus",
-            _ -> {
-                if (ScreenEditing.isReadOnly()) return;
-                this.menu.getBlockEntity().decreaseRange();
-                ClientPacketDistributor.sendToServer(
-                    new ItemDetectorChangeRangePacket(this.menu.getBlockEntity().getRange())
-                );
-            }
+            _ -> range.accept(-1)
         ));
         this.addRenderableWidget(new ItemCollectorButton(
             this.leftPos + 81,
             this.topPos + 23,
             "add",
-            _ -> {
-                if (ScreenEditing.isReadOnly()) return;
-                this.menu.getBlockEntity().increaseRange();
-                ClientPacketDistributor.sendToServer(
-                    new ItemDetectorChangeRangePacket(this.menu.getBlockEntity().getRange())
-                );
-            }
+            _ -> range.accept(1)
         ));
     }
 
@@ -220,7 +207,7 @@ public class ItemDetectorScreen extends AbstractContainerScreen<ItemDetectorMenu
     }
 
     @Override
-    public boolean mouseScrolled(double mouseX, double mouseY, double scrollX, double scrollY) {
+    protected boolean scrollOutsideNumbers(double mouseX, double mouseY, double scrollX, double scrollY) {
         Slot slot = this.hoveredSlot;
         if (slot instanceof FilterOnlySlot filterSlot && scrollY != 0) {
             if (ScreenEditing.isReadOnly()) return true;
@@ -237,7 +224,7 @@ public class ItemDetectorScreen extends AbstractContainerScreen<ItemDetectorMenu
             ));
             return true;
         }
-        return super.mouseScrolled(mouseX, mouseY, scrollX, scrollY);
+        return super.scrollOutsideNumbers(mouseX, mouseY, scrollX, scrollY);
     }
 
     @Override
