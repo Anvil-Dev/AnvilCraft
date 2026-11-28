@@ -10,13 +10,12 @@ import dev.dubhe.anvilcraft.network.SliderUpdatePacket;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.EditBox;
-import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Inventory;
 import net.neoforged.neoforge.network.PacketDistributor;
 
-public class SliderScreen extends AbstractContainerScreen<SliderMenu> {
+public class SliderScreen extends NumberInputScreen<SliderMenu> {
     private static final int POWER_LIMIT = CreativeGeneratorBlockEntity.MAX_POWER;
     private static final int SLIDER_BOUND = Integer.numberOfTrailingZeros(POWER_LIMIT) + 1;
     public static final ResourceLocation BACKGROUND = SharedTextures.bg("misc", "slider_like");
@@ -50,6 +49,12 @@ public class SliderScreen extends AbstractContainerScreen<SliderMenu> {
         this.slider.setValue(this.menu.getInitialValue());
         this.value.setValue(Integer.toString(this.menu.getInitialValue()));
         this.value.setResponder(this::onValueInput);
+        var stepValue = this.bindNumber(this.value, direction -> {
+            String text = this.value.getValue();
+            int current = text.isEmpty() || text.equals("-") ? 0 : Integer.parseInt(text);
+            int next = Math.clamp((long) current + (long) direction * this.slider.getAddValue(current), -POWER_LIMIT, POWER_LIMIT);
+            this.value.setValue(Integer.toString(next));
+        });
         TexturedButton max = new TexturedButton(
             152 + offsetX,
             43 + offsetY,
@@ -69,11 +74,7 @@ public class SliderScreen extends AbstractContainerScreen<SliderMenu> {
             16,
             16,
             32,
-            (btn) -> this.value.setValue("" + Math.clamp(
-                Integer.parseInt(this.value.getValue()) + this.slider.getAddValue(Integer.parseInt(this.value.getValue())),
-                -POWER_LIMIT,
-                POWER_LIMIT
-            )));
+            (btn) -> stepValue.accept(1));
         TexturedButton min = new TexturedButton(
             8 + offsetX,
             43 + offsetY,
@@ -93,11 +94,7 @@ public class SliderScreen extends AbstractContainerScreen<SliderMenu> {
             16,
             16,
             32,
-            (btn) -> this.value.setValue("" + Math.clamp(
-                Integer.parseInt(this.value.getValue()) - this.slider.getAddValue(Integer.parseInt(this.value.getValue())),
-                -POWER_LIMIT,
-                POWER_LIMIT
-            )));
+            (btn) -> stepValue.accept(-1));
         this.addRenderableWidget(max);
         this.addRenderableWidget(add);
         this.addRenderableWidget(min);
