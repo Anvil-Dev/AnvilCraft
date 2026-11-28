@@ -79,7 +79,15 @@ public class ItemHandlerUtil {
                     if (remaining <= 0) break;
                 }
                 try (Transaction transaction = Transaction.open(root)) {
-                    int inserted = target.insert(resource, Math.min(remaining, available), transaction);
+                    int limit = Math.min(remaining, available);
+                    int inserted = 0;
+                    while (inserted < limit) {
+                        int accepted = target.insert(resource, limit - inserted, transaction);
+                        if (accepted == 0) {
+                            break;
+                        }
+                        inserted += accepted;
+                    }
                     if (inserted <= 0) {
                         if (!success) selected = ItemResource.EMPTY;
                         continue;
