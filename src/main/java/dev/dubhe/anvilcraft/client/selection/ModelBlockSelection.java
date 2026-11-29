@@ -12,6 +12,7 @@ import dev.anvilcraft.lib.v2.cube.geometry.ConvexShape;
 import dev.anvilcraft.lib.v2.cube.geometry.PackedOutline;
 import dev.anvilcraft.lib.v2.cube.geometry.SelectionGeometry;
 import dev.dubhe.anvilcraft.AnvilCraft;
+import dev.dubhe.anvilcraft.block.RedstoneWireBlock;
 import dev.dubhe.anvilcraft.block.entity.ChutePlates;
 import dev.dubhe.anvilcraft.block.entity.RuinsBlockEntity;
 import dev.dubhe.anvilcraft.block.multipart.AbstractMultiPartBlock;
@@ -99,6 +100,7 @@ public final class ModelBlockSelection {
         DYNAMIC.clear();
         FALLBACK.invalidateAll();
         CHUTE_OUTLINES.invalidateAll();
+        WireOutline.clear();
         for (Block block : BuiltInRegistries.BLOCK) {
             if (!AnvilCraft.MOD_ID.equals(BuiltInRegistries.BLOCK.getKey(block).getNamespace())) continue;
             AABB bounds = null;
@@ -130,8 +132,35 @@ public final class ModelBlockSelection {
 
     /** 返回放置状态或主部件对应的整机描边。 */
     public static List<SelectionPart> multipartOutline(BlockState state) {
+        if (state.getBlock() instanceof RedstoneWireBlock) {
+            return ModelSelectionBakery.collect(snapshot.states().get(state), state.getSeed(BlockPos.ZERO));
+        }
         List<SelectionPart> outline = snapshot.outlines().get(state);
         return outline == null ? List.of() : outline;
+    }
+
+    /** 放置预览和准星选中导线时共用同一份外轮廓。 */
+    public static List<OutlinePart> placementOutline(BlockState state, BlockPos pos, boolean includeBlockEntity) {
+        if (state.getBlock() instanceof RedstoneWireBlock) {
+            Vec3 camera = Minecraft.getInstance().gameRenderer.getGameRenderState().levelRenderState.cameraRenderState.pos;
+            return prepareWireOutline(ModelSelectionBakery.collect(snapshot.states().get(state), state.getSeed(pos)),
+                camera.subtract(Vec3.atLowerCornerOf(pos)));
+        }
+        List<SelectionPart> parts = multipartOutline(state);
+        if (includeBlockEntity && state.hasBlockEntity()) {
+            parts = new ArrayList<>(parts);
+            parts.addAll(previewBerParts(state, pos));
+        }
+        return parts.stream().map(part -> new OutlinePart(part, CubeSelection.outlines().get(part.geometry()))).toList();
+    }
+
+    private static List<OutlinePart> prepareWireOutline(List<SelectionPart> parts, Vec3 camera) {
+        WireOutline wire = WireOutline.of(parts);
+        if (wire == null) {
+            return prepareOutline(parts);
+        }
+        PackedOutline outline = wire.outline().forView(wire.part().localPosition(camera));
+        return List.of(new OutlinePart(wire.part(), outline));
     }
 
     /**
@@ -204,7 +233,9 @@ public final class ModelBlockSelection {
         ModelSelection model = snapshot.states().get(state);
         List<SelectionPart> parts = new ArrayList<>(ModelSelectionBakery.collect(model, state.getSeed(pos)));
         if (state.getBlock() instanceof EntityBlock) parts.addAll(dynamic(level, pos, partialTick));
-        if (model == null || parts.isEmpty() && !snapshot.outlines().containsKey(state)) return fallback(level, pos, state);
+        if (model == null || parts.isEmpty() && multipartOutline(state).isEmpty()) {
+            return fallback(level, pos, state);
+        }
         return parts;
     }
 
@@ -304,6 +335,18 @@ public final class ModelBlockSelection {
         ClientLevel level = event.getLevel();
         BlockPos pos = event.getBlockPos().immutable();
         float partialTick = event.getCamera().getCameraEntityPartialTicks(minecraft.getDeltaTracker());
+        if (block instanceof RedstoneWireBlock) {
+            var target = CubeSelection.outlineTarget(level, pos, state, partialTick);
+            List<SelectionPart> parts = target == null ? parts(level, pos, state, partialTick) : target.parts();
+            Vec3 offset = state.getOffset(pos);
+            Vec3 camera = event.getCamera().position().subtract(Vec3.atLowerCornerOf(pos)).subtract(offset);
+            List<OutlinePart> outline = prepareWireOutline(parts, camera);
+            if (outline.isEmpty()) {
+                return false;
+            }
+            submitOutline(event, pos, offset, outline);
+            return true;
+        }
         ChutePlates plates = state.hasBlockEntity() ? ChutePlates.at(level, pos) : null;
         if (plates != null && !plates.getPlates().isEmpty()) {
             ChuteOutlineKey key = new ChuteOutlineKey(state, pos, plates.getPlates());
@@ -406,9 +449,11 @@ public final class ModelBlockSelection {
         PREVIEW_BER_MODELS.clear();
         FALLBACK.invalidateAll();
         CHUTE_OUTLINES.invalidateAll();
+        WireOutline.clear();
     }
 
-    private record OutlinePart(SelectionPart part, PackedOutline outline) {
+    /** 部件的位姿与本帧要绘制的轮廓。 */
+    public record OutlinePart(SelectionPart part, PackedOutline outline) {
     }
 
     record Snapshot(Map<BlockState, ModelSelection> states, Map<BlockState, List<SelectionPart>> outlines,

@@ -24,17 +24,16 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.ModifyArgs;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
-import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 import org.spongepowered.asm.mixin.injection.invoke.arg.Args;
 
-/** 锤子轮盘按当前页同步方块预览，单页轮盘保留滚轮选区操作。 */
+/** 锤子轮盘按当前页和选中槽位同步方块预览。 */
 @SuppressWarnings("UnresolvedMixinReference")
 @Mixin(value = WheelScreen.class, remap = false)
 public abstract class WheelScreenMixin implements IHasHammerEffect {
     @Unique
     private @Nullable HammerPreviewState anvilcraft$hammerPreview;
     @Unique
-    private int anvilcraft$pageSlot;
+    private float anvilcraft$wheelScale;
     @Shadow
     @Final
     private WheelMenuModel model;
@@ -54,55 +53,22 @@ public abstract class WheelScreenMixin implements IHasHammerEffect {
         )
     )
     private void scaleHammerWheel(Args args) {
-        if (!WheelLifecycleEventListener.isHammerWheelModel(this.model)) return;
-        float scale = AnvilCraft.CLIENT_CONFIG.ui.anvilHammerWheelScale;
-        args.set(4, 55 * scale);
-        args.set(5, 105 * scale);
-        args.set(7, (int) (15 * scale));
+        if (!WheelLifecycleEventListener.isHammerWheelModel(this.model)) {
+            return;
+        }
+        int width = args.get(2);
+        int height = args.get(3);
+        float availableRadius = Math.min(width * 0.38f, height * 0.405f);
+        this.anvilcraft$wheelScale = Math.min(AnvilCraft.CLIENT_CONFIG.ui.anvilHammerWheelScale, availableRadius / 122);
+        args.set(4, 43 * this.anvilcraft$wheelScale);
+        args.set(5, 122 * this.anvilcraft$wheelScale);
+        args.set(7, Math.round(15 * this.anvilcraft$wheelScale));
     }
 
     @Inject(method = "rebuildWheelWidget", at = @At("TAIL"))
     private void scaleHammerWheelText(CallbackInfo ci) {
-        if (this.wheelWidget == null || !WheelLifecycleEventListener.isHammerWheelModel(this.model)) return;
-        ((IWheelWidgetExtension) this.wheelWidget)
-            .anvilcraft$setTextScale(AnvilCraft.CLIENT_CONFIG.ui.anvilHammerWheelScale);
-    }
-
-    @Inject(method = "mouseScrolled(DDDD)Z", at = @At("HEAD"), cancellable = true)
-    private void scrollHammerSelection(
-        double mouseX,
-        double mouseY,
-        double scrollX,
-        double scrollY,
-        CallbackInfoReturnable<Boolean> cir
-    ) {
-        if (this.anvilcraft$hammerPreview == null || this.wheelWidget == null) {
-            return;
-        }
-        if (this.wheelWidget.isClosingAnimationStarted()) {
-            cir.setReturnValue(true);
-            return;
-        }
-        if (this.model.pageCount() > 1) {
-            this.anvilcraft$pageSlot = Math.max(0, this.wheelWidget.getCurrentSectionIndex());
-            return;
-        }
-        cir.setReturnValue(this.wheelWidget.mouseScrolled(mouseX, mouseY, scrollX, scrollY));
-    }
-
-    @Inject(method = "mouseScrolled(DDDD)Z", at = @At("RETURN"))
-    private void anvilcraft$selectAfterPageTurn(
-        double mouseX, double mouseY, double scrollX, double scrollY, CallbackInfoReturnable<Boolean> cir
-    ) {
-        if (scrollY != 0 && this.anvilcraft$hammerPreview != null && this.wheelWidget != null && this.model.pageCount() > 1) {
-            int first = this.currentPageIndex * this.model.slotsPerPage();
-            this.wheelWidget.checkMousePos(mouseX, mouseY);
-            if (this.wheelWidget.getCurrentSectionIndex() < 0) {
-                int lastSlot = this.model.rootEntries().size() - first - 1;
-                this.wheelWidget.setCurrentIndex(Math.min(this.anvilcraft$pageSlot, lastSlot));
-            }
-            ((IWheelWidgetExtension) this.wheelWidget).anvilcraft$holdSelection(mouseX, mouseY);
-            this.anvilcraft$hammerPreview.select(first + this.wheelWidget.getCurrentSectionIndex());
+        if (this.wheelWidget != null && WheelLifecycleEventListener.isHammerWheelModel(this.model)) {
+            ((IWheelWidgetExtension) this.wheelWidget).anvilcraft$setTextScale(this.anvilcraft$wheelScale);
         }
     }
 
@@ -126,7 +92,7 @@ public abstract class WheelScreenMixin implements IHasHammerEffect {
             this.wheelWidget.setCurrentIndex(this.anvilcraft$hammerPreview.currentIndex() % this.model.slotsPerPage());
             var client = Minecraft.getInstance();
             var window = client.getWindow();
-            ((IWheelWidgetExtension) this.wheelWidget).anvilcraft$holdSelection(
+            ((WheelScreen) (Object) this).holdSelectionAt(
                 client.mouseHandler.getScaledXPos(window), client.mouseHandler.getScaledYPos(window));
         }
     }
@@ -180,6 +146,12 @@ public abstract class WheelScreenMixin implements IHasHammerEffect {
     @Override
     public BlockPos hiddenBlockPos() {
         return this.anvilcraft$hammerPreview == null ? BlockPos.ZERO : this.anvilcraft$hammerPreview.hiddenBlockPos();
+    }
+
+    @Override
+    public BlockPos axisBlockPos() {
+        BlockPos target = this.model.focusTarget();
+        return target == null ? this.renderingBlockPos() : target;
     }
 
     @Override

@@ -2,7 +2,6 @@ package dev.dubhe.anvilcraft.client.support;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
-import dev.dubhe.anvilcraft.AnvilCraft;
 import dev.dubhe.anvilcraft.block.multipart.IMultiPartBlockModelHolder.ModelRenderTarget;
 import dev.dubhe.anvilcraft.util.LevelLike;
 import net.minecraft.client.Minecraft;
@@ -32,12 +31,11 @@ public final class HammerWheelIconRenderer {
         this.level = new WeakReference<>(new IconLevel(level, target));
     }
 
-    public void render(GuiGraphicsExtractor graphics, Vec2 camera) {
+    public void render(GuiGraphicsExtractor graphics, Vec2 camera, int size) {
         Minecraft client = Minecraft.getInstance();
-        if (client.level == null) {
+        if (client.level == null || size < 2) {
             return;
         }
-        final float menuScale = AnvilCraft.CLIENT_CONFIG.ui.anvilHammerWheelScale;
         IconLevel iconLevel = this.level.get();
         if (iconLevel == null || iconLevel.parent != client.level) {
             iconLevel = new IconLevel(client.level, this.target);
@@ -59,7 +57,7 @@ public final class HammerWheelIconRenderer {
             + Math.abs(rotation.m10()) * bounds.getYsize() + Math.abs(rotation.m20()) * bounds.getZsize());
         float height = (float) (Math.abs(rotation.m01()) * bounds.getXsize()
             + Math.abs(rotation.m11()) * bounds.getYsize() + Math.abs(rotation.m21()) * bounds.getZsize());
-        final float scale = 20 * menuScale / Math.max(1, Math.max(width, height));
+        final float scale = size * 0.7f / Math.max(1, Math.max(width, height));
         var center = bounds.getCenter();
         pose.translate(0.5 - center.x, 0.5 - center.y, 0.5 - center.z);
 
@@ -69,7 +67,7 @@ public final class HammerWheelIconRenderer {
             (float) Math.hypot(graphics.pose().m00(), graphics.pose().m01()),
             (float) Math.hypot(graphics.pose().m10(), graphics.pose().m11())));
         graphics.pose().scale(1 / resolution, 1 / resolution);
-        float extent = 16 * menuScale * resolution;
+        float extent = size * 0.5f * resolution;
         StructurePreviewScene.of(iconLevel, false).submit(graphics,
             new Matrix4f(pose.last().pose()).translate(-0.5f, -0.5f, -0.5f),
             Math.round(-extent), Math.round(-extent), Math.round(extent), Math.round(extent),

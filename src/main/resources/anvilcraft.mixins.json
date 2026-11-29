@@ -202,10 +202,6 @@
     "BuildingRodKeyboardMixin",
     "accessor.BuildingRodItemLayerAccessor",
     "BuildingRodObstructionGlowMixin",
-    "WheelBackgroundFrameMixin",
-    "WheelGuiBlurMixin",
-    "accessor.GuiBlurBoundaryAccessor",
-    "WheelFrostedBackgroundMixin",
     "EnergyWeaponProjectionMixin",
     "EquipmentLayerTextureMixin",
     "PocketRecipeScreenAccessor",
@@ -262,6 +258,7 @@
     "RuinsRenderLevelMixin",
     "RuinsRenderFaceMixin",
     "RuinsCubeSelectionMixin",
+    "client.WireHighlightMixin",
     "RuinsSectionCompilerMixin",
     "RuinsClientLevelMixin",
     "RuinsParticleEffectsMixin"
