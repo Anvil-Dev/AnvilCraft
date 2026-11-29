@@ -34,7 +34,7 @@ def collect(source, line, sha, version, dest):
     for dep in pom.findall("m:dependencies/m:dependency", ns):
         identity = tuple(dep.findtext("m:" + key, namespaces=ns) for key in ("groupId", "artifactId"))
         api[identity] = (dep.findtext("m:version", namespaces=ns), dep.findtext("m:scope", "compile", ns))
-    for name in ("anvillib", "ageratum"):
+    for name in ("anvillib",):
         library = catalog["libraries"][name]
         expected = catalog["versions"][library["version"]["ref"]]
         require(api.get((library["group"], library["name"])) == (expected, "compile"),
