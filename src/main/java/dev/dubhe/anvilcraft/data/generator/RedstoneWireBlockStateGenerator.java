@@ -45,8 +45,6 @@ public class RedstoneWireBlockStateGenerator {
             for (int index = 0; index < 4; index++) {
                 Identifier side = RedstoneWireBlockStateGenerator.sideModel(provider, attachment, index)
                     .build(RedstoneWireBlockStateGenerator.modelLocation(provider, attachment, "side_" + index));
-                Identifier up = RedstoneWireBlockStateGenerator.upModel(provider, attachment, index)
-                    .build(RedstoneWireBlockStateGenerator.modelLocation(provider, attachment, "up_" + index));
                 var property = RedstoneWireBlock.CONNECTION_PROPERTIES.get(index);
                 multipart.with(
                     BlockModelGenerators.condition()
@@ -69,9 +67,19 @@ public class RedstoneWireBlockStateGenerator {
                 multipart.with(
                     BlockModelGenerators.condition()
                         .term(RedstoneWireBlock.ATTACHMENT, attachment)
-                        .term(property, ConnectionType.CORNER_SP),
+                        .term(property, ConnectionType.CORNER_SP, ConnectionType.CORNER_PINNED, ConnectionType.CORNER_WRAP),
                     BlockModelGenerators.plainVariant(sideCornerSp)
                 );
+                Identifier wrap = RedstoneWireBlockStateGenerator.wrapModel(provider, attachment, index)
+                    .build(RedstoneWireBlockStateGenerator.modelLocation(provider, attachment, "wrap_" + index));
+                multipart.with(
+                    BlockModelGenerators.condition()
+                        .term(RedstoneWireBlock.ATTACHMENT, attachment)
+                        .term(property, ConnectionType.CORNER_WRAP),
+                    BlockModelGenerators.plainVariant(wrap)
+                );
+                Identifier up = RedstoneWireBlockStateGenerator.upModel(provider, attachment, index)
+                    .build(RedstoneWireBlockStateGenerator.modelLocation(provider, attachment, "up_" + index));
                 multipart.with(
                     BlockModelGenerators.condition()
                         .term(RedstoneWireBlock.ATTACHMENT, attachment)
@@ -187,6 +195,23 @@ public class RedstoneWireBlockStateGenerator {
             RedstoneWireBlockStateGenerator.face(Direction.WEST, "#1", 6, 0, 7, 9, 90, true, null),
             RedstoneWireBlockStateGenerator.face(Direction.UP, "#1", 6, 0, 10, 9, 0, true, null),
             RedstoneWireBlockStateGenerator.face(Direction.DOWN, "#1", 6, 0, 10, 9, 0, true, null)
+        ));
+        return model;
+    }
+
+    private static RegistrumLegacyBlockModelBuilder wrapModel(
+        RegistrumBlockModelGenerator provider, Direction attachment, int index
+    ) {
+        Direction tangent = RedstoneWireBlock.getLocalDirection(attachment, index);
+        var model = RedstoneWireBlockStateGenerator.model(provider, attachment, "wrap_" + index)
+            .texture(RedstoneWireBlockStateGenerator.OVERLAY, AnvilCraft.of("block/redstone_wire_line_overlay"))
+            .texture(TextureSlot.PARTICLE, AnvilCraft.of("block/redstone_wire_line"));
+        RedstoneWireBlockStateGenerator.addBoxWithRotatedUvs(model, attachment, tangent, 6, -1, -1, 10, 0.01, 0, List.of(
+            RedstoneWireBlockStateGenerator.face(Direction.NORTH, "#1", 6, 0, 10, 1, 0, true, null),
+            RedstoneWireBlockStateGenerator.face(Direction.SOUTH, "#1", 6, 0, 10, 1, 0, true, null),
+            RedstoneWireBlockStateGenerator.face(Direction.EAST, "#1", 6, 0, 7, 1, 0, true, null),
+            RedstoneWireBlockStateGenerator.face(Direction.WEST, "#1", 6, 0, 7, 1, 0, true, null),
+            RedstoneWireBlockStateGenerator.face(Direction.DOWN, "#1", 6, 0, 10, 1, 0, true, null)
         ));
         return model;
     }

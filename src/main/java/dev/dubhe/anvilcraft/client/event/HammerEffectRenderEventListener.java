@@ -109,8 +109,9 @@ public class HammerEffectRenderEventListener {
         List<BlockStateModelPart> axes = new ArrayList<>();
         BlockStateModel axisModel = models.getStandaloneModel(MODEL);
         if (axisModel != null) {
-            axisModel.collectParts(level, model.pos(), model.state(), RandomSource.create(42), axes);
-            parts.add(new GhostPart(model.pos(), axes, null));
+            BlockPos origin = effect.axisBlockPos();
+            axisModel.collectParts(level, origin, model.state(), RandomSource.create(42), axes);
+            parts.add(new GhostPart(origin, axes, null));
         }
         frame.setRenderData(HAMMER_STATE, new HammerRenderState(effect.renderType(), parts));
     }

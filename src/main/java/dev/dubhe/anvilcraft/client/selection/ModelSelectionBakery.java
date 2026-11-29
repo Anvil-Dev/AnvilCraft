@@ -9,6 +9,7 @@ import dev.anvilcraft.lib.v2.cube.mixin.client.MultipartModelAccessor;
 import dev.anvilcraft.lib.v2.cube.mixin.client.SingleVariantAccessor;
 import dev.anvilcraft.lib.v2.cube.mixin.client.WeightedModelAccessor;
 import dev.dubhe.anvilcraft.AnvilCraft;
+import dev.dubhe.anvilcraft.block.RedstoneWireBlock;
 import dev.dubhe.anvilcraft.block.multipart.AbstractMultiPartBlock;
 import dev.dubhe.anvilcraft.block.workstation.GiantAnvilBlock;
 import dev.dubhe.anvilcraft.client.event.NegativeShapeModelEventListener;
@@ -66,7 +67,7 @@ final class ModelSelectionBakery {
                     models.put(new SelectionModel.State(state), selection);
                     boolean rendered = state.getRenderShape() == RenderShape.MODEL;
                     states.put(state, rendered ? selection : EMPTY);
-                    if (rendered && !(block instanceof AbstractMultiPartBlock<?>)) {
+                    if (rendered && !(block instanceof AbstractMultiPartBlock<?>) && !(block instanceof RedstoneWireBlock)) {
                         List<SelectionPart> own = collect(selection, state.getSeed(BlockPos.ZERO));
                         if (!own.isEmpty()) outlines.put(state, own);
                     }
@@ -148,7 +149,11 @@ final class ModelSelectionBakery {
         PoseStack pose = new PoseStack();
         part.apply(pose);
         Matrix4d matrix = new Matrix4d(transform).scale(ModelCubeGeometry.SCALE).mul(new Matrix4d(pose.last().pose()));
-        part.geometry().shapes().forEach(shape -> output.add(shape.transform(matrix)));
+        if ((matrix.determineProperties().properties() & Matrix4d.PROPERTY_IDENTITY) != 0) {
+            output.addAll(part.geometry().shapes());
+        } else {
+            part.geometry().shapes().forEach(shape -> output.add(shape.transform(matrix)));
+        }
     }
 
     static @Nullable SelectionPart mergeOutline(List<SelectionPart> parts) {

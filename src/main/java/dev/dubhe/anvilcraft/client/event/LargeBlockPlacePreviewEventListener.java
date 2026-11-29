@@ -3,9 +3,7 @@ package dev.dubhe.anvilcraft.client.event;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.QuadInstance;
-import dev.anvilcraft.lib.v2.cube.client.CubeSelection;
 import dev.anvilcraft.lib.v2.cube.client.OutlineRenderer;
-import dev.anvilcraft.lib.v2.cube.client.SelectionPart;
 import dev.anvilcraft.lib.v2.rendering.projection.ProjectionRenderer;
 import dev.anvilcraft.lib.v2.rendering.projection.ProjectionScene;
 import dev.dubhe.anvilcraft.AnvilCraft;
@@ -260,7 +258,7 @@ public class LargeBlockPlacePreviewEventListener {
 
     private static final ContextKey<PreviewFrame> PREVIEW = new ContextKey<>(AnvilCraft.of("placement_preview"));
 
-    private record OutlineBatch(BlockPos pos, List<SelectionPart> parts, int color, float alpha) {
+    private record OutlineBatch(BlockPos pos, List<ModelBlockSelection.OutlinePart> parts, int color, float alpha) {
     }
 
     private record GhostBatch(BlockPos pos, Matrix4f pose, List<BakedQuad> quads, int color, double inset) {
@@ -296,13 +294,12 @@ public class LargeBlockPlacePreviewEventListener {
                     var entries = base.state().getBlock() instanceof AbstractMultiPartBlock<?> ? List.of(base) : renderEntries;
                     List<OutlineBatch> placementOutlines = new ArrayList<>();
                     for (RenderEntry entry : entries) {
-                        List<SelectionPart> parts = new ArrayList<>(ModelBlockSelection.multipartOutline(entry.state()));
-                        parts.addAll(ModelBlockSelection.previewBerParts(entry.state(), entry.pos()));
+                        var parts = ModelBlockSelection.placementOutline(entry.state(), entry.pos(), true);
                         if (parts.isEmpty()) {
                             placementOutlines.clear();
                             break;
                         }
-                        placementOutlines.add(new OutlineBatch(entry.pos(), List.copyOf(parts), boundColor,
+                        placementOutlines.add(new OutlineBatch(entry.pos(), parts, boundColor,
                             (float) AnvilCraftClient.CONFIG.effects.multiPartPreviewOutlineOpacity));
                     }
                     outlined = !placementOutlines.isEmpty();
@@ -315,8 +312,8 @@ public class LargeBlockPlacePreviewEventListener {
                     if (boundColor != -1) {
                         var entries = base.state().getBlock() instanceof AbstractMultiPartBlock<?> ? List.of(base) : renderEntries;
                         for (RenderEntry entry : entries) {
-                            outlines.add(new OutlineBatch(entry.pos(), ModelBlockSelection.multipartOutline(entry.state()),
-                                boundColor, 1));
+                            var parts = ModelBlockSelection.placementOutline(entry.state(), entry.pos(), false);
+                            outlines.add(new OutlineBatch(entry.pos(), parts, boundColor, 1));
                         }
                     }
                     for (ModelBlockSelection.ModelPlacement placement : ModelBlockSelection.previewBerModels(base.state(), base.pos())) {
@@ -346,9 +343,9 @@ public class LargeBlockPlacePreviewEventListener {
                 BlockState state = amplifier.defaultBlockState().setValue(CelestialForgingAnvilAmplifierBlock.FACING,
                     AMPLIFIER_CORNER_FACINGS[i]);
                 if (outline) {
-                    List<SelectionPart> parts = ModelBlockSelection.multipartOutline(state);
+                    var parts = ModelBlockSelection.placementOutline(state, mainPos, false);
                     if (!parts.isEmpty()) {
-                        outlines.add(new OutlineBatch(mainPos, List.copyOf(parts), -1,
+                        outlines.add(new OutlineBatch(mainPos, parts, -1,
                             (float) AnvilCraftClient.CONFIG.effects.multiPartPreviewOutlineOpacity));
                     }
                 } else {
@@ -443,10 +440,10 @@ public class LargeBlockPlacePreviewEventListener {
         for (OutlineBatch batch : frame.outlines()) {
             pose.pushPose();
             pose.translate(batch.pos().getX() - camera.x, batch.pos().getY() - camera.y, batch.pos().getZ() - camera.z);
-            for (SelectionPart part : batch.parts()) {
+            for (var part : batch.parts()) {
                 pose.pushPose();
-                part.apply(pose);
-                var outline = CubeSelection.outlines().get(part.geometry());
+                part.part().apply(pose);
+                var outline = part.outline();
                 event.getSubmitNodeCollector().submitCustomGeometry(pose, RenderTypes.lines(), (renderPose, consumer) -> {
                     PoseStack stack = new PoseStack();
                     stack.last().set(renderPose);

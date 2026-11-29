@@ -308,7 +308,11 @@ public class WheelLifecycleEventListener {
         BlockState initialState = level.getBlockState(targetPos);
         WheelLifecycleEventListener.hammerPreview = new HammerPreviewState(targetPos, initialState, possibleStates);
         int slotsPerPage = StateUtil.hasHammerPages(initialState, property) ? 4 : possibleStates.size();
-        WheelMenuBuilder builder = WheelMenuBuilder.create().slotsPerPage(slotsPerPage);
+        WheelMenuBuilder builder = WheelMenuBuilder.create().slotsPerPage(slotsPerPage).focusTarget(targetPos);
+        var selection = HammerWheelDirection.selection(possibleStates, property, initialState);
+        if (selection != null) {
+            builder.focusSelection(selection);
+        }
         for (int index = 0; index < possibleStates.size(); index++) {
             BlockState state = possibleStates.get(index);
             ModelRenderTarget modelTarget = state.getBlock() instanceof IMultiPartBlockModelHolder holder
@@ -317,7 +321,7 @@ public class WheelLifecycleEventListener {
             builder.action(
                 Integer.toString(index),
                 HammerWheelLabel.describe(state, property),
-                (graphics, _, _, _) -> icon.render(graphics, camera),
+                (graphics, _, width, height) -> icon.render(graphics, camera, Math.min(width, height)),
                 _ -> WheelLifecycleEventListener.sendHammerChangeBlockPacketToServer(state, targetPos)
             );
         }

@@ -3,8 +3,8 @@ package dev.dubhe.anvilcraft.block;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import dev.dubhe.anvilcraft.AnvilCraft;
-import it.unimi.dsi.fastutil.longs.Long2ByteMap;
-import it.unimi.dsi.fastutil.longs.Long2ByteOpenHashMap;
+import it.unimi.dsi.fastutil.longs.Long2ShortMap;
+import it.unimi.dsi.fastutil.longs.Long2ShortOpenHashMap;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.server.level.ServerLevel;
@@ -21,7 +21,7 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 
-/// 仅保存玩家手动编辑过的红石导线端口，每个位置用一个字节表示
+/// 仅保存玩家手动编辑过的红石导线端口。
 final class RedstoneWireConnectionOverrides extends SavedData {
     private static final String LEGACY_FILE_NAME = AnvilCraft.MOD_ID + "_redstone_wire_connections.dat";
     private static final String WIRES_KEY = "wires";
@@ -33,6 +33,8 @@ final class RedstoneWireConnectionOverrides extends SavedData {
     private static final String LEGACY_FLAGS_KEY = "Flags";
     private static final int DIRECTION_MASK = 0x0F;
     private static final int HIDDEN_SHIFT = 4;
+    private static final int EXTENDED_SHIFT = 8;
+    private static final int RETRACTED_SHIFT = 12;
 
     private static final Codec<RedstoneWireConnectionOverrides> CODEC = RecordCodecBuilder.create(instance -> instance.group(
         Entry.CODEC.listOf().fieldOf(RedstoneWireConnectionOverrides.WIRES_KEY).forGetter(RedstoneWireConnectionOverrides::toEntries),
@@ -46,8 +48,8 @@ final class RedstoneWireConnectionOverrides extends SavedData {
         RedstoneWireConnectionOverrides.CODEC
     );
 
-    /// 低四位为强制显示端口，高四位为强制隐藏并断开端口
-    private final Long2ByteOpenHashMap entries = new Long2ByteOpenHashMap();
+    /// 每四位分别记录强制显示、隐藏、伸出和收回的端口。
+    private final Long2ShortOpenHashMap entries = new Long2ShortOpenHashMap();
     private boolean legacyMigrationComplete;
 
     private RedstoneWireConnectionOverrides() {
@@ -55,7 +57,9 @@ final class RedstoneWireConnectionOverrides extends SavedData {
 
     private RedstoneWireConnectionOverrides(List<Entry> entries, boolean legacyMigrationComplete) {
         for (Entry entry : entries) {
-            if (entry.flags() != 0) this.entries.put(entry.pos(), (byte) entry.flags());
+            if (entry.flags() != 0) {
+                this.entries.put(entry.pos(), (short) entry.flags());
+            }
         }
         this.legacyMigrationComplete = legacyMigrationComplete;
     }
@@ -132,9 +136,9 @@ final class RedstoneWireConnectionOverrides extends SavedData {
     }
 
     private void mergeMissing(RedstoneWireConnectionOverrides legacy) {
-        for (Long2ByteMap.Entry entry : legacy.entries.long2ByteEntrySet()) {
+        for (Long2ShortMap.Entry entry : legacy.entries.long2ShortEntrySet()) {
             if (!this.entries.containsKey(entry.getLongKey())) {
-                this.entries.put(entry.getLongKey(), entry.getByteValue());
+                this.entries.put(entry.getLongKey(), entry.getShortValue());
             }
         }
     }
@@ -155,7 +159,7 @@ final class RedstoneWireConnectionOverrides extends SavedData {
             }
             byte flags = wire.getByteOr(flagsKey, (byte) 0);
             if (flags != 0) {
-                result.entries.put(wire.getLongOr(posKey, 0), flags);
+                result.entries.put(wire.getLongOr(posKey, 0), (short) Byte.toUnsignedInt(flags));
             }
         }
         return result;
@@ -163,29 +167,53 @@ final class RedstoneWireConnectionOverrides extends SavedData {
 
     private List<Entry> toEntries() {
         List<Entry> result = new ArrayList<>(this.entries.size());
-        for (Long2ByteMap.Entry entry : this.entries.long2ByteEntrySet()) {
-            result.add(new Entry(entry.getLongKey(), Byte.toUnsignedInt(entry.getByteValue())));
+        for (Long2ShortMap.Entry entry : this.entries.long2ShortEntrySet()) {
+            result.add(new Entry(entry.getLongKey(), Short.toUnsignedInt(entry.getShortValue())));
         }
         return result;
     }
 
     int forcedMask(long pos) {
-        return Byte.toUnsignedInt(this.entries.get(pos)) & RedstoneWireConnectionOverrides.DIRECTION_MASK;
+        return this.entries.get(pos) & RedstoneWireConnectionOverrides.DIRECTION_MASK;
     }
 
     int hiddenMask(long pos) {
-        return Byte.toUnsignedInt(this.entries.get(pos)) >>> RedstoneWireConnectionOverrides.HIDDEN_SHIFT;
+        return this.entries.get(pos) >>> RedstoneWireConnectionOverrides.HIDDEN_SHIFT & RedstoneWireConnectionOverrides.DIRECTION_MASK;
+    }
+
+    int extendedMask(long pos) {
+        return this.entries.get(pos) >>> RedstoneWireConnectionOverrides.EXTENDED_SHIFT & RedstoneWireConnectionOverrides.DIRECTION_MASK;
+    }
+
+    int retractedMask(long pos) {
+        return this.entries.get(pos) >>> RedstoneWireConnectionOverrides.RETRACTED_SHIFT & RedstoneWireConnectionOverrides.DIRECTION_MASK;
+    }
+
+    void setCorner(long pos, int index, RedstoneWireBlock.ConnectionType type) {
+        int extended = 1 << (index + RedstoneWireConnectionOverrides.EXTENDED_SHIFT);
+        int retracted = 1 << (index + RedstoneWireConnectionOverrides.RETRACTED_SHIFT);
+        int flags = this.entries.get(pos) & ~(extended | retracted);
+        if (type.isPinned()) {
+            flags |= extended;
+        } else if (type == RedstoneWireBlock.ConnectionType.SIDE) {
+            flags |= retracted;
+        }
+        this.setFlags(pos, flags);
     }
 
     boolean setForcedMask(long pos, int mask) {
-        int flags = Byte.toUnsignedInt(this.entries.get(pos));
+        int flags = this.entries.get(pos);
         return this.setFlags(
             pos, flags & ~RedstoneWireConnectionOverrides.DIRECTION_MASK | mask & RedstoneWireConnectionOverrides.DIRECTION_MASK);
     }
 
     boolean setHidden(long pos, int index, boolean hidden) {
-        int flags = Byte.toUnsignedInt(this.entries.get(pos));
-        int bit = 1 << index + RedstoneWireConnectionOverrides.HIDDEN_SHIFT;
+        int flags = this.entries.get(pos);
+        int bit = 1 << (index + RedstoneWireConnectionOverrides.HIDDEN_SHIFT);
+        if (hidden) {
+            flags &= ~(1 << (index + RedstoneWireConnectionOverrides.EXTENDED_SHIFT));
+            flags &= ~(1 << (index + RedstoneWireConnectionOverrides.RETRACTED_SHIFT));
+        }
         return this.setFlags(pos, hidden ? flags | bit : flags & ~bit);
     }
 
@@ -196,8 +224,8 @@ final class RedstoneWireConnectionOverrides extends SavedData {
     }
 
     private boolean setFlags(long pos, int flags) {
-        byte value = (byte) flags;
-        byte previous;
+        short value = (short) flags;
+        short previous;
         if (value == 0) {
             previous = this.entries.remove(pos);
         } else {
