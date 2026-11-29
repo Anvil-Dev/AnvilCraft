@@ -36,7 +36,6 @@ public class RedstoneWireBlockStateGenerator {
 
             for (int index = 0; index < 4; index++) {
                 ModelFile side = sideModel(provider, attachment, index);
-                final ModelFile up = upModel(provider, attachment, index);
                 var property = RedstoneWireBlock.CONNECTION_PROPERTIES.get(index);
                 multipart.part().modelFile(side).addModel()
                     .condition(RedstoneWireBlock.ATTACHMENT, attachment)
@@ -54,8 +53,14 @@ public class RedstoneWireBlockStateGenerator {
                 ModelFile sideCornerSp = sideCornerSpModel(provider, attachment, index);
                 multipart.part().modelFile(sideCornerSp).addModel()
                     .condition(RedstoneWireBlock.ATTACHMENT, attachment)
-                    .condition(property, ConnectionType.CORNER_SP)
+                    .condition(property, ConnectionType.CORNER_SP, ConnectionType.CORNER_PINNED, ConnectionType.CORNER_WRAP)
                     .end();
+                ModelFile wrap = wrapModel(provider, attachment, index);
+                multipart.part().modelFile(wrap).addModel()
+                    .condition(RedstoneWireBlock.ATTACHMENT, attachment)
+                    .condition(property, ConnectionType.CORNER_WRAP)
+                    .end();
+                ModelFile up = upModel(provider, attachment, index);
                 multipart.part().modelFile(up).addModel()
                     .condition(RedstoneWireBlock.ATTACHMENT, attachment)
                     .condition(property, ConnectionType.UP)
@@ -168,6 +173,21 @@ public class RedstoneWireBlockStateGenerator {
             face(Direction.WEST, "#1", 6, 0, 7, 9, 90, true, null),
             face(Direction.UP, "#1", 6, 0, 10, 9, 0, true, null),
             face(Direction.DOWN, "#1", 6, 0, 10, 9, 0, true, null)
+        ));
+        return model;
+    }
+
+    private static BlockModelBuilder wrapModel(RegistrumBlockstateProvider provider, Direction attachment, int index) {
+        Direction tangent = RedstoneWireBlock.getLocalDirection(attachment, index);
+        BlockModelBuilder model = model(provider, attachment, "wrap_" + index)
+            .texture("1", AnvilCraft.of("block/redstone_wire_line_overlay"))
+            .texture("particle", AnvilCraft.of("block/redstone_wire_line"));
+        addBoxWithRotatedUvs(model, attachment, tangent, 6, -1, -1, 10, 0.01, 0, List.of(
+            face(Direction.NORTH, "#1", 6, 0, 10, 1, 0, true, null),
+            face(Direction.SOUTH, "#1", 6, 0, 10, 1, 0, true, null),
+            face(Direction.EAST, "#1", 6, 0, 7, 1, 0, true, null),
+            face(Direction.WEST, "#1", 6, 0, 7, 1, 0, true, null),
+            face(Direction.DOWN, "#1", 6, 0, 10, 1, 0, true, null)
         ));
         return model;
     }

@@ -1,8 +1,8 @@
 package dev.dubhe.anvilcraft.block;
 
 import dev.dubhe.anvilcraft.AnvilCraft;
-import it.unimi.dsi.fastutil.longs.Long2ByteMap;
-import it.unimi.dsi.fastutil.longs.Long2ByteOpenHashMap;
+import it.unimi.dsi.fastutil.longs.Long2ShortMap;
+import it.unimi.dsi.fastutil.longs.Long2ShortOpenHashMap;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
@@ -10,7 +10,7 @@ import net.minecraft.nbt.Tag;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.saveddata.SavedData;
 
-/** 仅保存玩家手动编辑过的红石导线端口，每个位置用一个字节表示。 */
+/** 仅保存玩家手动编辑过的红石导线端口。 */
 final class RedstoneWireConnectionOverrides extends SavedData {
     private static final String DATA_NAME = AnvilCraft.MOD_ID + "_redstone_wire_connections";
     private static final String WIRES_KEY = "Wires";
@@ -18,14 +18,16 @@ final class RedstoneWireConnectionOverrides extends SavedData {
     private static final String FLAGS_KEY = "Flags";
     private static final int DIRECTION_MASK = 0x0F;
     private static final int HIDDEN_SHIFT = 4;
+    private static final int EXTENDED_SHIFT = 8;
+    private static final int RETRACTED_SHIFT = 12;
 
     private static final Factory<RedstoneWireConnectionOverrides> FACTORY = new Factory<>(
         RedstoneWireConnectionOverrides::new,
         RedstoneWireConnectionOverrides::load
     );
 
-    /** 低四位为强制显示端口，高四位为强制隐藏并断开端口。 */
-    private final Long2ByteOpenHashMap entries = new Long2ByteOpenHashMap();
+    /** 每四位分别记录强制显示、隐藏、伸出和收回的端口。 */
+    private final Long2ShortOpenHashMap entries = new Long2ShortOpenHashMap();
 
     private RedstoneWireConnectionOverrides() {
     }
@@ -39,7 +41,10 @@ final class RedstoneWireConnectionOverrides extends SavedData {
         ListTag wires = root.getList(WIRES_KEY, Tag.TAG_COMPOUND);
         for (int index = 0; index < wires.size(); index++) {
             CompoundTag wire = wires.getCompound(index);
-            byte flags = wire.getByte(FLAGS_KEY);
+            // 旧版端口只占一个字节，按无符号值读取可保留第四个隐藏端口。
+            short flags = wire.contains(FLAGS_KEY, Tag.TAG_BYTE)
+                ? (short) Byte.toUnsignedInt(wire.getByte(FLAGS_KEY))
+                : wire.getShort(FLAGS_KEY);
             if (flags != 0) {
                 result.entries.put(wire.getLong(POS_KEY), flags);
             }
@@ -48,21 +53,45 @@ final class RedstoneWireConnectionOverrides extends SavedData {
     }
 
     int forcedMask(long pos) {
-        return Byte.toUnsignedInt(this.entries.get(pos)) & DIRECTION_MASK;
+        return this.entries.get(pos) & DIRECTION_MASK;
     }
 
     int hiddenMask(long pos) {
-        return Byte.toUnsignedInt(this.entries.get(pos)) >>> HIDDEN_SHIFT;
+        return this.entries.get(pos) >>> HIDDEN_SHIFT & DIRECTION_MASK;
+    }
+
+    int extendedMask(long pos) {
+        return this.entries.get(pos) >>> EXTENDED_SHIFT & DIRECTION_MASK;
+    }
+
+    int retractedMask(long pos) {
+        return this.entries.get(pos) >>> RETRACTED_SHIFT & DIRECTION_MASK;
+    }
+
+    void setCorner(long pos, int index, RedstoneWireBlock.ConnectionType type) {
+        int extended = 1 << (index + EXTENDED_SHIFT);
+        int retracted = 1 << (index + RETRACTED_SHIFT);
+        int flags = this.entries.get(pos) & ~(extended | retracted);
+        if (type.isPinned()) {
+            flags |= extended;
+        } else if (type == RedstoneWireBlock.ConnectionType.SIDE) {
+            flags |= retracted;
+        }
+        this.setFlags(pos, flags);
     }
 
     boolean setForcedMask(long pos, int mask) {
-        int flags = Byte.toUnsignedInt(this.entries.get(pos));
+        int flags = this.entries.get(pos);
         return this.setFlags(pos, (flags & ~DIRECTION_MASK) | (mask & DIRECTION_MASK));
     }
 
     boolean setHidden(long pos, int index, boolean hidden) {
-        int flags = Byte.toUnsignedInt(this.entries.get(pos));
+        int flags = this.entries.get(pos);
         int bit = 1 << (index + HIDDEN_SHIFT);
+        if (hidden) {
+            flags &= ~(1 << (index + EXTENDED_SHIFT));
+            flags &= ~(1 << (index + RETRACTED_SHIFT));
+        }
         return this.setFlags(pos, hidden ? flags | bit : flags & ~bit);
     }
 
@@ -73,8 +102,8 @@ final class RedstoneWireConnectionOverrides extends SavedData {
     }
 
     private boolean setFlags(long pos, int flags) {
-        byte value = (byte) flags;
-        byte previous;
+        short value = (short) flags;
+        short previous;
         if (value == 0) {
             previous = this.entries.remove(pos);
         } else {
@@ -90,10 +119,10 @@ final class RedstoneWireConnectionOverrides extends SavedData {
     @Override
     public CompoundTag save(CompoundTag root, HolderLookup.Provider registries) {
         ListTag wires = new ListTag();
-        for (Long2ByteMap.Entry entry : this.entries.long2ByteEntrySet()) {
+        for (Long2ShortMap.Entry entry : this.entries.long2ShortEntrySet()) {
             CompoundTag wire = new CompoundTag();
             wire.putLong(POS_KEY, entry.getLongKey());
-            wire.putByte(FLAGS_KEY, entry.getByteValue());
+            wire.putShort(FLAGS_KEY, entry.getShortValue());
             wires.add(wire);
         }
         root.put(WIRES_KEY, wires);

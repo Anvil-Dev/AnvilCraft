@@ -25,17 +25,18 @@ final class HammerWheelLabel {
         T value = state.getValue(property);
         if (value instanceof Direction facing) {
             var page = StateUtil.hammerPageProperty(state, property);
+            Component output = direction(HammerWheelDirection.output(state, facing));
             if (page == MountedRedstone.ATTACHMENT) {
                 String face = state.getValue(MountedRedstone.ATTACHMENT).getName();
-                return label("face." + face, direction(MountedRedstone.inputDirection(state)));
+                return label("face." + face, output);
             }
             if (page == BlockStateProperties.HALF) {
-                return label(state.getValue(BlockStateProperties.HALF) == Half.TOP ? "top" : "bottom", direction(facing));
+                return label(state.getValue(BlockStateProperties.HALF) == Half.TOP ? "top" : "bottom", output);
             }
             if (page != null) {
-                return label(Boolean.TRUE.equals(state.getValue(page)) ? "inverted" : "upright", direction(facing));
+                return label(Boolean.TRUE.equals(state.getValue(page)) ? "inverted" : "upright", output);
             }
-            return direction(facing);
+            return output;
         }
         if (value instanceof Direction.Axis axis) {
             return label("axis." + axis.getSerializedName());

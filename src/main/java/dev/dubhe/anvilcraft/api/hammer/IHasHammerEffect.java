@@ -15,6 +15,11 @@ public interface IHasHammerEffect {
         return this.renderingBlockPos();
     }
 
+    /** 多方块模型可以从另一个部件开始渲染，选向坐标轴应固定在命中的部件上。 */
+    default BlockPos axisBlockPos() {
+        return this.renderingBlockPos();
+    }
+
     BlockState renderingBlockState();
 
     RenderType renderType();

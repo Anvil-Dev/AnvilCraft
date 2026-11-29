@@ -42,6 +42,11 @@ public class ScreenLang {
         provider.add("screen.anvilcraft.hammer.top", "Top %s");
         provider.add("screen.anvilcraft.hammer.up", "Up (%s)");
         provider.add("screen.anvilcraft.hammer.upright", "Upright %s");
+        provider.add("screen.anvilcraft.hammer.variant.attachment", "mounting face");
+        provider.add("screen.anvilcraft.hammer.variant.axis", "axis");
+        provider.add("screen.anvilcraft.hammer.variant.half", "block half");
+        provider.add("screen.anvilcraft.hammer.variant.inversion", "upright or inverted placement");
+        provider.add("screen.anvilcraft.hammer.variant.rotation", "rotation");
         provider.add("screen.anvilcraft.button.off", "off");
         provider.add("screen.anvilcraft.button.on", "on");
         provider.add("screen.anvilcraft.button.filter_mode", "Filter Mode: %s");

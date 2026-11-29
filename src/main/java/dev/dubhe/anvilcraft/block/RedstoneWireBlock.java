@@ -4,6 +4,7 @@ import dev.dubhe.anvilcraft.api.hammer.IHammerRemovable;
 import lombok.Getter;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.StringRepresentable;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
@@ -57,6 +58,7 @@ public class RedstoneWireBlock extends Block implements IHammerRemovable {
     private static final Map<Direction, List<VoxelShape>> SIDE_SHAPES = new EnumMap<>(Direction.class);
     private static final Map<Direction, List<VoxelShape>> CORNER_SHAPES = new EnumMap<>(Direction.class);
     private static final Map<Direction, List<VoxelShape>> CORNER_SP_SHAPES = new EnumMap<>(Direction.class);
+    private static final Map<Direction, List<VoxelShape>> CORNER_WRAP_SHAPES = new EnumMap<>(Direction.class);
     private static final Map<Direction, List<VoxelShape>> UP_SHAPES = new EnumMap<>(Direction.class);
     private static final Map<Direction, List<VoxelShape>> SUPPORT_SHAPES = new EnumMap<>(Direction.class);
     private static final Map<BlockState, Integer> SUPPORT_CACHE = new ConcurrentHashMap<>();
@@ -72,7 +74,7 @@ public class RedstoneWireBlock extends Block implements IHammerRemovable {
      *
      * <p>形状只由方块状态决定，但带实体上下文的碰撞查询会绕过原版的 per-state 缓存，
      * 每次都重新调用 {@code getShape}；如果在这里现算 {@link Shapes#or}，导线附近每个实体
-     * 每 tick 都会产生大量形状合并与分配。实际用到的组合远少于全部 7500 种，因此惰性填充。</p>
+     * 每 tick 都会产生大量形状合并与分配。实际只会用到部分组合，因此惰性填充。</p>
      */
     private static final AtomicReferenceArray<VoxelShape> SHAPE_CACHE =
         new AtomicReferenceArray<>(SHAPE_STATE_COUNT);
@@ -95,22 +97,41 @@ public class RedstoneWireBlock extends Block implements IHammerRemovable {
             ));
             RedstoneWireBlock.DOT_SHAPES.put(
                 attachment,
-                RedstoneWireBlock.transformedBox(attachment, north, 4.0, 0.0, 4.0, 12.0, 2.5, 12.0)
+                Shapes.or(
+                    transformedBox(attachment, north, 4, -0.5, 4, 12, 1.5, 12),
+                    transformedBox(attachment, north, 5, 1.5, 5, 11, 2.5, 11)
+                )
             );
             List<VoxelShape> sides = new ArrayList<>(4);
             List<VoxelShape> corners = new ArrayList<>(4);
             List<VoxelShape> specialCorners = new ArrayList<>(4);
+            List<VoxelShape> wrappedCorners = new ArrayList<>(4);
             List<VoxelShape> ups = new ArrayList<>(4);
             for (int index = 0; index < 4; index++) {
                 Direction tangent = getLocalDirection(attachment, index);
-                sides.add(transformedBox(attachment, tangent, 5.0, 0.0, 0.0, 11.0, 2.0, 8.0));
-                corners.add(transformedBox(attachment, tangent, 5.0, 0.0, -2.0, 11.0, 2.0, 8.0));
-                specialCorners.add(transformedBox(attachment, tangent, 5.0, 0.0, -1.0, 11.0, 2.0, 8.0));
-                ups.add(transformedBox(attachment, tangent, 5.0, 1.0, -0.1, 11.0, 18.0, 2.0));
+                VoxelShape base = transformedBox(attachment, tangent, 5, 0, 0, 11, 1, 8);
+                VoxelShape side = Shapes.or(base, transformedBox(attachment, tangent, 6, 1, 0, 10, 2, 8));
+                sides.add(side);
+                corners.add(attachment.getAxis().isHorizontal() ? Shapes.or(
+                    transformedBox(attachment, tangent, 5, 0, -1, 11, 1, 8),
+                    transformedBox(attachment, tangent, 6, 0, -2, 10, 2, 8)
+                ) : Shapes.empty());
+                VoxelShape specialCorner = Shapes.or(
+                    base, transformedBox(attachment, tangent, 6, 0.01, -1, 10, 2, 8)
+                );
+                specialCorners.add(specialCorner);
+                wrappedCorners.add(Shapes.or(specialCorner,
+                    transformedBox(attachment, tangent, 6, -1, -1, 10, 0.01, 0)));
+                ups.add(Shapes.or(
+                    side,
+                    transformedBox(attachment, tangent, 5, 1, -0.1, 11, 17, 1),
+                    transformedBox(attachment, tangent, 6, 2, 0, 10, 18, 2)
+                ));
             }
             SIDE_SHAPES.put(attachment, List.copyOf(sides));
             CORNER_SHAPES.put(attachment, List.copyOf(corners));
             CORNER_SP_SHAPES.put(attachment, List.copyOf(specialCorners));
+            CORNER_WRAP_SHAPES.put(attachment, List.copyOf(wrappedCorners));
             UP_SHAPES.put(attachment, List.copyOf(ups));
         }
     }
@@ -211,7 +232,9 @@ public class RedstoneWireBlock extends Block implements IHammerRemovable {
     private static int shapeKey(BlockState state) {
         int key = state.getValue(ATTACHMENT).ordinal();
         for (int index = 0; index < 4; index++) {
-            key = key * CONNECTION_TYPE_COUNT + state.getValue(CONNECTION_PROPERTIES.get(index)).ordinal();
+            var side = state.getValue(CONNECTION_PROPERTIES.get(index));
+            key = key * CONNECTION_TYPE_COUNT
+                + (side == ConnectionType.CORNER_PINNED ? ConnectionType.CORNER_SP : side).ordinal();
         }
         return key * 2 + (state.getValue(DOT) ? 1 : 0);
     }
@@ -221,18 +244,15 @@ public class RedstoneWireBlock extends Block implements IHammerRemovable {
         VoxelShape shape = state.getValue(DOT) ? DOT_SHAPES.get(attachment) : Shapes.empty();
         for (int index = 0; index < 4; index++) {
             ConnectionType side = state.getValue(CONNECTION_PROPERTIES.get(index));
-            if (side.isConnected() && side != ConnectionType.CORNER && side != ConnectionType.CORNER_SP) {
-                shape = Shapes.or(shape, SIDE_SHAPES.get(attachment).get(index));
-            }
-            if (side == ConnectionType.CORNER) {
-                shape = Shapes.or(shape, CORNER_SHAPES.get(attachment).get(index));
-            }
-            if (side == ConnectionType.CORNER_SP) {
-                shape = Shapes.or(shape, CORNER_SP_SHAPES.get(attachment).get(index));
-            }
-            if (side == ConnectionType.UP) {
-                shape = Shapes.or(shape, UP_SHAPES.get(attachment).get(index));
-            }
+            VoxelShape segment = switch (side) {
+                case NONE -> Shapes.empty();
+                case SIDE -> SIDE_SHAPES.get(attachment).get(index);
+                case CORNER -> CORNER_SHAPES.get(attachment).get(index);
+                case CORNER_SP, CORNER_PINNED -> CORNER_SP_SHAPES.get(attachment).get(index);
+                case CORNER_WRAP -> CORNER_WRAP_SHAPES.get(attachment).get(index);
+                case UP -> UP_SHAPES.get(attachment).get(index);
+            };
+            shape = Shapes.or(shape, segment);
         }
         return shape;
     }
@@ -273,7 +293,9 @@ public class RedstoneWireBlock extends Block implements IHammerRemovable {
                 level.neighborShapeChanged(
                     direction, level.getBlockState(neighborPos), targetPos, neighborPos, Block.UPDATE_ALL, 0
                 );
-            } else if (RedstoneWireBlock.canAttachTo(level, targetPos, target, attachment)) {
+                level.neighborChanged(targetPos, state.getBlock(), pos);
+            } else if (state.getValue(CONNECTION_PROPERTIES.get(index)).isExtended()
+                || canAttachTo(level, targetPos, target, attachment)) {
                 level.neighborChanged(targetPos, state.getBlock(), pos);
             }
         }
@@ -341,7 +363,7 @@ public class RedstoneWireBlock extends Block implements IHammerRemovable {
         }
         int index = RedstoneWireBlock.getLocalIndex(state.getValue(RedstoneWireBlock.ATTACHMENT), terminalDirection);
         if (index < 0 || !state.getValue(RedstoneWireBlock.CONNECTION_PROPERTIES.get(index)).isConnected()
-            || direction == null && !RedstoneWireBlock.hasCornerConnection(level, pos, state, index)) {
+            || direction == null && !acceptsCornerTarget(level, pos, state, index)) {
             return false;
         }
         // 内部接线端只负责连通网络；仅开放端点应被外部元件视为红石接口。
@@ -416,34 +438,50 @@ public class RedstoneWireBlock extends Block implements IHammerRemovable {
 
     /** 导线首次求值完成后会重新通知粉线，初始化期间不能把缓存零值写入粉线功率。 */
     public static boolean areDustInputsReady(Level level, BlockPos dustPos) {
-        if (level.isClientSide()) return true;
-        for (Direction direction : Direction.values()) {
-            BlockPos wirePos = dustPos.relative(direction);
-            if (!isDustInputReady(level, dustPos, wirePos, direction.getOpposite())) {
+        if (level.isClientSide()) {
+            return true;
+        }
+        Direction[] directions = Direction.values();
+        for (Direction first : directions) {
+            BlockPos adjacent = dustPos.relative(first);
+            if (!isDustInputReady(level, adjacent, first.getOpposite(), null)) {
                 return false;
             }
-            if (direction.getAxis().isHorizontal()
-                && !isDustInputReady(level, dustPos, wirePos.below(), Direction.UP)) {
-                return false;
+            // 同一个斜角位置可能从两个输入面供电，读取一次导线后按实际附着面选取端口。
+            for (Direction second : directions) {
+                if (first.getAxis().ordinal() < second.getAxis().ordinal()
+                    && !isDustInputReady(level, adjacent.relative(second), first.getOpposite(), second.getOpposite())) {
+                    return false;
+                }
             }
         }
         return true;
     }
 
-    private static boolean isDustInputReady(Level level, BlockPos dustPos, BlockPos wirePos, Direction tangent) {
-        BlockState state = level.getBlockState(wirePos);
+    private static boolean isDustInputReady(Level level, BlockPos pos, Direction first, @Nullable Direction second) {
+        BlockState state = level.getBlockState(pos);
         if (!(state.getBlock() instanceof RedstoneWireBlock wire)) {
             return true;
         }
-        int index = getLocalIndex(state.getValue(ATTACHMENT), tangent);
-        if (index < 0
-            || !state.getValue(CONNECTION_PROPERTIES.get(index)).isConnected()
-            || !wire.isOpenTerminal(level, wirePos, state, index)
-            || !wirePos.relative(tangent).equals(dustPos)
-                && !terminalTarget(level, wirePos, state, tangent).equals(dustPos)) {
+        Direction attachment = state.getValue(ATTACHMENT);
+        Direction tangent = first;
+        if (second != null) {
+            if (attachment == first) {
+                tangent = second;
+            } else if (attachment != second) {
+                return true;
+            }
+        }
+        int index = getLocalIndex(attachment, tangent);
+        if (index < 0) {
             return true;
         }
-        return RedstoneWireNetworkManager.isPowerReady(level, wirePos);
+        ConnectionType side = state.getValue(CONNECTION_PROPERTIES.get(index));
+        if (!side.isConnected() || second != null && (!side.isExtended() || isCornerBlocked(level, pos, tangent))
+            || !wire.isOpenTerminal(level, pos, state, index)) {
+            return true;
+        }
+        return RedstoneWireNetworkManager.isPowerReady(level, pos);
     }
 
     /** 供原版红石粉采样斜下方导线的非粉线信号，避免该特殊连接只改变外观。 */
@@ -461,7 +499,7 @@ public class RedstoneWireBlock extends Block implements IHammerRemovable {
             }
             int index = getLocalIndex(attachment, Direction.UP);
             if (index < 0
-                || !wireState.getValue(RedstoneWireBlock.CONNECTION_PROPERTIES.get(index)).isConnected()
+                || !wireState.getValue(CONNECTION_PROPERTIES.get(index)).isExtended()
                 || !RedstoneWireBlock.hasCornerConnection(level, wirePos, wireState, index)
                 || !wire.isOpenTerminal(level, wirePos, wireState, index)) {
                 continue;
@@ -475,29 +513,52 @@ public class RedstoneWireBlock extends Block implements IHammerRemovable {
     /** 将绕过支撑方块边缘的开放端点信号提供给元件对应面的输入查询。 */
     public static int getCornerSignal(BlockGetter level, BlockPos cornerPos, Direction direction) {
         if (RedstoneWireNetworkManager.isSuppressingSignal()
+            || level instanceof ServerLevel serverLevel && !RedstoneWireNetworkManager.mayHaveCornerWire(serverLevel, cornerPos)
             || level.getBlockState(cornerPos).isRedstoneConductor(level, cornerPos)) {
             return 0;
         }
         Direction attachment = direction.getOpposite();
         BlockPos targetPos = cornerPos.relative(attachment);
-        // 原版红石粉通过专用入口读取非粉线输入，避免把自身信号送回网络。
-        if (!RedstoneWireBlock.canAttachTo(level, targetPos, level.getBlockState(targetPos), attachment)) {
+        BlockState target = level.getBlockState(targetPos);
+        // 红石灯等方块在放置前就查询当前位置的输入，此时目标格仍可能是空气。
+        if (target.getBlock() instanceof RedstoneWireBlock) {
             return 0;
         }
+        boolean acceptsWrap = canAttachTo(level, targetPos, target, attachment);
         int power = 0;
         for (int index = 0; index < 4; index++) {
             Direction tangent = RedstoneWireBlock.getLocalDirection(attachment, index);
             BlockPos wirePos = cornerPos.relative(tangent.getOpposite());
-            BlockState state = level.getBlockState(wirePos);
-            if (!(state.getBlock() instanceof RedstoneWireBlock wire)
-                || state.getValue(RedstoneWireBlock.ATTACHMENT) != attachment
-                || !state.getValue(RedstoneWireBlock.CONNECTION_PROPERTIES.get(index)).isConnected()
-                || !wire.isOpenTerminal(level, wirePos, state, index)) {
-                continue;
+            int first = cornerPower(level, wirePos, attachment, tangent, ConnectionType.CORNER_SP, target);
+            power = Math.max(power, first);
+            if (acceptsWrap) {
+                // 绕过第二道边缘时，目标就是导线的支撑方块，查询方向沿原断口的切向。
+                BlockPos wrappedWire = targetPos.relative(tangent.getOpposite());
+                int second = cornerPower(level, wrappedWire, tangent, direction, ConnectionType.CORNER_WRAP, target);
+                power = Math.max(power, second);
             }
-            power = Math.max(power, RedstoneWireNetworkManager.getPower(level, wirePos));
+            if (power == 15) {
+                break;
+            }
         }
         return power;
+    }
+
+    private static int cornerPower(
+        BlockGetter level, BlockPos pos, Direction attachment, Direction tangent, ConnectionType corner, BlockState target
+    ) {
+        BlockState state = level.getBlockState(pos);
+        if (!(state.getBlock() instanceof RedstoneWireBlock wire) || state.getValue(ATTACHMENT) != attachment) {
+            return 0;
+        }
+        int index = getLocalIndex(attachment, tangent);
+        ConnectionType side = state.getValue(CONNECTION_PROPERTIES.get(index));
+        boolean reachesTarget = corner == ConnectionType.CORNER_WRAP ? side == ConnectionType.CORNER_WRAP : side.isExtended();
+        if (!reachesTarget || !wire.isOpenTerminal(level, pos, state, index)) {
+            return 0;
+        }
+        int power = RedstoneWireNetworkManager.getPower(level, pos);
+        return target.is(Blocks.REDSTONE_WIRE) ? RedstoneWireNetworkManager.getNonDustPower(level, pos, power) : power;
     }
 
     /** 根据当前世界重新计算指定导线的四向外观状态。 */
@@ -514,18 +575,21 @@ public class RedstoneWireBlock extends Block implements IHammerRemovable {
             .setValue(ATTACHMENT, oldState.getValue(ATTACHMENT)));
         int forcedTerminalMask = RedstoneWireNetworkManager.getForcedTerminalMask(level, pos);
         int hiddenTerminalMask = RedstoneWireNetworkManager.getHiddenConnectionMask(level, pos);
+        int extendedMask = RedstoneWireNetworkManager.getExtendedMask(level, pos);
+        int retractedMask = RedstoneWireNetworkManager.getRetractedMask(level, pos);
         for (int index = 0; index < 4; index++) {
+            int bit = 1 << index;
+            if ((hiddenTerminalMask & bit) != 0) {
+                continue;
+            }
             Connection connection = connections[index];
             EnumProperty<ConnectionType> property = CONNECTION_PROPERTIES.get(index);
-            ConnectionType side = getConnection(
-                level,
-                pos,
-                result,
-                index,
-                connection,
-                (forcedTerminalMask & (1 << index)) != 0,
-                (hiddenTerminalMask & (1 << index)) != 0
-            );
+            if (connection == null && (retractedMask & bit) != 0) {
+                result = result.setValue(property, ConnectionType.SIDE);
+                continue;
+            }
+            ConnectionType side = connection != null ? connection.side() : getTerminalType(
+                level, pos, result, index, (forcedTerminalMask & bit) != 0, (extendedMask & bit) != 0);
             result = result.setValue(property, side);
         }
 
@@ -578,30 +642,28 @@ public class RedstoneWireBlock extends Block implements IHammerRemovable {
         return state.setValue(DOT, false);
     }
 
-    private static ConnectionType getConnection(
+    private static ConnectionType getTerminalType(
         BlockGetter level,
         BlockPos pos,
         BlockState state,
         int index,
-        @Nullable Connection connection,
         boolean forcedTerminal,
-        boolean hiddenTerminal
+        boolean extended
     ) {
-        if (hiddenTerminal) {
-            return ConnectionType.NONE;
+        Direction attachment = state.getValue(ATTACHMENT);
+        Direction tangent = getLocalDirection(attachment, index);
+        BlockPos adjacentPos = pos.relative(tangent);
+        if (extended && !isCornerBlocked(level, pos, tangent)) {
+            // 伸出部分的断口朝向原附着面，可以再绕一次边缘，接到支撑方块的侧面。
+            return hasCornerConnection(level, adjacentPos, tangent.getOpposite(), attachment)
+                ? ConnectionType.CORNER_WRAP : ConnectionType.CORNER_PINNED;
         }
-        if (connection != null) {
-            // 导线到导线的几何关系决定 SIDE、CORNER 或 UP，应优先于普通红石接口外观。
-            return connection.side();
-        }
-        if (RedstoneWireBlock.hasCornerConnection(level, pos, state, index)) {
+        if (hasCornerConnection(level, pos, attachment, tangent)) {
             return ConnectionType.CORNER_SP;
         }
         if (forcedTerminal || RedstoneWireBlock.hasDustConnection(level, pos, state, index)) {
             return ConnectionType.SIDE;
         }
-        Direction tangent = getLocalDirection(state.getValue(ATTACHMENT), index);
-        BlockPos adjacentPos = pos.relative(tangent);
         BlockState adjacent = level.getBlockState(adjacentPos);
         return canAttachTo(level, adjacentPos, adjacent, tangent) ? ConnectionType.SIDE : ConnectionType.NONE;
     }
@@ -618,10 +680,23 @@ public class RedstoneWireBlock extends Block implements IHammerRemovable {
             || state.is(Blocks.REDSTONE_WALL_TORCH);
     }
 
+    private static boolean acceptsCornerTarget(BlockGetter level, BlockPos pos, BlockState state, int index) {
+        if (level instanceof ServerLevel) {
+            // 红石粉放置时先查询连接，再触发导线重建，因此服务端需要检查实际邻居。
+            return (RedstoneWireNetworkManager.getRetractedMask(level, pos) & (1 << index)) == 0
+                && hasCornerConnection(level, pos, state, index);
+        }
+        return state.getValue(CONNECTION_PROPERTIES.get(index)).isExtended();
+    }
+
     /** 检查支撑方块相邻表面的元件是否接受来自导线的拐角连接。 */
-    private static boolean hasCornerConnection(BlockGetter level, BlockPos pos, BlockState state, int index) {
+    static boolean hasCornerConnection(BlockGetter level, BlockPos pos, BlockState state, int index) {
         Direction attachment = state.getValue(RedstoneWireBlock.ATTACHMENT);
         Direction tangent = RedstoneWireBlock.getLocalDirection(attachment, index);
+        return hasCornerConnection(level, pos, attachment, tangent);
+    }
+
+    private static boolean hasCornerConnection(BlockGetter level, BlockPos pos, Direction attachment, Direction tangent) {
         if (RedstoneWireBlock.isCornerBlocked(level, pos, tangent)) {
             return false;
         }
@@ -645,23 +720,15 @@ public class RedstoneWireBlock extends Block implements IHammerRemovable {
 
     /** 检查端口是否实际接入自定义导线、原版粉线或普通红石元件。 */
     static boolean hasConnectionTarget(BlockGetter level, BlockPos pos, BlockState state, int index) {
-        if (RedstoneWireBlock.findConnection(level, pos, state, index) != null
-            || RedstoneWireBlock.hasCornerConnection(level, pos, state, index)
+        if (state.getValue(CONNECTION_PROPERTIES.get(index)).isExtended()
+            || findConnection(level, pos, state, index) != null
+            || acceptsCornerTarget(level, pos, state, index)
             || RedstoneWireBlock.hasDustConnection(level, pos, state, index)) {
             return true;
         }
         Direction tangent = getLocalDirection(state.getValue(ATTACHMENT), index);
         BlockPos adjacentPos = pos.relative(tangent);
         return canAttachTo(level, adjacentPos, level.getBlockState(adjacentPos), tangent);
-    }
-
-    /** 返回开放端点对应的外部方块位置；拐角连接支撑方块相邻表面的元件。 */
-    static BlockPos terminalTarget(BlockGetter level, BlockPos pos, BlockState state, Direction tangent) {
-        int index = RedstoneWireBlock.getLocalIndex(state.getValue(RedstoneWireBlock.ATTACHMENT), tangent);
-        if (index >= 0 && RedstoneWireBlock.hasCornerConnection(level, pos, state, index)) {
-            return pos.relative(state.getValue(RedstoneWireBlock.ATTACHMENT)).relative(tangent);
-        }
-        return pos.relative(tangent);
     }
 
     /**
@@ -915,7 +982,7 @@ public class RedstoneWireBlock extends Block implements IHammerRemovable {
             && !isCornerBlocked(level, pos, tangent);
     }
 
-    private static boolean isCornerBlocked(BlockGetter level, BlockPos pos, Direction tangent) {
+    static boolean isCornerBlocked(BlockGetter level, BlockPos pos, Direction tangent) {
         BlockPos diagonalPos = pos.relative(tangent);
         return level.getBlockState(diagonalPos).isRedstoneConductor(level, diagonalPos);
     }
@@ -976,11 +1043,27 @@ public class RedstoneWireBlock extends Block implements IHammerRemovable {
         return true;
     }
 
-    /** 根据附着面内的点击位置编辑最近的端口，不消耗手中的导线。 */
+    /** 在断口上切换短拐角，在外表面或支撑面的空白处调整走线。 */
     public boolean editConnection(
-        Level level, BlockPos pos, BlockState state, Vec3 hitLocation, boolean directHit
+        Level level, BlockPos pos, BlockState state, Vec3 hitLocation, @Nullable Direction hitFace
     ) {
-        ClickedPort clicked = getClickedPort(pos, state, hitLocation, directHit);
+        ClickedPort clicked = getClickedPort(pos, state, hitLocation, hitFace != null);
+        Direction attachment = state.getValue(ATTACHMENT);
+        if (hitFace != null && hitFace != attachment.getOpposite()) {
+            int index = clicked.index();
+            Direction tangent = getLocalDirection(attachment, index);
+            Vec3 offset = hitLocation.subtract(Vec3.atCenterOf(pos));
+            double along = offset.dot(Vec3.atLowerCornerOf(tangent.getNormal()));
+            if (!clicked.onConnectionSegment() || along < 0.5 - 1.0E-6) {
+                return false;
+            }
+            ConnectionType side = state.getValue(CONNECTION_PROPERTIES.get(index));
+            boolean tip = hitFace == tangent && (side == ConnectionType.SIDE || side.isExtended());
+            boolean back = side.isExtended() && hitFace == attachment && along > 0.5;
+            boolean wrappedTip = side == ConnectionType.CORNER_WRAP && hitFace == tangent.getOpposite()
+                && offset.dot(Vec3.atLowerCornerOf(attachment.getNormal())) > 0.5;
+            return (tip || back || wrappedTip) && RedstoneWireNetworkManager.toggleCorner(level, pos, state, index);
+        }
         return RedstoneWireNetworkManager.editConnection(
             level, pos, state, clicked.index(), clicked.onConnectionSegment(), clicked.turnIndex()
         );
@@ -1176,8 +1259,12 @@ public class RedstoneWireBlock extends Block implements IHammerRemovable {
         UP("up", true),
         /** 绕同一支撑方块的边缘连接到另一个附着面的导线。 */
         CORNER("corner", true),
-        /** 连接外部红石元件时使用的带背面贴图的短拐角。 */
-        CORNER_SP("corner_sp", true);
+        /** 自动吸附斜角元件的短拐角。 */
+        CORNER_SP("corner_sp", true),
+        /** 手动伸出的断口再次绕过边缘，接到支撑方块侧面。 */
+        CORNER_WRAP("corner_wrap", true),
+        /** 与自动短拐角共用模型，手动固定的端口在斜角元件移除后仍会伸出。 */
+        CORNER_PINNED("corner_pinned", true);
 
         private final String name;
         @Getter
@@ -1191,6 +1278,14 @@ public class RedstoneWireBlock extends Block implements IHammerRemovable {
         @Override
         public String getSerializedName() {
             return this.name;
+        }
+
+        boolean isPinned() {
+            return this == CORNER_PINNED || this == CORNER_WRAP;
+        }
+
+        boolean isExtended() {
+            return this == CORNER_SP || this.isPinned();
         }
     }
 

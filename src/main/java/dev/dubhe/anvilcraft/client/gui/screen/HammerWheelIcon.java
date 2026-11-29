@@ -98,14 +98,17 @@ final class HammerWheelIcon {
         return min.isFinite() ? new AABB(min.x, min.y, min.z, max.x, max.y, max.z) : new AABB(BlockPos.ZERO);
     }
 
-    void render(PoseStack pose, Camera camera, float menuScale) {
+    void render(PoseStack pose, Camera camera, int size) {
+        if (size < 2) {
+            return;
+        }
         var rotation = new Matrix4f().rotate(Axis.XP.rotationDegrees(camera.getXRot()))
             .rotate(Axis.YP.rotationDegrees(camera.getYRot() + 180));
         double width = Math.abs(rotation.m00()) * this.bounds.getXsize() + Math.abs(rotation.m10()) * this.bounds.getYsize()
             + Math.abs(rotation.m20()) * this.bounds.getZsize();
         double height = Math.abs(rotation.m01()) * this.bounds.getXsize() + Math.abs(rotation.m11()) * this.bounds.getYsize()
             + Math.abs(rotation.m21()) * this.bounds.getZsize();
-        float scale = 20 * menuScale / (float) Math.max(1, Math.max(width, height));
+        float scale = size * 0.7f / (float) Math.max(1, Math.max(width, height));
         var center = this.bounds.getCenter();
         var client = Minecraft.getInstance();
         var buffers = client.renderBuffers().bufferSource();

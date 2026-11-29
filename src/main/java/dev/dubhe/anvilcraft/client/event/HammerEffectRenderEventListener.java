@@ -15,6 +15,7 @@ import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.client.resources.model.ModelResourceLocation;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
@@ -117,7 +118,7 @@ public class HammerEffectRenderEventListener {
             }
             pose.pushPose();
             try {
-                translate(pose, part, camera);
+                translate(pose, part.pos(), camera);
                 var state = part.state();
                 var model = dispatcher.getBlockModel(state);
                 var entity = level.getBlockEntity(source.pos());
@@ -134,7 +135,7 @@ public class HammerEffectRenderEventListener {
         }
         pose.pushPose();
         try {
-            translate(pose, selected, camera);
+            translate(pose, effect.axisBlockPos(), camera);
             renderer.renderModel(pose.last(), buffers.getBuffer(type), selected.state(), client.getModelManager().getModel(MODEL),
                 1, 1, 1, LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY);
         } finally {
@@ -142,8 +143,7 @@ public class HammerEffectRenderEventListener {
         }
     }
 
-    private static void translate(PoseStack pose, ModelRenderTarget target, Vec3 camera) {
-        var pos = target.pos();
+    private static void translate(PoseStack pose, BlockPos pos, Vec3 camera) {
         pose.translate(pos.getX() - camera.x, pos.getY() - camera.y, pos.getZ() - camera.z);
     }
 

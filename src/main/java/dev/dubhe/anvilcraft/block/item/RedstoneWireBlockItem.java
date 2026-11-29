@@ -26,13 +26,13 @@ public class RedstoneWireBlockItem extends BlockItem {
         BlockState hitState = level.getBlockState(hitPos);
         if (hitState.getBlock() instanceof RedstoneWireBlock wire) {
             // 直接命中薄导线时 placementPos 在它的上方或侧方，必须使用反推得到的真实命中格。
-            return this.editWire(context, hitPos, hitState, wire, false, true);
+            return this.editWire(context, hitPos, hitState, wire, true);
         }
 
         BlockState placementState = level.getBlockState(placementPos);
         if (placementState.getBlock() instanceof RedstoneWireBlock wire) {
             // 点击导线下方或旁边的支撑面时，放置目标格本身就是已有导线。
-            return this.editWire(context, placementPos, placementState, wire, true, false);
+            return this.editWire(context, placementPos, placementState, wire, false);
         }
         // 不是有效编辑操作时仍走原版放置流程，保留碰撞、权限和物品消耗等通用检查。
         return super.place(context);
@@ -43,7 +43,6 @@ public class RedstoneWireBlockItem extends BlockItem {
         BlockPos pos,
         BlockState oldState,
         RedstoneWireBlock wire,
-        boolean allowReattach,
         boolean directHit
     ) {
         Level level = context.getLevel();
@@ -51,7 +50,7 @@ public class RedstoneWireBlockItem extends BlockItem {
         if (player != null && !player.mayBuild()) {
             return InteractionResult.FAIL;
         }
-        if (allowReattach) {
+        if (!directHit) {
             // 同一格已经有导线时，把玩家对新表面的点击解释为改挂面，避免必须先拆除再放置。
             BlockState placementState = wire.getStateForPlacement(context);
             if (placementState != null
@@ -63,7 +62,7 @@ public class RedstoneWireBlockItem extends BlockItem {
                 }
             }
         }
-        if (wire.editConnection(level, pos, oldState, context.getClickLocation(), directHit)) {
+        if (wire.editConnection(level, pos, oldState, context.getClickLocation(), directHit ? context.getClickedFace() : null)) {
             // 端口编辑只修改稀疏网络覆盖数据，不执行 BlockItem 的放置和物品扣除流程。
             return InteractionResult.sidedSuccess(level.isClientSide());
         }
