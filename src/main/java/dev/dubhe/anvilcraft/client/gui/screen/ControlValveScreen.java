@@ -17,7 +17,6 @@ import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.EditBox;
-import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
@@ -42,7 +41,7 @@ import static dev.dubhe.anvilcraft.util.FluidUtil.getFilterTooltip;
 /**
  * 控制阀 GUI。上方过滤格设置允许通过的流体；下方滑条 + 按钮 + 数字框设置最大流速（单位为 mB/tick）。
  */
-public class ControlValveScreen extends AbstractContainerScreen<ControlValveMenu> implements IGhostIngredientScreen {
+public class ControlValveScreen extends NumberInputScreen<ControlValveMenu> implements IGhostIngredientScreen {
     public static final ResourceLocation BACKGROUND = SharedTextures.bg("machine", "control_valve");
     public static final ResourceLocation BUTTON_MAX = SharedTextures.textureGui("misc/slider_like/button_max");
     public static final ResourceLocation BUTTON_ADD = SharedTextures.textureGui("misc/slider_like/button_add");
@@ -117,15 +116,20 @@ public class ControlValveScreen extends AbstractContainerScreen<ControlValveMenu
         this.valueBox.setBordered(false);
         this.valueBox.setMaxLength(Integer.toString(FluidPipeNetwork.MAX_CONFIGURABLE_FLOW_RATE).length());
         this.valueBox.setResponder(this::onValueInput);
+        var stepRate = this.bindNumber(this.valueBox, direction -> {
+            if (!this.isLocked()) {
+                this.slider.step(direction);
+            }
+        });
         this.valueBox.setValue("");
 
         // 四按钮：外侧 min/max（-空/+满），内侧 minus/add（-档/+档）
         TexturedButton min = new TexturedButton(ox + 8, oy + 53, 16, 16, BUTTON_MIN, 16, 16, 32,
             b -> this.slider.setValueWithUpdate(0));
         TexturedButton minus = new TexturedButton(ox + 26, oy + 53, 16, 16, BUTTON_MINUS, 16, 16, 32,
-            b -> this.slider.step(-1));
+            b -> stepRate.accept(-1));
         TexturedButton add = new TexturedButton(ox + 134, oy + 53, 16, 16, BUTTON_ADD, 16, 16, 32,
-            b -> this.slider.step(1));
+            b -> stepRate.accept(1));
         TexturedButton max = new TexturedButton(ox + 152, oy + 53, 16, 16, BUTTON_MAX, 16, 16, 32,
             b -> this.slider.setValueWithUpdate(FluidPipeNetwork.maxSpeed()));
 

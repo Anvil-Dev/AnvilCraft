@@ -16,7 +16,6 @@ import lombok.Getter;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
@@ -29,7 +28,7 @@ import net.neoforged.neoforge.network.PacketDistributor;
 import java.util.List;
 import java.util.function.BiFunction;
 
-public class ItemCollectorScreen extends AbstractContainerScreen<ItemCollectorMenu> implements IFilterScreen<ItemCollectorMenu> {
+public class ItemCollectorScreen extends NumberInputScreen<ItemCollectorMenu> implements IFilterScreen<ItemCollectorMenu> {
     private static final ResourceLocation BACKGROUND = SharedTextures.bg("machine", "item_collector");
     BiFunction<Integer, Integer, EnableFilterButton> enableFilterButtonSupplier = this.getEnableFilterButtonSupplier(75, 54);
     private static final String TEXTURES_PREFIX = "machine/button_";
@@ -61,23 +60,13 @@ public class ItemCollectorScreen extends AbstractContainerScreen<ItemCollectorMe
         this.addRenderableWidget(this.enableFilterButton);
         if (this.minecraft == null) return;
         // range
-        this.addRenderableWidget(new TextWidget(
-            this.leftPos + 57,
-            this.topPos + 24,
-            20,
-            8,
-            this.minecraft.font,
-            () -> Component.literal(this.menu.getBlockEntity().getRangeRadius().get().toString())
-        ));
+        var range = this.addNumber(
+            this.leftPos + 57, this.topPos + 24, this.menu.getBlockEntity().getRangeRadius()
+        );
         // cooldown
-        this.addRenderableWidget(new TextWidget(
-            this.leftPos + 57,
-            this.topPos + 38,
-            20,
-            8,
-            this.minecraft.font,
-            () -> Component.literal(this.menu.getBlockEntity().getCooldown().get().toString())
-        ));
+        var cooldown = this.addNumber(
+            this.leftPos + 57, this.topPos + 38, this.menu.getBlockEntity().getCooldown()
+        );
         // power cost
         this.addRenderableWidget(new TextWidget(
             this.leftPos + 43,
@@ -94,11 +83,7 @@ public class ItemCollectorScreen extends AbstractContainerScreen<ItemCollectorMe
                 this.topPos + 23,
                 TEXTURES_PREFIX + "minus",
                 (ignore) -> Component.literal("Reduce Item Collect Range"),
-                (btn) -> {
-                    if (ScreenEditing.isReadOnly()) return;
-                    this.menu.getBlockEntity().getRangeRadius().previous();
-                    this.menu.getBlockEntity().getRangeRadius().notifyServer();
-                }
+                button -> range.accept(-1)
             )
         );
         this.addRenderableWidget(
@@ -107,11 +92,7 @@ public class ItemCollectorScreen extends AbstractContainerScreen<ItemCollectorMe
                 this.topPos + 23,
                 TEXTURES_PREFIX + "add",
                 (ignore) -> Component.literal("Add Item Collect Range"),
-                (btn) -> {
-                    if (ScreenEditing.isReadOnly()) return;
-                    this.menu.getBlockEntity().getRangeRadius().next();
-                    this.menu.getBlockEntity().getRangeRadius().notifyServer();
-                }
+                button -> range.accept(1)
             )
         );
         // cooldown - +
@@ -121,11 +102,7 @@ public class ItemCollectorScreen extends AbstractContainerScreen<ItemCollectorMe
                 this.topPos + 37,
                  TEXTURES_PREFIX + "minus",
                 (ignore) -> Component.literal("Reduce Item Collect Cooldown"),
-                (btn) -> {
-                    if (ScreenEditing.isReadOnly()) return;
-                    this.menu.getBlockEntity().getCooldown().previous();
-                    this.menu.getBlockEntity().getCooldown().notifyServer();
-                }
+                button -> cooldown.accept(-1)
             )
         );
         this.addRenderableWidget(
@@ -134,11 +111,7 @@ public class ItemCollectorScreen extends AbstractContainerScreen<ItemCollectorMe
                 topPos + 37,
                  TEXTURES_PREFIX + "add",
                 (ignore) -> Component.literal("Add Item Collect Cooldown"),
-                (btn) -> {
-                    if (ScreenEditing.isReadOnly()) return;
-                    this.menu.getBlockEntity().getCooldown().next();
-                    this.menu.getBlockEntity().getCooldown().notifyServer();
-                }
+                button -> cooldown.accept(1)
             )
         );
     }
@@ -262,8 +235,8 @@ public class ItemCollectorScreen extends AbstractContainerScreen<ItemCollectorMe
     }
     
     @Override
-    public boolean mouseScrolled(double mouseX, double mouseY, double scrollX, double scrollY) {
-        if (ScreenEditing.isReadOnly()) return super.mouseScrolled(mouseX, mouseY, scrollX, scrollY);
+    protected boolean scrollOutsideNumbers(double mouseX, double mouseY, double scrollX, double scrollY) {
+        if (ScreenEditing.isReadOnly()) return super.scrollOutsideNumbers(mouseX, mouseY, scrollX, scrollY);
         Slot slot = this.hoveredSlot;
         if (slot instanceof SlotItemHandlerWithFilter filterSlot && filterSlot.isFilter() && scrollY != 0) {
             int slotIndex = slot.getContainerSlot();
@@ -278,6 +251,6 @@ public class ItemCollectorScreen extends AbstractContainerScreen<ItemCollectorMe
                 return true;
             }
         }
-        return super.mouseScrolled(mouseX, mouseY, scrollX, scrollY);
+        return super.scrollOutsideNumbers(mouseX, mouseY, scrollX, scrollY);
     }
 }

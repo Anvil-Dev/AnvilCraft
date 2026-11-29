@@ -7,7 +7,6 @@ import dev.dubhe.anvilcraft.constant.SharedTextures;
 import dev.dubhe.anvilcraft.inventory.ExpCollectorMenu;
 import dev.dubhe.anvilcraft.network.ExpCollectorSyncPacket;
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Inventory;
@@ -16,7 +15,7 @@ import net.neoforged.api.distmarker.OnlyIn;
 import net.neoforged.neoforge.network.PacketDistributor;
 
 @OnlyIn(Dist.CLIENT)
-public class ExpCollectorScreen extends AbstractContainerScreen<ExpCollectorMenu> {
+public class ExpCollectorScreen extends NumberInputScreen<ExpCollectorMenu> {
     private static final ResourceLocation BACKGROUND = SharedTextures.bg("machine", "exp_collector");
     private static final String TEXTURES_PREFIX = "machine/button_";
 
@@ -28,24 +27,12 @@ public class ExpCollectorScreen extends AbstractContainerScreen<ExpCollectorMenu
     protected void init() {
         super.init();
         // range
-        this.addRenderableWidget(
-            new TextWidget(
-                this.leftPos + 57,
-                this.topPos + 24,
-                20, 8,
-                this.font,
-                () -> Component.literal(this.menu.getBlockEntity().getRangeRadius().get().toString())
-            )
+        var range = this.addNumber(
+            this.leftPos + 57, this.topPos + 24, this.menu.getBlockEntity().getRangeRadius()
         );
         // cooldown
-        this.addRenderableWidget(
-            new TextWidget(
-                this.leftPos + 57,
-                this.topPos + 38,
-                20, 8,
-                this.font,
-                () -> Component.literal(this.menu.getBlockEntity().getCooldown().get().toString())
-            )
+        var cooldown = this.addNumber(
+            this.leftPos + 57, this.topPos + 38, this.menu.getBlockEntity().getCooldown()
         );
         // power cost
         this.addRenderableWidget(
@@ -64,11 +51,7 @@ public class ExpCollectorScreen extends AbstractContainerScreen<ExpCollectorMenu
                 this.topPos + 23,
                 TEXTURES_PREFIX + "minus",
                 (ignore) -> Component.literal("Reduce Item Collect Range"),
-                (btn) -> {
-                    if (ScreenEditing.isReadOnly()) return;
-                    this.menu.getBlockEntity().getRangeRadius().previous();
-                    this.menu.getBlockEntity().getRangeRadius().notifyServer();
-                }
+                button -> range.accept(-1)
             )
         );
         this.addRenderableWidget(
@@ -77,11 +60,7 @@ public class ExpCollectorScreen extends AbstractContainerScreen<ExpCollectorMenu
                 this.topPos + 23,
                 TEXTURES_PREFIX + "add",
                 (ignore) -> Component.literal("Add Item Collect Range"),
-                (btn) -> {
-                    if (ScreenEditing.isReadOnly()) return;
-                    this.menu.getBlockEntity().getRangeRadius().next();
-                    this.menu.getBlockEntity().getRangeRadius().notifyServer();
-                }
+                button -> range.accept(1)
             )
         );
         // cooldown - +
@@ -91,11 +70,7 @@ public class ExpCollectorScreen extends AbstractContainerScreen<ExpCollectorMenu
                 this.topPos + 37,
                 TEXTURES_PREFIX + "minus",
                 (ignore) -> Component.literal("Reduce Item Collect Cooldown"),
-                (btn) -> {
-                    if (ScreenEditing.isReadOnly()) return;
-                    this.menu.getBlockEntity().getCooldown().previous();
-                    this.menu.getBlockEntity().getCooldown().notifyServer();
-                }
+                button -> cooldown.accept(-1)
             )
         );
         this.addRenderableWidget(
@@ -104,11 +79,7 @@ public class ExpCollectorScreen extends AbstractContainerScreen<ExpCollectorMenu
                 topPos + 37,
                 TEXTURES_PREFIX + "add",
                 (ignore) -> Component.literal("Add Item Collect Cooldown"),
-                (btn) -> {
-                    if (ScreenEditing.isReadOnly()) return;
-                    this.menu.getBlockEntity().getCooldown().next();
-                    this.menu.getBlockEntity().getCooldown().notifyServer();
-                }
+                button -> cooldown.accept(1)
             )
         );
         // fluid display widget
