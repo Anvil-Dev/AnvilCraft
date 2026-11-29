@@ -3914,5 +3914,12 @@
   "advancements.anvilcraft.wisdom_tree.description": "在主世界触摸石碑，获得来自远古的启示",
   "advancements.anvilcraft.wisdom_tree.title": "智慧树",
   "advancements.anvilcraft.wormhole_delivery.description": "使用物流接口通过虫洞将物品运送到另一个维度",
-  "advancements.anvilcraft.wormhole_delivery.title": "跨维快递"
+  "advancements.anvilcraft.wormhole_delivery.title": "跨维快递",
+  "config.jade.plugin_anvilcraft.pulse_generator": "脉冲发生器",
+  "tooltip.anvilcraft.pulse_generator.jade.mode.falling": "下降沿",
+  "tooltip.anvilcraft.pulse_generator.jade.mode.loop": "循环触发",
+  "tooltip.anvilcraft.pulse_generator.jade.mode.rising": "上升沿",
+  "tooltip.anvilcraft.pulse_generator.jade.mode_reverse": "模式：%s 反转：%s",
+  "tooltip.anvilcraft.pulse_generator.jade.reverse.off": "关",
+  "tooltip.anvilcraft.pulse_generator.jade.reverse.on": "开"
 }
