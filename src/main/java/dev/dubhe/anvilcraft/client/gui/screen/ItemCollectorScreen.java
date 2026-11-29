@@ -14,7 +14,6 @@ import dev.dubhe.anvilcraft.network.SlotFilterChangePacket;
 import dev.dubhe.anvilcraft.network.SlotFilterMaxStackSizeChangePacket;
 import lombok.Getter;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
@@ -28,7 +27,7 @@ import net.neoforged.neoforge.client.network.ClientPacketDistributor;
 import java.util.List;
 import java.util.function.BiFunction;
 
-public class ItemCollectorScreen extends AbstractContainerScreen<ItemCollectorMenu> implements IFilterScreen<ItemCollectorMenu> {
+public class ItemCollectorScreen extends NumberInputScreen<ItemCollectorMenu> implements IFilterScreen<ItemCollectorMenu> {
     private static final Identifier BACKGROUND = SharedTextures.bg("machine", "item_collector");
     BiFunction<Integer, Integer, EnableFilterButton> enableFilterButtonSupplier = this.getEnableFilterButtonSupplier(75, 54);
 
@@ -55,23 +54,13 @@ public class ItemCollectorScreen extends AbstractContainerScreen<ItemCollectorMe
         this.enableFilterButton = this.enableFilterButtonSupplier.apply(this.leftPos, this.topPos);
         this.addRenderableWidget(this.enableFilterButton);
         // range
-        this.addRenderableWidget(new TextWidget(
-            this.leftPos + 57,
-            this.topPos + 24,
-            20,
-            8,
-            this.minecraft.font,
-            () -> Component.literal(this.menu.getBlockEntity().getRangeRadius().get().toString())
-        ));
+        var range = this.addNumber(
+            this.leftPos + 57, this.topPos + 24, this.menu.getBlockEntity().getRangeRadius()
+        );
         // cooldown
-        this.addRenderableWidget(new TextWidget(
-            this.leftPos + 57,
-            this.topPos + 38,
-            20,
-            8,
-            this.minecraft.font,
-            () -> Component.literal(this.menu.getBlockEntity().getCooldown().get().toString())
-        ));
+        var cooldown = this.addNumber(
+            this.leftPos + 57, this.topPos + 38, this.menu.getBlockEntity().getCooldown()
+        );
         // power cost
         this.addRenderableWidget(new TextWidget(
             this.leftPos + 43,
@@ -86,42 +75,26 @@ public class ItemCollectorScreen extends AbstractContainerScreen<ItemCollectorMe
             this.leftPos + 43,
             this.topPos + 23,
             "minus",
-            _ -> {
-                if (ScreenEditing.isReadOnly()) return;
-                this.menu.getBlockEntity().getRangeRadius().previous();
-                this.menu.getBlockEntity().getRangeRadius().notifyServer();
-            }
+            _ -> range.accept(-1)
         ));
         this.addRenderableWidget(new ItemCollectorButton(
             this.leftPos + 81,
             this.topPos + 23,
             "add",
-            _ -> {
-                if (ScreenEditing.isReadOnly()) return;
-                this.menu.getBlockEntity().getRangeRadius().next();
-                this.menu.getBlockEntity().getRangeRadius().notifyServer();
-            }
+            _ -> range.accept(1)
         ));
         // cooldown - +
         this.addRenderableWidget(new ItemCollectorButton(
             this.leftPos + 43,
             this.topPos + 37,
             "minus",
-            _ -> {
-                if (ScreenEditing.isReadOnly()) return;
-                this.menu.getBlockEntity().getCooldown().previous();
-                this.menu.getBlockEntity().getCooldown().notifyServer();
-            }
+            _ -> cooldown.accept(-1)
         ));
         this.addRenderableWidget(new ItemCollectorButton(
             this.leftPos + 81,
             this.topPos + 37,
             "add",
-            _ -> {
-                if (ScreenEditing.isReadOnly()) return;
-                this.menu.getBlockEntity().getCooldown().next();
-                this.menu.getBlockEntity().getCooldown().notifyServer();
-            }
+            _ -> cooldown.accept(1)
         ));
     }
 
@@ -234,8 +207,8 @@ public class ItemCollectorScreen extends AbstractContainerScreen<ItemCollectorMe
     }
 
     @Override
-    public boolean mouseScrolled(double mouseX, double mouseY, double scrollX, double scrollY) {
-        if (ScreenEditing.isReadOnly()) return super.mouseScrolled(mouseX, mouseY, scrollX, scrollY);
+    protected boolean scrollOutsideNumbers(double mouseX, double mouseY, double scrollX, double scrollY) {
+        if (ScreenEditing.isReadOnly()) return super.scrollOutsideNumbers(mouseX, mouseY, scrollX, scrollY);
         Slot slot = this.hoveredSlot;
         if (slot instanceof SlotItemHandlerWithFilter filterSlot && filterSlot.isFilter() && scrollY != 0) {
             int slotIndex = slot.getContainerSlot();
@@ -250,6 +223,6 @@ public class ItemCollectorScreen extends AbstractContainerScreen<ItemCollectorMe
                 return true;
             }
         }
-        return super.mouseScrolled(mouseX, mouseY, scrollX, scrollY);
+        return super.scrollOutsideNumbers(mouseX, mouseY, scrollX, scrollY);
     }
 }
