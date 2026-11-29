@@ -9,6 +9,7 @@ import dev.anvilcraft.lib.v2.cube.geometry.SelectionGeometry;
 import dev.dubhe.anvilcraft.AnvilCraft;
 import dev.dubhe.anvilcraft.block.GiantAnvilBlock;
 import dev.dubhe.anvilcraft.block.GiantMonolithCoreBlock;
+import dev.dubhe.anvilcraft.block.RedstoneWireBlock;
 import dev.dubhe.anvilcraft.block.multipart.AbstractMultiPartBlock;
 import dev.dubhe.anvilcraft.client.renderer.blockentity.ChutePlateRenderer;
 import net.minecraft.client.renderer.block.BlockModelShaper;
@@ -41,12 +42,14 @@ import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.function.Predicate;
 import javax.annotation.Nullable;
 
 final class ModelSelectionBakery {
     private static final long MAX_BYTES = 64L * 1024 * 1024;
     private static final ModelSelection EMPTY = new ModelSelection.Multipart(List.of(), new AABB(0, 0, 0, 0, 0, 0));
     private final Map<ResourceLocation, UnbakedModel> models;
+    private final Map<Selector, Predicate<BlockState>> predicates = new IdentityHashMap<>();
     private final Map<Variant, ModelSelection> variants = new HashMap<>();
     private final Map<List<ConvexShape>, SelectionGeometry> geometries = new HashMap<>();
     private final Set<ConvexShape> retainedShapes = Collections.newSetFromMap(new IdentityHashMap<>());
@@ -64,6 +67,8 @@ final class ModelSelectionBakery {
         int failures = 0;
         for (Block block : BuiltInRegistries.BLOCK) {
             if (!AnvilCraft.MOD_ID.equals(BuiltInRegistries.BLOCK.getKey(block).getNamespace())) continue;
+            // 同一方块的数万种导线状态共用模型选择条件。
+            this.predicates.clear();
             long previousBytes = this.bytes;
             for (BlockState state : block.getStateDefinition().getPossibleStates()) {
                 UnbakedModel model = topLevel.get(BlockModelShaper.stateToModelLocation(state));
@@ -75,7 +80,7 @@ final class ModelSelectionBakery {
                     }
                     boolean rendered = state.getRenderShape() == RenderShape.MODEL;
                     states.put(state, rendered ? selection : EMPTY);
-                    if (rendered && !(block instanceof AbstractMultiPartBlock<?>)) {
+                    if (rendered && !(block instanceof AbstractMultiPartBlock<?>) && !(block instanceof RedstoneWireBlock)) {
                         List<SelectionPart> own = ModelSelectionBakery.collect(selection, state.getSeed(BlockPos.ZERO));
                         if (!own.isEmpty()) outlines.put(state, own);
                     }
@@ -121,7 +126,9 @@ final class ModelSelectionBakery {
             case MultiPart multipart -> {
                 List<ModelSelection> parts = new ArrayList<>();
                 for (Selector selector : multipart.getSelectors()) {
-                    if (selector.getPredicate(state.getBlock().getStateDefinition()).test(state)) {
+                    var predicate = this.predicates.computeIfAbsent(selector,
+                        key -> key.getPredicate(state.getBlock().getStateDefinition()));
+                    if (predicate.test(state)) {
                         parts.add(this.resolve(selector.getVariant(), state));
                     }
                 }
@@ -175,7 +182,11 @@ final class ModelSelectionBakery {
         PoseStack pose = new PoseStack();
         part.apply(pose);
         Matrix4d matrix = new Matrix4d(transform).scale(ModelCubeGeometry.SCALE).mul(new Matrix4d(pose.last().pose()));
-        part.geometry().shapes().forEach(shape -> output.add(shape.transform(matrix)));
+        if ((matrix.determineProperties().properties() & Matrix4d.PROPERTY_IDENTITY) != 0) {
+            output.addAll(part.geometry().shapes());
+        } else {
+            part.geometry().shapes().forEach(shape -> output.add(shape.transform(matrix)));
+        }
     }
 
     static @Nullable SelectionPart mergeOutline(List<SelectionPart> parts) {

@@ -1228,7 +1228,8 @@ public class ItemTooltipManager {
                                               only inputs and outputs redstone signals at its breaks (ends)
                                               The redstone signal level does not decay within the wire,
                                               and the wire will not output the signal received from redstone dust back to redstone dust
-                                              Right-click an existing wire to change its direction"""
+                                              With wire in hand, right-click an end to extend or retract it
+                                              Right-click the top of the wire or an empty spot on the same face to change its direction"""
         );
         ItemTooltipManager.SHIFT.put(
             ModBlocks.AUTO_ENCHANTING_TABLE.asItem(), """

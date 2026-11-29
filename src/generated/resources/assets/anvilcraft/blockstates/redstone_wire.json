@@ -24,7 +24,16 @@
       },
       "when": {
         "attachment": "down",
-        "north": "corner_sp"
+        "north": "corner_sp|corner_pinned|corner_wrap"
+      }
+    },
+    {
+      "apply": {
+        "model": "anvilcraft:block/redstone_wire/down/wrap_0"
+      },
+      "when": {
+        "attachment": "down",
+        "north": "corner_wrap"
       }
     },
     {
@@ -51,7 +60,16 @@
       },
       "when": {
         "attachment": "down",
-        "east": "corner_sp"
+        "east": "corner_sp|corner_pinned|corner_wrap"
+      }
+    },
+    {
+      "apply": {
+        "model": "anvilcraft:block/redstone_wire/down/wrap_1"
+      },
+      "when": {
+        "attachment": "down",
+        "east": "corner_wrap"
       }
     },
     {
@@ -78,7 +96,16 @@
       },
       "when": {
         "attachment": "down",
-        "south": "corner_sp"
+        "south": "corner_sp|corner_pinned|corner_wrap"
+      }
+    },
+    {
+      "apply": {
+        "model": "anvilcraft:block/redstone_wire/down/wrap_2"
+      },
+      "when": {
+        "attachment": "down",
+        "south": "corner_wrap"
       }
     },
     {
@@ -105,7 +132,16 @@
       },
       "when": {
         "attachment": "down",
-        "west": "corner_sp"
+        "west": "corner_sp|corner_pinned|corner_wrap"
+      }
+    },
+    {
+      "apply": {
+        "model": "anvilcraft:block/redstone_wire/down/wrap_3"
+      },
+      "when": {
+        "attachment": "down",
+        "west": "corner_wrap"
       }
     },
     {
@@ -141,7 +177,16 @@
       },
       "when": {
         "attachment": "up",
-        "north": "corner_sp"
+        "north": "corner_sp|corner_pinned|corner_wrap"
+      }
+    },
+    {
+      "apply": {
+        "model": "anvilcraft:block/redstone_wire/up/wrap_0"
+      },
+      "when": {
+        "attachment": "up",
+        "north": "corner_wrap"
       }
     },
     {
@@ -168,7 +213,16 @@
       },
       "when": {
         "attachment": "up",
-        "east": "corner_sp"
+        "east": "corner_sp|corner_pinned|corner_wrap"
+      }
+    },
+    {
+      "apply": {
+        "model": "anvilcraft:block/redstone_wire/up/wrap_1"
+      },
+      "when": {
+        "attachment": "up",
+        "east": "corner_wrap"
       }
     },
     {
@@ -195,7 +249,16 @@
       },
       "when": {
         "attachment": "up",
-        "south": "corner_sp"
+        "south": "corner_sp|corner_pinned|corner_wrap"
+      }
+    },
+    {
+      "apply": {
+        "model": "anvilcraft:block/redstone_wire/up/wrap_2"
+      },
+      "when": {
+        "attachment": "up",
+        "south": "corner_wrap"
       }
     },
     {
@@ -222,7 +285,16 @@
       },
       "when": {
         "attachment": "up",
-        "west": "corner_sp"
+        "west": "corner_sp|corner_pinned|corner_wrap"
+      }
+    },
+    {
+      "apply": {
+        "model": "anvilcraft:block/redstone_wire/up/wrap_3"
+      },
+      "when": {
+        "attachment": "up",
+        "west": "corner_wrap"
       }
     },
     {
@@ -267,7 +339,16 @@
       },
       "when": {
         "attachment": "north",
-        "north": "corner_sp"
+        "north": "corner_sp|corner_pinned|corner_wrap"
+      }
+    },
+    {
+      "apply": {
+        "model": "anvilcraft:block/redstone_wire/north/wrap_0"
+      },
+      "when": {
+        "attachment": "north",
+        "north": "corner_wrap"
       }
     },
     {
@@ -303,7 +384,16 @@
       },
       "when": {
         "attachment": "north",
-        "east": "corner_sp"
+        "east": "corner_sp|corner_pinned|corner_wrap"
+      }
+    },
+    {
+      "apply": {
+        "model": "anvilcraft:block/redstone_wire/north/wrap_1"
+      },
+      "when": {
+        "attachment": "north",
+        "east": "corner_wrap"
       }
     },
     {
@@ -339,7 +429,16 @@
       },
       "when": {
         "attachment": "north",
-        "south": "corner_sp"
+        "south": "corner_sp|corner_pinned|corner_wrap"
+      }
+    },
+    {
+      "apply": {
+        "model": "anvilcraft:block/redstone_wire/north/wrap_2"
+      },
+      "when": {
+        "attachment": "north",
+        "south": "corner_wrap"
       }
     },
     {
@@ -375,7 +474,16 @@
       },
       "when": {
         "attachment": "north",
-        "west": "corner_sp"
+        "west": "corner_sp|corner_pinned|corner_wrap"
+      }
+    },
+    {
+      "apply": {
+        "model": "anvilcraft:block/redstone_wire/north/wrap_3"
+      },
+      "when": {
+        "attachment": "north",
+        "west": "corner_wrap"
       }
     },
     {
@@ -420,7 +528,16 @@
       },
       "when": {
         "attachment": "south",
-        "north": "corner_sp"
+        "north": "corner_sp|corner_pinned|corner_wrap"
+      }
+    },
+    {
+      "apply": {
+        "model": "anvilcraft:block/redstone_wire/south/wrap_0"
+      },
+      "when": {
+        "attachment": "south",
+        "north": "corner_wrap"
       }
     },
     {
@@ -456,7 +573,16 @@
       },
       "when": {
         "attachment": "south",
-        "east": "corner_sp"
+        "east": "corner_sp|corner_pinned|corner_wrap"
+      }
+    },
+    {
+      "apply": {
+        "model": "anvilcraft:block/redstone_wire/south/wrap_1"
+      },
+      "when": {
+        "attachment": "south",
+        "east": "corner_wrap"
       }
     },
     {
@@ -492,7 +618,16 @@
       },
       "when": {
         "attachment": "south",
-        "south": "corner_sp"
+        "south": "corner_sp|corner_pinned|corner_wrap"
+      }
+    },
+    {
+      "apply": {
+        "model": "anvilcraft:block/redstone_wire/south/wrap_2"
+      },
+      "when": {
+        "attachment": "south",
+        "south": "corner_wrap"
       }
     },
     {
@@ -528,7 +663,16 @@
       },
       "when": {
         "attachment": "south",
-        "west": "corner_sp"
+        "west": "corner_sp|corner_pinned|corner_wrap"
+      }
+    },
+    {
+      "apply": {
+        "model": "anvilcraft:block/redstone_wire/south/wrap_3"
+      },
+      "when": {
+        "attachment": "south",
+        "west": "corner_wrap"
       }
     },
     {
@@ -573,7 +717,16 @@
       },
       "when": {
         "attachment": "west",
-        "north": "corner_sp"
+        "north": "corner_sp|corner_pinned|corner_wrap"
+      }
+    },
+    {
+      "apply": {
+        "model": "anvilcraft:block/redstone_wire/west/wrap_0"
+      },
+      "when": {
+        "attachment": "west",
+        "north": "corner_wrap"
       }
     },
     {
@@ -609,7 +762,16 @@
       },
       "when": {
         "attachment": "west",
-        "east": "corner_sp"
+        "east": "corner_sp|corner_pinned|corner_wrap"
+      }
+    },
+    {
+      "apply": {
+        "model": "anvilcraft:block/redstone_wire/west/wrap_1"
+      },
+      "when": {
+        "attachment": "west",
+        "east": "corner_wrap"
       }
     },
     {
@@ -645,7 +807,16 @@
       },
       "when": {
         "attachment": "west",
-        "south": "corner_sp"
+        "south": "corner_sp|corner_pinned|corner_wrap"
+      }
+    },
+    {
+      "apply": {
+        "model": "anvilcraft:block/redstone_wire/west/wrap_2"
+      },
+      "when": {
+        "attachment": "west",
+        "south": "corner_wrap"
       }
     },
     {
@@ -681,7 +852,16 @@
       },
       "when": {
         "attachment": "west",
-        "west": "corner_sp"
+        "west": "corner_sp|corner_pinned|corner_wrap"
+      }
+    },
+    {
+      "apply": {
+        "model": "anvilcraft:block/redstone_wire/west/wrap_3"
+      },
+      "when": {
+        "attachment": "west",
+        "west": "corner_wrap"
       }
     },
     {
@@ -726,7 +906,16 @@
       },
       "when": {
         "attachment": "east",
-        "north": "corner_sp"
+        "north": "corner_sp|corner_pinned|corner_wrap"
+      }
+    },
+    {
+      "apply": {
+        "model": "anvilcraft:block/redstone_wire/east/wrap_0"
+      },
+      "when": {
+        "attachment": "east",
+        "north": "corner_wrap"
       }
     },
     {
@@ -762,7 +951,16 @@
       },
       "when": {
         "attachment": "east",
-        "east": "corner_sp"
+        "east": "corner_sp|corner_pinned|corner_wrap"
+      }
+    },
+    {
+      "apply": {
+        "model": "anvilcraft:block/redstone_wire/east/wrap_1"
+      },
+      "when": {
+        "attachment": "east",
+        "east": "corner_wrap"
       }
     },
     {
@@ -798,7 +996,16 @@
       },
       "when": {
         "attachment": "east",
-        "south": "corner_sp"
+        "south": "corner_sp|corner_pinned|corner_wrap"
+      }
+    },
+    {
+      "apply": {
+        "model": "anvilcraft:block/redstone_wire/east/wrap_2"
+      },
+      "when": {
+        "attachment": "east",
+        "south": "corner_wrap"
       }
     },
     {
@@ -834,7 +1041,16 @@
       },
       "when": {
         "attachment": "east",
-        "west": "corner_sp"
+        "west": "corner_sp|corner_pinned|corner_wrap"
+      }
+    },
+    {
+      "apply": {
+        "model": "anvilcraft:block/redstone_wire/east/wrap_3"
+      },
+      "when": {
+        "attachment": "east",
+        "west": "corner_wrap"
       }
     },
     {

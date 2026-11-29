@@ -1,10 +1,11 @@
 package dev.dubhe.anvilcraft.client.gui.screen;
 
+import com.google.common.base.Suppliers;
+import dev.anvilcraft.lib.v2.wheel.api.WheelMenuBuilder;
 import dev.anvilcraft.lib.v2.wheel.api.WheelMenuModel;
-import dev.anvilcraft.lib.v2.wheel.api.WheelSelectionEffect;
-import dev.anvilcraft.lib.v2.wheel.client.gui.component.WheelFrostedBackground;
+import dev.anvilcraft.lib.v2.wheel.api.WheelOpenMode;
 import dev.anvilcraft.lib.v2.wheel.client.gui.component.WheelWidget;
-import dev.dubhe.anvilcraft.AnvilCraft;
+import dev.anvilcraft.lib.v2.wheel.client.gui.screen.WheelScreen;
 import dev.dubhe.anvilcraft.api.hammer.IHasHammerEffect;
 import dev.dubhe.anvilcraft.api.input.IMouseHandlerExtension;
 import dev.dubhe.anvilcraft.block.multipart.FlexibleMultiPartBlock;
@@ -13,17 +14,15 @@ import dev.dubhe.anvilcraft.block.multipart.IMultiPartBlockModelHolder.ModelRend
 import dev.dubhe.anvilcraft.client.init.ModRenderTypes;
 import dev.dubhe.anvilcraft.client.support.HammerPreviewState;
 import dev.dubhe.anvilcraft.integration.iris.IrisState;
+import dev.dubhe.anvilcraft.mixin.accessor.WheelScreenAccessor;
 import dev.dubhe.anvilcraft.network.HammerChangeBlockPacket;
 import dev.dubhe.anvilcraft.network.HammerChangeFlexibleMultiPartBlockPacket;
 import dev.dubhe.anvilcraft.network.HammerUsePacket;
 import dev.dubhe.anvilcraft.util.StateUtil;
-import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.core.BlockPos;
-import net.minecraft.network.chat.Component;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
@@ -40,281 +39,227 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.neoforged.neoforge.network.PacketDistributor;
 import org.jspecify.annotations.Nullable;
 
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 
-public class AnvilHammerScreen extends Screen implements IHasHammerEffect {
+public class AnvilHammerScreen extends WheelScreen implements IHasHammerEffect {
     public static final int DELAY = 150;
 
-    private final Minecraft minecraft = Minecraft.getInstance();
-    private final float radialMenuScale = (float) AnvilCraft.CLIENT_CONFIG.ui.anvilHammerWheelScale;
     private final BlockPos targetBlockPos;
     private final BlockState initialBlockState;
     private final ModelRenderTarget initialModelTarget;
-    private final Property<?> property;
     private final List<BlockState> possibleStates;
-    private final Camera camera;
     private final int pageSize;
-    private int pageIndex;
-
-    private BlockState currentBlockState;
-    private ModelRenderTarget currentModelTarget;
-    private final long displayTime = System.currentTimeMillis();
-    private boolean animationStarted;
-    private boolean closingAnimationStarted;
-    private @Nullable WheelWidget wheel;
-    private @Nullable WheelFrostedBackground frostedBackground;
-    private boolean previewActive;
-    private double heldMouseX = Double.NaN;
-    private double heldMouseY = Double.NaN;
-    private boolean validate = true;
     private final InteractionHand hand;
     private final BlockHitResult hitVec;
+    private final long displayTime = System.currentTimeMillis();
+
+    private int previewIndex;
+    private ModelRenderTarget currentModelTarget;
+    private @Nullable WheelWidget wheel;
+    private boolean previewActive;
 
     public AnvilHammerScreen(
         BlockPos targetBlockPos,
         BlockState initialBlockState, Property<?> property, List<BlockState> possibleStates, InteractionHand hand, BlockHitResult hitVec
     ) {
-        super(Component.translatable("screen.anvilcraft.anvil_hammer.title"));
-        this.targetBlockPos = targetBlockPos;
-        this.initialBlockState = initialBlockState;
-        this.currentBlockState = initialBlockState;
-        this.property = property;
-        this.possibleStates = possibleStates;
-        this.pageSize = StateUtil.hasHammerPages(initialBlockState, property) ? 4 : possibleStates.size();
-        this.pageIndex = possibleStates.indexOf(initialBlockState) / this.pageSize;
-        this.camera = Minecraft.getInstance().gameRenderer.getMainCamera();
+        this(createModel(targetBlockPos, initialBlockState, property, possibleStates), targetBlockPos, initialBlockState,
+            possibleStates, hand, hitVec);
+    }
+
+    private AnvilHammerScreen(
+        WheelMenuModel model, BlockPos pos, BlockState initial, List<BlockState> states, InteractionHand hand, BlockHitResult hitVec
+    ) {
+        super(model, WheelOpenMode.HOLD);
+        this.targetBlockPos = pos;
+        this.initialBlockState = initial;
+        this.possibleStates = states;
+        this.pageSize = model.slotsPerPage();
+        this.previewIndex = Math.max(0, states.indexOf(initial));
         this.hand = hand;
         this.hitVec = hitVec;
-        this.initialModelTarget = this.getModelRenderTarget(initialBlockState);
+        this.initialModelTarget = modelTarget(Objects.requireNonNull(Minecraft.getInstance().level), pos, initial, initial);
         this.currentModelTarget = this.initialModelTarget;
+    }
+
+    private static WheelMenuModel createModel(BlockPos pos, BlockState initial, Property<?> property, List<BlockState> states) {
+        var client = Minecraft.getInstance();
+        var level = Objects.requireNonNull(client.level);
+        var camera = client.gameRenderer.getMainCamera();
+        var sources = modelTarget(level, pos, initial, initial).parts();
+        int slots = StateUtil.hasHammerPages(initial, property) ? 4 : states.size();
+        var builder = WheelMenuBuilder.create().slotsPerPage(slots).focusTarget(pos);
+        var selection = HammerWheelDirection.selection(states, property, initial);
+        if (selection != null) {
+            builder.focusSelection(selection);
+        }
+        for (int i = 0; i < states.size(); i++) {
+            BlockState state = states.get(i);
+            var icon = Suppliers.memoize(() -> new HammerWheelIcon(level, modelTarget(level, pos, initial, state), sources));
+            builder.action(Integer.toString(i), HammerWheelLabel.describe(state, property),
+                (graphics, pose, width, height) -> icon.get().render(pose, camera, Math.min(width, height)),
+                context -> applyState(level, pos, state));
+        }
+        return builder.build();
+    }
+
+    private static ModelRenderTarget modelTarget(Level level, BlockPos pos, BlockState initial, BlockState preview) {
+        if (preview.getBlock() instanceof IMultiPartBlockModelHolder holder) {
+            return holder.getModelRenderTarget(level, pos, initial, preview);
+        }
+        return new ModelRenderTarget(pos, preview);
     }
 
     @Override
     protected void init() {
-        if (this.frostedBackground != null) this.frostedBackground.close();
-        this.frostedBackground = new WheelFrostedBackground();
-        this.rebuildPage();
-        var window = this.minecraft.getWindow();
-        this.holdSelection(this.minecraft.mouseHandler.xpos() * window.getGuiScaledWidth() / window.getScreenWidth(),
-            this.minecraft.mouseHandler.ypos() * window.getGuiScaledHeight() / window.getScreenHeight());
-    }
-
-    private void rebuildPage() {
-        int start = this.pageIndex * this.pageSize;
-        List<WheelWidget.RawSection> sections = new ArrayList<>();
-        var sources = this.initialModelTarget.parts();
-        for (BlockState state : this.possibleStates.subList(start, Math.min(start + this.pageSize, this.possibleStates.size()))) {
-            ModelRenderTarget target = this.getModelRenderTarget(state);
-            var icon = new HammerWheelIcon(Objects.requireNonNull(this.minecraft.level), target, sources);
-            sections.add(new WheelWidget.RawSection(HammerWheelLabel.describe(state, this.property),
-                (graphics, pose, width, height) -> icon.render(pose, this.camera, this.radialMenuScale)));
-        }
-        this.wheel = new WheelWidget(
-            0, 0, this.width, this.height, 55 * this.radialMenuScale, 105 * this.radialMenuScale,
-            0, 300, 150, 0x88000000, WheelMenuModel.DEFAULT_SELECTION_EFFECT_COLOR, 5, 0xfdfdfd,
-            this.radialMenuScale, sections, (int) (15 * this.radialMenuScale)
-        ) {
-            @Override
-            public void checkMousePos(double mouseX, double mouseY) {
-                double dx = mouseX - AnvilHammerScreen.this.heldMouseX;
-                double dy = mouseY - AnvilHammerScreen.this.heldMouseY;
-                if (dx * dx + dy * dy <= 4) {
-                    return;
-                }
-                AnvilHammerScreen.this.heldMouseX = Double.NaN;
-                super.checkMousePos(mouseX, mouseY);
-            }
-        };
-        this.wheel.setSelectionEffect(WheelSelectionEffect.ANNULAR_SECTOR);
-        this.wheel.setFrostedBackground(this.frostedBackground);
-        this.wheel.setPageState(this.pageIndex > 0, start + this.pageSize < this.possibleStates.size());
-        this.wheel.setCurrentIndex(this.possibleStates.indexOf(this.currentBlockState) - start);
-    }
-
-    private void holdSelection(double mouseX, double mouseY) {
-        this.heldMouseX = mouseX;
-        this.heldMouseY = mouseY;
-    }
-
-    private ModelRenderTarget getModelRenderTarget(BlockState previewState) {
-        if (previewState.getBlock() instanceof IMultiPartBlockModelHolder holder) {
-            return holder.getModelRenderTarget(
-                Objects.requireNonNull(this.minecraft.level),
-                this.targetBlockPos,
-                this.initialBlockState,
-                previewState
-            );
-        }
-        return new ModelRenderTarget(this.targetBlockPos, previewState);
-    }
-
-    private void setCurrentBlockState(BlockState state) {
-        this.currentBlockState = state;
-        this.currentModelTarget = this.getModelRenderTarget(state);
+        int initialIndex = Math.max(0, this.previewIndex);
+        var access = (WheelScreenAccessor) this;
+        access.anvilcraft$setPageIndex(initialIndex / this.pageSize);
+        super.init();
+        this.wheel = access.anvilcraft$getWheelWidget();
+        this.wheel.setCurrentIndex(initialIndex % this.pageSize);
+        var client = Minecraft.getInstance();
+        var window = client.getWindow();
+        this.holdSelectionAt(client.mouseHandler.xpos() * window.getGuiScaledWidth() / window.getScreenWidth(),
+            client.mouseHandler.ypos() * window.getGuiScaledHeight() / window.getScreenHeight());
     }
 
     @Override
-    public boolean mouseScrolled(double mouseX, double mouseY, double scrollX, double scrollY) {
-        if (this.wheel == null || this.closingAnimationStarted || scrollY == 0) {
-            return true;
+    public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+        if (this.wheel == null) {
+            return;
         }
-        if (this.possibleStates.size() > this.pageSize) {
-            final int slot = Math.max(0, this.wheel.getCurrentSectionIndex());
-            this.heldMouseX = Double.NaN;
-            int pageCount = Math.ceilDiv(this.possibleStates.size(), this.pageSize);
-            this.pageIndex = Math.floorMod(this.pageIndex + (scrollY > 0 ? 1 : -1), pageCount);
-            this.rebuildPage();
-            this.wheel.checkMousePos(mouseX, mouseY);
-            if (this.wheel.getCurrentSectionIndex() < 0) {
-                this.wheel.setCurrentIndex(Math.min(slot, this.possibleStates.size() - this.pageIndex * this.pageSize - 1));
-            }
-        } else {
-            this.wheel.mouseScrolled(mouseX, mouseY, scrollX, scrollY);
+        var level = Minecraft.getInstance().level;
+        if (level == null) {
+            Minecraft.getInstance().setScreen(null);
+            return;
         }
-        this.holdSelection(mouseX, mouseY);
-        this.updateSelection();
-        return true;
-    }
-
-    private void updateSelection() {
-        if (this.wheel == null) return;
-        int index = this.wheel.getCurrentSectionIndex();
-        if (index >= 0 && index < this.pageSize) {
-            this.setCurrentBlockState(this.possibleStates.get(this.pageIndex * this.pageSize + index));
-        } else {
-            this.setCurrentBlockState(this.initialBlockState);
+        if (!this.wheel.isClosingAnimationStarted() && !this.isValidState(level)) {
+            this.onClose();
+            return;
         }
-    }
-
-    @Override
-    public void render(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
-        if (this.wheel == null) return;
-        if (this.validate && !this.isValidState(this.currentBlockState)) {
-            this.validate = false;
-            this.closingAnimationStarted = true;
-            this.wheel.onClosing();
+        if (!this.shouldRender()) {
+            return;
         }
-        if (!this.shouldRender()) return;
-        if (!this.closingAnimationStarted) {
-            this.animationStarted = true;
-            this.triggerChunkRebuild();
-        }
-        this.wheel.render(guiGraphics, mouseX, mouseY, partialTick);
-        if (!this.closingAnimationStarted) this.updateSelection();
-    }
-
-    private void triggerChunkRebuild() {
-        if (!this.previewActive && this.minecraft.level != null) {
+        if (!this.previewActive) {
             this.previewActive = true;
-            HammerPreviewState.begin(this.minecraft.level, this.targetBlockPos, this.initialModelTarget);
+            HammerPreviewState.begin(level, this.targetBlockPos, this.initialModelTarget);
+        }
+        super.render(graphics, mouseX, mouseY, partialTick);
+        if (!this.wheel.isClosingAnimationStarted()) {
+            this.updatePreview(level);
         }
     }
 
-    private boolean isValidState(BlockState selected) {
-        BlockState state = Objects.requireNonNull(this.minecraft.level).getBlockState(this.targetBlockPos);
-        if (!state.is(selected.getBlock())) return false;
-        BlockEntity entity = this.minecraft.level.getBlockEntity(this.targetBlockPos);
+    private void updatePreview(Level level) {
+        int index = ((WheelScreenAccessor) this).anvilcraft$selectedEntryIndex();
+        if (index != this.previewIndex) {
+            this.previewIndex = index;
+            this.currentModelTarget = index < 0 ? this.initialModelTarget
+                : modelTarget(level, this.targetBlockPos, this.initialBlockState, this.possibleStates.get(index));
+        }
+    }
+
+    private boolean isValidState(Level level) {
+        BlockState state = level.getBlockState(this.targetBlockPos);
+        if (!state.is(this.initialBlockState.getBlock())) {
+            return false;
+        }
+        BlockEntity entity = level.getBlockEntity(this.targetBlockPos);
+        BlockState selected = this.previewIndex < 0 ? this.initialBlockState : this.possibleStates.get(this.previewIndex);
         return entity == null || entity.getType().isValid(selected);
     }
 
     @Override
-    public boolean isPauseScreen() {
-        return false;
+    public void onClose() {
+        if (!this.shouldRender()) {
+            Minecraft.getInstance().setScreen(null);
+        } else if (this.wheel == null || !this.wheel.isClosingAnimationStarted()) {
+            super.onClose();
+        }
     }
 
     @Override
     public void removed() {
-        if (this.frostedBackground != null) {
-            if (this.wheel != null) {
-                this.wheel.setFrostedBackground(null);
-            }
-            this.frostedBackground.close();
-            this.frostedBackground = null;
+        if (this.wheel != null) {
+            this.wheel.setFrostedBackground(null);
         }
-        this.restoreHiddenBlock();
-        if (!this.animationStarted) {
-            this.setCurrentBlockState(this.currentBlockState.cycle(this.property));
-        }
-        if (!this.validate) {
-            super.removed();
-            return;
-        }
-        if (this.animationStarted) {
-            Level level = Objects.requireNonNull(Minecraft.getInstance().level);
-            if (this.wheel == null || this.wheel.getCurrentSectionIndex() < 0) {
-                super.removed();
-                return;
-            }
-            this.currentBlockState = StateUtil.hammerTarget(level.getBlockState(this.targetBlockPos), this.currentBlockState);
-            if (!(this.currentBlockState.getBlock() instanceof FlexibleMultiPartBlock<?, ?, ?>)
-                && !StateUtil.verifyPossibleStatesForProperty(level.getBlockState(this.targetBlockPos), this.currentBlockState)) {
-                super.removed();
-                return;
-            }
-            if (this.currentBlockState.getBlock() instanceof FlexibleMultiPartBlock<?, ?, ?>) {
-                if (this.currentBlockState.hasProperty(BlockStateProperties.FACING)) {
-                    PacketDistributor.sendToServer(new HammerChangeFlexibleMultiPartBlockPacket(
-                        this.targetBlockPos,
-                        this.currentBlockState,
-                        this.currentBlockState.getValue(BlockStateProperties.FACING)
-                    ));
-                } else if (this.currentBlockState.hasProperty(BlockStateProperties.HORIZONTAL_FACING)) {
-                    PacketDistributor.sendToServer(new HammerChangeFlexibleMultiPartBlockPacket(
-                        this.targetBlockPos,
-                        this.currentBlockState,
-                        this.currentBlockState.getValue(BlockStateProperties.HORIZONTAL_FACING)
-                    ));
-                }
-            } else {
-                PacketDistributor.sendToServer(new HammerChangeBlockPacket(
-                    this.targetBlockPos,
-                    this.currentBlockState
-                ));
-            }
-        } else {
-            this.runLocalDefaultInteraction();
-            PacketDistributor.sendToServer(new HammerUsePacket(this.targetBlockPos, this.hand, this.hitVec));
-            super.removed();
-            return;
+        if (this.previewActive) {
+            this.previewActive = false;
+            HammerPreviewState.end();
         }
         super.removed();
     }
 
-    private void restoreHiddenBlock() {
-        if (this.previewActive) {
-            this.previewActive = false;
-            HammerPreviewState.end();
+    private static void applyState(Level level, BlockPos pos, BlockState selected) {
+        BlockState live = level.getBlockState(pos);
+        if (!live.is(selected.getBlock())) {
+            return;
+        }
+        BlockState state = StateUtil.hammerTarget(live, selected);
+        if (state.getBlock() instanceof FlexibleMultiPartBlock<?, ?, ?>) {
+            var facing = state.hasProperty(BlockStateProperties.FACING)
+                ? BlockStateProperties.FACING : BlockStateProperties.HORIZONTAL_FACING;
+            if (state.hasProperty(facing)) {
+                PacketDistributor.sendToServer(new HammerChangeFlexibleMultiPartBlockPacket(pos, state, state.getValue(facing)));
+            }
+        } else if (StateUtil.verifyPossibleStatesForProperty(live, state)) {
+            PacketDistributor.sendToServer(new HammerChangeBlockPacket(pos, state));
         }
     }
 
     @Override
     public void tick() {
-        if (this.closingAnimationStarted) {
-            this.minecraft.handleKeybinds();
+        if (this.wheel != null && this.wheel.isClosingAnimationStarted()) {
+            Minecraft.getInstance().handleKeybinds();
         }
     }
 
     @Override
     public boolean mouseReleased(double mouseX, double mouseY, int button) {
-        if (!this.minecraft.options.keyUse.matchesMouse(button)) return super.mouseReleased(mouseX, mouseY, button);
-        if (this.shouldRender() && !this.closingAnimationStarted && this.wheel != null) {
-            this.wheel.checkMousePos(mouseX, mouseY);
-            this.updateSelection();
-            IMouseHandlerExtension.of(this.minecraft.mouseHandler).anvilcraft$grabMouseWithScreen();
-            this.closingAnimationStarted = true;
-            this.wheel.onClosing();
-        } else {
-            this.minecraft.setScreen(null);
+        if (!Minecraft.getInstance().options.keyUse.matchesMouse(button)) {
+            return super.mouseReleased(mouseX, mouseY, button);
         }
+        this.releaseUse(mouseX, mouseY);
         return true;
     }
 
     @Override
+    public boolean keyReleased(int keyCode, int scanCode, int modifiers) {
+        var client = Minecraft.getInstance();
+        if (!client.options.keyUse.matches(keyCode, scanCode)) {
+            return super.keyReleased(keyCode, scanCode, modifiers);
+        }
+        var window = client.getWindow();
+        this.releaseUse(client.mouseHandler.xpos() * window.getGuiScaledWidth() / window.getScreenWidth(),
+            client.mouseHandler.ypos() * window.getGuiScaledHeight() / window.getScreenHeight());
+        return true;
+    }
+
+    private void releaseUse(double mouseX, double mouseY) {
+        if (this.wheel == null || this.wheel.isClosingAnimationStarted()) {
+            return;
+        }
+        var client = Minecraft.getInstance();
+        if (client.level == null || !this.isValidState(client.level)) {
+            this.onClose();
+        } else if (this.shouldRender()) {
+            this.wheel.checkMousePos(mouseX, mouseY);
+            this.triggerFromHoldRelease();
+            this.updatePreview(client.level);
+            if (client.screen == this) {
+                IMouseHandlerExtension.of(client.mouseHandler).anvilcraft$grabMouseWithScreen();
+            }
+        } else {
+            this.runLocalDefaultInteraction(client);
+            PacketDistributor.sendToServer(new HammerUsePacket(this.targetBlockPos, this.hand, this.hitVec));
+            client.setScreen(null);
+        }
+    }
+
+    @Override
     public boolean shouldRender() {
-        if (this.animationStarted) return true;
-        return (this.displayTime + DELAY) <= System.currentTimeMillis();
+        return this.previewActive || this.displayTime + DELAY <= System.currentTimeMillis();
     }
 
     @Override
@@ -322,19 +267,17 @@ public class AnvilHammerScreen extends Screen implements IHasHammerEffect {
         return this.previewActive;
     }
 
-    private void runLocalDefaultInteraction() {
-        Level level = this.minecraft.level;
-        if (level == null || this.minecraft.player == null) return;
-        BlockState state = level.getBlockState(this.targetBlockPos);
-        Block block = state.getBlock();
-        if (!(block instanceof DoorBlock
-              || block instanceof TrapDoorBlock
-              || block instanceof FenceGateBlock
-              || block instanceof ButtonBlock
-              || block instanceof ComparatorBlock)) {
+    private void runLocalDefaultInteraction(Minecraft client) {
+        Level level = client.level;
+        if (level == null || client.player == null) {
             return;
         }
-        state.useWithoutItem(level, this.minecraft.player, this.hitVec);
+        BlockState state = level.getBlockState(this.targetBlockPos);
+        Block block = state.getBlock();
+        if (block instanceof DoorBlock || block instanceof TrapDoorBlock || block instanceof FenceGateBlock
+            || block instanceof ButtonBlock || block instanceof ComparatorBlock) {
+            state.useWithoutItem(level, client.player, this.hitVec);
+        }
     }
 
     @Override
@@ -345,6 +288,11 @@ public class AnvilHammerScreen extends Screen implements IHasHammerEffect {
     @Override
     public BlockPos hiddenBlockPos() {
         return this.initialModelTarget.pos();
+    }
+
+    @Override
+    public BlockPos axisBlockPos() {
+        return this.targetBlockPos;
     }
 
     @Override
@@ -359,5 +307,4 @@ public class AnvilHammerScreen extends Screen implements IHasHammerEffect {
         }
         return ModRenderTypes.TRANSLUCENT_COLORED_OVERLAY;
     }
-
 }

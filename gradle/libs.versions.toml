@@ -2,7 +2,7 @@
 minecraft = "1.21.1"
 neoForge = "21.1.238"
 
-anvillib = "2.0.0"
+anvillib = "2.0.1+snapshot.703"
 ageratum = "1.0.0"
 
 jei = "19.70.0.469"

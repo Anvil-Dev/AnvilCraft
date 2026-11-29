@@ -16,6 +16,7 @@ import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
 import it.unimi.dsi.fastutil.objects.ObjectOpenHashSet;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.SectionPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.BlockGetter;
@@ -84,9 +85,15 @@ public final class RedstoneWireNetworkManager {
                 long packed = pos.asLong();
                 int visible = 0;
                 for (int index = 0; index < RedstoneWireBlock.CONNECTION_PROPERTIES.size(); index++) {
-                    boolean connected = blueprint.getValue(RedstoneWireBlock.CONNECTION_PROPERTIES.get(index)).isConnected();
+                    var side = blueprint.getValue(RedstoneWireBlock.CONNECTION_PROPERTIES.get(index));
+                    boolean connected = side.isConnected();
                     if (connected) visible |= 1 << index;
                     networks.connectionOverrides.setHidden(packed, index, !connected);
+                    // 平面端口旁已有斜角目标时，恢复蓝图外观需要保留手动收回状态。
+                    var corner = side == RedstoneWireBlock.ConnectionType.SIDE
+                        && !RedstoneWireBlock.hasCornerConnection(level, pos, blueprint, index)
+                        ? RedstoneWireBlock.ConnectionType.NONE : side;
+                    networks.connectionOverrides.setCorner(packed, index, corner);
                 }
                 networks.connectionOverrides.setForcedMask(packed, visible);
                 networks.rememberAdjacentObservers(pos);
@@ -223,6 +230,32 @@ public final class RedstoneWireNetworkManager {
         return SUPPRESS_SIGNAL.get();
     }
 
+    static boolean mayHaveCornerWire(ServerLevel level, BlockPos cornerPos) {
+        LevelNetworks networks = LEVELS.get(level);
+        if (networks == null) {
+            return false;
+        }
+        // 刚加载的种子和正在重建的网络可能尚未登记区块，此时仍按实际方块查询。
+        if (networks.applyingTopology || !networks.topologySeeds.isEmpty()) {
+            return true;
+        }
+        if (networks.byChunk.isEmpty()) {
+            return false;
+        }
+        int minX = SectionPos.blockToSectionCoord(cornerPos.getX() - 1);
+        int maxX = SectionPos.blockToSectionCoord(cornerPos.getX() + 1);
+        int minZ = SectionPos.blockToSectionCoord(cornerPos.getZ() - 1);
+        int maxZ = SectionPos.blockToSectionCoord(cornerPos.getZ() + 1);
+        for (int x = minX; x <= maxX; x++) {
+            for (int z = minZ; z <= maxZ; z++) {
+                if (networks.byChunk.containsKey(ChunkPos.asLong(x, z))) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
     /** 获取已缓存的四向连接；客户端、溢出网络或尚未建网时返回 {@code null}。 */
     static RedstoneWireBlock.Connection @Nullable [] getConnections(BlockGetter level, BlockPos pos) {
         if (!(level instanceof ServerLevel serverLevel)) {
@@ -252,6 +285,42 @@ public final class RedstoneWireNetworkManager {
             return 0;
         }
         return state(serverLevel).connectionOverrides.hiddenMask(pos.asLong());
+    }
+
+    static int getExtendedMask(BlockGetter level, BlockPos pos) {
+        return level instanceof ServerLevel serverLevel
+            ? state(serverLevel).connectionOverrides.extendedMask(pos.asLong()) : 0;
+    }
+
+    static int getRetractedMask(BlockGetter level, BlockPos pos) {
+        return level instanceof ServerLevel serverLevel
+            ? state(serverLevel).connectionOverrides.retractedMask(pos.asLong()) : 0;
+    }
+
+    static boolean toggleCorner(Level level, BlockPos pos, BlockState state, int index) {
+        var type = state.getValue(RedstoneWireBlock.CONNECTION_PROPERTIES.get(index));
+        if (type != RedstoneWireBlock.ConnectionType.SIDE && !type.isExtended()) {
+            return false;
+        }
+        if (!(level instanceof ServerLevel serverLevel)) {
+            return level.isClientSide();
+        }
+        LevelNetworks networks = state(serverLevel);
+        long packed = pos.asLong();
+        Direction tangent = RedstoneWireBlock.getLocalDirection(state.getValue(RedstoneWireBlock.ATTACHMENT), index);
+        if (!type.isExtended() && (RedstoneWireBlock.isCornerBlocked(level, pos, tangent)
+            || RedstoneWireBlock.isPortHidden(level, pos, index)
+            || RedstoneWireBlock.findConnection(level, pos, state, index) != null)) {
+            return false;
+        }
+        var corner = RedstoneWireBlock.ConnectionType.CORNER_PINNED;
+        if (type.isExtended()) {
+            corner = RedstoneWireBlock.hasCornerConnection(level, pos, state, index)
+                ? RedstoneWireBlock.ConnectionType.SIDE : RedstoneWireBlock.ConnectionType.NONE;
+        }
+        networks.connectionOverrides.setCorner(packed, index, corner);
+        networks.requestTopologyUpdate(packed);
+        return true;
     }
 
     /** 按点击方向切换开放端口或导线间连接；客户端只进行成功预测。 */
@@ -456,13 +525,11 @@ public final class RedstoneWireNetworkManager {
                         int remaining = visibleMask & ~bit;
                         int remainingIndex = Integer.numberOfTrailingZeros(remaining);
                         newForcedMask |= remaining | 1 << ((remainingIndex + 2) % 4);
-                        changed = this.connectionOverrides.setForcedMask(packedPos, newForcedMask);
-                    } else if (isStraight(visibleMask)) {
-                        // 直线的人工端口不能只清除标记，否则自动回退会立刻把同一侧重新画出。
-                        changed = this.connectionOverrides.setForcedMask(packedPos, newForcedMask);
+                    }
+                    changed = this.connectionOverrides.setForcedMask(packedPos, newForcedMask);
+                    if (isStraight(visibleMask) || (this.connectionOverrides.retractedMask(packedPos) & bit) != 0) {
+                        // 直线补齐和已收回的斜角都可能恢复这一端，隐藏端口才能保持断开。
                         changed |= this.connectionOverrides.setHidden(packedPos, index, true);
-                    } else {
-                        changed = this.connectionOverrides.setForcedMask(packedPos, newForcedMask);
                     }
                 } else {
                     // 自动端口、外部红石端口和真实导线连接都可被关闭；真实导线同步关闭另一端。
@@ -969,7 +1036,7 @@ public final class RedstoneWireNetworkManager {
 
             this.indexObservers(network);
 
-            LongOpenHashSet topologyChanged = new LongOpenHashSet();
+            Long2ObjectMap<BlockState> topologyChanged = new Long2ObjectOpenHashMap<>();
             // BFS 完成后统一写回外观，避免搜索过程被自己尚未完成的状态修改影响。
             for (Long2ObjectMap.Entry<Node> entry : nodes.long2ObjectEntrySet()) {
                 BlockPos pos = BlockPos.of(entry.getLongKey());
@@ -979,18 +1046,25 @@ public final class RedstoneWireNetworkManager {
                     ? state : block.connectionState(this.level, pos, state, entry.getValue().connections);
                 if (connected != state) {
                     this.level.setBlock(pos, connected, Block.UPDATE_CLIENTS);
-                    topologyChanged.add(entry.getLongKey());
+                    topologyChanged.put(entry.getLongKey(), state);
                     state = connected;
                 }
                 Direction attachment = state.getValue(RedstoneWireBlock.ATTACHMENT);
                 for (int index = 0; index < 4; index++) {
-                    if (state.getValue(RedstoneWireBlock.CONNECTION_PROPERTIES.get(index)).isConnected()
+                    var side = state.getValue(RedstoneWireBlock.CONNECTION_PROPERTIES.get(index));
+                    if (side.isConnected()
                         && entry.getValue().connections[index] == null
                         && !RedstoneWireBlock.isPortHidden(this.level, pos, index)) {
-                        // 有可见连接形状但没有内部导线的位置才是对外采样和输出的电气端子。
-                        network.terminalWires.add(entry.getLongKey());
-                        Direction terminalDirection = RedstoneWireBlock.getLocalDirection(attachment, index);
-                        network.terminalDirections.add((byte) terminalDirection.ordinal());
+                        Direction tangent = RedstoneWireBlock.getLocalDirection(attachment, index);
+                        BlockPos adjacent = pos.relative(tangent);
+                        if (side.isExtended()) {
+                            network.addTerminal(entry.getLongKey(), adjacent.relative(attachment), attachment);
+                            if (side == RedstoneWireBlock.ConnectionType.CORNER_WRAP) {
+                                network.addTerminal(entry.getLongKey(), pos.relative(attachment), tangent.getOpposite());
+                            }
+                        } else {
+                            network.addTerminal(entry.getLongKey(), adjacent, tangent);
+                        }
                     }
                 }
             }
@@ -1010,16 +1084,10 @@ public final class RedstoneWireNetworkManager {
             SUPPRESS_SIGNAL.set(true);
             try {
                 // 只遍历预计算的端点，不扫描内部节点；长导线的信号采样成本由端子数而非总长度决定。
-                for (int index = 0; index < network.terminalWires.size(); index++) {
-                    BlockPos wirePos = BlockPos.of(network.terminalWires.getLong(index));
-                    Direction tangent = Direction.values()[network.terminalDirections.getByte(index)];
-                    BlockState wireState = this.level.getBlockState(wirePos);
-                    BlockPos inputPos = wireState.getBlock() instanceof RedstoneWireBlock
-                        ? RedstoneWireBlock.terminalTarget(this.level, wirePos, wireState, tangent)
-                        : wirePos.relative(tangent);
+                for (int index = 0; index < network.terminalTargets.size(); index++) {
+                    BlockPos inputPos = BlockPos.of(network.terminalTargets.getLong(index));
                     BlockState inputState = this.level.getBlockState(inputPos);
-                    Direction inputDirection = !inputPos.equals(wirePos.relative(tangent))
-                        ? wireState.getValue(RedstoneWireBlock.ATTACHMENT) : tangent;
+                    Direction inputDirection = Direction.values()[network.terminalDirections.getByte(index)];
                     if (inputState.is(Blocks.REDSTONE_WIRE) && inputDirection.getAxis().isHorizontal()
                         && !inputState.getValue(RedStoneWireBlock.PROPERTY_BY_DIRECTION.get(inputDirection.getOpposite())).isConnected()) {
                         continue;
@@ -1105,14 +1173,9 @@ public final class RedstoneWireNetworkManager {
             Long2LongOpenHashMap sources = new Long2LongOpenHashMap();
             for (int index = 0; index < network.terminalWires.size(); index++) {
                 long source = network.terminalWires.getLong(index);
-                BlockPos sourcePos = BlockPos.of(source);
-                Direction tangent = Direction.values()[network.terminalDirections.getByte(index)];
-                BlockState sourceState = this.level.getBlockState(sourcePos);
-                BlockPos targetPos = sourceState.getBlock() instanceof RedstoneWireBlock
-                    ? RedstoneWireBlock.terminalTarget(this.level, sourcePos, sourceState, tangent)
-                    : sourcePos.relative(tangent);
-                long target = targetPos.asLong();
-                byte mask = (byte) (excludedFaces.get(target) | 1 << tangent.getOpposite().ordinal());
+                Direction direction = Direction.values()[network.terminalDirections.getByte(index)];
+                long target = network.terminalTargets.getLong(index);
+                byte mask = (byte) (excludedFaces.get(target) | 1 << direction.getOpposite().ordinal());
                 excludedFaces.put(target, mask);
                 // 多个端点指向同一方块时只需任选一个真实导线作为邻居变化来源。
                 sources.putIfAbsent(target, source);
@@ -1136,13 +1199,14 @@ public final class RedstoneWireNetworkManager {
         }
 
         /** 通知连接外观发生变化的导线周围方块重新检查邻居。 */
-        private void notifyTopologyChanges(LongOpenHashSet changed) {
+        private void notifyTopologyChanges(Long2ObjectMap<BlockState> changed) {
             if (this.restoringBlueprint) return;
-            for (LongIterator iterator = changed.iterator(); iterator.hasNext();) {
-                BlockPos pos = BlockPos.of(iterator.nextLong());
-                BlockState state = this.level.getBlockState(pos);
-                this.level.updateNeighborsAt(pos, state.getBlock());
-                RedstoneWireBlock.notifyCornerTargets(this.level, pos, state);
+            for (Long2ObjectMap.Entry<BlockState> entry : changed.long2ObjectEntrySet()) {
+                BlockPos pos = BlockPos.of(entry.getLongKey());
+                BlockState previous = entry.getValue();
+                this.level.updateNeighborsAt(pos, previous.getBlock());
+                // 新端点在功率求值后收到通知，已收回的端点也需要重新检查输入。
+                RedstoneWireBlock.notifyCornerTargets(this.level, pos, previous);
             }
         }
 
@@ -1244,7 +1308,8 @@ public final class RedstoneWireNetworkManager {
         private final boolean overflow;
         /** 开放端点所在的导线位置，与 terminalDirections 按索引对应。 */
         private final LongArrayList terminalWires = new LongArrayList();
-        /** 从端点导线指向外部输入/输出方块的世界方向。 */
+        private final LongArrayList terminalTargets = new LongArrayList();
+        /** 从端点接触面指向目标方块的世界方向。 */
         private final ByteArrayList terminalDirections = new ByteArrayList();
         /** 网络跨越的已加载区块，用于快速响应卸载。 */
         private final LongOpenHashSet chunks = new LongOpenHashSet();
@@ -1271,6 +1336,12 @@ public final class RedstoneWireNetworkManager {
             this.overflow = overflow;
             this.totalPower = totalPower;
             this.suppressObserverNotification = suppressObserverNotification;
+        }
+
+        private void addTerminal(long wire, BlockPos target, Direction direction) {
+            this.terminalWires.add(wire);
+            this.terminalTargets.add(target.asLong());
+            this.terminalDirections.add((byte) direction.ordinal());
         }
     }
 

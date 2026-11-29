@@ -3,9 +3,6 @@ package dev.dubhe.anvilcraft.client.event;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
-import dev.anvilcraft.lib.v2.cube.client.CubeSelection;
-import dev.anvilcraft.lib.v2.cube.client.OutlineRenderer;
-import dev.anvilcraft.lib.v2.cube.client.SelectionPart;
 import dev.anvilcraft.lib.v2.rendering.projection.ProjectionRenderer;
 import dev.anvilcraft.lib.v2.rendering.projection.ProjectionScene;
 import dev.dubhe.anvilcraft.api.tooltip.TooltipRenderHelper;
@@ -308,7 +305,8 @@ public class LargeBlockPlacePreviewEventListener {
         final Vec3 camera = event.getCamera().getPosition();
         MultiBufferSource.BufferSource bufferSource = mc.renderBuffers().bufferSource();
         if (AnvilCraftClient.CONFIG.effects.multiPartPreviewMode.isOutline()) {
-            if (LargeBlockPlacePreviewEventListener.renderOutline(poseStack, bufferSource, event.getCamera())) {
+            float opacity = (float) AnvilCraftClient.CONFIG.effects.multiPartPreviewOutlineOpacity;
+            if (renderOutline(poseStack, bufferSource, event.getCamera(), true, opacity)) {
                 placementProjection.clear();
                 return;
             }
@@ -354,7 +352,11 @@ public class LargeBlockPlacePreviewEventListener {
             );
             poseStack.popPose();
         }
-        LargeBlockPlacePreviewEventListener.renderErrorBound(poseStack, bufferSource, event.getCamera());
+        if (color != -1) {
+            renderOutline(poseStack, bufferSource, event.getCamera(), false, 1);
+        } else {
+            LargeBlockPlacePreviewEventListener.renderErrorBound(poseStack, bufferSource, event.getCamera());
+        }
         bufferSource.endBatch(renderType);
         RenderSystem.setShaderColor(1.0f, 1.0f, 1.0f, 1.0f);
     }
@@ -414,7 +416,7 @@ public class LargeBlockPlacePreviewEventListener {
                 }
                 BlockState state = amplifier.defaultBlockState()
                     .setValue(CelestialForgingAnvilAmplifierBlock.FACING, LargeBlockPlacePreviewEventListener.AMPLIFIER_CORNER_FACINGS[i]);
-                List<SelectionPart> outline = ModelBlockSelection.multipartOutline(state);
+                var outline = ModelBlockSelection.placementOutline(state, mainPos, cameraPos, false);
                 if (outline.isEmpty()) {
                     continue;
                 }
@@ -424,15 +426,9 @@ public class LargeBlockPlacePreviewEventListener {
                     mainPos.getY() - cameraPos.y,
                     mainPos.getZ() - cameraPos.z
                 );
-                for (SelectionPart selectionPart : outline) {
-                    poseStack.pushPose();
-                    selectionPart.apply(poseStack);
-                    OutlineRenderer.render(
-                        poseStack, vertexConsumer,
-                        CubeSelection.outlines().get(selectionPart.geometry()), 1.0f, 1.0f, 1.0f,
-                        (float) AnvilCraftClient.CONFIG.effects.multiPartPreviewOutlineOpacity
-                    );
-                    poseStack.popPose();
+                for (var part : outline) {
+                    part.render(poseStack, vertexConsumer, 1, 1, 1,
+                        (float) AnvilCraftClient.CONFIG.effects.multiPartPreviewOutlineOpacity);
                 }
                 poseStack.popPose();
             }
@@ -467,7 +463,9 @@ public class LargeBlockPlacePreviewEventListener {
     private static boolean renderOutline(
         PoseStack poseStack,
         MultiBufferSource.BufferSource bufferSource,
-        Camera camera
+        Camera camera,
+        boolean includeBlockEntity,
+        float opacity
     ) {
         if (LargeBlockPlacePreviewEventListener.renderEntries.isEmpty()) {
             return false;
@@ -477,14 +475,15 @@ public class LargeBlockPlacePreviewEventListener {
             base.state().getBlock() instanceof AbstractMultiPartBlock<?>
             ? List.of(base)
             : LargeBlockPlacePreviewEventListener.renderEntries;
-        Map<RenderEntry, List<SelectionPart>> outlines = new LinkedHashMap<>();
+        Vec3 cameraPos = camera.getPosition();
+        Map<RenderEntry, List<ModelBlockSelection.OutlinePart>> outlines = new LinkedHashMap<>();
         for (RenderEntry entry : entries) {
-            List<SelectionPart> outline = new ArrayList<>(ModelBlockSelection.multipartOutline(entry.state()));
-            outline.addAll(ModelBlockSelection.previewBerParts(entry.state(), entry.pos()));
-            if (outline.isEmpty()) return false;
+            var outline = ModelBlockSelection.placementOutline(entry.state(), entry.pos(), cameraPos, includeBlockEntity);
+            if (outline.isEmpty() && includeBlockEntity) {
+                return false;
+            }
             outlines.put(entry, outline);
         }
-        Vec3 cameraPos = camera.getPosition();
         VertexConsumer vertexConsumer = bufferSource.getBuffer(RenderType.lines());
         int color = LargeBlockPlacePreviewEventListener.boundColor;
         float red = FastColor.ARGB32.red(color) / 255f;
@@ -494,15 +493,8 @@ public class LargeBlockPlacePreviewEventListener {
             BlockPos pos = entry.getKey().pos();
             poseStack.pushPose();
             poseStack.translate(pos.getX() - cameraPos.x, pos.getY() - cameraPos.y, pos.getZ() - cameraPos.z);
-            for (SelectionPart part : entry.getValue()) {
-                poseStack.pushPose();
-                part.apply(poseStack);
-                OutlineRenderer.render(
-                    poseStack, vertexConsumer,
-                    CubeSelection.outlines().get(part.geometry()), red, green, blue,
-                    (float) AnvilCraftClient.CONFIG.effects.multiPartPreviewOutlineOpacity
-                );
-                poseStack.popPose();
+            for (var part : entry.getValue()) {
+                part.render(poseStack, vertexConsumer, red, green, blue, opacity);
             }
             poseStack.popPose();
         }
