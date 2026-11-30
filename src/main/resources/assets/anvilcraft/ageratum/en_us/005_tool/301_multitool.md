@@ -15,8 +15,8 @@ items:
 </row>
 
 <color=#ff3d00> Hey kid, it's a Swiss Army knife </color>
-- Hold <key id="key.anvilcraft.switch_phase"/> to bring up the radial menu and use the Multitool as any of eight tools: shears, flint and steel, brush, spyglass, hand magnet, fishing rod, carrot on a stick, and warped fungus on a stick
-- Press <key id="key.anvilcraft.switch_phase"/> to cycle clockwise through the tool mode radial menu, but this does not switch to **full-open mode**
+- Hold <key id="key.anvilcraft.switch_tool_mode"/> to bring up the radial menu and use the Multitool as any of eight tools: shears, flint and steel, brush, spyglass, hand magnet, fishing rod, carrot on a stick, and warped fungus on a stick
+- Press <key id="key.anvilcraft.switch_tool_mode"/> to cycle clockwise through the tool mode radial menu, but this does not switch to **full-open mode** (can be disabled in the config)
 
 <warning>
 

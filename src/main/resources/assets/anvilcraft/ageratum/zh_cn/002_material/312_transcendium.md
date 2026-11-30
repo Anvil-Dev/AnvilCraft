@@ -50,6 +50,7 @@ items:
 - 通过[余烬金属工具](211_ember_metal.md)与[浮霜金属工具](202_frost_metal.md)二合一制作
 - 拥有[属性: 永恒](../001_feature/201_properties.md#永恒)
 - 拥有[属性: 强运](../001_feature/201_properties.md#强运)
+- 拥有[属性: 多相](../001_feature/201_properties.md#多相)
 
 <row halign="center">
 <recipe id="anvilcraft:multiphase_transcendium"/>
