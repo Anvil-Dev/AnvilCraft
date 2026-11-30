@@ -257,7 +257,7 @@ public class DrainBlockEntity extends BlockEntity implements IFluidResourceHandl
         }
         Fluid fluid = entry.getType();
         if (this.drainSearch == null || !this.drainSearch.fluid.isSame(fluid) || !this.drainChunks.isValid()) {
-            this.drainChunks.release(level);
+            this.drainChunks.beginSearch(level, fluid);
             this.drainSearch = new DrainSearch(
                 pos, fluid, level.getGameTime() / AnvilCraft.CONFIG.machines.drainInterval, this.drainChunks
             );
@@ -678,14 +678,17 @@ public class DrainBlockEntity extends BlockEntity implements IFluidResourceHandl
 
     private static final class DrainSearch {
         private final long drainPos;
+        private final long entry;
         private final Fluid fluid;
         private final long selectionPhase;
         private final DrainChunkAccess chunks;
         private final DrainVisits visits = new DrainVisits();
         private final LongArrayFIFOQueue queue = new LongArrayFIFOQueue(DrainBlockEntity.MAX_NODES);
+        private final Long2IntOpenHashMap batch = new Long2IntOpenHashMap();
         private final Long2IntOpenHashMap sourceCandidates = new Long2IntOpenHashMap();
         private final LongArrayFIFOQueue refreshQueue = new LongArrayFIFOQueue();
         private @Nullable LongIterator candidateIterator;
+        private boolean drainedDuringSearch;
         private boolean invalid;
         private long best;
         private int bestY = Integer.MIN_VALUE;
@@ -702,15 +705,12 @@ public class DrainBlockEntity extends BlockEntity implements IFluidResourceHandl
             this.fluid = fluid;
             this.selectionPhase = selectionPhase;
             this.chunks = chunks;
-            long entry = drainPos.above().asLong();
-            this.visits.add(entry, 7);
-            this.queue.enqueue(entry);
+            this.entry = drainPos.above().asLong();
+            this.visits.add(this.entry, 7);
+            this.queue.enqueue(this.entry);
         }
 
         private SearchResult advance(ServerLevel level, int budget) {
-            BlockPos.MutableBlockPos cursor = new BlockPos.MutableBlockPos();
-            BlockPos.MutableBlockPos neighbor = new BlockPos.MutableBlockPos();
-            FluidState[] neighbors = new FluidState[DrainBlockEntity.DIRECTIONS.length];
             while (!this.refreshQueue.isEmpty() && budget > 0) {
                 budget--;
                 int refreshed = this.refreshCandidate(level, BlockPos.of(this.refreshQueue.firstLong()));
@@ -726,13 +726,19 @@ public class DrainBlockEntity extends BlockEntity implements IFluidResourceHandl
             if (!this.refreshQueue.isEmpty()) {
                 return SearchResult.PENDING;
             }
+            if (!this.batch.isEmpty() && (this.found || this.selectBatch())) {
+                return SearchResult.found(this.best);
+            }
+            BlockPos.MutableBlockPos cursor = new BlockPos.MutableBlockPos();
+            BlockPos.MutableBlockPos neighbor = new BlockPos.MutableBlockPos();
+            FluidState[] neighbors = new FluidState[DrainBlockEntity.DIRECTIONS.length];
             while (!this.queue.isEmpty() && budget > 0) {
                 budget--;
                 long current = this.queue.firstLong();
                 cursor.set(current);
                 BlockState state = this.chunks.read(level, cursor);
                 if (state == null) {
-                    return SearchResult.PENDING;
+                    break;
                 }
                 FluidState fluidState = state.getFluidState();
                 if (fluidState.isEmpty() || !fluidState.getType().isSame(this.fluid)) {
@@ -756,21 +762,11 @@ public class DrainBlockEntity extends BlockEntity implements IFluidResourceHandl
                     }
                 }
                 if (pending) {
-                    return SearchResult.PENDING;
+                    break;
                 }
                 this.queue.dequeueLong();
-                long ancestor = this.visits.sourceAncestor(current);
-                if (fluidState.isSource()) {
-                    if (ancestor != Long.MIN_VALUE) {
-                        this.sourceCandidates.remove(ancestor);
-                        this.visits.addSourceChild(ancestor, 1);
-                    }
-                    this.sourceCandidates.put(current, sourceNeighbors);
-                    this.visits.markSource(current);
-                } else {
-                    this.visits.markFlowing(current, ancestor);
-                    this.flowing = current;
-                    this.foundFlowing = true;
+                if (!this.drainedDuringSearch) {
+                    this.recordSourceAncestor(current, sourceNeighbors, fluidState.isSource());
                 }
                 for (Direction direction : DrainBlockEntity.DIRECTIONS) {
                     FluidState next = neighbors[direction.ordinal()];
@@ -782,18 +778,27 @@ public class DrainBlockEntity extends BlockEntity implements IFluidResourceHandl
                         this.queue.enqueue(adjacent);
                     }
                 }
+                if (fluidState.isSource() && current != this.entry) {
+                    this.batch.put(current, sourceNeighbors);
+                }
             }
-            if (!this.queue.isEmpty()) {
+            if (!this.queue.isEmpty() || this.drainedDuringSearch) {
+                if (this.selectBatch()) {
+                    return SearchResult.found(this.best);
+                }
+                // 提前抽取可能移除了树中的父节点，搜索结束后重新建树才能按叶节点抽取余下的细长支流。
+                this.invalid = this.queue.isEmpty();
                 return SearchResult.PENDING;
             }
+            this.batch.clear();
             // 保留源祖先，只有全部后代源已抽空时才将其恢复为候选，避免流动态隐藏最后一格源。
             if (this.candidateIterator == null) {
+                this.found = false;
                 this.candidateIterator = this.sourceCandidates.keySet().iterator();
             }
             while (this.candidateIterator.hasNext() && budget-- > 0) {
                 long candidate = this.candidateIterator.nextLong();
-                cursor.set(candidate);
-                this.considerSource(candidate, cursor, this.sourceCandidates.get(candidate));
+                this.considerSource(candidate, this.sourceCandidates.get(candidate), false);
             }
             if (this.candidateIterator.hasNext()) {
                 return SearchResult.PENDING;
@@ -804,11 +809,56 @@ public class DrainBlockEntity extends BlockEntity implements IFluidResourceHandl
             return this.foundFlowing ? SearchResult.found(this.flowing) : SearchResult.EXHAUSTED;
         }
 
+        private void recordSourceAncestor(long current, int sourceNeighbors, boolean source) {
+            long ancestor = this.visits.sourceAncestor(current);
+            if (source) {
+                if (ancestor != Long.MIN_VALUE) {
+                    this.sourceCandidates.remove(ancestor);
+                    this.visits.addSourceChild(ancestor, 1);
+                }
+                this.sourceCandidates.put(current, sourceNeighbors);
+                this.visits.markSource(current);
+            } else {
+                this.visits.markFlowing(current, ancestor);
+                this.flowing = current;
+                this.foundFlowing = true;
+            }
+        }
+
+        private boolean selectBatch() {
+            this.found = false;
+            var candidates = this.batch.long2IntEntrySet().fastIterator();
+            while (candidates.hasNext()) {
+                var candidate = candidates.next();
+                this.considerSource(candidate.getLongKey(), candidate.getIntValue(), true);
+            }
+            if (!this.found) {
+                this.batch.clear();
+            }
+            return this.found;
+        }
+
         private boolean acceptDrained(BlockPos target) {
             if (!this.chunks.acceptRemoval(target)) {
                 return false;
             }
             long removed = target.asLong();
+            this.found = false;
+            if (!this.batch.isEmpty()) {
+                this.batch.remove(removed);
+                this.visits.markRemoved(removed);
+                if (!this.drainedDuringSearch) {
+                    this.drainedDuringSearch = true;
+                    this.sourceCandidates.clear();
+                }
+                for (Direction direction : Direction.Plane.HORIZONTAL) {
+                    long neighbor = BlockPos.offset(removed, direction);
+                    if (this.batch.containsKey(neighbor)) {
+                        this.batch.addTo(neighbor, -1);
+                    }
+                }
+                return true;
+            }
             this.sourceCandidates.remove(removed);
             long ancestor = this.visits.sourceAncestor(removed);
             if (ancestor != Long.MIN_VALUE && this.visits.addSourceChild(ancestor, -1) == 0) {
@@ -821,7 +871,6 @@ public class DrainBlockEntity extends BlockEntity implements IFluidResourceHandl
                 }
             }
             this.candidateIterator = null;
-            this.found = false;
             return true;
         }
 
@@ -848,16 +897,19 @@ public class DrainBlockEntity extends BlockEntity implements IFluidResourceHandl
             return 1;
         }
 
-        private void considerSource(long source, BlockPos pos, int neighbors) {
-            long dx = (long) pos.getX() - BlockPos.getX(this.drainPos);
-            long dz = (long) pos.getZ() - BlockPos.getZ(this.drainPos);
+        private void considerSource(long source, int neighbors, boolean partial) {
+            long dx = (long) BlockPos.getX(source) - BlockPos.getX(this.drainPos);
+            long dz = (long) BlockPos.getZ(source) - BlockPos.getZ(this.drainPos);
             long dist = dx * dx + dz * dz;
-            int y = pos.getY();
+            int y = BlockPos.getY(source);
             if (!this.found || y > this.bestY
                 || y == this.bestY && (neighbors < this.bestNeighbors
                     || neighbors == this.bestNeighbors && (dist > this.bestDist
                         || dist == this.bestDist && DrainBlockEntity.isPreferredHorizontalTie(
                             dx, dz, this.bestDx, this.bestDz, this.selectionPhase)))) {
+                if (partial && !this.neighborsStayConnected(source)) {
+                    return;
+                }
                 this.best = source;
                 this.bestY = y;
                 this.bestNeighbors = neighbors;
@@ -867,11 +919,43 @@ public class DrainBlockEntity extends BlockEntity implements IFluidResourceHandl
                 this.found = true;
             }
         }
+
+        /** 相邻两面可经已探明的对角流体绕过目标，所有邻居仍连通时才可提前取走该源。 */
+        private boolean neighborsStayConnected(long source) {
+            int neighbors = 0;
+            for (Direction direction : DrainBlockEntity.DIRECTIONS) {
+                if (this.visits.containsFluid(BlockPos.offset(source, direction))) {
+                    neighbors |= 1 << direction.ordinal();
+                }
+            }
+            int connected = Integer.lowestOneBit(neighbors);
+            if (connected == neighbors) {
+                return true;
+            }
+            int previous;
+            do {
+                previous = connected;
+                for (Direction from : DrainBlockEntity.DIRECTIONS) {
+                    if ((connected & 1 << from.ordinal()) == 0) {
+                        continue;
+                    }
+                    for (Direction to : DrainBlockEntity.DIRECTIONS) {
+                        int bit = 1 << to.ordinal();
+                        if ((neighbors & ~connected & bit) != 0 && from.getAxis() != to.getAxis()
+                            && this.visits.containsFluid(BlockPos.offset(BlockPos.offset(source, from), to))) {
+                            connected |= bit;
+                        }
+                    }
+                }
+            } while (connected != previous && connected != neighbors);
+            return connected == neighbors;
+        }
     }
 
     /** 按区段压缩遍历树，避免大面积深层流体为每格分配多个散列表条目。 */
     private static final class DrainVisits {
         private static final int SOURCE = 8;
+        private static final int REMOVED = 16;
         private final Long2ObjectOpenHashMap<DrainSection> sections = new Long2ObjectOpenHashMap<>();
 
         private boolean add(long pos, int parent) {
@@ -882,6 +966,19 @@ public class DrainBlockEntity extends BlockEntity implements IFluidResourceHandl
             }
             section.parents[index] = (byte) parent;
             return true;
+        }
+
+        private boolean containsFluid(long pos) {
+            DrainSection section = this.sections.get(sectionKey(pos));
+            if (section == null) {
+                return false;
+            }
+            int node = section.parents[sectionIndex(pos)];
+            return node != 0 && (node & REMOVED) == 0;
+        }
+
+        private void markRemoved(long pos) {
+            this.sections.get(sectionKey(pos)).parents[sectionIndex(pos)] |= REMOVED;
         }
 
         private void markSource(long pos) {
@@ -933,7 +1030,7 @@ public class DrainBlockEntity extends BlockEntity implements IFluidResourceHandl
     }
 
     private static final class DrainSection {
-        // 低三位编码父方向（1..6）和入口（7），0 表示尚未访问，第4位标记源节点。
+        // 低三位记录父方向或入口，其余标志区分源节点和已抽走的节点。
         private final byte[] parents = new byte[4096];
         private int @Nullable [] children;
         // 只为包含流动态的区段分配祖先缓存，确保长流动链的查询也只访问一次父节点。

@@ -51,7 +51,7 @@ public abstract class LevelChunkMixin implements FluidChangeTracker {
         BlockState previous = cir.getReturnValue();
         if (previous != null && previous.getFluidState() != state.getFluidState()) {
             this.anvilcraft$fluidRevision++;
-            DrainChunkAccess.onFluidChanged(this.getLevel(), pos);
+            DrainChunkAccess.onFluidChanged(this.getLevel(), pos, previous.getFluidState(), state.getFluidState());
         }
     }
 
