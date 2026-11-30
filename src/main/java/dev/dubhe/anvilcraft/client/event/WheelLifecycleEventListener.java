@@ -122,6 +122,8 @@ public class WheelLifecycleEventListener {
         if (
             WheelLifecycleEventListener.resonatorKeyTime >= 0
             && gameTime - WheelLifecycleEventListener.resonatorKeyTime > 4
+            && !WheelLifecycleEventListener.resonatorKeyWasDown
+            && Minecraft.getInstance().screen == null
         ) {
             if (WheelLifecycleEventListener.resonatorWheelCache == null) {
                 LocalPlayer player = Minecraft.getInstance().player;
@@ -147,6 +149,8 @@ public class WheelLifecycleEventListener {
         if (
             WheelLifecycleEventListener.multitoolKeyTime >= 0
             && gameTime - WheelLifecycleEventListener.multitoolKeyTime > 4
+            && !WheelLifecycleEventListener.multitoolKeyWasDown
+            && Minecraft.getInstance().screen == null
         ) {
             if (WheelLifecycleEventListener.multitoolWheelCache == null) {
                 LocalPlayer player = Minecraft.getInstance().player;
@@ -172,6 +176,8 @@ public class WheelLifecycleEventListener {
         if (
             WheelLifecycleEventListener.heavyHalberdKeyTime >= 0
             && gameTime - WheelLifecycleEventListener.heavyHalberdKeyTime > 4
+            && !WheelLifecycleEventListener.heavyHalberdKeyWasDown
+            && Minecraft.getInstance().screen == null
         ) {
             if (WheelLifecycleEventListener.heavyHalberdWheelCache == null) {
                 LocalPlayer player = Minecraft.getInstance().player;
@@ -197,6 +203,8 @@ public class WheelLifecycleEventListener {
         if (
             WheelLifecycleEventListener.dragonRodKeyTime > 0
             && gameTime - WheelLifecycleEventListener.dragonRodKeyTime > 4
+            && !WheelLifecycleEventListener.dragonRodKeyWasDown
+            && Minecraft.getInstance().screen == null
         ) {
             if (WheelLifecycleEventListener.dragonRodWheelCache == null) {
                 LocalPlayer player = Minecraft.getInstance().player;
@@ -221,7 +229,9 @@ public class WheelLifecycleEventListener {
     private static void openEquipmentWheel(long gameTime) {
         Minecraft client = Minecraft.getInstance();
         if (equipmentKeyTime < 0 || gameTime - equipmentKeyTime <= 4 || client.player == null
-            || client.screen != null && !equipmentKeyWasDown) return;
+            || client.screen != null || equipmentKeyWasDown) {
+            return;
+        }
         if (equipmentWheelCache == null) {
             for (InteractionHand hand : InteractionHand.values()) {
                 ItemStack stack = client.player.getItemInHand(hand);
@@ -239,6 +249,8 @@ public class WheelLifecycleEventListener {
         if (
             WheelLifecycleEventListener.balanceKeyTime > 0
             && gameTime - WheelLifecycleEventListener.balanceKeyTime > 4
+            && !WheelLifecycleEventListener.balanceKeyWasDown
+            && Minecraft.getInstance().screen == null
         ) {
             if (WheelLifecycleEventListener.balanceWheelCache == null) {
                 LocalPlayer player = Minecraft.getInstance().player;
@@ -276,6 +288,8 @@ public class WheelLifecycleEventListener {
         if (
             WheelLifecycleEventListener.anvilHammerKeyTime > 0
             && gameTime - WheelLifecycleEventListener.anvilHammerKeyTime > 4
+            && !WheelLifecycleEventListener.anvilHammerKeyWasDown
+            && Minecraft.getInstance().screen == null
         ) {
             if (WheelLifecycleEventListener.anvilHammerWheelCache == null) {
                 LocalPlayer player = Minecraft.getInstance().player;

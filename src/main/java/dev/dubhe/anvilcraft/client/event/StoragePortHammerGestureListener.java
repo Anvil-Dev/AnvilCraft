@@ -106,7 +106,7 @@ public class StoragePortHammerGestureListener {
             return;
         }
         BlockPos pos = StoragePortHammerGestureListener.pressPos;
-        if (pos == null) {
+        if (pos == null || client.screen != null) {
             StoragePortHammerGestureListener.reset();
             return;
         }
