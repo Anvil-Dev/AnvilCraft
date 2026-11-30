@@ -7,6 +7,7 @@ on:
       - dev/**
     paths:
       - .github/release/**
+      - .github/scripts/**
       - .github/workflows/**
       - src/**
       - gradle/**
@@ -18,15 +19,19 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
-    env:
-      BUILD_TYPE: snapshot
-      VERSION_TYPE: alpha
     steps:
       - name: checkout
         uses: actions/checkout@v4
 
       - name: 校验发布流程与恢复逻辑
-        run: python3 -m unittest discover -s .github/release
+        run: |
+          python3 -m unittest discover -s .github/release
+          python3 -m unittest discover -s .github/scripts
+
+      - name: 判定 CI 构建版本号与发布类型
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: python3 .github/scripts/ci_version.py
 
       - name: Read Properties
         id: 'properties'
