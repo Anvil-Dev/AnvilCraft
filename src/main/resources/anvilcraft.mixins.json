@@ -135,6 +135,7 @@
     "AbstractContainerScreenMixin",
     "BlockStateBaseMixin",
     "BuildingRodKeyboardMixin",
+    "WheelHintsMixin",
     "WheelScreenMixin",
     "accessor.WheelScreenAccessor",
     "ClientLevelMixin",
