@@ -8,6 +8,7 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.NbtOps;
 import net.minecraft.nbt.Tag;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.common.util.INBTSerializable;
 import net.neoforged.neoforge.items.IItemHandlerModifiable;
@@ -17,7 +18,7 @@ import java.util.function.Predicate;
 public class LargeCauldronInputHandler implements IItemHandlerModifiable, INBTSerializable<CompoundTag> {
     public static final int SLOT_COUNT = 8;
     private final Runnable changeListener;
-    private NonNullList<UnlimitedItemStack> stacks = NonNullList.withSize(SLOT_COUNT, UnlimitedItemStack.EMPTY);
+    private NonNullList<UnlimitedItemStack> stacks = NonNullList.withSize(LargeCauldronInputHandler.SLOT_COUNT, UnlimitedItemStack.EMPTY);
 
     public LargeCauldronInputHandler(Runnable changeListener) {
         this.changeListener = changeListener;
@@ -25,17 +26,18 @@ public class LargeCauldronInputHandler implements IItemHandlerModifiable, INBTSe
 
     @Override
     public int getSlots() {
-        return SLOT_COUNT;
+        return LargeCauldronInputHandler.SLOT_COUNT;
     }
 
     @Override
     public ItemStack getStackInSlot(int slot) {
-        validateSlot(slot);
+        LargeCauldronInputHandler.validateSlot(slot);
         return this.stacks.get(slot).toStack();
     }
 
+    @SuppressWarnings("UnusedReturnValue")
     public boolean mutateStackInSlot(int slot, Predicate<ItemStack> mutator) {
-        validateSlot(slot);
+        LargeCauldronInputHandler.validateSlot(slot);
         UnlimitedItemStack existing = this.stacks.get(slot);
         if (existing.isEmpty()) return false;
         ItemStack stack = existing.getStack().copy();
@@ -47,7 +49,7 @@ public class LargeCauldronInputHandler implements IItemHandlerModifiable, INBTSe
 
     @Override
     public void setStackInSlot(int slot, ItemStack stack) {
-        validateSlot(slot);
+        LargeCauldronInputHandler.validateSlot(slot);
         if (!stack.isEmpty() && !this.isItemValid(slot, stack)) {
             throw new IllegalArgumentException("Duplicate item in large cauldron input slots");
         }
@@ -60,7 +62,7 @@ public class LargeCauldronInputHandler implements IItemHandlerModifiable, INBTSe
 
     @Override
     public ItemStack insertItem(int slot, ItemStack stack, boolean simulate) {
-        validateSlot(slot);
+        LargeCauldronInputHandler.validateSlot(slot);
         if (stack.isEmpty()) return ItemStack.EMPTY;
         if (!this.isItemValid(slot, stack)) return stack;
         UnlimitedItemStack existing = this.stacks.get(slot);
@@ -82,7 +84,7 @@ public class LargeCauldronInputHandler implements IItemHandlerModifiable, INBTSe
 
     @Override
     public ItemStack extractItem(int slot, int amount, boolean simulate) {
-        validateSlot(slot);
+        LargeCauldronInputHandler.validateSlot(slot);
         if (amount <= 0) return ItemStack.EMPTY;
         UnlimitedItemStack existing = this.stacks.get(slot);
         if (existing.isEmpty()) return ItemStack.EMPTY;
@@ -98,15 +100,15 @@ public class LargeCauldronInputHandler implements IItemHandlerModifiable, INBTSe
 
     @Override
     public int getSlotLimit(int slot) {
-        validateSlot(slot);
+        LargeCauldronInputHandler.validateSlot(slot);
         UnlimitedItemStack existing = this.stacks.get(slot);
-        int stackSize = existing.isEmpty() ? 64 : existing.getStack().getMaxStackSize();
+        int stackSize = existing.isEmpty() ? Item.DEFAULT_MAX_STACK_SIZE : existing.getStack().getMaxStackSize();
         return stackSize * AnvilCraft.CONFIG.machines.largeCauldronInputStackMultiplier;
     }
 
     @Override
     public boolean isItemValid(int slot, ItemStack stack) {
-        validateSlot(slot);
+        LargeCauldronInputHandler.validateSlot(slot);
         if (stack.isEmpty()) return false;
         UnlimitedItemStack own = this.stacks.get(slot);
         if (!own.isEmpty() && !own.isSameItemSameComponents(stack)) return false;
@@ -139,12 +141,12 @@ public class LargeCauldronInputHandler implements IItemHandlerModifiable, INBTSe
 
     @Override
     public void deserializeNBT(HolderLookup.Provider provider, CompoundTag tag) {
-        this.stacks = NonNullList.withSize(SLOT_COUNT, UnlimitedItemStack.EMPTY);
+        this.stacks = NonNullList.withSize(LargeCauldronInputHandler.SLOT_COUNT, UnlimitedItemStack.EMPTY);
         ListTag items = tag.getList("Items", Tag.TAG_COMPOUND);
         for (int i = 0; i < items.size(); i++) {
             CompoundTag entry = items.getCompound(i);
             int slot = entry.getInt("Slot");
-            if (slot < 0 || slot >= SLOT_COUNT) continue;
+            if (slot < 0 || slot >= LargeCauldronInputHandler.SLOT_COUNT) continue;
             UnlimitedItemStack.CODEC.parse(provider.createSerializationContext(NbtOps.INSTANCE), entry)
                 .result()
                 .ifPresent(stack -> this.stacks.set(slot, stack));
@@ -157,6 +159,6 @@ public class LargeCauldronInputHandler implements IItemHandlerModifiable, INBTSe
     }
 
     private static void validateSlot(int slot) {
-        if (slot < 0 || slot >= SLOT_COUNT) throw new IndexOutOfBoundsException("Input slot " + slot);
+        if (slot < 0 || slot >= LargeCauldronInputHandler.SLOT_COUNT) throw new IndexOutOfBoundsException("Input slot " + slot);
     }
 }

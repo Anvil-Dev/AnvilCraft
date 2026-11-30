@@ -654,6 +654,7 @@ public final class StorageJeiSupport {
             return RecipeTypes.STONECUTTING;
         }
 
+        @SuppressWarnings("removal")
         @Override
         public @Nullable IRecipeTransferError transferRecipe(
             StorageMenu container,
@@ -704,6 +705,7 @@ public final class StorageJeiSupport {
             return RecipeTypes.CRAFTING;
         }
 
+        @SuppressWarnings("removal")
         @Override
         public @Nullable IRecipeTransferError transferRecipe(
             StorageMenu container,

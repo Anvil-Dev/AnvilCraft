@@ -112,6 +112,7 @@ public final class SmithingRecipeTransferHandler<C extends AbstractContainerMenu
         return this.materials.getRecipeType();
     }
 
+    @SuppressWarnings("removal")
     @Override
     @Nullable
     public IRecipeTransferError transferRecipe(
@@ -122,7 +123,7 @@ public final class SmithingRecipeTransferHandler<C extends AbstractContainerMenu
         );
         if (templateViews.isEmpty()) return this.helper.createInternalError();
         IRecipeSlotView templateView = templateViews.getFirst();
-        ItemStack template = availableTemplates(menu, player)
+        ItemStack template = SmithingRecipeTransferHandler.availableTemplates(menu, player)
             .filter(stack -> !stack.isEmpty() && this.templateMatches.test(recipe, stack))
             .findFirst().map(stack -> stack.copyWithCount(1)).orElse(ItemStack.EMPTY);
         if (template.isEmpty()) {
@@ -138,13 +139,13 @@ public final class SmithingRecipeTransferHandler<C extends AbstractContainerMenu
             .filter(slot -> slot != templateView).toList());
         IRecipeTransferError error = this.materials.transferRecipe(menu, recipe, materialViews, player, maxTransfer, false);
         if (error != null || !doTransfer) return error;
-        if (ItemStack.isSameItemSameComponents(selectedTemplate(menu), template)) {
+        if (ItemStack.isSameItemSameComponents(SmithingRecipeTransferHandler.selectedTemplate(menu), template)) {
             return this.materials.transferRecipe(menu, recipe, materialViews, player, maxTransfer, true);
         }
         RPC.invoke(RpcTarget.server(), SmithingServerStub::selectTemplate, player.getUUID(), menu.containerId, template)
             .thenAccept(selected -> Minecraft.getInstance().execute(() -> {
                 if (!selected || Minecraft.getInstance().player != player || player.containerMenu != menu) return;
-                if (!ItemStack.isSameItemSameComponents(selectedTemplate(menu), template)) return;
+                if (!ItemStack.isSameItemSameComponents(SmithingRecipeTransferHandler.selectedTemplate(menu), template)) return;
                 this.materials.transferRecipe(menu, recipe, materialViews, player, maxTransfer, true);
             }));
         return null;
@@ -152,7 +153,7 @@ public final class SmithingRecipeTransferHandler<C extends AbstractContainerMenu
 
     private static Stream<ItemStack> availableTemplates(AbstractContainerMenu menu, Player player) {
         if (menu instanceof AdjacentSmithingMenu smithing) {
-            return Stream.concat(Stream.of(selectedTemplate(menu)), Stream.concat(
+            return Stream.concat(Stream.of(SmithingRecipeTransferHandler.selectedTemplate(menu)), Stream.concat(
                 smithing.getAdjacentTemplates().stream(), player.getInventory().items.stream()
             ));
         }

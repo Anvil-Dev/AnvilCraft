@@ -49,6 +49,7 @@ public final class StructureScannerRecipeTransferHandler<R extends RecipeHolder<
         return this.type;
     }
 
+    @SuppressWarnings("removal")
     @Override
     @Nullable
     public IRecipeTransferError transferRecipe(

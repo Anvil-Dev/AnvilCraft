@@ -41,6 +41,7 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.MobBucketItem;
@@ -105,7 +106,7 @@ public class FishTankBlockEntity extends BlockEntity implements IItemHandlerHold
             super.clear();
         }
     };
-    private AABB fluidContentArea = new AABB(FLUID_CONTENT_AREA_MIN, FLUID_CONTENT_AREA_MAX);
+    private AABB fluidContentArea = new AABB(FishTankBlockEntity.FLUID_CONTENT_AREA_MIN, FishTankBlockEntity.FLUID_CONTENT_AREA_MAX);
     private final FluidTank fluidHandler = new FluidTank(FishTankBlockEntity.CAPACITY) {
         @Override
         protected void onContentsChanged() {
@@ -139,7 +140,7 @@ public class FishTankBlockEntity extends BlockEntity implements IItemHandlerHold
 
         private void updateContentArea() {
             double diffY = FishTankBlockEntity.FLUID_CONTENT_AREA_HEIGHT * (1.0 - (double) this.getFluidAmount() / this.getCapacity());
-            Vec3 pos = getBlockPos().getBottomCenter().subtract(0.5, 0, 0.5);
+            Vec3 pos = FishTankBlockEntity.this.getBlockPos().getBottomCenter().subtract(0.5, 0, 0.5);
             FishTankBlockEntity.this.fluidContentArea = new AABB(
                 FishTankBlockEntity.FLUID_CONTENT_AREA_MIN.add(pos),
                 FishTankBlockEntity.FLUID_CONTENT_AREA_MAX.subtract(0, diffY, 0).add(pos)
@@ -254,6 +255,16 @@ public class FishTankBlockEntity extends BlockEntity implements IItemHandlerHold
     };
     private final PollableItemHandler input = new PollableItemHandler(8) {
         @Override
+        public int getSlotLimit(int slot) {
+            return Item.DEFAULT_MAX_STACK_SIZE;
+        }
+
+        @Override
+        protected int getStackLimit(int slot, ItemStack stack) {
+            return Math.min(this.getSlotLimit(slot), stack.getMaxStackSize());
+        }
+
+        @Override
         protected int getEmptyOrSmallerSlot(ItemStack stack) {
             int emptySlot = -1;
             for (int i = 7; i >= 0; i--) {
@@ -276,7 +287,12 @@ public class FishTankBlockEntity extends BlockEntity implements IItemHandlerHold
                 return;
             }
             FishTankBlockEntity.this.setChanged();
-            if (level == null || level.getBlockEntity(worldPosition) != FishTankBlockEntity.this) return;
+            if (
+                FishTankBlockEntity.this.level == null
+                || FishTankBlockEntity.this.level.getBlockEntity(FishTankBlockEntity.this.worldPosition) != FishTankBlockEntity.this
+            ) {
+                return;
+            }
             FishTankBlockEntity.this.refreshIgnited();
             FishTankBlockEntity.this.sendUpdate();
         }
@@ -292,12 +308,12 @@ public class FishTankBlockEntity extends BlockEntity implements IItemHandlerHold
 
         @Override
         public int getSlotLimit(int slot) {
-            return super.getSlotLimit(slot);
+            return Item.DEFAULT_MAX_STACK_SIZE;
         }
 
         @Override
         protected int getStackLimit(int slot, ItemStack stack) {
-            return this.getSlotLimit(slot);
+            return Math.min(this.getSlotLimit(slot), stack.getMaxStackSize());
         }
 
         @Override
@@ -305,7 +321,13 @@ public class FishTankBlockEntity extends BlockEntity implements IItemHandlerHold
             if (FishTankBlockEntity.this.applyingRecipePlan) {
                 return;
             }
-            if (this.autoOutputting || level == null || level.getBlockEntity(worldPosition) != FishTankBlockEntity.this) return;
+            if (
+                this.autoOutputting
+                || FishTankBlockEntity.this.level == null
+                || FishTankBlockEntity.this.level.getBlockEntity(FishTankBlockEntity.this.worldPosition) != FishTankBlockEntity.this
+            ) {
+                return;
+            }
             this.checkAutoOutput(slot);
             FishTankBlockEntity.this.setChanged();
             FishTankBlockEntity.this.refreshIgnited();
@@ -320,7 +342,7 @@ public class FishTankBlockEntity extends BlockEntity implements IItemHandlerHold
             if (!state.getValue(FishTankBlock.OUTLET)) return;
             Direction outletDir = state.getValue(FishTankBlock.FACING);
             BlockPos pos = FishTankBlockEntity.this.getBlockPos();
-            List<IItemHandler> targets = outletTargets(level, pos, outletDir);
+            List<IItemHandler> targets = FishTankBlockEntity.outletTargets(level, pos, outletDir);
 
             this.autoOutputting = true;
             try {
@@ -380,7 +402,7 @@ public class FishTankBlockEntity extends BlockEntity implements IItemHandlerHold
         super(type, pos, state);
     }
 
-    public static void serverTick(Level level, BlockPos pos, BlockState state, FishTankBlockEntity entity) {
+    public static void serverTick(Level level, BlockPos pos, BlockState ignored, FishTankBlockEntity entity) {
         if (level instanceof ServerLevel serverLevel) {
             NeoForge.EVENT_BUS.post(new FishTankEvent.ServerTick(serverLevel, pos, entity));
             entity.mendItems(serverLevel);
@@ -498,7 +520,7 @@ public class FishTankBlockEntity extends BlockEntity implements IItemHandlerHold
 
     @Override
     public IItemHandler getOutput() {
-        return this.processingOutput ? EMPTY_RECIPE_OUTPUT : this.output;
+        return this.processingOutput ? FishTankBlockEntity.EMPTY_RECIPE_OUTPUT : this.output;
     }
 
     public PollableItemHandler getInputHandler() {
@@ -545,10 +567,10 @@ public class FishTankBlockEntity extends BlockEntity implements IItemHandlerHold
 
     public void beginRecipeProcessing() {
         this.processingRecipe = true;
-        boolean hasInput = !isEmpty(this.input);
+        boolean hasInput = !FishTankBlockEntity.isEmpty(this.input);
         long gameTime = this.level == null ? Long.MIN_VALUE + 1 : this.level.getGameTime();
         this.processingOutput = !hasInput
-            && !isEmpty(this.output)
+            && !FishTankBlockEntity.isEmpty(this.output)
             && gameTime != this.lastRecipeProcessingGameTime;
         if ((hasInput || this.processingOutput) && gameTime != this.lastRecipeProcessingGameTime) {
             this.lastRecipeProcessingGameTime = gameTime;
@@ -644,7 +666,7 @@ public class FishTankBlockEntity extends BlockEntity implements IItemHandlerHold
             for (CompoundTag fishTag : this.tropicalFishData) {
                 list.add(fishTag.copy());
             }
-            tag.put(TAG_TROPICAL_FISH_DATA, list);
+            tag.put(FishTankBlockEntity.TAG_TROPICAL_FISH_DATA, list);
         }
     }
 
@@ -684,8 +706,8 @@ public class FishTankBlockEntity extends BlockEntity implements IItemHandlerHold
         this.setIgnited(tag.getBoolean("ignited") && FishTankBlockEntity.canIgnite(this.fluidHandler.getFluid()));
 
         this.tropicalFishData.clear();
-        if (tag.contains(TAG_TROPICAL_FISH_DATA, Tag.TAG_LIST)) {
-            ListTag list = tag.getList(TAG_TROPICAL_FISH_DATA, Tag.TAG_COMPOUND);
+        if (tag.contains(FishTankBlockEntity.TAG_TROPICAL_FISH_DATA, Tag.TAG_LIST)) {
+            ListTag list = tag.getList(FishTankBlockEntity.TAG_TROPICAL_FISH_DATA, Tag.TAG_COMPOUND);
             for (int i = 0; i < Math.min(AnvilCraft.CONFIG.machines.fishTankMaxTropicalFish, list.size()); i++) {
                 this.tropicalFishData.add(list.getCompound(i).copy());
             }
@@ -716,7 +738,7 @@ public class FishTankBlockEntity extends BlockEntity implements IItemHandlerHold
             for (CompoundTag fishTag : this.tropicalFishData) {
                 list.add(fishTag.copy());
             }
-            tag.put(TAG_TROPICAL_FISH_DATA, list);
+            tag.put(FishTankBlockEntity.TAG_TROPICAL_FISH_DATA, list);
         }
         return tag;
     }
@@ -876,7 +898,7 @@ public class FishTankBlockEntity extends BlockEntity implements IItemHandlerHold
         if (level == null || level.isClientSide()) return;
         BlockPos pos = this.getBlockPos();
         Direction outletDir = this.getBlockState().getValue(FishTankBlock.FACING);
-        List<IItemHandler> targets = outletTargets(level, pos, outletDir);
+        List<IItemHandler> targets = FishTankBlockEntity.outletTargets(level, pos, outletDir);
         if (targets == null || targets.isEmpty()) {
             // 开口被有碰撞的方块堵住时不输出，物品留在输出槽等待下次重试
             if (FishTankBlockEntity.isOutletBlocked(level, pos, outletDir)) return;
@@ -921,9 +943,9 @@ public class FishTankBlockEntity extends BlockEntity implements IItemHandlerHold
      */
     public static @Unmodifiable List<ItemStack> extractAllFromTank(IItemHandler handler, TriState containsIngredient) {
         List<ItemStack> result = new ArrayList<>();
-        extractSlots(handler, 0, 8, result);
+        FishTankBlockEntity.extractSlots(handler, 0, 8, result);
         if (!containsIngredient.isFalse() && (containsIngredient.isDefault() || result.isEmpty())) {
-            extractSlots(handler, 8, 16, result);
+            FishTankBlockEntity.extractSlots(handler, 8, 16, result);
         }
         return ImmutableList.copyOf(result);
     }
@@ -1095,27 +1117,27 @@ public class FishTankBlockEntity extends BlockEntity implements IItemHandlerHold
     public void updateFishState() {
         if (this.level == null) return;
 
-        if (this.isEmptyOfFish() && getBlockState().getValue(FishTankBlock.TROPICAL)) {
+        if (this.isEmptyOfFish() && this.getBlockState().getValue(FishTankBlock.TROPICAL)) {
             this.level.setBlock(
-                getBlockPos(),
-                getBlockState().setValue(FishTankBlock.TROPICAL, false),
+                this.getBlockPos(),
+                this.getBlockState().setValue(FishTankBlock.TROPICAL, false),
                 Block.UPDATE_CLIENTS + Block.UPDATE_KNOWN_SHAPE
             );
-        } else if (!this.isEmptyOfFish() && !getBlockState().getValue(FishTankBlock.TROPICAL)) {
+        } else if (!this.isEmptyOfFish() && !this.getBlockState().getValue(FishTankBlock.TROPICAL)) {
             this.level.setBlock(
-                getBlockPos(),
-                getBlockState().setValue(FishTankBlock.TROPICAL, true),
+                this.getBlockPos(),
+                this.getBlockState().setValue(FishTankBlock.TROPICAL, true),
                 Block.UPDATE_CLIENTS + Block.UPDATE_KNOWN_SHAPE
             );
         }
     }
 
     public void dropFish() {
-        if (level == null) return;
+        if (this.level == null) return;
         for (CompoundTag data : this.tropicalFishData) {
             ItemStack bucket = FishTankBlockEntity.fishData2bucket(data);
             if (bucket.getItem() instanceof MobBucketItem mobBucket) {
-                mobBucket.checkExtraContent(null, level, bucket, getBlockPos());
+                mobBucket.checkExtraContent(null, this.level, bucket, this.getBlockPos());
             }
         }
         this.tropicalFishData.clear();
