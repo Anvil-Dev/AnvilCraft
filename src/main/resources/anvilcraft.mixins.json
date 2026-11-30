@@ -241,6 +241,7 @@
     "client.HammerCachedBlockEntityMixin",
     "SoundEngineMixin",
     "SubmitNodeCollectionMixin",
+    "WheelHintsMixin",
     "WheelScreenMixin",
     "WheelWidgetMixin",
     "accessor.FluidStateModelSetAccessor",

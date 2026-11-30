@@ -129,8 +129,8 @@ public class AdvancedComparatorBlock extends HorizontalDirectionalBlock implemen
         if (MountedRedstone.inputDirection(state) != direction || !state.getValue(POWERED)) {
             return 0;
         }
-        if (state.getValue(MODE) == Mode.WINDOW && level.getBlockEntity(pos) instanceof AdvancedComparatorBlockEntity comparator) {
-            return comparator.getPublishedWindowOutput();
+        if (level.getBlockEntity(pos) instanceof AdvancedComparatorBlockEntity comparator) {
+            return comparator.getPublishedOutput();
         }
         return 15;
     }
@@ -193,27 +193,42 @@ public class AdvancedComparatorBlock extends HorizontalDirectionalBlock implemen
     }
 
     public void update(Level level, BlockPos pos) {
-        if (level.isClientSide()) return;
+        if (level.isClientSide()) {
+            return;
+        }
         BlockEntity blockentity = level.getBlockEntity(pos);
-        if (!(blockentity instanceof AdvancedComparatorBlockEntity comparator)) return;
+        if (!(blockentity instanceof AdvancedComparatorBlockEntity comparator)) {
+            return;
+        }
+        comparator.setPublishedOutput(comparator.getPublishedOutput());
         Mode mode = comparator.getCompareMode();
         int highLimit = comparator.getHighLimit();
         int lowLimit = comparator.getLowLimit();
         int inputtingSignal = comparator.getInputtingSignal();
-        if (mode == Mode.WINDOW && highLimit == lowLimit && inputtingSignal == highLimit) comparator.setState(State.OUTPUT_HIGH);
+        if (mode == Mode.WINDOW && highLimit == lowLimit && inputtingSignal == highLimit) {
+            comparator.setState(State.OUTPUT_HIGH);
+        }
         switch (comparator.getState()) {
             case OUTPUT_LOW -> {
                 if (mode == Mode.HYSTERESIS) {
-                    if (inputtingSignal >= highLimit) comparator.setState(State.OUTPUT_HIGH);
+                    if (inputtingSignal >= highLimit) {
+                        comparator.setState(State.OUTPUT_HIGH);
+                    }
                 } else if (mode == Mode.WINDOW) {
-                    if (inputtingSignal >= lowLimit && inputtingSignal <= highLimit) comparator.setState(State.OUTPUT_HIGH);
+                    if (inputtingSignal >= lowLimit && inputtingSignal <= highLimit) {
+                        comparator.setState(State.OUTPUT_HIGH);
+                    }
                 }
             }
             case OUTPUT_HIGH -> {
                 if (mode == Mode.HYSTERESIS) {
-                    if (inputtingSignal < lowLimit) comparator.setState(State.OUTPUT_LOW);
+                    if (inputtingSignal < lowLimit) {
+                        comparator.setState(State.OUTPUT_LOW);
+                    }
                 } else if (mode == Mode.WINDOW) {
-                    if (inputtingSignal < lowLimit || inputtingSignal > highLimit) comparator.setState(State.OUTPUT_LOW);
+                    if (inputtingSignal < lowLimit || inputtingSignal > highLimit) {
+                        comparator.setState(State.OUTPUT_LOW);
+                    }
                 }
             }
             default -> throw new IllegalStateException("Unexpected value: " + comparator.getState());
@@ -235,8 +250,12 @@ public class AdvancedComparatorBlock extends HorizontalDirectionalBlock implemen
             blockstate = level.getBlockState(blockpos);
             ItemFrame itemframe = AdvancedComparatorBlock.getItemFrame(level, direction, blockpos);
             int j = Integer.MIN_VALUE;
-            if (blockstate.hasAnalogOutputSignal()) j = Math.max(j, blockstate.getAnalogOutputSignal(level, blockpos, direction));
-            if (itemframe != null) j = Math.max(j, itemframe.getAnalogOutput());
+            if (blockstate.hasAnalogOutputSignal()) {
+                j = Math.max(j, blockstate.getAnalogOutputSignal(level, blockpos, direction));
+            }
+            if (itemframe != null) {
+                j = Math.max(j, itemframe.getAnalogOutput());
+            }
             if (j != Integer.MIN_VALUE) {
                 i = j;
             }
@@ -258,7 +277,9 @@ public class AdvancedComparatorBlock extends HorizontalDirectionalBlock implemen
             ),
             frame -> frame.getDirection() == facing
         );
-        if (!list.isEmpty()) return list.getFirst();
+        if (!list.isEmpty()) {
+            return list.getFirst();
+        }
         return null;
     }
 
@@ -272,7 +293,9 @@ public class AdvancedComparatorBlock extends HorizontalDirectionalBlock implemen
     @Override
     protected void tick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
         Optional<AdvancedComparatorBlockEntity> optional = level.getBlockEntity(pos, ModBlockEntities.ADVANCED_COMPARATOR.get());
-        if (level.isClientSide() || optional.isEmpty()) return;
+        if (level.isClientSide() || optional.isEmpty()) {
+            return;
+        }
         AdvancedComparatorBlockEntity blockEntity = optional.get();
         blockEntity.updateInputtingSignal(level, pos, state);
         this.update(level, pos);
@@ -292,11 +315,11 @@ public class AdvancedComparatorBlock extends HorizontalDirectionalBlock implemen
     }
 
     protected void updateBlockAndNeighbours(Level level, BlockPos pos, BlockState state, AdvancedComparatorBlockEntity blockEntity) {
-        int windowOutput = blockEntity.getWindowOutput();
+        int strength = blockEntity.getTargetOutput();
+        boolean shouldPower = strength > 0;
+        boolean strengthChanged = strength != blockEntity.getPublishedOutput();
+        blockEntity.setPublishedOutput(strength);
         Mode mode = blockEntity.getCompareMode();
-        boolean shouldPower = blockEntity.isOutputting() && (mode != Mode.WINDOW || windowOutput > 0);
-        boolean strengthChanged = mode == Mode.WINDOW && shouldPower && windowOutput != blockEntity.getPublishedWindowOutput();
-        blockEntity.setPublishedWindowOutput(windowOutput);
         int inputtingSignal = Mth.clamp(blockEntity.getInputtingSignal(), 0, 15);
         boolean changed = state.getValue(AdvancedComparatorBlock.POWERED) != shouldPower
             || state.getValue(AdvancedComparatorBlock.INPUT) != (inputtingSignal > 0)
@@ -314,11 +337,7 @@ public class AdvancedComparatorBlock extends HorizontalDirectionalBlock implemen
             .setValue(AdvancedComparatorBlock.POWER, inputtingSignal)
             .setValue(AdvancedComparatorBlock.MODE, mode);
         level.setBlockAndUpdate(pos, newState);
-        Direction direction = MountedRedstone.inputDirection(state).getOpposite();
-        BlockPos neighbourPos = pos.relative(direction);
-        Orientation orientation = ExperimentalRedstoneUtils.initialOrientation(level, direction, null);
-        level.neighborChanged(neighbourPos, newState.getBlock(), orientation);
-        level.updateNeighborsAtExceptFromFacing(neighbourPos, newState.getBlock(), direction.getOpposite(), orientation);
+        this.notifyOutput(level, pos, newState);
     }
 
     @Override
@@ -348,7 +367,9 @@ public class AdvancedComparatorBlock extends HorizontalDirectionalBlock implemen
         }
         BlockEntity be = level.getBlockEntity(pos);
         if (be instanceof AdvancedComparatorBlockEntity blockEntity && player instanceof ServerPlayer sp) {
-            if (sp.gameMode.getGameModeForPlayer() == GameType.SPECTATOR) return InteractionResult.PASS;
+            if (sp.gameMode.getGameModeForPlayer() == GameType.SPECTATOR) {
+                return InteractionResult.PASS;
+            }
             sp.openMenu(blockEntity, buf -> {
                 buf.writeBlockPos(pos);
                 buf.writeNbt(blockEntity.constructDataNbt());
@@ -368,7 +389,9 @@ public class AdvancedComparatorBlock extends HorizontalDirectionalBlock implemen
         InteractionHand hand,
         BlockHitResult hitResult
     ) {
-        if (level.isClientSide()) return InteractionResult.SUCCESS;
+        if (level.isClientSide()) {
+            return InteractionResult.SUCCESS;
+        }
         if (player instanceof ServerPlayer serverPlayer) {
             if (level.getBlockEntity(pos) instanceof AdvancedComparatorBlockEntity be && player.getItemInHand(hand).is(ModItems.DISK)) {
                 return be.useDisk(level, serverPlayer, hand, serverPlayer.getItemInHand(hand), hitResult);

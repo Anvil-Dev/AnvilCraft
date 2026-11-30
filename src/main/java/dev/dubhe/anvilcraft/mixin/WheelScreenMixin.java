@@ -1,10 +1,12 @@
 package dev.dubhe.anvilcraft.mixin;
 
+import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import dev.anvilcraft.lib.v2.wheel.api.WheelMenuModel;
 import dev.anvilcraft.lib.v2.wheel.client.gui.component.WheelWidget;
 import dev.anvilcraft.lib.v2.wheel.client.gui.screen.WheelScreen;
 import dev.dubhe.anvilcraft.AnvilCraft;
 import dev.dubhe.anvilcraft.api.hammer.IHasHammerEffect;
+import dev.dubhe.anvilcraft.api.injection.wheel.IWheelScreenExtension;
 import dev.dubhe.anvilcraft.api.injection.wheel.IWheelWidgetExtension;
 import dev.dubhe.anvilcraft.client.event.WheelLifecycleEventListener;
 import dev.dubhe.anvilcraft.client.init.ModRenderTypes;
@@ -26,10 +28,10 @@ import org.spongepowered.asm.mixin.injection.ModifyArgs;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.invoke.arg.Args;
 
-/** 锤子轮盘按当前页和选中槽位同步方块预览。 */
+/** 轮盘根据模型启用聚焦，锤子轮盘按当前选项同步方块预览。 */
 @SuppressWarnings("UnresolvedMixinReference")
 @Mixin(value = WheelScreen.class, remap = false)
-public abstract class WheelScreenMixin implements IHasHammerEffect {
+public abstract class WheelScreenMixin implements IHasHammerEffect, IWheelScreenExtension {
     @Unique
     private @Nullable HammerPreviewState anvilcraft$hammerPreview;
     @Unique
@@ -43,6 +45,30 @@ public abstract class WheelScreenMixin implements IHasHammerEffect {
 
     @Shadow
     private @Nullable WheelWidget wheelWidget;
+
+    @Override
+    public boolean anvilcraft$supportsFocus() {
+        return this.model.focusTarget() != null || this.model.focusSelection() != null;
+    }
+
+    @ModifyExpressionValue(
+        method = {"extractRenderState(Lnet/minecraft/client/gui/GuiGraphicsExtractor;IIF)V", "isChoosingDirection()Z"},
+        at = @At(value = "INVOKE", target = "Lnet/minecraft/client/Minecraft;hasControlDown()Z")
+    )
+    private boolean anvilcraft$focusKeyDown(boolean controlDown) {
+        return controlDown && this.anvilcraft$supportsFocus();
+    }
+
+    @Inject(
+        method = "hideFocusCrosshair(Lnet/neoforged/neoforge/client/event/RenderGuiLayerEvent$Pre;)V",
+        at = @At("HEAD"),
+        cancellable = true
+    )
+    private static void anvilcraft$keepCrosshair(CallbackInfo ci) {
+        if (Minecraft.getInstance().screen instanceof IWheelScreenExtension wheel && !wheel.anvilcraft$supportsFocus()) {
+            ci.cancel();
+        }
+    }
 
     @ModifyArgs(
         method = "rebuildWheelWidget",
@@ -99,7 +125,9 @@ public abstract class WheelScreenMixin implements IHasHammerEffect {
 
     @Inject(method = "extractRenderState", at = @At("TAIL"))
     private void anvilcraft$updateHammerPreview(CallbackInfo ci) {
-        if (this.anvilcraft$hammerPreview == null || this.wheelWidget == null) return;
+        if (this.anvilcraft$hammerPreview == null || this.wheelWidget == null) {
+            return;
+        }
         if (!this.wheelWidget.isClosingAnimationStarted()) {
             if (!this.anvilcraft$hammerPreview.isValid()) {
                 ((Screen) (Object) this).onClose();
