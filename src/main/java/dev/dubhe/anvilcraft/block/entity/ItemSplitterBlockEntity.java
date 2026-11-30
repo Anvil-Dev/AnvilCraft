@@ -91,13 +91,11 @@ public class ItemSplitterBlockEntity extends BlockEntity implements IItemResourc
 
     public void splitToContainers() {
         if (this.level == null) return;
-        List<BlockPos> targets = this.collectContainerTargets();
+        List<ResourceHandler<ItemResource>> targets = this.collectReceivableContainers();
         if (targets.isEmpty()) return;
         int share = this.getTotalCount() / targets.size();
         if (share <= 0) return;
-        for (BlockPos target : targets) {
-            ResourceHandler<ItemResource> handler = this.getItemHandlerAt(target);
-            if (handler == null) continue;
+        for (ResourceHandler<ItemResource> handler : targets) {
             this.sendShare(handler, share);
         }
     }
@@ -158,14 +156,27 @@ public class ItemSplitterBlockEntity extends BlockEntity implements IItemResourc
         return stacks;
     }
 
-    private List<BlockPos> collectContainerTargets() {
-        List<BlockPos> targets = new ArrayList<>();
+    private List<ResourceHandler<ItemResource>> collectReceivableContainers() {
+        List<ResourceHandler<ItemResource>> targets = new ArrayList<>();
         for (int distance = 1; distance <= AnvilCraft.CONFIG.machines.itemSplitterMaxDistance; distance++) {
-            BlockPos target = this.worldPosition.relative(this.getFacing(), distance);
-            if (this.getItemHandlerAt(target) == null) break;
-            targets.add(target);
+            ResourceHandler<ItemResource> handler = this.getItemHandlerAt(
+                this.worldPosition.relative(this.getFacing(), distance)
+            );
+            if (handler == null) break;
+            if (this.canReceive(handler)) targets.add(handler);
         }
         return targets;
+    }
+
+    private boolean canReceive(ResourceHandler<ItemResource> handler) {
+        for (int slot = 0; slot < this.itemHandler.size(); slot++) {
+            ItemResource resource = this.itemHandler.getResource(slot);
+            if (resource.isEmpty()) continue;
+            try (Transaction transaction = Transaction.openRoot()) {
+                if (handler.insert(resource, 1, transaction) > 0) return true;
+            }
+        }
+        return false;
     }
 
     private List<BlockPos> collectSpaceTargets(int shares) {
