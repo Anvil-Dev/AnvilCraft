@@ -167,7 +167,7 @@ public record Multiphase(List<Phase> phases, int activePhase) implements Tooltip
     ) {
         consumer.accept(Component.translatable(
             "tooltip.anvilcraft.property.multiphase",
-            ModKeyMappings.SWITCH_PHASE.get().getKey().getDisplayName()
+            ModKeyMappings.SWITCH_TOOL_MODE.get().getKey().getDisplayName()
         ).withColor(0xDD91FA));
     }
 

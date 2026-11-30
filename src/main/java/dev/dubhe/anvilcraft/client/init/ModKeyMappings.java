@@ -47,12 +47,6 @@ public class ModKeyMappings {
         "key.anvilcraft.pockets", KeyConflictContext.IN_GAME, KeyModifier.CONTROL_OR_COMMAND,
         Type.KEYSYM, GLFW.GLFW_KEY_F, ANVILCRAFT_CATEGORY));
 
-    public static final Lazy<KeyMapping> SWITCH_PHASE = ModKeyMappings.register(
-        "switch_phase",
-        KeyConflictContext.IN_GAME,
-        Type.KEYSYM,
-        GLFW.GLFW_KEY_X
-    );
     public static final Lazy<KeyMapping> TOGGLE_GOGGLE = ModKeyMappings.register(
         "toggle_goggle",
         KeyConflictContext.IN_GAME,
@@ -111,7 +105,6 @@ public class ModKeyMappings {
         event.register(BUILDING_ROD_LAYER.get());
 
         event.register(ModKeyMappings.POCKETS.get());
-        event.register(ModKeyMappings.SWITCH_PHASE.get());
         event.register(ModKeyMappings.TOGGLE_GOGGLE.get());
         event.register(ModKeyMappings.SWITCH_TOOL_MODE.get());
         event.register(ModKeyMappings.USE_PILL_BOX.get());
