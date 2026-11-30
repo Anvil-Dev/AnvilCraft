@@ -6,6 +6,8 @@ on:
       - releases/**
       - dev/**
     paths:
+      - .github/scripts/**
+      - .github/workflows/**
       - src/**
       - gradle/**
       - build.gradle
@@ -21,6 +23,9 @@ jobs:
     steps:
       - name: checkout
         uses: actions/checkout@v4
+
+      - name: 校验 CI 版本判定脚本
+        run: python3 -m unittest discover -s .github/scripts
 
       - name: Read Properties
         id: 'properties'

@@ -6,6 +6,8 @@ on:
       - releases/**
       - dev/**
     paths:
+      - .github/scripts/**
+      - .github/workflows/**
       - src/**
       - gradle/**
       - build.gradle
@@ -16,12 +18,17 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
-    env:
-      BUILD_TYPE: snapshot
-      VERSION_TYPE: alpha
     steps:
       - name: checkout
         uses: actions/checkout@v4
+
+      - name: 校验 CI 版本判定脚本
+        run: python3 -m unittest discover -s .github/scripts
+
+      - name: 判定 CI 构建版本号与发布类型
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: python3 .github/scripts/ci_version.py
 
       - name: Read Properties
         id: 'properties'
