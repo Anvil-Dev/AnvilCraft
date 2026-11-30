@@ -517,11 +517,11 @@ public class AnvilCraftServerConfig {
         public static class StoragePort {
             @Comment("Controls the working interval between the Storage Port's scans and item moves (in ticks)")
             @BoundedDiscrete(min = 1, max = 1200)
-            public int workInterval = 5;
+            public int workInterval = 4;
 
             @Comment("Controls the maximum number of items the Storage Port moves per scan")
             @BoundedDiscrete(min = 1, max = 1024)
-            public int maxItemsPerScan = 64;
+            public int maxItemsPerScan = 128;
         }
 
         @Comment("Adjusts settings related to the Hyperdimension Uploader")
@@ -531,11 +531,11 @@ public class AnvilCraftServerConfig {
         public static class HyperdimensionUploader {
             @Comment("Controls the working interval of the Hyperdimension Uploader (in ticks)")
             @BoundedDiscrete(min = 1, max = 1200)
-            public int workInterval = 5;
+            public int workInterval = 4;
 
             @Comment("Controls the maximum number of items the Hyperdimension Uploader moves to the bound storage per scan")
             @BoundedDiscrete(min = 1, max = 1024)
-            public int maxItemsPerScan = 64;
+            public int maxItemsPerScan = 128;
         }
 
         @Comment("Controls the time a Fluid Tank containing infinite fluid waits for break confirmation (in ticks)")
