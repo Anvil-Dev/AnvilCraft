@@ -56,6 +56,7 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.RecipeHolder;
@@ -96,6 +97,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
+import java.util.function.Predicate;
 
 public class LargeCauldronBlockEntity extends BlockEntity
     implements ICauldron, IItemHandlerHolder, IItemHandlerCache, IFluidHandlerHolder {
@@ -116,7 +118,12 @@ public class LargeCauldronBlockEntity extends BlockEntity
     private static long ignitionTagVersion;
 
     private final LargeCauldronInputHandler input = new LargeCauldronInputHandler(this::inputsChanged);
-    private final ItemStackHandler output = new ItemStackHandler(OUTPUT_SLOTS) {
+    private final ItemStackHandler output = new ItemStackHandler(LargeCauldronBlockEntity.OUTPUT_SLOTS) {
+        @Override
+        public int getSlotLimit(int slot) {
+            return Item.DEFAULT_MAX_STACK_SIZE;
+        }
+
         @Override
         protected void onContentsChanged(int slot) {
             LargeCauldronBlockEntity.this.contentsChanged();
@@ -141,9 +148,9 @@ public class LargeCauldronBlockEntity extends BlockEntity
     }
 
     public static int inputSlotForPart(Cube3x3PartHalf part) {
-        for (int i = 0; i < INPUT_SLOT_OFFSETS.length; i++) {
-            if (INPUT_SLOT_OFFSETS[i][0] == part.getOffsetX()
-                && INPUT_SLOT_OFFSETS[i][1] == part.getOffsetZ()) return i;
+        for (int i = 0; i < LargeCauldronBlockEntity.INPUT_SLOT_OFFSETS.length; i++) {
+            if (LargeCauldronBlockEntity.INPUT_SLOT_OFFSETS[i][0] == part.getOffsetX()
+                && LargeCauldronBlockEntity.INPUT_SLOT_OFFSETS[i][1] == part.getOffsetZ()) return i;
         }
         return -1;
     }
@@ -194,8 +201,8 @@ public class LargeCauldronBlockEntity extends BlockEntity
     ) {
         if (!entity.isMainPart()) return;
         entity.absorbFluidSources(level);
-        if (!entity.manuallyExtinguished && entity.checkedIgnitionTags != ignitionTagVersion) {
-            entity.checkedIgnitionTags = ignitionTagVersion;
+        if (!entity.manuallyExtinguished && entity.checkedIgnitionTags != LargeCauldronBlockEntity.ignitionTagVersion) {
+            entity.checkedIgnitionTags = LargeCauldronBlockEntity.ignitionTagVersion;
             entity.refreshIgnited();
         }
         entity.applyFluidEffects((ServerLevel) level);
@@ -207,7 +214,7 @@ public class LargeCauldronBlockEntity extends BlockEntity
 
     private void absorbFluidSources(Level level) {
         BlockPos.MutableBlockPos sourcePos = new BlockPos.MutableBlockPos();
-        for (int[] offset : FOOTPRINT_OFFSETS) {
+        for (int[] offset : LargeCauldronBlockEntity.FOOTPRINT_OFFSETS) {
             sourcePos.setWithOffset(this.worldPosition, offset[0], 2, offset[1]);
             FluidState fluidState = level.getFluidState(sourcePos);
             if (fluidState.isEmpty() || !fluidState.isSource()) continue;
@@ -233,14 +240,14 @@ public class LargeCauldronBlockEntity extends BlockEntity
     @Override
     public IItemHandler getInput() {
         LargeCauldronBlockEntity main = this.getMainPart();
-        return main.processingSlot < 0 ? EMPTY_HANDLER : main.selectedInput;
+        return main.processingSlot < 0 ? LargeCauldronBlockEntity.EMPTY_HANDLER : main.selectedInput;
     }
 
     @Override
     public IItemHandler getOutput() {
         LargeCauldronBlockEntity main = this.getMainPart();
         // Keep recipe input and output caches from snapshotting the same inventory during output reprocessing.
-        return main.processingOutput ? EMPTY_HANDLER : main.output;
+        return main.processingOutput ? LargeCauldronBlockEntity.EMPTY_HANDLER : main.output;
     }
 
     @Override
@@ -316,7 +323,7 @@ public class LargeCauldronBlockEntity extends BlockEntity
         boolean extractPreferred = side != null
                                    && side.getAxis().isHorizontal()
                                    && part.getOffsetY() > 0;
-        return new PreferredInputHandler(main.input, inputSlotForPart(part), extractPreferred);
+        return new PreferredInputHandler(main.input, LargeCauldronBlockEntity.inputSlotForPart(part), extractPreferred);
     }
 
     public IFluidHandler getAutomationFluidHandler(@Nullable Direction side) {
@@ -329,7 +336,7 @@ public class LargeCauldronBlockEntity extends BlockEntity
         if (this.level == null) return false;
         LargeCauldronBlockEntity main = this.getMainPart();
         double minY = main.worldPosition.getY() - 0.5;
-        double fraction = Math.clamp((hit.getLocation().y - minY) / CONTENT_HEIGHT, 0.0, 1.0);
+        double fraction = Math.clamp((hit.getLocation().y - minY) / LargeCauldronBlockEntity.CONTENT_HEIGHT, 0.0, 1.0);
         int accessible = Math.max(1, (int) Math.ceil(fraction * LargeCauldronFluidHandler.totalCapacity()));
         IFluidHandler handler = main.fluids.sideAccess(accessible);
         if (FluidHandlerWrapper.tryInteractWithBottle(player, hand, handler, this.level, this.worldPosition)) return true;
@@ -415,7 +422,7 @@ public class LargeCauldronBlockEntity extends BlockEntity
         for (int distance = 2; distance <= 4; distance++) {
             for (Direction direction : Direction.Plane.HORIZONTAL) {
                 BlockPos pos = origin.relative(direction, distance);
-                if (!canEjectOverflowAt(level, pos)) continue;
+                if (!LargeCauldronBlockEntity.canEjectOverflowAt(level, pos)) continue;
                 entity.setPos(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5);
                 entity.setDeltaMovement(0.0, 0.0, 0.0);
                 entity.anvilcraft$setIsAdsorbable(true);
@@ -426,11 +433,11 @@ public class LargeCauldronBlockEntity extends BlockEntity
 
     private static boolean canEjectOverflowAt(Level level, BlockPos pos) {
         if (!level.isLoaded(pos)) return false;
-        if (!isEjectPassable(level.getBlockState(pos), level, pos)) return false;
+        if (!LargeCauldronBlockEntity.isEjectPassable(level.getBlockState(pos), level, pos)) return false;
         BlockPos floor = pos.below();
-        for (int fall = 0; fall < MAX_EJECT_FALL_DISTANCE && floor.getY() >= level.getMinBuildHeight(); fall++) {
+        for (int fall = 0; fall < LargeCauldronBlockEntity.MAX_EJECT_FALL_DISTANCE && floor.getY() >= level.getMinBuildHeight(); fall++) {
             BlockState state = level.getBlockState(floor);
-            if (isEjectPassable(state, level, floor)) {
+            if (LargeCauldronBlockEntity.isEjectPassable(state, level, floor)) {
                 floor = floor.below();
                 continue;
             }
@@ -458,7 +465,7 @@ public class LargeCauldronBlockEntity extends BlockEntity
     }
 
     @SuppressWarnings("unused")
-    public boolean hasInputMatching(java.util.function.Predicate<ItemStack> predicate) {
+    public boolean hasInputMatching(Predicate<ItemStack> predicate) {
         LargeCauldronInputHandler handler = this.getMainPart().input;
         for (int slot = 0; slot < handler.getSlots(); slot++) {
             ItemStack stack = handler.getStackInSlot(slot);
@@ -498,7 +505,7 @@ public class LargeCauldronBlockEntity extends BlockEntity
     }
 
     public static void invalidateIgnitionTags() {
-        ignitionTagVersion++;
+        LargeCauldronBlockEntity.ignitionTagVersion++;
     }
 
     private void inputsChanged() {
@@ -588,7 +595,7 @@ public class LargeCauldronBlockEntity extends BlockEntity
         main.lastImpactGameTime = gameTime;
 
         BlockPos base = main.worldPosition.below();
-        List<BlockPos> helpers = findActiveHelpers(serverLevel, base);
+        List<BlockPos> helpers = LargeCauldronBlockEntity.findActiveHelpers(serverLevel, base);
         List<RecipePass> itemRecipePasses = helpers.isEmpty()
             ? List.of(RecipePass.ALL)
             : List.of(RecipePass.NON_COMPRESSION, RecipePass.COMPRESSION_ONLY);
@@ -603,7 +610,7 @@ public class LargeCauldronBlockEntity extends BlockEntity
         int processed = main.processInputs(serverLevel, base, helpers, event, itemRecipePasses, maxProcessEfficiency);
         List<BlockPos> centerCandidates = helpers.isEmpty()
             ? List.of(base.below())
-            : orderedHelpers(base, helpers, base);
+            : LargeCauldronBlockEntity.orderedHelpers(base, helpers, base);
         for (RecipePass recipePass : itemRecipePasses) {
             for (int slot : initialOutputSlots) {
                 if (processed >= maxProcessEfficiency) {
@@ -684,17 +691,17 @@ public class LargeCauldronBlockEntity extends BlockEntity
             do {
                 madeProgress = false;
                 // 每组加工都可能消耗其他槽位的原料，需要重新按配方优先级排序。
-                for (int slot : orderedInputSlots(level, this.input, recipePass)) {
+                for (int slot : LargeCauldronBlockEntity.orderedInputSlots(level, this.input, recipePass)) {
                     if (processed >= maxProcessEfficiency) {
                         break;
                     }
                     if (specialRecipeSlots[slot]) {
                         continue;
                     }
-                    BlockPos slotPos = positionForInputSlot(base, slot);
+                    BlockPos slotPos = LargeCauldronBlockEntity.positionForInputSlot(base, slot);
                     List<BlockPos> candidates = helpers.isEmpty()
                         ? List.of(slotPos.below())
-                        : orderedHelpers(slotPos, helpers, base);
+                        : LargeCauldronBlockEntity.orderedHelpers(slotPos, helpers, base);
                     RecipeExecution execution = this.tryProcessItemGroup(
                         level,
                         base,
@@ -757,7 +764,7 @@ public class LargeCauldronBlockEntity extends BlockEntity
                 ItemHandlerHelper.insertItem(this.output, result.itemResult(), false);
             }
             if (result.consumesHeat()) {
-                consumeHeatingFuel(level, heatingHelper.orElseThrow());
+                LargeCauldronBlockEntity.consumeHeatingFuel(level, heatingHelper.orElseThrow());
             }
             consumed += result.itemCost();
             processed = true;
@@ -767,12 +774,12 @@ public class LargeCauldronBlockEntity extends BlockEntity
 
     private Optional<BlockPos> findActiveHeatingHelper(ServerLevel level, BlockPos base, int inputSlot) {
         List<BlockPos> heaters = new ArrayList<>();
-        for (int slot = 0; slot < FOOTPRINT_OFFSETS.length; slot++) {
-            BlockPos helper = positionForFootprint(base, slot).below();
-            if (isActiveHeatingHelper(level.getBlockState(helper))) heaters.add(helper);
+        for (int slot = 0; slot < LargeCauldronBlockEntity.FOOTPRINT_OFFSETS.length; slot++) {
+            BlockPos helper = LargeCauldronBlockEntity.positionForFootprint(base, slot).below();
+            if (LargeCauldronBlockEntity.isActiveHeatingHelper(level.getBlockState(helper))) heaters.add(helper);
         }
-        BlockPos inputPos = positionForInputSlot(base, inputSlot);
-        return orderedHelpers(inputPos, heaters, base).stream().findFirst();
+        BlockPos inputPos = LargeCauldronBlockEntity.positionForInputSlot(base, inputSlot);
+        return LargeCauldronBlockEntity.orderedHelpers(inputPos, heaters, base).stream().findFirst();
     }
 
     private static boolean isActiveHeatingHelper(BlockState state) {
@@ -793,8 +800,8 @@ public class LargeCauldronBlockEntity extends BlockEntity
             int maximumBatches = recipe.getMaximumBatches(storedFluids);
             if (maximumBatches <= 0) continue;
             List<FluidStack> mixedFluids = recipe.consumesMaximum()
-                ? findLargestFluidMixingResult(recipe, storedFluids, maximumBatches)
-                : simulateFluidMixing(recipe, storedFluids, 1);
+                ? LargeCauldronBlockEntity.findLargestFluidMixingResult(recipe, storedFluids, maximumBatches)
+                : LargeCauldronBlockEntity.simulateFluidMixing(recipe, storedFluids, 1);
             if (mixedFluids == null) continue;
 
             if (!this.mixingOutputsFit(recipe.getItemResults())) {
@@ -841,7 +848,7 @@ public class LargeCauldronBlockEntity extends BlockEntity
         List<FluidStack> best = null;
         while (low <= high) {
             int middle = low + (high - low) / 2;
-            List<FluidStack> candidate = simulateFluidMixing(recipe, storedFluids, middle);
+            List<FluidStack> candidate = LargeCauldronBlockEntity.simulateFluidMixing(recipe, storedFluids, middle);
             if (candidate == null) {
                 high = middle - 1;
             } else {
@@ -916,6 +923,7 @@ public class LargeCauldronBlockEntity extends BlockEntity
         BlockPos base,
         List<BlockPos> candidates,
         Entity anvil,
+        @SuppressWarnings("SameParameterValue")
         RecipePass recipePass
     ) {
         var recipes = LargeCauldronRecipes.get(level).candidates(ItemStack.EMPTY);
@@ -924,7 +932,14 @@ public class LargeCauldronBlockEntity extends BlockEntity
         }
         for (BlockPos helper : candidates) {
             Vec3 contextPos = new Vec3(helper.getX() + 0.5, base.getY() + 1.0, helper.getZ() + 0.5);
-            RecipeExecution execution = triggerOneRecipe(level, contextPos, anvil, recipes, ItemStack.EMPTY, recipePass);
+            RecipeExecution execution = LargeCauldronBlockEntity.triggerOneRecipe(
+                level,
+                contextPos,
+                anvil,
+                recipes,
+                ItemStack.EMPTY,
+                recipePass
+            );
             if (execution.executed()) {
                 return execution;
             }
@@ -955,7 +970,7 @@ public class LargeCauldronBlockEntity extends BlockEntity
                 break;
             }
             int before = processingInput.getCount();
-            RecipeExecution current = triggerOneRecipe(
+            RecipeExecution current = LargeCauldronBlockEntity.triggerOneRecipe(
                 level,
                 contextPos,
                 anvil,
@@ -1057,15 +1072,15 @@ public class LargeCauldronBlockEntity extends BlockEntity
         }
 
         BlockPos base = this.worldPosition.below();
-        List<BlockPos> helpers = findActiveHelpers(this.level, base);
+        List<BlockPos> helpers = LargeCauldronBlockEntity.findActiveHelpers(this.level, base);
         var recipes = LargeCauldronRecipes.Previews.get(this.level.getRecipeManager(), !helpers.isEmpty());
         List<FluidStack> fluidStacks = this.fluids.copyFluids();
-        List<ItemStack> inputStacks = copyItemStacks(this.input);
-        List<ItemStack> outputStacks = copyItemStacks(this.output);
+        List<ItemStack> inputStacks = LargeCauldronBlockEntity.copyItemStacks(this.input);
+        List<ItemStack> outputStacks = LargeCauldronBlockEntity.copyItemStacks(this.output);
         List<RecipePreview> previews = new ArrayList<>();
         List<BlockPos> centerCandidates = helpers.isEmpty()
             ? List.of(base.below())
-            : orderedHelpers(base, helpers, base);
+            : LargeCauldronBlockEntity.orderedHelpers(base, helpers, base);
         int groups = AnvilCraft.CONFIG.machines.largeCauldronMaxProcessEfficiency;
         List<RecipePass> passes = helpers.isEmpty()
             ? List.of(RecipePass.ALL) : List.of(RecipePass.NON_COMPRESSION, RecipePass.COMPRESSION_ONLY);
@@ -1079,12 +1094,14 @@ public class LargeCauldronBlockEntity extends BlockEntity
                     }
                 }
                 while (groups > 0 && !slots.isEmpty()) {
-                    int slot = fromOutput ? slots.removeFirst() : nextPreviewSlot(slots, source, recipes, pass);
+                    int slot = fromOutput ? slots.removeFirst() : LargeCauldronBlockEntity.nextPreviewSlot(slots, source, recipes, pass);
                     var candidates = recipes.forItem(source.get(slot));
                     List<BlockPos> helpersForSlot = centerCandidates;
                     if (!fromOutput) {
-                        BlockPos pos = positionForInputSlot(base, slot);
-                        helpersForSlot = helpers.isEmpty() ? List.of(pos.below()) : orderedHelpers(pos, helpers, base);
+                        BlockPos pos = LargeCauldronBlockEntity.positionForInputSlot(base, slot);
+                        helpersForSlot = helpers.isEmpty()
+                                         ? List.of(pos.below())
+                                         : LargeCauldronBlockEntity.orderedHelpers(pos, helpers, base);
                     }
                     for (BlockPos helper : helpersForSlot) {
                         int before = source.get(slot).getCount();
@@ -1215,9 +1232,9 @@ public class LargeCauldronBlockEntity extends BlockEntity
                 if ((cauldron.ignited() && !this.ignited) || !this.targetsThisCauldron(cauldron, contextPos)) {
                     return false;
                 }
-                int layer = findSourceTank(state.fluids, cauldron);
+                int layer = LargeCauldronBlockEntity.findSourceTank(state.fluids, cauldron);
                 FluidStack source = layer < 0 ? FluidStack.EMPTY : state.fluids.get(layer);
-                if (!applyFluidPredicate(state.fluids, cauldron, cauldron.chance() <= 0)) {
+                if (!LargeCauldronBlockEntity.applyFluidPredicate(state.fluids, cauldron, cauldron.chance() <= 0)) {
                     return false;
                 }
                 if (!source.isEmpty() && cauldron.consume() > 0 && cauldron.chance() > 0) {
@@ -1241,9 +1258,9 @@ public class LargeCauldronBlockEntity extends BlockEntity
 
     private static List<BlockPos> findActiveHelpers(Level level, BlockPos base) {
         List<BlockPos> result = new ArrayList<>();
-        for (int slot = 0; slot < FOOTPRINT_OFFSETS.length; slot++) {
-            BlockPos helper = positionForFootprint(base, slot).below();
-            if (isActiveRecipeHelper(level.getBlockState(helper))) result.add(helper);
+        for (int slot = 0; slot < LargeCauldronBlockEntity.FOOTPRINT_OFFSETS.length; slot++) {
+            BlockPos helper = LargeCauldronBlockEntity.positionForFootprint(base, slot).below();
+            if (LargeCauldronBlockEntity.isActiveRecipeHelper(level.getBlockState(helper))) result.add(helper);
         }
         return result;
     }
@@ -1254,9 +1271,9 @@ public class LargeCauldronBlockEntity extends BlockEntity
 
     private static List<BlockPos> orderedHelpers(BlockPos slotPos, List<BlockPos> helpers, BlockPos base) {
         return helpers.stream().sorted(Comparator
-            .comparingInt((BlockPos pos) -> horizontalDistanceSquared(pos, slotPos))
-            .thenComparingInt(pos -> horizontalDistanceSquared(pos, base))
-            .thenComparingInt(pos -> slotForPosition(base, pos.above())))
+            .comparingInt((BlockPos pos) -> LargeCauldronBlockEntity.horizontalDistanceSquared(pos, slotPos))
+            .thenComparingInt(pos -> LargeCauldronBlockEntity.horizontalDistanceSquared(pos, base))
+            .thenComparingInt(pos -> LargeCauldronBlockEntity.slotForPosition(base, pos.above())))
             .toList();
     }
 
@@ -1269,18 +1286,31 @@ public class LargeCauldronBlockEntity extends BlockEntity
     private static int slotForPosition(BlockPos base, BlockPos pos) {
         int dx = pos.getX() - base.getX();
         int dz = pos.getZ() - base.getZ();
-        for (int slot = 0; slot < FOOTPRINT_OFFSETS.length; slot++) {
-            if (FOOTPRINT_OFFSETS[slot][0] == dx && FOOTPRINT_OFFSETS[slot][1] == dz) return slot;
+        for (int slot = 0; slot < LargeCauldronBlockEntity.FOOTPRINT_OFFSETS.length; slot++) {
+            if (
+                LargeCauldronBlockEntity.FOOTPRINT_OFFSETS[slot][0] == dx
+                && LargeCauldronBlockEntity.FOOTPRINT_OFFSETS[slot][1] == dz
+            ) {
+                return slot;
+            }
         }
-        return FOOTPRINT_OFFSETS.length;
+        return LargeCauldronBlockEntity.FOOTPRINT_OFFSETS.length;
     }
 
     private static BlockPos positionForInputSlot(BlockPos base, int slot) {
-        return base.offset(INPUT_SLOT_OFFSETS[slot][0], 0, INPUT_SLOT_OFFSETS[slot][1]);
+        return base.offset(
+            LargeCauldronBlockEntity.INPUT_SLOT_OFFSETS[slot][0],
+            0,
+            LargeCauldronBlockEntity.INPUT_SLOT_OFFSETS[slot][1]
+        );
     }
 
     private static BlockPos positionForFootprint(BlockPos base, int slot) {
-        return base.offset(FOOTPRINT_OFFSETS[slot][0], 0, FOOTPRINT_OFFSETS[slot][1]);
+        return base.offset(
+            LargeCauldronBlockEntity.FOOTPRINT_OFFSETS[slot][0],
+            0,
+            LargeCauldronBlockEntity.FOOTPRINT_OFFSETS[slot][1]
+        );
     }
 
     private void applyFluidEffects(ServerLevel level) {
@@ -1289,7 +1319,7 @@ public class LargeCauldronBlockEntity extends BlockEntity
 
         AABB contentArea = this.contentArea();
         double fluidTop = contentArea.minY
-                          + CONTENT_HEIGHT * totalAmount / LargeCauldronFluidHandler.totalCapacity();
+                          + LargeCauldronBlockEntity.CONTENT_HEIGHT * totalAmount / LargeCauldronFluidHandler.totalCapacity();
         AABB fluidArea = new AABB(
             contentArea.minX,
             contentArea.minY,
@@ -1321,7 +1351,9 @@ public class LargeCauldronBlockEntity extends BlockEntity
             for (FluidStack fluid : this.fluids.copyFluids()) {
                 if (fluid.isEmpty()) continue;
                 double layerMaxY = layerMinY
-                                   + CONTENT_HEIGHT * fluid.getAmount() / LargeCauldronFluidHandler.totalCapacity();
+                                   + LargeCauldronBlockEntity.CONTENT_HEIGHT
+                                     * fluid.getAmount()
+                                     / LargeCauldronFluidHandler.totalCapacity();
                 if (entity.getBoundingBox().intersects(
                     contentArea.minX, layerMinY, contentArea.minZ, contentArea.maxX, layerMaxY, contentArea.maxZ
                 )) {
@@ -1513,7 +1545,7 @@ public class LargeCauldronBlockEntity extends BlockEntity
         BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
         boolean normalCampfire = false;
         boolean soulCampfire = false;
-        for (int[] offset : FOOTPRINT_OFFSETS) {
+        for (int[] offset : LargeCauldronBlockEntity.FOOTPRINT_OFFSETS) {
             BlockState state = level.getBlockState(pos.setWithOffset(this.worldPosition, offset[0], -2, offset[1]));
             if (CampfireBlock.isLitCampfire(state)) {
                 if (state.is(Blocks.SOUL_CAMPFIRE)) {
@@ -1535,40 +1567,40 @@ public class LargeCauldronBlockEntity extends BlockEntity
     public boolean testFluidRecipe(InWorldRecipeContext context, HasCauldron predicate) {
         LargeCauldronBlockEntity main = this.getMainPart();
         if (predicate.ignited() && !main.ignited) return false;
-        FluidRecipeState state = fluidState(context, main);
-        return applyFluidPredicate(state.fluids, predicate, true);
+        FluidRecipeState state = LargeCauldronBlockEntity.fluidState(context, main);
+        return LargeCauldronBlockEntity.applyFluidPredicate(state.fluids, predicate, true);
     }
 
     public void snapshotFluidRecipe(InWorldRecipeContext context, HasCauldron predicate) {
         LargeCauldronBlockEntity main = this.getMainPart();
-        FluidRecipeState state = fluidState(context, main);
+        FluidRecipeState state = LargeCauldronBlockEntity.fluidState(context, main);
         state.rollback.push(new ArrayList<>(state.fluids));
         if (context.getLevel().getRandom().nextFloat() <= predicate.chance()) {
-            applyFluidPredicate(state.fluids, predicate, false);
+            LargeCauldronBlockEntity.applyFluidPredicate(state.fluids, predicate, false);
         }
     }
 
     public void rollbackFluidRecipe(InWorldRecipeContext context) {
-        FluidRecipeState state = fluidState(context, this.getMainPart());
+        FluidRecipeState state = LargeCauldronBlockEntity.fluidState(context, this.getMainPart());
         if (!state.rollback.isEmpty()) state.fluids = state.rollback.pop();
     }
 
     public void clearFluidRecipeStack(InWorldRecipeContext context) {
-        fluidState(context, this.getMainPart()).rollback.clear();
+        LargeCauldronBlockEntity.fluidState(context, this.getMainPart()).rollback.clear();
     }
 
     public void acceptFluidRecipe(InWorldRecipeContext context) {
-        context.putAcceptor(FLUID_RECIPE_ACCEPTOR, LargeCauldronBlockEntity::commitFluidRecipes);
+        context.putAcceptor(LargeCauldronBlockEntity.FLUID_RECIPE_ACCEPTOR, LargeCauldronBlockEntity::commitFluidRecipes);
     }
 
     private static FluidRecipeState fluidState(InWorldRecipeContext context, LargeCauldronBlockEntity cauldron) {
-        Map<Long, FluidRecipeState> states = context.computeIfAbsent(FLUID_RECIPE_STATES);
+        Map<Long, FluidRecipeState> states = context.computeIfAbsent(LargeCauldronBlockEntity.FLUID_RECIPE_STATES);
         return states.computeIfAbsent(cauldron.worldPosition.asLong(), ignored ->
             new FluidRecipeState(cauldron.fluids.copyFluids()));
     }
 
     private static void commitFluidRecipes(InWorldRecipeContext context) {
-        Map<Long, FluidRecipeState> states = context.computeIfAbsent(FLUID_RECIPE_STATES);
+        Map<Long, FluidRecipeState> states = context.computeIfAbsent(LargeCauldronBlockEntity.FLUID_RECIPE_STATES);
         for (Map.Entry<Long, FluidRecipeState> entry : states.entrySet()) {
             BlockEntity entity = context.getLevel().getBlockEntity(BlockPos.of(entry.getKey()));
             if (entity instanceof LargeCauldronBlockEntity cauldron) {
@@ -1578,7 +1610,7 @@ public class LargeCauldronBlockEntity extends BlockEntity
     }
 
     private static boolean applyFluidPredicate(List<FluidStack> fluids, HasCauldron predicate, boolean simulate) {
-        int source = findSourceTank(fluids, predicate);
+        int source = LargeCauldronBlockEntity.findSourceTank(fluids, predicate);
         if (predicate.hasCheck() && source < 0) return false;
         int sourceAmount = source < 0 ? 0 : fluids.get(source).getAmount();
         if (predicate.consume() > sourceAmount) return false;
@@ -1595,10 +1627,10 @@ public class LargeCauldronBlockEntity extends BlockEntity
             fluids.set(source, remaining == 0 ? FluidStack.EMPTY : fluids.get(source).copyWithAmount(remaining));
         }
         for (FluidStack transform : predicate.transforms()) {
-            int target = findTank(fluids, transform);
+            int target = LargeCauldronBlockEntity.findTank(fluids, transform);
             int targetAmount = target < 0 ? 0 : fluids.get(target).getAmount();
             if (targetAmount + transform.getAmount() > LargeCauldronFluidHandler.tankCapacity()) return false;
-            if (target < 0) target = findEmptyTank(fluids);
+            if (target < 0) target = LargeCauldronBlockEntity.findEmptyTank(fluids);
             if (target < 0) return false;
             FluidStack produced = transform.copyWithAmount(targetAmount + transform.getAmount());
             fluids.set(target, produced);
@@ -1816,16 +1848,16 @@ public class LargeCauldronBlockEntity extends BlockEntity
             List<Integer> slots = new ArrayList<>();
             for (int i = 0; i < delegate.getSlots(); i++) slots.add(i);
             slots.sort(Comparator
-                .comparingInt((Integer slot) -> distanceFromPreferred(slot, preferred))
+                .comparingInt((Integer slot) -> PreferredInputHandler.distanceFromPreferred(slot, preferred))
                 .thenComparingInt(Integer::intValue));
             this.order = slots.stream().mapToInt(Integer::intValue).toArray();
         }
 
         private static int distanceFromPreferred(int slot, int preferred) {
-            int preferredX = preferred < 0 ? 0 : INPUT_SLOT_OFFSETS[preferred][0];
-            int preferredZ = preferred < 0 ? 0 : INPUT_SLOT_OFFSETS[preferred][1];
-            int dx = INPUT_SLOT_OFFSETS[slot][0] - preferredX;
-            int dz = INPUT_SLOT_OFFSETS[slot][1] - preferredZ;
+            int preferredX = preferred < 0 ? 0 : LargeCauldronBlockEntity.INPUT_SLOT_OFFSETS[preferred][0];
+            int preferredZ = preferred < 0 ? 0 : LargeCauldronBlockEntity.INPUT_SLOT_OFFSETS[preferred][1];
+            int dx = LargeCauldronBlockEntity.INPUT_SLOT_OFFSETS[slot][0] - preferredX;
+            int dz = LargeCauldronBlockEntity.INPUT_SLOT_OFFSETS[slot][1] - preferredZ;
             return dx * dx + dz * dz;
         }
 
