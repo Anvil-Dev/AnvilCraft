@@ -1456,13 +1456,15 @@ public class LargeCauldronBlockEntity extends BlockEntity
     }
 
     private void refreshIgnited() {
-        if (!this.canIgniteTopFluid()) {
-            if (this.ignited) {
-                this.setIgnited(false);
+        if (this.ignited) {
+            if (this.canIgniteTopFluid()) {
+                return;
             }
+            this.setIgnited(false);
+        }
+        if (this.manuallyExtinguished) {
             return;
         }
-        this.setIgnited(false);
         for (int slot = 0; slot < this.input.getSlots(); slot++) {
             ItemStack stack = this.input.getStackInSlot(slot);
             boolean consumed = stack.is(ModItemTags.FIRE_STARTER);
