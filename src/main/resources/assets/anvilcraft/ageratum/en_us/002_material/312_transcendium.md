@@ -50,6 +50,7 @@ The returned <ref item="anvilcraft:neutronium_ingot"/> passes through most block
 - Created by combining [Ember Metal Tools](211_ember_metal.md) and [Frost Metal Tools](202_frost_metal.md)
 - Possesses [Property: Eternal](../001_feature/201_properties.md#eternal)
 - Possesses [Property: Providence](../001_feature/201_properties.md#providence)
+- Possesses [Property: Multiphase](../001_feature/201_properties.md#multiphase)
 
 <row halign="center">
 <recipe id="anvilcraft:multiphase_transcendium"/>

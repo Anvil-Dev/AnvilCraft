@@ -16,8 +16,8 @@ items:
 
 <color=#ff3d00> 小子，是瑞士军刀 </color>
 
-- 长按 <key id="key.anvilcraft.switch_phase"/> 呼出轮盘，作为合成材料的八件工具中的任意一件使用
-- 点按 <key id="key.anvilcraft.switch_phase"/> 键可沿工具模式轮盘顺时针切换，但不会通过此方式切换至**全开模式**
+- 长按 <key id="key.anvilcraft.switch_tool_mode"/> 呼出轮盘，作为合成材料的八件工具中的任意一件使用
+- 点按 <key id="key.anvilcraft.switch_tool_mode"/> 键可沿工具模式轮盘顺时针切换，但不会通过此方式切换至**全开模式** （可配置关闭）
 
 <warning>
 

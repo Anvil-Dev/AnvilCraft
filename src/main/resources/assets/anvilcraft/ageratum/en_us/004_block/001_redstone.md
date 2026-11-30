@@ -25,14 +25,15 @@ items:
 </row>
 
 <info>
-Some redstone components lie flat when placed. While holding right-click with an <ref item="anvilcraft:anvil_hammer"/>, scroll the mouse wheel to switch mounting faces or options, then move the cursor over the corresponding preview to select it and release right-click to apply
+Some redstone components lie flat when placed. While holding right-click with an <ref item="anvilcraft:anvil_hammer"/>, scroll the mouse wheel to switch the mounting face, then move the cursor over the corresponding preview to select it and release right-click to apply
 </info>
 
 # <ref item="anvilcraft:block_comparator"/>
 
 <recipe id="anvilcraft:block_comparator"/>
 
-- When the blocks on both sides are the same, emits a redstone signal forward
+> When the blocks on both sides are the same, emits a redstone signal forward
+
 - Defaults to **Normal Mode**. Right-click to switch to **Precision Mode**
 - In <color=#999922>Normal Mode</color>, only checks if the blocks are the same
 - In <color=#999922>Precision Mode</color>, checks if the block states are completely identical
@@ -41,8 +42,7 @@ Some redstone components lie flat when placed. While holding right-click with an
 
 <recipe id="anvilcraft:pulse_generator"/>
 
-- Based on the signal behind it, emits a configured redstone pulse forward
-- The base lies flat when placed. Hold the use button with an Anvil Hammer and scroll through the six mounting surfaces. Point to one of the four input directions on the page and release to apply it. The output is on the opposite end.
+> Based on the signal behind it, emits a configured redstone pulse forward
 
 ## GUI
 
@@ -57,8 +57,7 @@ In the GUI you can set the **condition**, **delay**, and **duration** of the emi
 
 <recipe id="anvilcraft:item_detector"/>
 
-- Can detect **dropped items** or items in containers up to 8 blocks behind
-- The detector lies flat when placed. Hold the use button with an Anvil Hammer, scroll to a mounting surface, and choose one of the four detection directions on that page. Redstone is emitted from the opposite end.
+> Can detect **dropped items** or items in containers up to 8 blocks behind
 
 ## GUI
 
@@ -74,16 +73,14 @@ In the GUI you can set the range, filters, and reverse output:
 
 <recipe id="anvilcraft:advanced_comparator"/>
 
-The comparator lies flat when placed. Hold the use button with an Anvil Hammer, scroll to a mounting surface, and choose one of the four main input directions on that page. The two threshold inputs rotate with it.
+> Based on the signal detected from a container placed behind it or the input signal, determines whether to output the selected signal strength
 
 ## Operating Modes
 
-Based on the signal detected from a container placed behind it or the input signal, determines whether to output a full signal
-
 Supports two modes, switchable via the <color=#999922>first button</color> from top to bottom in the GUI:
 
-1. **Normal Threshold Mode** (default): outputs when the signal strength is above the **upper threshold**, and stops outputting when below the **lower threshold**
-2. **Window Mode**: outputs when the signal strength is between the set **upper and lower thresholds** (inclusive), and stops outputting outside that range
+1. **Normal Threshold Mode** (default): starts outputting when the input signal strength is greater than or equal to the **upper threshold**, and stops outputting when it is below the **lower threshold**
+2. **Window Mode**: outputs only while the signal strength is between the set **upper and lower thresholds** (inclusive)
 
 ## Other Adjustments
 

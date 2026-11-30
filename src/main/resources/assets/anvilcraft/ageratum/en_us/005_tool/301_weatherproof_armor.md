@@ -42,7 +42,7 @@ items:
 - Provides Night Vision
 
 <tip>
-While held, hold <key id="key.anvilcraft.switch_phase"/> to open the radial menu and disable Night Vision
+While held, hold <key id="key.anvilcraft.switch_tool_mode"/> to open the radial menu and disable Night Vision
 </tip>
 
 ## <ref item="anvilcraft:weatherproof_spacesuit_chestplate"/>

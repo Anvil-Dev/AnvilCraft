@@ -70,3 +70,7 @@ Use the indicators beside the experience bar to tell whether you are inside a po
 - When equipped as boots, provides the same protection as <ref item="minecraft:iron_boots"/>
 - Grants immunity to fall damage
 - Hold Shift to charge for up to 1 second, then press Space to jump up to 4 times as high
+
+<tip>
+While held, hold <key id="key.anvilcraft.switch_tool_mode"/> to open the radial menu and disable Charged Jump
+</tip>

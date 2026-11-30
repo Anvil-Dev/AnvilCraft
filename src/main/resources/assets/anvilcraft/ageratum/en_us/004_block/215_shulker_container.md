@@ -61,7 +61,7 @@ Right-click the port with a filled bucket to store the fluid directly
 
 - Similar to a *Drawer Manager*, it combines the contents of all connected <ref item="anvilcraft:storage_port"/>s and <ref item="anvilcraft:storage_fluid_port"/>s and exposes the combined contents to external logistics.
 - *Connection* rule: connections cannot pass through a Shulker Container or *storage station*; they can only extend through adjacent *storage ports* (including *storage fluid ports*).
-- When placed directly against a <ref item="anvilcraft:shulker_container"/> or <ref item="anvilcraft:hyperdimension_storage_station"/>, external logistics can extract items from the storage directly; inserted items first enter a buffer and are then gradually stored.
+- When placed directly against a <ref item="anvilcraft:shulker_container"/> or <ref item="anvilcraft:hyperdimension_storage_station"/>, external logistics can extract items from the storage directly; inserted items first enter a buffer and are then gradually stored (speed configurable).
 
 # Terminal
 

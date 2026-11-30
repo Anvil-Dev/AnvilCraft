@@ -70,3 +70,7 @@ items:
 - 作为靴子装备时，提供与<ref item="minecraft:iron_boots"/>相同的防护
 - 免疫摔落伤害
 - 按住 Shift 最多蓄力 1 秒，按空格最多可跳至 4 倍高度
+
+<tip>
+拿在手上时，可以通过长按 <key id="key.anvilcraft.switch_tool_mode"/> 呼出轮盘关闭蓄力跳跃
+</tip>

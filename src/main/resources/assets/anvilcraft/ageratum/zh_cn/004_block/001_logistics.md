@@ -24,6 +24,14 @@ items:
 通过<ref item="anvilcraft:filter"/>设置更多过滤
 </tip>
 
+## 溜槽盖板
+
+<item id="anvilcraft:heavy_iron_plate"/>
+
+<ref item="anvilcraft:heavy_iron_plate"/>可以包装<ref item="anvilcraft:chute"/>，使一个面变为完整的表面
+
+<structure id="../../structures/chute_over_plate.nbt"/>
+
 # <ref item="anvilcraft:magnetic_chute"/>
 
 <recipe id="anvilcraft:magnetic_chute"/>

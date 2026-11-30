@@ -24,6 +24,14 @@ items:
 More filtering can be set via <ref item="anvilcraft:filter"/>
 </tip>
 
+## Chute Cover
+
+<item id="anvilcraft:heavy_iron_plate"/>
+
+<ref item="anvilcraft:heavy_iron_plate"/> can cover a <ref item="anvilcraft:chute"/>, turning one of its faces into a complete surface
+
+<structure id="../../structures/chute_over_plate.nbt"/>
+
 # <ref item="anvilcraft:magnetic_chute"/>
 
 <recipe id="anvilcraft:magnetic_chute"/>
