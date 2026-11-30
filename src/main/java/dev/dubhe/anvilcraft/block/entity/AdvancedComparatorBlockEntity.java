@@ -42,9 +42,10 @@ public class AdvancedComparatorBlockEntity extends BlockEntity implements MenuPr
     protected boolean redstoneControl = false;
     protected int highLimit = 10;
     protected int lowLimit = 5;
-    private int windowOutput = 15;
+    private int highOutput = 15;
+    private int lowOutput;
     // 信号查询使用结算后的强度，避免拖动滑块时提前改变同一刻内其他比较器采样的值。
-    private int publishedWindowOutput = 15;
+    private int publishedOutput = -1;
     protected int inputtingSignal;
 
     public AdvancedComparatorBlockEntity(BlockPos pos, BlockState blockState) {
@@ -80,7 +81,7 @@ public class AdvancedComparatorBlockEntity extends BlockEntity implements MenuPr
     private CompoundTag runtimeData() {
         CompoundTag data = this.constructDataNbt();
         data.putInt("InputSignal", this.inputtingSignal);
-        data.putInt("PublishedWindowOutput", this.publishedWindowOutput);
+        data.putInt("PublishedOutput", this.getPublishedOutput());
         data.putBoolean("ComparisonHigh", this.state == State.OUTPUT_HIGH);
         return data;
     }
@@ -91,7 +92,11 @@ public class AdvancedComparatorBlockEntity extends BlockEntity implements MenuPr
         CompoundTag data = input.read("ExtraData", CompoundTag.CODEC).orElse(new CompoundTag());
         this.readDataNbt(data);
         this.inputtingSignal = data.getIntOr("InputSignal", 0);
-        this.publishedWindowOutput = Mth.clamp(data.getIntOr("PublishedWindowOutput", this.windowOutput), 0, 15);
+        BlockState blockState = this.getBlockState();
+        int legacyOutput = blockState.getValue(AdvancedComparatorBlock.MODE) == Mode.WINDOW
+            ? data.getIntOr("PublishedWindowOutput", this.highOutput) : 15;
+        this.publishedOutput = blockState.getValue(AdvancedComparatorBlock.POWERED)
+            ? Mth.clamp(data.getIntOr("PublishedOutput", legacyOutput), 0, 15) : 0;
         // 窗口强度为零时指示灯无法区分比较结果。旧存档可从指示灯和反相设置恢复迟滞记忆。
         boolean high = data.getBooleanOr("ComparisonHigh",
             this.getBlockState().getValue(AdvancedComparatorBlock.POWERED) != this.outputInvert);
@@ -108,7 +113,8 @@ public class AdvancedComparatorBlockEntity extends BlockEntity implements MenuPr
         data.putBoolean("RedstoneControl", this.redstoneControl);
         data.putInt("HighLimit", this.highLimit);
         data.putInt("LowLimit", this.lowLimit);
-        data.putInt("WindowOutput", this.windowOutput);
+        data.putInt("HighOutput", this.highOutput);
+        data.putInt("LowOutput", this.lowOutput);
         return data;
     }
 
@@ -116,9 +122,10 @@ public class AdvancedComparatorBlockEntity extends BlockEntity implements MenuPr
         this.compareMode = Mode.fromIndex(data.getByteOr("CompareMode", (byte) 0));
         this.outputInvert = data.getBooleanOr("OutputMode", false);
         this.redstoneControl = data.getBooleanOr("RedstoneControl", false);
-        this.highLimit = data.getIntOr("HighLimit", 0);
-        this.lowLimit = data.getIntOr("LowLimit", 0);
-        this.setWindowOutput(data.getIntOr("WindowOutput", 15));
+        this.highLimit = Mth.clamp(data.getIntOr("HighLimit", 0), 0, 15);
+        this.lowLimit = Mth.clamp(data.getIntOr("LowLimit", 0), 0, 15);
+        this.setHighOutput(data.getIntOr("HighOutput", data.getIntOr("WindowOutput", 15)));
+        this.setLowOutput(data.getIntOr("LowOutput", 0));
         return this;
     }
 
@@ -130,13 +137,34 @@ public class AdvancedComparatorBlockEntity extends BlockEntity implements MenuPr
     @Override
     public void applyDiskData(ValueInput input) {
         this.readDataNbt(input.read("Data", CompoundTag.CODEC).orElse(new CompoundTag()));
-        if (this.getLevel() == null) return;
+        if (this.getLevel() == null) {
+            return;
+        }
         Util.castSafely(this.getBlockState().getBlock(), AdvancedComparatorBlock.class)
             .ifPresent(block -> block.update(this.getLevel(), this.getBlockPos()));
     }
 
-    public void setWindowOutput(int strength) {
-        this.windowOutput = Mth.clamp(strength, 0, 15);
+    public int getPublishedOutput() {
+        if (this.publishedOutput >= 0) {
+            return this.publishedOutput;
+        }
+        return this.getBlockState().getValue(AdvancedComparatorBlock.POWERED) ? this.getTargetOutput() : 0;
+    }
+
+    public int getTargetOutput() {
+        if (this.isOutputting()) {
+            return this.highOutput;
+        }
+        return this.compareMode == Mode.HYSTERESIS ? this.lowOutput : 0;
+    }
+
+    public void setLowOutput(int strength) {
+        this.lowOutput = Mth.clamp(strength, 0, this.highOutput);
+    }
+
+    public void setHighOutput(int strength) {
+        this.highOutput = Mth.clamp(strength, 0, 15);
+        this.lowOutput = Math.min(this.lowOutput, this.highOutput);
     }
 
     public boolean isOutputting() {
@@ -155,7 +183,9 @@ public class AdvancedComparatorBlockEntity extends BlockEntity implements MenuPr
     @Override
     public void onLoad() {
         super.onLoad();
-        if (this.level == null) return;
+        if (this.level == null) {
+            return;
+        }
         this.updateInputtingSignal(this.level, this.getBlockPos(), this.getBlockState());
     }
 

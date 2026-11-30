@@ -6,6 +6,7 @@ import dev.dubhe.anvilcraft.init.block.ModBlocks;
 import lombok.Getter;
 import lombok.Setter;
 import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.util.Mth;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
@@ -35,8 +36,9 @@ public class AdvancedComparatorMenu extends AbstractContainerMenu {
     @Setter
     private int lowLimit;
     @Getter
-    @Setter
-    private int windowOutput;
+    private int highOutput;
+    @Getter
+    private int lowOutput;
 
     public AdvancedComparatorMenu(@Nullable MenuType<?> menuType, int containerId, Inventory inventory, BlockEntity machine) {
         super(menuType, containerId);
@@ -47,7 +49,8 @@ public class AdvancedComparatorMenu extends AbstractContainerMenu {
         this.redstoneControl = this.blockEntity.isRedstoneControl();
         this.highLimit = this.blockEntity.getHighLimit();
         this.lowLimit = this.blockEntity.getLowLimit();
-        this.windowOutput = this.blockEntity.getWindowOutput();
+        this.lowOutput = this.blockEntity.getLowOutput();
+        this.highOutput = this.blockEntity.getHighOutput();
     }
 
     public AdvancedComparatorMenu(@Nullable MenuType<?> menuType, int containerId, Inventory inventory, FriendlyByteBuf extraData) {
@@ -87,6 +90,16 @@ public class AdvancedComparatorMenu extends AbstractContainerMenu {
 
     public void setOutputInvert(boolean isInvert) {
         this.outputInvert = isInvert;
+    }
+
+    public void setHighOutput(int strength) {
+        int minimum = this.compareMode == AdvancedComparatorBlockEntity.Mode.HYSTERESIS ? this.lowOutput : 0;
+        this.highOutput = Mth.clamp(strength, minimum, 15);
+        this.lowOutput = Math.min(this.lowOutput, this.highOutput);
+    }
+
+    public void setLowOutput(int strength) {
+        this.lowOutput = Mth.clamp(strength, 0, this.highOutput);
     }
 
     public void setRedstoneControl(boolean redstoneControl) {
