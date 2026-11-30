@@ -9,6 +9,7 @@ import dev.dubhe.anvilcraft.client.init.ModKeyMappings;
 import dev.dubhe.anvilcraft.client.renderer.item.ItemSlotClipping;
 import dev.dubhe.anvilcraft.init.item.ModComponents;
 import dev.dubhe.anvilcraft.init.item.ModItems;
+import dev.dubhe.anvilcraft.item.AnvilHammerItem;
 import dev.dubhe.anvilcraft.item.DragonRodItem;
 import dev.dubhe.anvilcraft.item.EquipmentArmorItem;
 import dev.dubhe.anvilcraft.item.HeavyHalberdItem;
@@ -52,11 +53,6 @@ import javax.annotation.Nullable;
 public class WheelLifecycleEventListener {
     private static final WheelScreenController CONTROLLER = new WheelScreenController();
 
-    private static long multiphaseKeyTime = -1L;
-    private static boolean multiphaseKeyWasDown = false;
-    private static boolean multiphaseKeyPressAccepted = false;
-    private static @Nullable Optional<WheelMenuModel> multiphaseWheelCache = null;
-
     private static long resonatorKeyTime = -1L;
     private static boolean resonatorKeyWasDown = false;
     private static @Nullable Optional<WheelMenuModel> resonatorWheelCache = null;
@@ -81,8 +77,30 @@ public class WheelLifecycleEventListener {
     private static boolean balanceKeyWasDown = false;
     private static @Nullable Optional<WheelMenuModel> balanceWheelCache = null;
 
+    private static long anvilHammerKeyTime = -1L;
+    private static boolean anvilHammerKeyWasDown = false;
+    private static @Nullable Optional<WheelMenuModel> anvilHammerWheelCache = null;
+
     private static void renderWheelItem(GuiGraphics graphics, ItemStack stack) {
         ItemSlotClipping.runWithoutClip(() -> graphics.renderItem(stack, -8, -8));
+    }
+
+    /**
+     * 多相物品在状态条目之后追加相位页。
+     *
+     * <p>每页条目数由 {@code slotsPerPage} 决定，相位条目从下一页开始：按住 Alt 打开时停在第一页，
+     * 滚动滚轮切到相位页。</p>
+     */
+    private static WheelMenuBuilder withPhasePage(WheelMenuBuilder builder, InteractionHand hand, ItemStack holding) {
+        Multiphase multiphase = holding.get(ModComponents.MULTIPHASE);
+        if (multiphase == null) {
+            return builder;
+        }
+        Multiphase display = multiphase.forDisplay(holding);
+        for (int index = 0; index < display.phases().size(); index++) {
+            WheelLifecycleEventListener.addMultiphaseWheelEntry(builder, hand, holding, display, index);
+        }
+        return builder;
     }
 
     @SubscribeEvent
@@ -91,41 +109,13 @@ public class WheelLifecycleEventListener {
         ClientLevel level = client.level;
         if (level == null) return;
         long gameTime = level.getGameTime();
-        WheelLifecycleEventListener.openMultiphaseWheel(gameTime);
         WheelLifecycleEventListener.openResonatorWheel(gameTime);
         WheelLifecycleEventListener.openHeavyHalberdWheel(gameTime);
         WheelLifecycleEventListener.openMultitoolWheel(gameTime);
         WheelLifecycleEventListener.openDragonRodWheel(gameTime);
         WheelLifecycleEventListener.openBalanceWheel(gameTime);
         WheelLifecycleEventListener.openEquipmentWheel(gameTime);
-    }
-
-    private static void openMultiphaseWheel(long gameTime) {
-        if (
-            WheelLifecycleEventListener.multiphaseKeyTime > 0
-            && gameTime - WheelLifecycleEventListener.multiphaseKeyTime > 4
-        ) {
-            if (WheelLifecycleEventListener.multiphaseWheelCache == null) {
-                LocalPlayer player = Minecraft.getInstance().player;
-                if (player == null) return;
-                InteractionHand hand = InteractionHand.MAIN_HAND;
-                ItemStack stack = player.getMainHandItem();
-                if (!stack.has(ModComponents.MULTIPHASE)) {
-                    hand = InteractionHand.OFF_HAND;
-                    stack = player.getOffhandItem();
-                }
-                if (!stack.has(ModComponents.MULTIPHASE)) return;
-                Multiphase multiphase = stack.get(ModComponents.MULTIPHASE);
-                if (multiphase == null) return;
-                multiphase = multiphase.forDisplay(stack);
-                WheelLifecycleEventListener.multiphaseWheelCache = Optional.of(
-                    WheelLifecycleEventListener.getMultiphaseWheel(hand, stack, multiphase)
-                );
-            }
-            if (WheelLifecycleEventListener.multiphaseWheelCache.isEmpty()) return;
-            CONTROLLER.onHoldKeyPressed(WheelLifecycleEventListener.multiphaseWheelCache.get());
-            WheelLifecycleEventListener.multiphaseKeyWasDown = true;
-        }
+        WheelLifecycleEventListener.openAnvilHammerWheel(gameTime);
     }
 
     private static void openResonatorWheel(long gameTime) {
@@ -282,14 +272,75 @@ public class WheelLifecycleEventListener {
         return binding != null && binding.id().isPresent();
     }
 
-    private static WheelMenuModel getMultiphaseWheel(InteractionHand hand, ItemStack holding, Multiphase multiphase) {
-        int phaseCount = multiphase.phases().size();
-        WheelMenuBuilder builder = WheelMenuBuilder.create()
-            .selectionEffect(WheelSelectionEffect.ANNULAR_SECTOR).slotsPerPage(phaseCount);
-        for (int i = 0; i < phaseCount; i++) {
-            addMultiphaseWheelEntry(builder, hand, holding, multiphase, i);
+    private static void openAnvilHammerWheel(long gameTime) {
+        if (
+            WheelLifecycleEventListener.anvilHammerKeyTime > 0
+            && gameTime - WheelLifecycleEventListener.anvilHammerKeyTime > 4
+        ) {
+            if (WheelLifecycleEventListener.anvilHammerWheelCache == null) {
+                LocalPlayer player = Minecraft.getInstance().player;
+                if (player == null) return;
+                InteractionHand hand = InteractionHand.MAIN_HAND;
+                ItemStack stack = player.getMainHandItem();
+                if (!WheelLifecycleEventListener.isPhaseAnvilHammer(stack)) {
+                    hand = InteractionHand.OFF_HAND;
+                    stack = player.getOffhandItem();
+                }
+                if (!WheelLifecycleEventListener.isPhaseAnvilHammer(stack)) return;
+                WheelLifecycleEventListener.anvilHammerWheelCache = Optional.of(
+                    WheelLifecycleEventListener.getAnvilHammerWheel(hand, stack)
+                );
+            }
+            if (WheelLifecycleEventListener.anvilHammerWheelCache.isEmpty()) return;
+            CONTROLLER.onHoldKeyPressed(WheelLifecycleEventListener.anvilHammerWheelCache.get());
+            WheelLifecycleEventListener.anvilHammerKeyWasDown = true;
         }
-        return builder.build();
+    }
+
+    /// 铁砧锤本身没有状态切换，只有相位可切
+    private static boolean isPhaseAnvilHammer(ItemStack stack) {
+        return stack.getItem() instanceof AnvilHammerItem && stack.has(ModComponents.MULTIPHASE);
+    }
+
+    private static WheelMenuModel getAnvilHammerWheel(InteractionHand hand, ItemStack holding) {
+        Multiphase multiphase = holding.get(ModComponents.MULTIPHASE);
+        int slots = multiphase == null ? 1 : multiphase.forDisplay(holding).phases().size();
+        WheelMenuBuilder builder = WheelMenuBuilder.create()
+            .selectionEffect(WheelSelectionEffect.ANNULAR_SECTOR)
+            .slotsPerPage(slots);
+        return WheelLifecycleEventListener.withPhasePage(builder, hand, holding).build();
+    }
+
+    private static void processAnvilHammerPress(Minecraft client, int action) {
+        if (client.level == null) return;
+        if (action == GLFW.GLFW_RELEASE) {
+            if (WheelLifecycleEventListener.anvilHammerKeyWasDown) {
+                CONTROLLER.onHoldKeyReleased();
+            } else if (
+                WheelLifecycleEventListener.anvilHammerKeyTime >= 0
+                && client.level.getGameTime() - WheelLifecycleEventListener.anvilHammerKeyTime <= 4
+                && client.screen == null
+                && client.player != null
+                && AnvilCraft.CLIENT_CONFIG.controls.quickToolSwitch
+            ) {
+                for (InteractionHand hand : InteractionHand.values()) {
+                    if (WheelLifecycleEventListener.isPhaseAnvilHammer(client.player.getItemInHand(hand))) {
+                        PacketDistributor.sendToServer(new MultiphasePackets.SwitchPhase());
+                        break;
+                    }
+                }
+            }
+            WheelLifecycleEventListener.anvilHammerKeyWasDown = false;
+            WheelLifecycleEventListener.anvilHammerKeyTime = -1L;
+            WheelLifecycleEventListener.anvilHammerWheelCache = null;
+            return;
+        }
+        if (Minecraft.getInstance().screen != null) return;
+        if (action == GLFW.GLFW_PRESS) {
+            if (!WheelLifecycleEventListener.anvilHammerKeyWasDown) {
+                WheelLifecycleEventListener.anvilHammerKeyTime = client.level.getGameTime();
+            }
+        }
     }
 
     private static void addMultiphaseWheelEntry(
@@ -314,7 +365,7 @@ public class WheelLifecycleEventListener {
     }
 
     private static WheelMenuModel getResonatorWheel(InteractionHand hand, ItemStack holding) {
-        return WheelMenuBuilder.create()
+        WheelMenuBuilder builder = WheelMenuBuilder.create()
             .selectionEffect(WheelSelectionEffect.ANNULAR_SECTOR)
             .slotsPerPage(5)
             .action(
@@ -376,12 +427,12 @@ public class WheelLifecycleEventListener {
                 ctx -> PacketDistributor.sendToServer(
                     new SwitchResonateModePacket(hand, ctx.slotIndex())
                 )
-            )
-            .build();
+            );
+        return WheelLifecycleEventListener.withPhasePage(builder, hand, holding).build();
     }
 
     private static WheelMenuModel getHeavyHalberdWheel(InteractionHand hand, ItemStack holding) {
-        return WheelMenuBuilder.create()
+        WheelMenuBuilder builder = WheelMenuBuilder.create()
             .selectionEffect(WheelSelectionEffect.ANNULAR_SECTOR)
             .slotsPerPage(4)
             .action(
@@ -431,12 +482,12 @@ public class WheelLifecycleEventListener {
                 ctx -> PacketDistributor.sendToServer(
                     new SwitchHeavyHalberdModePacket(hand, ctx.slotIndex())
                 )
-            )
-            .build();
+            );
+        return WheelLifecycleEventListener.withPhasePage(builder, hand, holding).build();
     }
 
     private static WheelMenuModel getMultitoolWheel(InteractionHand hand, ItemStack holding) {
-        return WheelMenuBuilder.create()
+        WheelMenuBuilder builder = WheelMenuBuilder.create()
             .selectionEffect(WheelSelectionEffect.ANNULAR_SECTOR)
             .slotsPerPage(9)
             .action(
@@ -546,8 +597,8 @@ public class WheelLifecycleEventListener {
                 ctx -> PacketDistributor.sendToServer(
                     new SwitchMultitoolModePacket(hand, ctx.slotIndex())
                 )
-            )
-            .build();
+            );
+        return WheelLifecycleEventListener.withPhasePage(builder, hand, holding).build();
     }
 
     private static WheelMenuModel getEquipmentWheel(InteractionHand hand, ItemStack holding) {
@@ -566,29 +617,31 @@ public class WheelLifecycleEventListener {
     }
 
     private static WheelMenuModel getDragonRodWheel(InteractionHand hand, ItemStack holding) {
-        return WheelMenuBuilder.create()
+        WheelMenuBuilder builder = WheelMenuBuilder.create()
             .selectionEffect(WheelSelectionEffect.ANNULAR_SECTOR)
-            .slotsPerPage(2)
-            .action(
-                "protect",
-                Component.translatable("screen.anvilcraft.dragon_rod.protect_containers"),
-                (graphics, pose, width, height) -> renderWheelItem(graphics, new ItemStack(Blocks.CHEST)),
-                ctx -> PacketDistributor.sendToServer(
+            .slotsPerPage(2);
+        // 龙杖默认停在相位页，滚轮才切到「保护 / 吞噬容器」
+        WheelLifecycleEventListener.withPhasePage(builder, hand, holding);
+        builder.action(
+            "protect",
+            Component.translatable("screen.anvilcraft.dragon_rod.protect_containers"),
+            (graphics, pose, width, height) -> renderWheelItem(graphics, new ItemStack(Blocks.CHEST)),
+            ctx -> PacketDistributor.sendToServer(
                     new SwitchDragonRodProtectContainersPacket(hand, true)
-                )
+            )
             )
             .action(
-                "devour",
-                Component.translatable("screen.anvilcraft.dragon_rod.devour_containers"),
-                (graphics, pose, width, height) -> {
+            "devour",
+            Component.translatable("screen.anvilcraft.dragon_rod.devour_containers"),
+            (graphics, pose, width, height) -> {
                     ItemStack copied = holding.copy();
                     renderWheelItem(graphics, copied);
-                },
-                ctx -> PacketDistributor.sendToServer(
+            },
+            ctx -> PacketDistributor.sendToServer(
                     new SwitchDragonRodProtectContainersPacket(hand, false)
-                )
             )
-            .build();
+        );
+        return builder.build();
     }
 
     /** 轮盘中渲染的终端图标：跟随玩家当前手持 / 副手的终端（本地 / 潜影 / 超维），
@@ -666,9 +719,7 @@ public class WheelLifecycleEventListener {
         Minecraft client = Minecraft.getInstance();
         if (client.player == null) return;
         if (ModKeyMappings.shouldIgnoreForDebugChord(event.getAction())) return;
-        if (ModKeyMappings.SWITCH_PHASE.get().matches(event.getKey(), event.getScanCode())) {
-            WheelLifecycleEventListener.processMultiphasePress(client, event.getAction());
-        }
+
         if (ModKeyMappings.SWITCH_TOOL_MODE.get().matches(event.getKey(), event.getScanCode())) {
             WheelLifecycleEventListener.processResonatorPress(client, event.getAction());
             WheelLifecycleEventListener.processHeavyHalberdPress(client, event.getAction());
@@ -676,6 +727,7 @@ public class WheelLifecycleEventListener {
             WheelLifecycleEventListener.processDragonRodPress(client, event.getAction());
             WheelLifecycleEventListener.processBalancePress(client, event.getAction());
             WheelLifecycleEventListener.processEquipmentPress(client, event.getAction());
+            WheelLifecycleEventListener.processAnvilHammerPress(client, event.getAction());
         }
     }
 
@@ -683,9 +735,7 @@ public class WheelLifecycleEventListener {
     public static void onKeyInput(InputEvent.MouseButton.Post event) {
         Minecraft client = Minecraft.getInstance();
         if (client.player == null) return;
-        if (ModKeyMappings.SWITCH_PHASE.get().matchesMouse(event.getButton())) {
-            WheelLifecycleEventListener.processMultiphasePress(client, event.getAction());
-        }
+
         if (ModKeyMappings.SWITCH_TOOL_MODE.get().matchesMouse(event.getButton())) {
             WheelLifecycleEventListener.processResonatorPress(client, event.getAction());
             WheelLifecycleEventListener.processHeavyHalberdPress(client, event.getAction());
@@ -693,32 +743,7 @@ public class WheelLifecycleEventListener {
             WheelLifecycleEventListener.processDragonRodPress(client, event.getAction());
             WheelLifecycleEventListener.processBalancePress(client, event.getAction());
             WheelLifecycleEventListener.processEquipmentPress(client, event.getAction());
-        }
-    }
-
-    private static void processMultiphasePress(Minecraft client, int action) {
-        if (client.level == null) return;
-        if (action == GLFW.GLFW_RELEASE) {
-            if (!WheelLifecycleEventListener.multiphaseKeyPressAccepted) {
-                return;
-            }
-            WheelLifecycleEventListener.multiphaseKeyPressAccepted = false;
-            if (WheelLifecycleEventListener.multiphaseKeyWasDown) {
-                CONTROLLER.onHoldKeyReleased();
-            } else {
-                PacketDistributor.sendToServer(new MultiphasePackets.SwitchPhase());
-            }
-            WheelLifecycleEventListener.multiphaseKeyWasDown = false;
-            WheelLifecycleEventListener.multiphaseKeyTime = -1L;
-            WheelLifecycleEventListener.multiphaseWheelCache = null;
-            return;
-        }
-        if (Minecraft.getInstance().screen != null) return;
-        if (action == GLFW.GLFW_PRESS) {
-            WheelLifecycleEventListener.multiphaseKeyPressAccepted = true;
-            if (!WheelLifecycleEventListener.multiphaseKeyWasDown) {
-                WheelLifecycleEventListener.multiphaseKeyTime = client.level.getGameTime();
-            }
+            WheelLifecycleEventListener.processAnvilHammerPress(client, event.getAction());
         }
     }
 
@@ -732,12 +757,18 @@ public class WheelLifecycleEventListener {
                 && client.level.getGameTime() - WheelLifecycleEventListener.resonatorKeyTime <= 4
                 && client.screen == null
                 && client.player != null
+                && AnvilCraft.CLIENT_CONFIG.controls.quickToolSwitch
             ) {
                 for (InteractionHand hand : InteractionHand.values()) {
-                    if (client.player.getItemInHand(hand).getItem() instanceof ResonatorItem) {
+                    ItemStack stack = client.player.getItemInHand(hand);
+                    if (!(stack.getItem() instanceof ResonatorItem)) continue;
+                    // 带多相时轻按优先切相位，没有多相才切状态
+                    if (stack.has(ModComponents.MULTIPHASE)) {
+                        PacketDistributor.sendToServer(new MultiphasePackets.SwitchPhase());
+                    } else {
                         PacketDistributor.sendToServer(new SwitchResonateModePacket(hand));
-                        break;
                     }
+                    break;
                 }
             }
             WheelLifecycleEventListener.resonatorKeyWasDown = false;
@@ -763,12 +794,18 @@ public class WheelLifecycleEventListener {
                 && client.level.getGameTime() - WheelLifecycleEventListener.multitoolKeyTime <= 4
                 && client.screen == null
                 && client.player != null
+                && AnvilCraft.CLIENT_CONFIG.controls.quickToolSwitch
             ) {
                 for (InteractionHand hand : InteractionHand.values()) {
-                    if (client.player.getItemInHand(hand).getItem() instanceof MultitoolItem) {
+                    ItemStack stack = client.player.getItemInHand(hand);
+                    if (!(stack.getItem() instanceof MultitoolItem)) continue;
+                    // 带多相时轻按优先切相位，没有多相才切状态
+                    if (stack.has(ModComponents.MULTIPHASE)) {
+                        PacketDistributor.sendToServer(new MultiphasePackets.SwitchPhase());
+                    } else {
                         PacketDistributor.sendToServer(new SwitchMultitoolModePacket(hand));
-                        break;
                     }
+                    break;
                 }
             }
             WheelLifecycleEventListener.multitoolKeyWasDown = false;
@@ -794,12 +831,18 @@ public class WheelLifecycleEventListener {
                 && client.level.getGameTime() - WheelLifecycleEventListener.heavyHalberdKeyTime <= 4
                 && client.screen == null
                 && client.player != null
+                && AnvilCraft.CLIENT_CONFIG.controls.quickToolSwitch
             ) {
                 for (InteractionHand hand : InteractionHand.values()) {
-                    if (client.player.getItemInHand(hand).getItem() instanceof HeavyHalberdItem) {
+                    ItemStack stack = client.player.getItemInHand(hand);
+                    if (!(stack.getItem() instanceof HeavyHalberdItem)) continue;
+                    // 带多相时轻按优先切相位，没有多相才切状态
+                    if (stack.has(ModComponents.MULTIPHASE)) {
+                        PacketDistributor.sendToServer(new MultiphasePackets.SwitchPhase());
+                    } else {
                         PacketDistributor.sendToServer(new SwitchHeavyHalberdModePacket(hand));
-                        break;
                     }
+                    break;
                 }
             }
             WheelLifecycleEventListener.heavyHalberdKeyWasDown = false;
@@ -820,6 +863,25 @@ public class WheelLifecycleEventListener {
         if (action == GLFW.GLFW_RELEASE) {
             if (WheelLifecycleEventListener.dragonRodKeyWasDown) {
                 CONTROLLER.onHoldKeyReleased();
+            } else if (
+                WheelLifecycleEventListener.dragonRodKeyTime >= 0
+                && client.level.getGameTime() - WheelLifecycleEventListener.dragonRodKeyTime <= 4
+                && client.screen == null
+                && client.player != null
+                && AnvilCraft.CLIENT_CONFIG.controls.quickToolSwitch
+            ) {
+                for (InteractionHand hand : InteractionHand.values()) {
+                    ItemStack stack = client.player.getItemInHand(hand);
+                    if (!(stack.getItem() instanceof DragonRodItem)) continue;
+                    // 带多相时轻按优先切相位
+                    if (stack.has(ModComponents.MULTIPHASE)) {
+                        PacketDistributor.sendToServer(new MultiphasePackets.SwitchPhase());
+                        break;
+                    }
+                    boolean protect = stack.getOrDefault(ModComponents.DEVOUR_PROTECT_CONTAINERS, false);
+                    PacketDistributor.sendToServer(new SwitchDragonRodProtectContainersPacket(hand, !protect));
+                    break;
+                }
             }
             WheelLifecycleEventListener.dragonRodKeyWasDown = false;
             WheelLifecycleEventListener.dragonRodKeyTime = -1L;
