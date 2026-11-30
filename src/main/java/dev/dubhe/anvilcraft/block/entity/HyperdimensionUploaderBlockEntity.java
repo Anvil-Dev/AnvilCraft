@@ -3,7 +3,6 @@ package dev.dubhe.anvilcraft.block.entity;
 import dev.dubhe.anvilcraft.AnvilCraft;
 import dev.dubhe.anvilcraft.api.item.ICannotFitInStationItem;
 import dev.dubhe.anvilcraft.api.itemhandler.IItemHandlerHolder;
-import dev.dubhe.anvilcraft.api.itemhandler.ItemHandlerUtil;
 import dev.dubhe.anvilcraft.saved.storage.HyperdimensionStorage;
 import dev.dubhe.anvilcraft.saved.storage.Storages;
 import lombok.Getter;
@@ -19,6 +18,7 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.neoforge.items.IItemHandler;
+import net.neoforged.neoforge.items.ItemHandlerHelper;
 import net.neoforged.neoforge.items.ItemStackHandler;
 
 import java.util.UUID;
@@ -101,10 +101,20 @@ public class HyperdimensionUploaderBlockEntity extends BlockEntity implements II
      */
     private void pushToStorage(int maxItemsPerScan) {
         IItemHandler target = this.getStorageHandler();
-        if (target == null) {
+        if (target == null || maxItemsPerScan <= 0) {
             return;
         }
-        ItemHandlerUtil.exportToTarget(this.buffer, maxItemsPerScan, stack -> true, target);
+        int limit = maxItemsPerScan;
+        for (int slot = 0; slot < BUFFER_SLOTS && limit > 0; slot++) {
+            ItemStack stack = this.buffer.getStackInSlot(slot);
+            if (stack.isEmpty()) {
+                continue;
+            }
+            int requested = Math.min(limit, stack.getCount());
+            int inserted = requested - ItemHandlerHelper.insertItem(target, stack.copyWithCount(requested), false).getCount();
+            this.buffer.extractItem(slot, inserted, false);
+            limit -= inserted;
+        }
     }
 
     @Nullable
