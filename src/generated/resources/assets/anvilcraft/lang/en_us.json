@@ -338,8 +338,6 @@
   "anvilcraft.configuration.equipment.handheld_magnet_attracts_radius.tooltip": "Controls the maximum radius a Handheld Magnet attracts (in blocks)",
   "anvilcraft.configuration.equipment.handheld_magnet_cooldown": "Handheld Magnet Cooldown",
   "anvilcraft.configuration.equipment.handheld_magnet_cooldown.tooltip": "Controls the item cooldown applied when a Handheld Magnet is used (in ticks)",
-  "anvilcraft.configuration.equipment.iono_craft_backpack_max_flight_time": "Iono Craft Backpack Max Flight Time",
-  "anvilcraft.configuration.equipment.iono_craft_backpack_max_flight_time.tooltip": "Iono Craft Backpack Max Flight Time in ticks",
   "anvilcraft.configuration.equipment.laser_impact_checking": "Laser Impact Checking",
   "anvilcraft.configuration.equipment.laser_impact_checking.tooltip": "Controls whether Lasers are blocked by the collision shapes of blocks along their path",
   "anvilcraft.configuration.equipment.laser_ore_cluster_max_size": "Laser Gun Mining Chain Limit",

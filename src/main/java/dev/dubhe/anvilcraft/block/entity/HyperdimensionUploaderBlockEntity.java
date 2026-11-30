@@ -27,6 +27,7 @@ import net.minecraft.world.level.storage.ValueOutput;
 import net.neoforged.neoforge.transfer.ResourceHandler;
 import net.neoforged.neoforge.transfer.item.ItemResource;
 import net.neoforged.neoforge.transfer.item.ItemStacksResourceHandler;
+import net.neoforged.neoforge.transfer.transaction.Transaction;
 import org.jspecify.annotations.Nullable;
 
 import java.util.UUID;
@@ -106,10 +107,23 @@ public class HyperdimensionUploaderBlockEntity extends BlockEntity implements II
      */
     private void pushToStorage(int maxItemsPerScan) {
         ResourceHandler<ItemResource> target = this.getStorageHandler();
-        if (target == null) {
+        if (target == null || maxItemsPerScan <= 0) {
             return;
         }
-        ItemHandlerUtil.exportToTarget(this.buffer, maxItemsPerScan, (resource, amount) -> true, target);
+        try (Transaction transaction = Transaction.openRoot()) {
+            int limit = maxItemsPerScan;
+            for (int slot = 0; slot < BUFFER_SLOTS && limit > 0; slot++) {
+                ItemResource resource = this.buffer.getResource(slot);
+                if (resource.isEmpty()) {
+                    continue;
+                }
+                int amount = Math.min(limit, this.buffer.getAmountAsInt(slot));
+                int inserted = target.insert(resource, amount, transaction);
+                this.buffer.extract(slot, resource, inserted, transaction);
+                limit -= inserted;
+            }
+            transaction.commit();
+        }
     }
 
     @Nullable
