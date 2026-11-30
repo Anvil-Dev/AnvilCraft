@@ -6,7 +6,7 @@ public class ToolPropertyLang {
     @SuppressWarnings("checkstyle:LineLength")
     public static void init(RegistrumLangProvider provider) {
         provider.add("tooltip.anvilcraft.property.fire_reforging", "Reforging: mending in fire or lava");
-        provider.add("tooltip.anvilcraft.property.multiphase", "Multiphase: press [%1$s] to switch phases, hold [%1$s] to open phases wheel");
+        provider.add("tooltip.anvilcraft.property.multiphase", "Multiphase: hold [%1$s] to open the wheel, scroll to switch between states and phases");
         provider.add("tooltip.anvilcraft.property.multiphase.name.0", "α");
         provider.add("tooltip.anvilcraft.property.multiphase.name.1", "β");
         provider.add("tooltip.anvilcraft.property.multiphase.name.2", "γ");
@@ -17,7 +17,7 @@ public class ToolPropertyLang {
         provider.add("tooltip.anvilcraft.property.multiphase.suffix.3", "-δ");
         provider.add("tooltip.anvilcraft.property.night_vision", "Night Vision [Hold %1$s]: %2$s");
         provider.add("tooltip.anvilcraft.property.charged_jump", "Charged Jump [Hold %1$s]: %2$s");
-        provider.add("tooltip.anvilcraft.property.protect_containers", "Container Protection [ALT]: %1$s");
+        provider.add("tooltip.anvilcraft.property.protect_containers", "Container Protection [[Left Alt]]: %1$s");
         provider.add("tooltip.anvilcraft.property.protect_containers.on", "On");
         provider.add("tooltip.anvilcraft.property.protect_containers.off", "Off");
         provider.add("tooltip.anvilcraft.property.merciless", "Merciless: disable all enchantments and convert them into attack damage and mining efficiency");

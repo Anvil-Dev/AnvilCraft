@@ -427,6 +427,11 @@ public class AnvilCraftClientConfig {
     public ControlsSettings controls = new ControlsSettings();
 
     public static class ControlsSettings {
+        @SerializedName("Quick Tool Switch")
+        @Comment("Whether tapping the tool-mode key quickly switches the held tool's state or phase. "
+            + "When disabled, only holding the key opens the wheel")
+        public boolean quickToolSwitch = true;
+
         @SerializedName("Keep Charged Jump Charge")
         @Comment(
             "Whether the Charged Jump keeps its progress after releasing sneak. "

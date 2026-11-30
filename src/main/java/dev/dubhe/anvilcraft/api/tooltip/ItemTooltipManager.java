@@ -102,7 +102,7 @@ public class ItemTooltipManager {
         )) {
             ItemTooltipManager.NORMAL.put(
                 item,
-                "Press [%s] to change modes. Auto mode supports all tools"
+                "Hold [%s] to change modes. Auto mode supports all tools"
                 + " and can “resonance‑mine” most blocks when holding right‑click"
             );
             ItemTooltipManager.NORMAL_ARGUMENTS.put(item, switchToolModeNormalArgs);
@@ -1350,7 +1350,7 @@ public class ItemTooltipManager {
                 "multiphase",
                 tooltip,
                 0xDD91FA,
-                ModKeyMappings.SWITCH_PHASE.get().getKey().getDisplayName()
+                ModKeyMappings.SWITCH_TOOL_MODE.get().getTranslatedKeyMessage()
             );
         }
         var equipmentAbility = EquipmentArmorItem.abilityComponent(stack);
