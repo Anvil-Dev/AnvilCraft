@@ -12,15 +12,15 @@
 
 | 输入 tag | GitHub 类型 | Modrinth / CurseForge 类型 | 发布后升 patch |
 | --- | --- | --- | --- |
-| `X.Y.Z+alpha.N` | Pre-release | Alpha | 否 |
+| `X.Y.Z+alpha.N` | Pre-release | Beta | 否 |
 | `X.Y.Z+beta.N` | Pre-release | Beta | 否 |
 | `X.Y.Z+pre-release.N` | Pre-release | Beta | 否 |
 | `X.Y.Z+rc.N` | Pre-release | Beta | 否 |
-| `X.Y.Z+build.N` | Release | Release | 否 |
-| `X.Y.Z+hotfix.N` | Release | Release | 否 |
+| `X.Y.Z+build.N` | Pre-release | Beta | 否 |
+| `X.Y.Z+hotfix.N` | Pre-release | Beta | 否 |
 | `X.Y.Z` | Release | Release | 是 |
 
-例如输入 `1.6.0+pre-release.13` 时，生成的 tag 就是 `1.6.0+pre-release.13`，JAR 和 Maven 版本使用该完整值，GitHub 自动标记为 Pre-release，发布后不升 patch。下一次发布只需填写新的 tag。普通开发推送继续构建 `+snapshot.N` 并上架 Alpha，PR 构建使用 `+pr.N`，沿用现有服务端启动测试。
+例如输入 `1.6.0+pre-release.13` 时，生成的 tag 就是 `1.6.0+pre-release.13`，JAR 和 Maven 版本使用该完整值，GitHub 自动标记为 Pre-release，Modrinth 与 CurseForge 标记为 Beta，发布后不升 patch。下一次发布只需填写新的 tag。普通开发推送先读取仓库最新正式 Release（`GET /releases/latest`）并与 `gradle.properties` 中的纯 `X.Y.Z` 格式 `mod_version` 对比：两者相等时构建 `+hotfix.N` 并上架 Release，同主次版本且 `patch` 更大时构建 `+build.N` 并上架 Beta，主版本或次版本更高（或仓库尚无正式 Release）时构建 `+snapshot.N` 并上架 Alpha，版本倒退或格式不合要求则使 CI 失败；PR 构建使用 `+pr.N`，沿用现有服务端启动测试。
 
 带注解 tag 指向锁定的 `dev/1.21/1.6` 提交，注释包含两个源码 SHA、运行编号、平台项目 ID 和文件校验值。GitHub 草稿只附两个主 JAR，文件名使用实际游戏版本，例如 `anvilcraft-neoforge-1.21.1-1.6.0.jar` 和 `anvilcraft-neoforge-26.1.2-1.6.0.jar`。
 

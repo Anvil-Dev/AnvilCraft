@@ -17,12 +17,12 @@ from test_release import DRAFT, PLAN
 # 版本、模组平台类型及 patch 升版规则。
 CASES = [
     ("2.0.0", "release", True),
-    ("2.0.0+alpha.1", "alpha", False),
+    ("2.0.0+alpha.1", "beta", False),
     ("2.0.0+beta.2", "beta", False),
     ("2.0.0+pre-release.3", "beta", False),
     ("2.0.0+rc.4", "beta", False),
-    ("2.0.0+build.5", "release", False),
-    ("2.0.0+hotfix.6", "release", False),
+    ("2.0.0+build.5", "beta", False),
+    ("2.0.0+hotfix.6", "beta", False),
 ]
 
 

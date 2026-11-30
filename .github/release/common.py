@@ -56,10 +56,7 @@ def contents(path, ref):
 
 def release_type(version):
     require(re.fullmatch(VERSION, version), f"Invalid release version: {version}")
-    qualifier = version.partition("+")[2].partition(".")[0]
-    if qualifier == "alpha":
-        return "alpha"
-    return "beta" if qualifier in {"beta", "pre-release", "rc"} else "release"
+    return "beta" if "+" in version else "release"
 
 
 def mod_version(properties):
