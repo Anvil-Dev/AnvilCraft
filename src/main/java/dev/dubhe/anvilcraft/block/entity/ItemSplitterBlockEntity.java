@@ -31,7 +31,7 @@ import java.util.List;
  * 物品分配器的方块实体。
  *
  * <p>内部有 {@value #SLOT_COUNT} 格容量且可以混装多种物品。正前方有容器时每
- * 8 gt 把内部物品按方块均分给前方连成一线的容器；
+ * 8 gt 把内部物品按方块均分给前方连成一线的、还能接收物品的容器；
  * 正前方没有容器时被铁砧砸到，则按铁砧下落高度均分到前方没有遮挡的空间中。
  * 空手右键可以取出内部物品。</p>
  *
@@ -93,17 +93,16 @@ public class ItemSplitterBlockEntity extends BlockEntity implements IItemHandler
      * 把内部物品按方块均分给正前方连成一线的容器。
      *
      * <p>只有一个方向上的、连续的容器会被选取；遇到断开或不是容器的方块就停止。
+     * 已经装满、放不进内部物品的容器不参与均分，避免它把份数拉高导致物品发不出去。
      * 容器占多个格子就按多个格子计数，因此沿选取方向放置的大箱子会被选取两次。</p>
      */
     public void splitToContainers() {
         if (this.level == null) return;
-        List<BlockPos> targets = this.collectContainerTargets();
+        List<IItemHandler> targets = this.collectReceivableContainers();
         if (targets.isEmpty()) return;
         int share = this.getTotalCount() / targets.size();
         if (share <= 0) return;
-        for (BlockPos target : targets) {
-            IItemHandler handler = this.getItemHandlerAt(target);
-            if (handler == null) continue;
+        for (IItemHandler handler : targets) {
             this.sendShare(handler, share);
         }
     }
@@ -184,21 +183,25 @@ public class ItemSplitterBlockEntity extends BlockEntity implements IItemHandler
         return portions;
     }
 
-    /**
-     * 收集正前方连成一线的容器位置。
-     *
-     * @return 容器位置列表，可能为空
-     */
-    private List<BlockPos> collectContainerTargets() {
-        List<BlockPos> targets = new ArrayList<>();
+    private List<IItemHandler> collectReceivableContainers() {
+        List<IItemHandler> targets = new ArrayList<>();
         Direction facing = this.getFacing();
         BlockPos origin = this.getBlockPos();
         for (int i = 1; i <= AnvilCraft.CONFIG.machines.itemSplitterMaxDistance; i++) {
-            BlockPos target = origin.relative(facing, i);
-            if (this.getItemHandlerAt(target) == null) break;
-            targets.add(target);
+            IItemHandler handler = this.getItemHandlerAt(origin.relative(facing, i));
+            if (handler == null) break;
+            if (this.canReceive(handler)) targets.add(handler);
         }
         return targets;
+    }
+
+    private boolean canReceive(IItemHandler handler) {
+        for (int slot = 0; slot < this.itemHandler.getSlots(); slot++) {
+            ItemStack stack = this.itemHandler.getStackInSlot(slot);
+            if (stack.isEmpty()) continue;
+            if (ItemHandlerHelper.insertItem(handler, stack.copyWithCount(1), true).isEmpty()) return true;
+        }
+        return false;
     }
 
     /**
