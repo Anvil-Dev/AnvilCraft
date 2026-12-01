@@ -500,7 +500,8 @@ public class MultiblockConversionRecipe implements IMultiblockRecipe, IDatagen {
         @Override
         public Identifier getDefaultResultId() {
             throw new IllegalStateException(
-                "multiblock_conversion recipe cannot generate default recipe id! please use save(output, id) method"
+                "'multiblock_conversion' recipe cannot generate default recipe id! "
+                + "Please use 'save(RecipeOutput output, Identifier id)' method"
             );
         }
     }
