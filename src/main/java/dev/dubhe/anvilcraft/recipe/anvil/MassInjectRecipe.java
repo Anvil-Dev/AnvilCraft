@@ -6,6 +6,7 @@ import dev.dubhe.anvilcraft.AnvilCraft;
 import dev.dubhe.anvilcraft.init.item.ModItems;
 import dev.dubhe.anvilcraft.init.recipe.ModRecipeTypes;
 import dev.dubhe.anvilcraft.recipe.anvil.builder.AbstractRecipeBuilder;
+import dev.dubhe.anvilcraft.util.IdentifierUtil;
 import lombok.Getter;
 import lombok.experimental.Accessors;
 import net.minecraft.core.HolderGetter;
@@ -198,7 +199,8 @@ public class MassInjectRecipe extends SingleItemRecipe {
         ///
         /// @return 构建器实例
         public Builder requires(ItemLike item) {
-            this.defaultId = BuiltInRegistries.ITEM.getKey(item.asItem()).toString().replace(':', '_');
+            this.defaultId = IdentifierUtil.toShortStringWithAncAsDefault(BuiltInRegistries.ITEM.getKey(item.asItem()))
+                .replace(':', '/');
             return this.requires(Ingredient.of(item));
         }
 
@@ -208,7 +210,8 @@ public class MassInjectRecipe extends SingleItemRecipe {
         ///
         /// @return 构建器实例
         public Builder requires(TagKey<Item> tag) {
-            this.defaultId = tag.location().toString().replace(':', '_');
+            this.defaultId = IdentifierUtil.toShortStringWithAncAsDefault(tag.location())
+                .replace(':', '/');
             this.tagCondition = tag;
             return this.requires(Ingredient.of(this.items.getOrThrow(tag)));
         }
@@ -260,13 +263,12 @@ public class MassInjectRecipe extends SingleItemRecipe {
             return new ItemStackTemplate(Items.AIR);
         }
 
-        /// 保存配方
-        ///
-        /// @param recipeOutput 配方输出
         @Override
-        public void save(RecipeOutput recipeOutput) {
-            if (this.defaultId == null) this.defaultId = Integer.toHexString(this.hashCode());
-            this.save(recipeOutput, AnvilCraft.of("mass_inject/" + this.defaultId));
+        public Identifier getDefaultResultId() {
+            if (this.defaultId == null) {
+                this.defaultId = Integer.toHexString(this.hashCode());
+            }
+            return AnvilCraft.of(this.defaultId);
         }
 
         /// 保存配方到指定位置

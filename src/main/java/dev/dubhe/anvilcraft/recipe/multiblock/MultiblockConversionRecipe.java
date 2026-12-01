@@ -491,6 +491,13 @@ public class MultiblockConversionRecipe implements IMultiblockRecipe, IDatagen {
         public ResourceKey<Recipe<?>> defaultId() {
             return ResourceKey.create(Registries.RECIPE, AnvilCraft.of(this.getType() + "/" + this.buildRecipe().getSuggestedName()));
         }
+
+        @Override
+        public Identifier getDefaultResultId() {
+            throw new IllegalStateException(
+                "multiblock_conversion recipe cannot generate default recipe id! please use save(output, id) method"
+            );
+        }
     }
 
     private static final MapCodec<MultiblockConversionRecipe> CODEC =

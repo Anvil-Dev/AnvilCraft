@@ -1,6 +1,7 @@
 package dev.dubhe.anvilcraft.recipe.anvil.builder;
 
 import dev.dubhe.anvilcraft.AnvilCraft;
+import dev.dubhe.anvilcraft.util.IdentifierUtil;
 import net.minecraft.advancements.Advancement;
 import net.minecraft.advancements.AdvancementRequirements;
 import net.minecraft.advancements.AdvancementRewards;
@@ -82,7 +83,13 @@ public abstract class AbstractRecipeBuilder<T extends Recipe<?>> implements Reci
     /// @param id 配方ID的字符串形式
     @Override
     public void save(RecipeOutput output, String id) {
-        this.save(output, AnvilCraft.of(id).withPrefix(this.getType() + "/"));
+        Identifier defaultId = this.getDefaultResultId();
+        Identifier inputId = IdentifierUtil.parseWithAncAsDefault(id);
+        if (inputId.equals(defaultId)) {
+            throw new IllegalStateException("Recipe " + id + " should remove its 'save' argument as it is equal to default one");
+        } else {
+            this.save(output, inputId.withPrefix(this.getType() + "/"));
+        }
     }
 
     /// 保存配方
@@ -90,14 +97,27 @@ public abstract class AbstractRecipeBuilder<T extends Recipe<?>> implements Reci
     /// @param recipeOutput 配方输出
     @Override
     public void save(RecipeOutput recipeOutput) {
-        this.save(recipeOutput, this.defaultId());
+        this.save(recipeOutput, this.getDefaultResultId().withPrefix(this.getType() + "/"));
     }
 
     @Override
     public ResourceKey<Recipe<?>> defaultId() {
         return ResourceKey.create(
             Registries.RECIPE,
-            AnvilCraft.of(this.getResult().typeHolder().unwrapKey().orElseThrow().identifier().getPath()).withPrefix(this.getType() + "/")
+            this.getDefaultResultId().withPrefix(this.getType() + "/")
+        );
+    }
+
+    /// 获取配方默认结果 ID
+    ///
+    /// <p>原版物品的结果 ID 会被替换为 AnvilCraft 命名空间，其他模组的物品保留原命名空间</p>
+    ///
+    /// @return 配方默认结果 ID
+    public Identifier getDefaultResultId() {
+        return IdentifierUtil.replaceNamespaceWhen(
+            RecipeBuilder.getDefaultRecipeId(this.getResult()).identifier(),
+            AnvilCraft.MOD_ID,
+            namespace -> namespace.equals(Identifier.DEFAULT_NAMESPACE)
         );
     }
 

@@ -9,6 +9,7 @@ import dev.dubhe.anvilcraft.AnvilCraft;
 import dev.dubhe.anvilcraft.init.recipe.ModRecipeTypes;
 import dev.dubhe.anvilcraft.recipe.anvil.builder.AbstractRecipeBuilder;
 import dev.dubhe.anvilcraft.recipe.anvil.input.IItemsInput;
+import dev.dubhe.anvilcraft.util.IdentifierUtil;
 import lombok.Setter;
 import lombok.experimental.Accessors;
 import net.minecraft.core.HolderGetter;
@@ -400,6 +401,20 @@ public record AnvilCollisionCraftRecipe(
                 return new ItemStackTemplate(Blocks.ANVIL.asItem());
             }
             return new ItemStackTemplate(this.anvil.getStatesCache().getFirst().getBlock().asItem());
+        }
+
+        /// 仅用于显式 ID 的冲突比较：直接使用铁砧谓词的键，避免数据生成期间展开标签谓词；
+        /// 实际保存的 ID 仍由 save(RecipeOutput) 组合生成
+        @Override
+        public Identifier getDefaultResultId() {
+            if (this.anvil == null) {
+                return AnvilCraft.of("anvil");
+            }
+            return IdentifierUtil.replaceNamespaceWhen(
+                this.anvil.getKey(),
+                AnvilCraft.MOD_ID,
+                namespace -> namespace.equals(Identifier.DEFAULT_NAMESPACE)
+            );
         }
 
         /// 构建配方

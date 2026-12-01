@@ -1,7 +1,7 @@
 {
   "parent": "minecraft:recipes/root",
   "criteria": {
-    "has_brass_block": {
+    "has_storage_blocks/brass": {
       "conditions": {
         "items": [
           {
@@ -21,7 +21,7 @@
   "requirements": [
     [
       "has_the_recipe",
-      "has_brass_block"
+      "has_storage_blocks/brass"
     ]
   ],
   "rewards": {

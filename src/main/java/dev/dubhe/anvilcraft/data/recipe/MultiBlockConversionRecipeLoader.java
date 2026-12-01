@@ -1174,7 +1174,7 @@ public class MultiBlockConversionRecipeLoader {
                 .hasState(blocks, "switch", "on")
                 .hasState(blocks, "half", "top_es")
             )
-            .save(provider, "large_laser");
+            .save(provider, AnvilCraft.of("multiblock_conversion/large_laser"));
     }
 
     private static BlockPredicateWithState largeCauldronPart(Cube3x3PartHalf part) {

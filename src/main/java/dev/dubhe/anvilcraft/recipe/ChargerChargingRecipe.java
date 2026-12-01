@@ -3,15 +3,12 @@ package dev.dubhe.anvilcraft.recipe;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-import dev.dubhe.anvilcraft.AnvilCraft;
 import dev.dubhe.anvilcraft.init.block.ModBlocks;
 import dev.dubhe.anvilcraft.init.recipe.ModRecipeTypes;
 import dev.dubhe.anvilcraft.recipe.anvil.builder.AbstractRecipeBuilder;
 import lombok.Setter;
 import lombok.experimental.Accessors;
 import net.minecraft.core.HolderGetter;
-import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.data.recipes.RecipeOutput;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
@@ -189,15 +186,6 @@ public record ChargerChargingRecipe(Ingredient ingredient, ItemStackTemplate res
         @Override
         public ItemStackTemplate getResult() {
             return this.result;
-        }
-
-        @Override
-        public void save(RecipeOutput recipeOutput) {
-            this.save(
-                recipeOutput,
-                AnvilCraft.of(BuiltInRegistries.ITEM.getKey(this.result.item().value()).getPath())
-                    .withPrefix(this.getType() + "/")
-            );
         }
     }
 

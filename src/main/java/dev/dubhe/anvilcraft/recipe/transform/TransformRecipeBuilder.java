@@ -1,6 +1,7 @@
 package dev.dubhe.anvilcraft.recipe.transform;
 
 import dev.dubhe.anvilcraft.AnvilCraft;
+import dev.dubhe.anvilcraft.util.IdentifierUtil;
 import net.minecraft.advancements.Advancement;
 import net.minecraft.advancements.AdvancementRequirements;
 import net.minecraft.advancements.AdvancementRewards;
@@ -76,8 +77,12 @@ public class TransformRecipeBuilder {
     public void save(RecipeOutput recipeOutput) {
         this.save(
             recipeOutput,
-            AnvilCraft.of(BuiltInRegistries.ENTITY_TYPE.getKey(this.inputType).getPath())
-                .withPrefix("mob_transform/"));
+            IdentifierUtil.replaceNamespaceWhen(
+                BuiltInRegistries.ENTITY_TYPE.getKey(this.inputType),
+                AnvilCraft.MOD_ID,
+                namespace -> namespace.equals(Identifier.DEFAULT_NAMESPACE)
+            ).withPrefix("mob_transform/")
+        );
     }
 
     public void save(RecipeOutput output, Identifier id) {
