@@ -20,7 +20,6 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.UseAnim;
 import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.LightningRodBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
@@ -86,7 +85,7 @@ public class TeslaGunItem extends EnergyWeaponItem {
             return to.lengthSqr() <= 256.0 && to.normalize().dot(look) >= COS_15_DEGREES;
         }).stream().min(Comparator.comparingDouble(entity -> entity.distanceToSqr(player))).orElse(null);
 
-        BlockPos rod = BlockPos.betweenClosedStream(area).filter(pos -> level.getBlockState(pos).is(Blocks.LIGHTNING_ROD))
+        BlockPos rod = BlockPos.betweenClosedStream(area).filter(pos -> level.getBlockState(pos).getBlock() instanceof LightningRodBlock)
             .filter(pos -> pos.getCenter().subtract(eye).normalize().dot(look) >= COS_15_DEGREES)
             .map(BlockPos::immutable)
             .min(Comparator.comparingDouble(pos -> pos.distToCenterSqr(eye))).orElse(null);

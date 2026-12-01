@@ -39,6 +39,7 @@ import net.minecraft.world.level.block.AbstractCauldronBlock;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.DirectionalBlock;
 import net.minecraft.world.level.block.DispenserBlock;
+import net.minecraft.world.level.block.LightningRodBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.entity.EntityTypeTest;
 import net.minecraft.world.phys.AABB;
@@ -202,7 +203,7 @@ public class ModDispenserBehavior {
     private static ItemStack topaz(BlockSource source, ItemStack stack) {
         ServerLevel level = source.level();
         BlockPos pos = source.pos().relative(source.state().getValue(DispenserBlock.FACING));
-        if (!level.getBlockState(pos).is(Blocks.LIGHTNING_ROD)) {
+        if (!(level.getBlockState(pos).getBlock() instanceof LightningRodBlock)) {
             return ModDispenserBehavior.DEFAULT_BEHAVIOUR.dispense(source, stack);
         }
         LightningBolt lightningBolt = new LightningBolt(EntityType.LIGHTNING_BOLT, level);
