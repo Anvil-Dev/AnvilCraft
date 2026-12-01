@@ -29,24 +29,24 @@ import net.neoforged.neoforge.common.Tags;
 
 public class TimeWarpRecipeLoader {
     public static void init(RegistrumRecipeProvider provider) {
-        timeWarp(provider, ModItemTags.RESIN, 1, ModItems.AMBER, 1);
-        timeWarp(provider, Tags.Items.OBSIDIANS_NORMAL, 1, Items.CRYING_OBSIDIAN, 1);
-        timeWarp(provider, Items.CHARCOAL, 1, Items.COAL, 2);
-        timeWarp(provider, Tags.Items.SANDS_COLORLESS, 1, Items.DIRT, 1);
-        timeWarp(provider, Tags.Items.STORAGE_BLOCKS_IRON, 1, Items.RAW_IRON, 3);
-        timeWarp(provider, Tags.Items.STORAGE_BLOCKS_GOLD, 1, Items.RAW_GOLD, 3);
-        timeWarp(provider, Tags.Items.STORAGE_BLOCKS_COPPER, 1, Items.RAW_COPPER, 3);
-        timeWarp(provider, ModItems.GEODE, 1, Items.BUDDING_AMETHYST, 1);
-        timeWarp(provider, ModBlocks.CINERITE, 1, Items.TUFF, 1);
-        timeWarp(provider, ModBlocks.NETHER_DUST, 1, Items.SOUL_SOIL, 1);
-        timeWarp(provider, ModBlocks.END_DUST, 1, Items.END_STONE, 1);
-        timeWarp(provider, ModItems.LIME_POWDER, 8, Items.CALCITE, 1);
-        timeWarp(provider, ModItemTags.STORAGE_BLOCKS_ZINC, 1, ModItems.RAW_ZINC, 3);
-        timeWarp(provider, ModItemTags.STORAGE_BLOCKS_TIN, 1, ModItems.RAW_TIN, 3);
-        timeWarp(provider, ModItemTags.STORAGE_BLOCKS_TITANIUM, 1, ModItems.RAW_TITANIUM, 3);
-        timeWarp(provider, ModItemTags.TUNGSTEN_BLOCK, 1, ModItems.RAW_TUNGSTEN, 3);
-        timeWarp(provider, ModItemTags.STORAGE_BLOCKS_LEAD, 1, ModItems.RAW_LEAD, 3);
-        timeWarp(provider, ModItemTags.STORAGE_BLOCKS_SILVER, 1, ModItems.RAW_SILVER, 3);
+        TimeWarpRecipeLoader.timeWarp(provider, ModItemTags.RESIN, 1, ModItems.AMBER, 1);
+        TimeWarpRecipeLoader.timeWarp(provider, Tags.Items.OBSIDIANS_NORMAL, 1, Items.CRYING_OBSIDIAN, 1);
+        TimeWarpRecipeLoader.timeWarp(provider, Items.CHARCOAL, 1, Items.COAL, 2);
+        TimeWarpRecipeLoader.timeWarp(provider, Tags.Items.SANDS_COLORLESS, 1, Items.DIRT, 1);
+        TimeWarpRecipeLoader.timeWarp(provider, Tags.Items.STORAGE_BLOCKS_IRON, 1, Items.RAW_IRON, 3);
+        TimeWarpRecipeLoader.timeWarp(provider, Tags.Items.STORAGE_BLOCKS_GOLD, 1, Items.RAW_GOLD, 3);
+        TimeWarpRecipeLoader.timeWarp(provider, Tags.Items.STORAGE_BLOCKS_COPPER, 1, Items.RAW_COPPER, 3);
+        TimeWarpRecipeLoader.timeWarp(provider, ModItems.GEODE, 1, Items.BUDDING_AMETHYST, 1);
+        TimeWarpRecipeLoader.timeWarp(provider, ModBlocks.CINERITE, 1, Items.TUFF, 1);
+        TimeWarpRecipeLoader.timeWarp(provider, ModBlocks.NETHER_DUST, 1, Items.SOUL_SOIL, 1);
+        TimeWarpRecipeLoader.timeWarp(provider, ModBlocks.END_DUST, 1, Items.END_STONE, 1);
+        TimeWarpRecipeLoader.timeWarp(provider, ModItems.LIME_POWDER, 8, Items.CALCITE, 1);
+        TimeWarpRecipeLoader.timeWarp(provider, ModItemTags.STORAGE_BLOCKS_ZINC, 1, ModItems.RAW_ZINC, 3);
+        TimeWarpRecipeLoader.timeWarp(provider, ModItemTags.STORAGE_BLOCKS_TIN, 1, ModItems.RAW_TIN, 3);
+        TimeWarpRecipeLoader.timeWarp(provider, ModItemTags.STORAGE_BLOCKS_TITANIUM, 1, ModItems.RAW_TITANIUM, 3);
+        TimeWarpRecipeLoader.timeWarp(provider, ModItemTags.TUNGSTEN_BLOCK, 1, ModItems.RAW_TUNGSTEN, 3);
+        TimeWarpRecipeLoader.timeWarp(provider, ModItemTags.STORAGE_BLOCKS_LEAD, 1, ModItems.RAW_LEAD, 3);
+        TimeWarpRecipeLoader.timeWarp(provider, ModItemTags.STORAGE_BLOCKS_SILVER, 1, ModItems.RAW_SILVER, 3);
 
         TimeWarpRecipe.builder()
             .requires(Tags.Items.GEMS_EMERALD)
@@ -75,7 +75,7 @@ public class TimeWarpRecipeLoader {
         TimeWarpRecipe.builder()
             .requires(ItemTags.LOGS)
             .result(Items.COAL)
-            .save(provider, AnvilCraft.of("time_warp/coal_from_logs"));
+            .save(provider, "coal_from_logs");
 
         TimeWarpRecipe.builder()
             .fluid(ModBlocks.MELT_GEM_CAULDRON.get())
@@ -93,7 +93,7 @@ public class TimeWarpRecipeLoader {
             .fluid(ModBlocks.OIL_CAULDRON.get())
             .ignite()
             .consume(1000)
-            .save(provider, AnvilCraft.of("time_warp/ember_metal_ingot_0"));
+            .save(provider, "ember_metal_ingot_0");
 
         TimeWarpRecipe.builder()
             .requires(ModItemTags.NETHERITE_BLOCK)
@@ -102,7 +102,7 @@ public class TimeWarpRecipeLoader {
             .fluid(ModBlocks.OIL_CAULDRON.get())
             .ignite()
             .consume(1000)
-            .save(provider, AnvilCraft.of("time_warp/ember_metal_ingot_1"));
+            .save(provider, "ember_metal_ingot_1");
 
         TimeWarpRecipe.builder()
             .requires(ModItemTags.NETHERITE_BLOCK)
@@ -111,7 +111,7 @@ public class TimeWarpRecipeLoader {
             .fluid(ModBlocks.OIL_CAULDRON.get())
             .ignite()
             .consume(1000)
-            .save(provider, AnvilCraft.of("time_warp/ember_metal_ingot_2"));
+            .save(provider, "ember_metal_ingot_2");
 
         TimeWarpRecipe.builder()
             .requires(ModItemTags.NETHERITE_BLOCK)
@@ -120,7 +120,7 @@ public class TimeWarpRecipeLoader {
             .fluid(ModBlocks.OIL_CAULDRON.get())
             .ignite()
             .consume(1000)
-            .save(provider, AnvilCraft.of("time_warp/ember_metal_ingot_3"));
+            .save(provider, "ember_metal_ingot_3");
 
         TimeWarpRecipe.builder()
             .requires(ModItemTags.NETHERITE_BLOCK, 9)
@@ -128,7 +128,7 @@ public class TimeWarpRecipeLoader {
             .fluid(ModBlocks.OIL_CAULDRON.get())
             .ignite()
             .consume(9000)
-            .save(provider, AnvilCraft.of("time_warp/ember_metal_block_0"));
+            .save(provider, "ember_metal_block_0");
 
         TimeWarpRecipe.builder()
             .requires(ModItemTags.NETHERITE_BLOCK, 9)
@@ -137,7 +137,7 @@ public class TimeWarpRecipeLoader {
             .fluid(ModBlocks.OIL_CAULDRON.get())
             .ignite()
             .consume(9000)
-            .save(provider, AnvilCraft.of("time_warp/ember_metal_block_1"));
+            .save(provider, "ember_metal_block_1");
 
         TimeWarpRecipe.builder()
             .requires(ModItemTags.NETHERITE_BLOCK, 9)
@@ -146,7 +146,7 @@ public class TimeWarpRecipeLoader {
             .fluid(ModBlocks.OIL_CAULDRON.get())
             .ignite()
             .consume(9000)
-            .save(provider, AnvilCraft.of("time_warp/ember_metal_block_2"));
+            .save(provider, "ember_metal_block_2");
 
         TimeWarpRecipe.builder()
             .requires(ModItemTags.NETHERITE_BLOCK, 9)
@@ -155,7 +155,7 @@ public class TimeWarpRecipeLoader {
             .fluid(ModBlocks.OIL_CAULDRON.get())
             .ignite()
             .consume(9000)
-            .save(provider, AnvilCraft.of("time_warp/ember_metal_block_3"));
+            .save(provider, "ember_metal_block_3");
 
         TimeWarpRecipe.builder()
             .requires(Items.SKELETON_SKULL)
@@ -257,13 +257,13 @@ public class TimeWarpRecipeLoader {
             .requires(ModItemTags.STORAGE_BLOCKS_URANIUM)
             .result(ModItems.RAW_URANIUM, 2)
             .result(ModItems.RAW_LEAD.asStack())
-            .save(provider, AnvilCraft.of("time_warp/raw_uranium_from_uranium_block"));
+            .save(provider, "raw_uranium_from_uranium_block");
         TimeWarpRecipe.builder()
             .heat(HeatTier.INCANDESCENT, 12000)
             .requires(ModItemTags.STORAGE_BLOCKS_PLUTONIUM)
             .result(ModItems.RAW_URANIUM, 3)
             .result(ModItems.RAW_LEAD.asStack())
-            .save(provider, AnvilCraft.of("time_warp/raw_uranium_from_plutonium_block"));
+            .save(provider, "raw_uranium_from_plutonium_block");
 
         TimeWarpRecipe.builder()
             .requires(ItemIngredientPredicate.Builder.item()
@@ -276,7 +276,7 @@ public class TimeWarpRecipeLoader {
             )
             .result(ModBlocks.AMBER_BLOCK)
             .unlockedBy(AnvilCraftDatagen.hasItem(ModBlocks.RESIN_BLOCK), AnvilCraftDatagen.has(ModBlocks.RESIN_BLOCK))
-            .save(provider, AnvilCraft.of("time_warp/amber_block"));
+            .save(provider);
 
         ExtendInWorldRecipeBuilder.extendCompatible(ModRecipeTriggers.ON_ANVIL_FALL_ON)
             .hasCauldron(0, -1, 0)
@@ -366,9 +366,6 @@ public class TimeWarpRecipeLoader {
         TimeWarpRecipe.builder()
             .requires(input, inputCount)
             .transform(ModBlocks.OIL_CAULDRON.get(), 250)
-            .save(
-                provider,
-                AnvilCraft.of("time_warp/oil_from_" + input.location().getPath())
-        );
+            .save(provider, "oil_from_" + input.location().getPath());
     }
 }

@@ -9,12 +9,14 @@ import dev.dubhe.anvilcraft.block.entity.HasMobBlockEntity;
 import dev.dubhe.anvilcraft.init.recipe.ModRecipeTypes;
 import dev.dubhe.anvilcraft.recipe.IDatagen;
 import dev.dubhe.anvilcraft.recipe.anvil.builder.AbstractRecipeBuilder;
+import dev.dubhe.anvilcraft.util.ResourceLocationUtil;
 import lombok.Getter;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.HolderSet;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.data.recipes.RecipeOutput;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
@@ -35,6 +37,7 @@ import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.shapes.BitSetDiscreteVoxelShape;
 import net.minecraft.world.phys.shapes.DiscreteVoxelShape;
+import net.neoforged.neoforge.common.Tags;
 
 import java.util.Arrays;
 import java.util.List;
@@ -205,7 +208,7 @@ public class MultiblockConversionRecipe implements IMultiblockRecipe, IDatagen {
 
     @Override
     public boolean isValidCenterBlock(Level level, BlockPos pos, BlockState state) {
-        return state.is(net.neoforged.neoforge.common.Tags.Blocks.PLAYER_WORKSTATIONS_CRAFTING_TABLES);
+        return state.is(Tags.Blocks.PLAYER_WORKSTATIONS_CRAFTING_TABLES);
     }
 
     private static BlockPos rotatePos(BlockPos pos, int size, Rotation rotation) {
@@ -316,8 +319,8 @@ public class MultiblockConversionRecipe implements IMultiblockRecipe, IDatagen {
     public String toDatagen() {
         StringBuilder codeBuilder = new StringBuilder("MultiblockConversionRecipe.builder()\n");
 
-        datagenForPattern(codeBuilder, this.inputPattern, "input");
-        datagenForPattern(codeBuilder, this.outputPattern, "output");
+        MultiblockConversionRecipe.datagenForPattern(codeBuilder, this.inputPattern, "input");
+        MultiblockConversionRecipe.datagenForPattern(codeBuilder, this.outputPattern, "output");
 
         codeBuilder.append("    .save(provider);");
         return codeBuilder.toString();
@@ -463,6 +466,11 @@ public class MultiblockConversionRecipe implements IMultiblockRecipe, IDatagen {
         }
 
         @Override
+        public void save(RecipeOutput output, String id) {
+            this.save(output, ResourceLocationUtil.parseWithAncAsDefault(id));
+        }
+
+        @Override
         public ResourceLocation getDefaultResultId() {
             throw new IllegalStateException(
                 "multiblock_conversion recipe cannot generate default recipe id! please use save(output, id) method"
@@ -496,12 +504,12 @@ public class MultiblockConversionRecipe implements IMultiblockRecipe, IDatagen {
 
         @Override
         public MapCodec<MultiblockConversionRecipe> codec() {
-            return CODEC;
+            return Serializer.CODEC;
         }
 
         @Override
         public StreamCodec<RegistryFriendlyByteBuf, MultiblockConversionRecipe> streamCodec() {
-            return STREAM_CODEC;
+            return Serializer.STREAM_CODEC;
         }
     }
 }

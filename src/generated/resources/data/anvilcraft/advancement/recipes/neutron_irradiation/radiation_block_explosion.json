@@ -3,7 +3,7 @@
   "criteria": {
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:radiation_block_explosion"
+        "recipe": "anvilcraft:neutron_irradiation/radiation_block_explosion"
       },
       "trigger": "minecraft:recipe_unlocked"
     }
@@ -15,7 +15,7 @@
   ],
   "rewards": {
     "recipes": [
-      "anvilcraft:radiation_block_explosion"
+      "anvilcraft:neutron_irradiation/radiation_block_explosion"
     ]
   }
 }

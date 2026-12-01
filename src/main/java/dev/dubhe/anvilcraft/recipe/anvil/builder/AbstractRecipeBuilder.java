@@ -128,9 +128,11 @@ public abstract class AbstractRecipeBuilder<T extends Recipe<?>> implements Reci
     public abstract Item getResult();
 
     /**
-     * 获取配方结果物品
+     * 获取默认配方结果 ID
      *
-     * @return 配方结果物品
+     * <p>原版物品的结果 ID 会被替换为 AnvilCraft 命名空间，其他模组的物品保留原命名空间</p>
+     *
+     * @return 默认配方结果 ID
      */
     public ResourceLocation getDefaultResultId() {
         return ResourceLocationUtil.replaceNamespaceWhen(
