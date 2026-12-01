@@ -328,7 +328,7 @@ public class MultiblockConversionRecipe implements IMultiblockRecipe, IDatagen {
         MultiblockConversionRecipe.datagenForPattern(codeBuilder, this.inputPattern, "input");
         MultiblockConversionRecipe.datagenForPattern(codeBuilder, this.outputPattern, "output");
 
-        codeBuilder.append("    .save(provider, \"<Replace with Recipe ID>\");");
+        codeBuilder.append("    .save(provider, AnvilCraft.of(\"<Replace with Recipe ID>\"));");
         return codeBuilder.toString();
     }
 
