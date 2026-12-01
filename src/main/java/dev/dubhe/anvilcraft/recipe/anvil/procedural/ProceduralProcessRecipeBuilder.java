@@ -22,8 +22,8 @@ import java.util.function.Supplier;
  * 用于构建铁砧程序化处理流程的配方，支持多步骤处理、循环处理等功能。
  * 通过链式调用方法可以方便地配置配方的各个参数。
  */
+@SuppressWarnings("OptionalUsedAsFieldOrParameterType")
 public class ProceduralProcessRecipeBuilder extends AbstractRecipeBuilder<ProceduralProcessRecipe> {
-
     private final BlockStatePredicate initialBlock;
     private final List<ProceduralProcessStep> steps = new ArrayList<>();
     private ChanceBlockState resultBlock = null;

@@ -26,60 +26,110 @@ import net.neoforged.neoforge.fluids.FluidType;
 
 public class MineralFountainRecipeLoader {
     public static void init(RegistrumRecipeProvider provider) {
-        mineralFountainDeepslate(provider, Tags.Blocks.STORAGE_BLOCKS_RAW_COPPER, Blocks.DEEPSLATE_COPPER_ORE);
-        mineralFountainDeepslate(provider, Tags.Blocks.STORAGE_BLOCKS_RAW_IRON, Blocks.DEEPSLATE_IRON_ORE);
-        mineralFountainDeepslate(provider, Tags.Blocks.STORAGE_BLOCKS_RAW_GOLD, Blocks.DEEPSLATE_GOLD_ORE);
-        mineralFountainDeepslate(provider, ModBlockTags.STORAGE_BLOCKS_RAW_ZINC, ModBlocks.DEEPSLATE_ZINC_ORE.get());
-        mineralFountainDeepslate(provider, ModBlockTags.STORAGE_BLOCKS_RAW_TIN, ModBlocks.DEEPSLATE_TIN_ORE.get());
-        mineralFountainDeepslate(provider, ModBlockTags.STORAGE_BLOCKS_RAW_LEAD, ModBlocks.DEEPSLATE_LEAD_ORE.get());
-        mineralFountainDeepslate(provider, ModBlockTags.STORAGE_BLOCKS_RAW_SILVER, ModBlocks.DEEPSLATE_SILVER_ORE.get());
-        mineralFountainDeepslate(provider, ModBlockTags.STORAGE_BLOCKS_RAW_TITANIUM, ModBlocks.DEEPSLATE_TITANIUM_ORE.get());
-        mineralFountainDeepslate(provider, ModBlockTags.STORAGE_BLOCKS_RAW_TUNGSTEN, ModBlocks.DEEPSLATE_TUNGSTEN_ORE.get());
-        mineralFountainDeepslate(provider, ModBlockTags.STORAGE_BLOCKS_RAW_URANIUM, ModBlocks.DEEPSLATE_URANIUM_ORE.get());
+        MineralFountainRecipeLoader.mineralFountainDeepslate(
+            provider,
+            Tags.Blocks.STORAGE_BLOCKS_RAW_COPPER,
+            Blocks.DEEPSLATE_COPPER_ORE
+        );
+        MineralFountainRecipeLoader.mineralFountainDeepslate(
+            provider,
+            Tags.Blocks.STORAGE_BLOCKS_RAW_IRON,
+            Blocks.DEEPSLATE_IRON_ORE
+        );
+        MineralFountainRecipeLoader.mineralFountainDeepslate(
+            provider,
+            Tags.Blocks.STORAGE_BLOCKS_RAW_GOLD,
+            Blocks.DEEPSLATE_GOLD_ORE
+        );
+        MineralFountainRecipeLoader.mineralFountainDeepslate(
+            provider,
+            ModBlockTags.STORAGE_BLOCKS_RAW_ZINC,
+            ModBlocks.DEEPSLATE_ZINC_ORE.get()
+        );
+        MineralFountainRecipeLoader.mineralFountainDeepslate(
+            provider,
+            ModBlockTags.STORAGE_BLOCKS_RAW_TIN,
+            ModBlocks.DEEPSLATE_TIN_ORE.get()
+        );
+        MineralFountainRecipeLoader.mineralFountainDeepslate(
+            provider,
+            ModBlockTags.STORAGE_BLOCKS_RAW_LEAD,
+            ModBlocks.DEEPSLATE_LEAD_ORE.get()
+        );
+        MineralFountainRecipeLoader.mineralFountainDeepslate(
+            provider,
+            ModBlockTags.STORAGE_BLOCKS_RAW_SILVER,
+            ModBlocks.DEEPSLATE_SILVER_ORE.get()
+        );
+        MineralFountainRecipeLoader.mineralFountainDeepslate(
+            provider,
+            ModBlockTags.STORAGE_BLOCKS_RAW_TITANIUM,
+            ModBlocks.DEEPSLATE_TITANIUM_ORE.get()
+        );
+        MineralFountainRecipeLoader.mineralFountainDeepslate(
+            provider,
+            ModBlockTags.STORAGE_BLOCKS_RAW_TUNGSTEN,
+            ModBlocks.DEEPSLATE_TUNGSTEN_ORE.get()
+        );
+        MineralFountainRecipeLoader.mineralFountainDeepslate(
+            provider,
+            ModBlockTags.STORAGE_BLOCKS_RAW_URANIUM,
+            ModBlocks.DEEPSLATE_URANIUM_ORE.get()
+        );
 
         // 熔岩：四周皆为熔岩源时向上方生成熔岩并供热；有排水口则直接灌入，否则放置熔岩方块
         MineralFountainActiveRecipe.builder()
-            .fromBlock(from(Blocks.AIR))
-            .require(new AroundRequirement(liquidSource(Blocks.LAVA), 4))
-            .toBlock(result(Blocks.LAVA))
+            .fromBlock(MineralFountainRecipeLoader.from(Blocks.AIR))
+            .require(new AroundRequirement(MineralFountainRecipeLoader.liquidSource(Blocks.LAVA), 4))
+            .toBlock(MineralFountainRecipeLoader.result(Blocks.LAVA))
             .toFluid(new FluidStack(Fluids.LAVA, FluidType.BUCKET_VOLUME))
             .heat(new MineralFountainHeat(HeatTier.REDHOT, 20, 1))
             .save(provider, "lava");
 
         // 粗矿配方有概率被替换：主世界为虚空石或地核碎片矿，下界 / 末地概率更高。
         // 不写 replace 列表 ⇒ 可替换任意主动配方，实际只命中材料相容的粗矿配方
-        replacement(provider, Level.OVERWORLD, ModBlocks.VOID_STONE.get(), 0.01);
-        replacement(provider, Level.OVERWORLD, ModBlocks.EARTH_CORE_SHARD_ORE.get(), 0.01);
-        replacement(provider, CelestialTravelManager.OVERWORLD_LIKE_LEVEL, ModBlocks.VOID_STONE.get(), 0.01);
-        replacement(provider, CelestialTravelManager.OVERWORLD_LIKE_LEVEL, ModBlocks.EARTH_CORE_SHARD_ORE.get(), 0.01);
-        replacement(provider, Level.NETHER, ModBlocks.EARTH_CORE_SHARD_ORE.get(), 0.1);
-        replacement(provider, Level.END, ModBlocks.VOID_STONE.get(), 0.1);
+        MineralFountainRecipeLoader.replacement(provider, Level.OVERWORLD, ModBlocks.VOID_STONE.get(), 0.01);
+        MineralFountainRecipeLoader.replacement(provider, Level.OVERWORLD, ModBlocks.EARTH_CORE_SHARD_ORE.get(), 0.01);
+        MineralFountainRecipeLoader.replacement(
+            provider,
+            CelestialTravelManager.OVERWORLD_LIKE_LEVEL,
+            ModBlocks.VOID_STONE.get(),
+            0.01
+        );
+        MineralFountainRecipeLoader.replacement(
+            provider,
+            CelestialTravelManager.OVERWORLD_LIKE_LEVEL,
+            ModBlocks.EARTH_CORE_SHARD_ORE.get(),
+            0.01
+        );
+        MineralFountainRecipeLoader.replacement(provider, Level.NETHER, ModBlocks.EARTH_CORE_SHARD_ORE.get(), 0.1);
+        MineralFountainRecipeLoader.replacement(provider, Level.END, ModBlocks.VOID_STONE.get(), 0.1);
 
         // 被动生产：无主动匹配且上方为空气时产出。
         // 下界 / 末地为粉尘与火山灰各半；其余维度由无维度、低优先级的火山灰兜底
         MineralFountainPassiveRecipe.builder()
             .priority(-1)
-            .toBlock(result(ModBlocks.CINERITE.get()))
-            .save(provider, "cinerite");
+            .toBlock(MineralFountainRecipeLoader.result(ModBlocks.CINERITE.get()))
+            .save(provider);
         MineralFountainPassiveRecipe.builder()
             .dimension(Level.NETHER.location())
             .weight(1)
-            .toBlock(result(ModBlocks.NETHER_DUST.get()))
-            .save(provider, "nether_dust");
+            .toBlock(MineralFountainRecipeLoader.result(ModBlocks.NETHER_DUST.get()))
+            .save(provider);
         MineralFountainPassiveRecipe.builder()
             .dimension(Level.NETHER.location())
             .weight(1)
-            .toBlock(result(ModBlocks.CINERITE.get()))
+            .toBlock(MineralFountainRecipeLoader.result(ModBlocks.CINERITE.get()))
             .save(provider, "cinerite_in_nether");
         MineralFountainPassiveRecipe.builder()
             .dimension(Level.END.location())
             .weight(1)
-            .toBlock(result(ModBlocks.END_DUST.get()))
-            .save(provider, "end_dust");
+            .toBlock(MineralFountainRecipeLoader.result(ModBlocks.END_DUST.get()))
+            .save(provider);
         MineralFountainPassiveRecipe.builder()
             .dimension(Level.END.location())
             .weight(1)
-            .toBlock(result(ModBlocks.CINERITE.get()))
+            .toBlock(MineralFountainRecipeLoader.result(ModBlocks.CINERITE.get()))
             .save(provider, "cinerite_in_end");
     }
 
@@ -110,8 +160,8 @@ public class MineralFountainRecipeLoader {
             .dimension(dimension.location())
             .fromBlock(BlockStatePredicate.builder().of(Tags.Blocks.ORE_BEARING_GROUND_DEEPSLATE).build())
             .chance(chance)
-            .toBlock(result(block))
-            .save(provider, replacementId(dimension, block));
+            .toBlock(MineralFountainRecipeLoader.result(block))
+            .save(provider, MineralFountainRecipeLoader.replacementId(dimension, block));
     }
 
     private static String replacementId(ResourceKey<Level> dimension, Block block) {
@@ -122,7 +172,7 @@ public class MineralFountainRecipeLoader {
         MineralFountainActiveRecipe.builder()
             .fromBlock(BlockStatePredicate.builder().of(Tags.Blocks.ORE_BEARING_GROUND_DEEPSLATE).build())
             .require(new AroundRequirement(BlockStatePredicate.builder().of(require).build(), 4))
-            .toBlock(result(block))
+            .toBlock(MineralFountainRecipeLoader.result(block))
             .save(provider);
     }
 }

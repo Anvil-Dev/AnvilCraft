@@ -461,6 +461,13 @@ public class MultiblockConversionRecipe implements IMultiblockRecipe, IDatagen {
         public Item getResult() {
             return Items.AIR;
         }
+
+        @Override
+        public ResourceLocation getDefaultResultId() {
+            throw new IllegalStateException(
+                "multiblock_conversion recipe cannot generate default recipe id! please use save(output, id) method"
+            );
+        }
     }
 
     public static class Serializer implements RecipeSerializer<MultiblockConversionRecipe> {

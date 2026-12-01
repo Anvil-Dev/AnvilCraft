@@ -9,6 +9,8 @@ import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.resources.ResourceLocation;
 
+import java.util.function.Predicate;
+
 public class ResourceLocationUtil {
     public static final Codec<ResourceLocation> ANC_CODEC = Codec.STRING
         .comapFlatMap(ResourceLocationUtil::readWithAncAsDefault, ResourceLocationUtil::toShortStringWithAncAsDefault)
@@ -49,5 +51,16 @@ public class ResourceLocationUtil {
 
     public static String toShortStringWithDefault(ResourceLocation location, String defaultNamespace) {
         return location.getNamespace().equals(defaultNamespace) ? location.getPath() : location.toString();
+    }
+
+    public static ResourceLocation replaceNamespace(ResourceLocation original, String namespace) {
+        return ResourceLocation.fromNamespaceAndPath(namespace, original.getPath());
+    }
+
+    public static ResourceLocation replaceNamespaceWhen(ResourceLocation original, String namespace, Predicate<String> tester) {
+        if (!tester.test(original.getNamespace())) {
+            return original;
+        }
+        return ResourceLocationUtil.replaceNamespace(original, namespace);
     }
 }

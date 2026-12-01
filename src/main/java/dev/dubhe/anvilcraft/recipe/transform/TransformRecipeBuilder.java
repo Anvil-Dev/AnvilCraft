@@ -1,6 +1,7 @@
 package dev.dubhe.anvilcraft.recipe.transform;
 
 import dev.dubhe.anvilcraft.AnvilCraft;
+import dev.dubhe.anvilcraft.util.ResourceLocationUtil;
 import net.minecraft.advancements.Advancement;
 import net.minecraft.advancements.AdvancementRequirements;
 import net.minecraft.advancements.AdvancementRewards;
@@ -76,8 +77,12 @@ public class TransformRecipeBuilder {
     public void save(RecipeOutput recipeOutput) {
         this.save(
             recipeOutput,
-            AnvilCraft.of(BuiltInRegistries.ENTITY_TYPE.getKey(this.inputType).getPath())
-                .withPrefix("mob_transform/"));
+            ResourceLocationUtil.replaceNamespaceWhen(
+                BuiltInRegistries.ENTITY_TYPE.getKey(this.inputType),
+                AnvilCraft.MOD_ID,
+                namespace -> namespace.equals(ResourceLocation.DEFAULT_NAMESPACE)
+            ).withPrefix("mob_transform/")
+        );
     }
 
     public void save(RecipeOutput output, ResourceLocation id) {
@@ -88,6 +93,6 @@ public class TransformRecipeBuilder {
             .requirements(AdvancementRequirements.Strategy.OR);
         this.criteria.forEach(advancement::addCriterion);
         MobTransformRecipe recipe = this.create();
-        output.accept(id, recipe, advancement.build(id.withPrefix("recipe/")));
+        output.accept(id, recipe, advancement.build(id.withPrefix("recipes/")));
     }
 }

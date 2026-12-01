@@ -1082,7 +1082,7 @@ public class MultiBlockConversionRecipeLoader {
                 .with(LargeLaserBlock.HALF, DirectionCube3x3PartHalf.TOP_ES)
                 .with(LargeLaserBlock.SWITCH, IPowerComponent.Switch.ON)
             )
-            .save(provider);
+            .save(provider, AnvilCraft.of("multiblock_conversion/large_laser"));
 
         MultiblockConversionRecipe.builder()
             .inputLayer("AAA", "AAA", "AAA")

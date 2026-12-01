@@ -8,8 +8,6 @@ import dev.dubhe.anvilcraft.recipe.anvil.builder.AbstractRecipeBuilder;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.component.DataComponentPredicate;
 import net.minecraft.core.component.DataComponents;
-import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.data.recipes.RecipeOutput;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -159,12 +157,6 @@ public interface IFrostSmithingRecipe extends Recipe<FrostSmithingRecipeInput> {
 
         public B template(TagKey<Item> templateTag) {
             return this.template(1, templateTag);
-        }
-
-        @Deprecated
-        @Override
-        public void save(RecipeOutput output) {
-            this.save(output, BuiltInRegistries.ITEM.getKey(this.getResult()).withPrefix(this.getType() + "/"));
         }
     }
 }

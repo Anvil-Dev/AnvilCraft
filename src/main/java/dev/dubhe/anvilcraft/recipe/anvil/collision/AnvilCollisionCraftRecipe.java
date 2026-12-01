@@ -31,6 +31,8 @@ import net.minecraft.world.level.block.Blocks;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
+import javax.annotation.Nullable;
 
 /**
  * 铁砧碰撞工艺配方类，用于定义铁砧与方块碰撞时的工艺配方
@@ -184,7 +186,7 @@ public record AnvilCollisionCraftRecipe(
          * 流编解码器
          */
         public static final StreamCodec<RegistryFriendlyByteBuf, AnvilCollisionCraftRecipe> STREAM_CODEC = StreamCodec.of(
-            AnvilCollisionCraftRecipe.Serializer::encode, AnvilCollisionCraftRecipe.Serializer::decode
+            Serializer::encode, Serializer::decode
         );
 
         /**
@@ -217,8 +219,8 @@ public record AnvilCollisionCraftRecipe(
             BlockStatePredicate.STREAM_CODEC.encode(buf, recipe.anvil);
             buf.writeBoolean(recipe.consume);
             BlockStatePredicate.STREAM_CODEC.encode(buf, recipe.hitBlock);
-            writeList(buf, recipe.transformBlocks, BlockTransform.STREAM_CODEC);
-            writeList(buf, recipe.outputItems, ChanceItemStack.STREAM_CODEC);
+            Serializer.writeList(buf, recipe.transformBlocks, BlockTransform.STREAM_CODEC);
+            Serializer.writeList(buf, recipe.outputItems, ChanceItemStack.STREAM_CODEC);
             buf.writeVarInt(recipe.speed);
         }
 
@@ -233,8 +235,8 @@ public record AnvilCollisionCraftRecipe(
                 BlockStatePredicate.STREAM_CODEC.decode(buf),
                 buf.readBoolean(),
                 BlockStatePredicate.STREAM_CODEC.decode(buf),
-                readList(buf, BlockTransform.STREAM_CODEC),
-                readList(buf, ChanceItemStack.STREAM_CODEC),
+                Serializer.readList(buf, BlockTransform.STREAM_CODEC),
+                Serializer.readList(buf, ChanceItemStack.STREAM_CODEC),
                 buf.readVarInt()
             );
         }
@@ -281,7 +283,7 @@ public record AnvilCollisionCraftRecipe(
         /**
          * 铁砧输入方块
          */
-        private BlockStatePredicate anvil;
+        private @Nullable BlockStatePredicate anvil;
 
         /**
          * 是否消耗铁砧
@@ -291,7 +293,7 @@ public record AnvilCollisionCraftRecipe(
         /**
          * 碰撞的方块
          */
-        private BlockStatePredicate hitBlock;
+        private @Nullable BlockStatePredicate hitBlock;
 
         /**
          * 方块转换列表
@@ -465,7 +467,7 @@ public record AnvilCollisionCraftRecipe(
          */
         @Override
         public Item getResult() {
-            if (this.anvil.getStatesCache().isEmpty()) {
+            if (Objects.requireNonNull(this.anvil).getStatesCache().isEmpty()) {
                 return Blocks.ANVIL.asItem();
             }
             return this.anvil.getStatesCache().getFirst().getBlock().asItem();
@@ -479,7 +481,12 @@ public record AnvilCollisionCraftRecipe(
         @Override
         public AnvilCollisionCraftRecipe buildRecipe() {
             return new AnvilCollisionCraftRecipe(
-                this.anvil, this.consume, this.hitBlock, this.transformBlocks, this.outputItems, this.speed
+                Objects.requireNonNull(this.anvil),
+                this.consume,
+                Objects.requireNonNull(this.hitBlock),
+                this.transformBlocks,
+                this.outputItems,
+                this.speed
             );
         }
 
@@ -515,10 +522,15 @@ public record AnvilCollisionCraftRecipe(
          */
         @Override
         public void save(RecipeOutput recipeOutput) {
-            save(
+            this.save(
                 recipeOutput,
-                AnvilCraft.of(this.anvil.getKey().getPath() + "_and_" + this.hitBlock.getKey().getPath() + "_" + this.speed)
-                    .withPrefix(this.getType() + "/")
+                AnvilCraft.of(
+                    Objects.requireNonNull(this.anvil).getKey().getPath()
+                    + "_and_"
+                    + Objects.requireNonNull(this.hitBlock).getKey().getPath()
+                    + "_"
+                    + this.speed
+                ).withPrefix(this.getType() + "/")
             );
         }
     }
@@ -528,7 +540,7 @@ public record AnvilCollisionCraftRecipe(
      *
      * @return 配方构建器
      */
-    public static AnvilCollisionCraftRecipe.Builder builder() {
-        return new AnvilCollisionCraftRecipe.Builder();
+    public static Builder builder() {
+        return new Builder();
     }
 }

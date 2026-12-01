@@ -11,6 +11,6 @@ public class FluidMixingRecipeLoader {
             .requires(Fluids.WATER, 1000)
             .requires(Fluids.LAVA, 1000)
             .result(Items.OBSIDIAN, 1)
-            .save(provider, "obsidian");
+            .save(provider);
     }
 }

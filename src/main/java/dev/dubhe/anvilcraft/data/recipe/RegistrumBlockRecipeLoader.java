@@ -1223,7 +1223,7 @@ public class RegistrumBlockRecipeLoader {
             .unlockedBy("has_item", AnvilCraftDatagen.has(Tags.Items.INGOTS_IRON))
             .unlockedBy("has_item", AnvilCraftDatagen.has(Items.PISTON))
             .unlockedBy("has_item", AnvilCraftDatagen.has(ModItemTags.GEMS_RUBY))
-            .save(provider, "empty_propel_piston");
+            .save(provider, AnvilCraft.of("crafting/empty_propel_piston"));
     }
 
     public static <T extends Block> void royalSteelBlock(DataGenContext<Block, T> ctx, RegistrumRecipeProvider provider) {
@@ -2074,7 +2074,7 @@ public class RegistrumBlockRecipeLoader {
                 Ingredient.of(ModItemTags.STORAGE_BLOCKS_ROTTEN_FLESH), RecipeCategory.MISC, Items.NETHERRACK, 0f, 200
             )
             .unlockedBy("hasitem", AnvilCraftDatagen.has(ModItemTags.STORAGE_BLOCKS_ROTTEN_FLESH))
-            .save(provider);
+            .save(provider, AnvilCraft.of("smelting/netherrack"));
     }
 
     public static <T extends Block> void flintBlock(DataGenContext<Block, T> ctx, RegistrumRecipeProvider provider) {

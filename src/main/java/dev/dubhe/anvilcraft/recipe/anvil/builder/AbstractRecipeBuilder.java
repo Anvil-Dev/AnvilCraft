@@ -1,12 +1,12 @@
 package dev.dubhe.anvilcraft.recipe.anvil.builder;
 
 import dev.dubhe.anvilcraft.AnvilCraft;
+import dev.dubhe.anvilcraft.util.ResourceLocationUtil;
 import net.minecraft.advancements.Advancement;
 import net.minecraft.advancements.AdvancementRequirements;
 import net.minecraft.advancements.AdvancementRewards;
 import net.minecraft.advancements.Criterion;
 import net.minecraft.advancements.critereon.RecipeUnlockedTrigger;
-import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.data.recipes.RecipeBuilder;
 import net.minecraft.data.recipes.RecipeOutput;
 import net.minecraft.resources.ResourceLocation;
@@ -80,7 +80,13 @@ public abstract class AbstractRecipeBuilder<T extends Recipe<?>> implements Reci
      */
     @Override
     public void save(RecipeOutput output, String id) {
-        this.save(output, AnvilCraft.of(id).withPrefix(this.getType() + "/"));
+        ResourceLocation defaultId = this.getDefaultResultId();
+        ResourceLocation inputId = ResourceLocationUtil.parseWithAncAsDefault(id);
+        if (inputId.equals(defaultId)) {
+            throw new IllegalStateException("Recipe " + id + " should remove its 'save' argument as it is equal to default one");
+        } else {
+            this.save(output, inputId.withPrefix(this.getType() + "/"));
+        }
     }
 
     /**
@@ -90,7 +96,7 @@ public abstract class AbstractRecipeBuilder<T extends Recipe<?>> implements Reci
      */
     @Override
     public void save(RecipeOutput recipeOutput) {
-        this.save(recipeOutput, BuiltInRegistries.ITEM.getKey(this.getResult()).getPath());
+        this.save(recipeOutput, this.getDefaultResultId().withPrefix(this.getType() + "/"));
     }
 
     /**
@@ -120,4 +126,17 @@ public abstract class AbstractRecipeBuilder<T extends Recipe<?>> implements Reci
      * @return 配方结果物品
      */
     public abstract Item getResult();
+
+    /**
+     * 获取配方结果物品
+     *
+     * @return 配方结果物品
+     */
+    public ResourceLocation getDefaultResultId() {
+        return ResourceLocationUtil.replaceNamespaceWhen(
+            RecipeBuilder.getDefaultRecipeId(this.getResult()),
+            AnvilCraft.MOD_ID,
+            namespace -> namespace.equals(ResourceLocation.DEFAULT_NAMESPACE)
+        );
+    }
 }
