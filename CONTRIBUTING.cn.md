@@ -52,7 +52,7 @@
 
 ## Pull requests
 
-1. `Pull requests` 应提交至 `dev/1.21/1.6` 分支
+1. `Pull requests` 应提交至 `releases/1.21/1.6` 分支
 2. `Pull requests` 标题应至少包含一个英文的简单描述，并将其放置在其它语言标题之前
 3. 你应在 `Pull requests` 的描述中详细解释你所做的更改
 4. 你应在 `Pull requests` 的描述中使用 `fixed` 或 `resolved` 链接对应的 `issue`

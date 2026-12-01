@@ -7,7 +7,7 @@ on:
         type: string
         required: true
       generate_release_notes:
-        description: Include GitHub-generated release notes from dev/1.21/1.6
+        description: Include GitHub-generated release notes from releases/1.21/1.6
         type: boolean
         default: false
       dry_run:
@@ -29,7 +29,7 @@ env:
 
 jobs:
   prepare:
-    if: github.ref == 'refs/heads/dev/1.21/1.6'
+    if: github.ref == 'refs/heads/releases/1.21/1.6'
     runs-on: ubuntu-latest
     # GitHub 的发布说明预览接口也要求 contents: write。
     permissions: { contents: write, actions: read }
