@@ -1,6 +1,6 @@
 # AnvilCraft 双分支发布
 
-在默认分支 `dev/1.21/1.6` 打开 **Actions → Create Multi-Version Releases → Run workflow**，在必填的 `tag` 中输入本次版本，例如 `1.6.0+pre-release.13`，不加 `v` 前缀。流程锁定 `dev/1.21/1.6` 和 `dev/26.1/1.6` 的完整 SHA，发布版本只取输入 tag。构建通过 `-Pmod_version=<tag>` 覆盖 Gradle 属性，不修改源码中的 `gradle.properties`，也不要求两条分支的开发版本一致。先合入 `dev/26.1/1.6` 的构建适配，再合入默认分支总控。预检会拒绝尚未完成适配的分支。
+在默认分支 `releases/1.21/1.6` 打开 **Actions → Create Multi-Version Releases → Run workflow**，在必填的 `tag` 中输入本次版本，例如 `1.6.0+pre-release.13`，不加 `v` 前缀。流程锁定 `releases/1.21/1.6` 和 `releases/26.1/1.6` 的完整 SHA，发布版本只取输入 tag。构建通过 `-Pmod_version=<tag>` 覆盖 Gradle 属性，不修改源码中的 `gradle.properties`，也不要求两条分支的开发版本一致。先合入 `releases/26.1/1.6` 的构建适配，再合入默认分支总控。预检会拒绝尚未完成适配的分支。
 
 勾选 `dry_run` 时只构建和校验，不创建 tag、发布文件或升版 PR。两条分支分别使用自己的 Gradle Wrapper、JDK 和依赖版本运行一次 `stageRelease`。校验包括主包、源码包、NeoForge 描述文件、内嵌 AnvilLib 和 Ageratum 的实际字节、Maven 坐标、POM 的 `api` 依赖范围及 Gradle 模块元数据。
 
@@ -22,7 +22,7 @@
 
 例如输入 `1.6.0+pre-release.13` 时，生成的 tag 就是 `1.6.0+pre-release.13`，JAR 和 Maven 版本使用该完整值，GitHub 自动标记为 Pre-release，Modrinth 与 CurseForge 标记为 Beta，发布后不升 patch。下一次发布只需填写新的 tag。普通开发推送先读取仓库最新正式 Release（`GET /releases/latest`）并与 `gradle.properties` 中的纯 `X.Y.Z` 格式 `mod_version` 对比：两者相等时构建 `+hotfix.N` 并上架 Release，同主次版本且 `patch` 更大时构建 `+build.N` 并上架 Beta，主版本或次版本更高（或仓库尚无正式 Release）时构建 `+snapshot.N` 并上架 Alpha，版本倒退或格式不合要求则使 CI 失败；PR 构建使用 `+pr.N`，沿用现有服务端启动测试。
 
-带注解 tag 指向锁定的 `dev/1.21/1.6` 提交，注释包含两个源码 SHA、运行编号、平台项目 ID 和文件校验值。GitHub 草稿只附两个主 JAR，文件名使用实际游戏版本，例如 `anvilcraft-neoforge-1.21.1-1.6.0.jar` 和 `anvilcraft-neoforge-26.1.2-1.6.0.jar`。
+带注解 tag 指向锁定的 `releases/1.21/1.6` 提交，注释包含两个源码 SHA、运行编号、平台项目 ID 和文件校验值。GitHub 草稿只附两个主 JAR，文件名使用实际游戏版本，例如 `anvilcraft-neoforge-1.21.1-1.6.0.jar` 和 `anvilcraft-neoforge-26.1.2-1.6.0.jar`。
 
 总控自动运行 Modrinth、CurseForge、Maven 和 ReleaseFile 上传，不提供平台选择。Maven 或 ReleaseFile 失败会使整体运行失败并保留草稿；两站独立运行，失败只记录警告和回执，公开 Release 与升版任务不等待两站。
 

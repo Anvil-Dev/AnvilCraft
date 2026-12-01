@@ -13,7 +13,7 @@ from urllib.request import Request, urlopen
 
 LINES = ("1.21", "26.1")
 ANCHOR = "1.21"
-BRANCHES = {line: f"dev/{line}/1.6" for line in LINES}
+BRANCHES = {line: f"releases/{line}/1.6" for line in LINES}
 VERSION_CORE = r"(?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*)"
 VERSION = rf"{VERSION_CORE}(?:\+(?:alpha|beta|pre-release|rc|build|hotfix)\.(?:0|[1-9][0-9]*))?"
 VERSION_LINE = re.compile(rb"(?m)^(mod_version[ \t]*=[ \t]*)([^\s#]+)([ \t]*)(?=\r?$)")

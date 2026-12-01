@@ -54,7 +54,7 @@
 
 ## Pull requests
 
-1. `Pull Requests` should be submitted to the `dev/1.21/1.6` branch.
+1. `Pull Requests` should be submitted to the `releases/1.21/1.6` branch.
 2. The title of a `Pull Request` should include at least a simple English description and place it before titles in
    other languages.
 3. You should provide a detailed explanation of your changes in the `Pull Request` description.

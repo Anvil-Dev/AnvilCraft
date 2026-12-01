@@ -14,7 +14,7 @@ from release_notes import generate as generate_notes
 
 
 def prepare():
-    require(os.environ["GITHUB_REF"] == "refs/heads/" + BRANCHES[ANCHOR], "Run Create Multi-Version Releases from dev/1.21/1.6")
+    require(os.environ["GITHUB_REF"] == "refs/heads/" + BRANCHES[ANCHOR], "Run Create Multi-Version Releases from releases/1.21/1.6")
     tag = os.environ.get("RELEASE_TAG", "")
     release_type(tag)
     plan_file = Path("release-plan.json")
@@ -24,7 +24,7 @@ def prepare():
         plan = json.loads(plan_file.read_text())
         require(plan["tag"] == tag, "Input tag differs from the original release plan")
     else:
-        refs = github("git/matching-refs/heads/dev/")
+        refs = github("git/matching-refs/heads/releases/")
         heads = {ref["ref"]: ref["object"]["sha"] for ref in refs}
         targets = {}
         for line in LINES:
