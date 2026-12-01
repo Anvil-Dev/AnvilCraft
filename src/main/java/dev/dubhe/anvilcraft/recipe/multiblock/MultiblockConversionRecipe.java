@@ -322,7 +322,7 @@ public class MultiblockConversionRecipe implements IMultiblockRecipe, IDatagen {
         MultiblockConversionRecipe.datagenForPattern(codeBuilder, this.inputPattern, "input");
         MultiblockConversionRecipe.datagenForPattern(codeBuilder, this.outputPattern, "output");
 
-        codeBuilder.append("    .save(provider);");
+        codeBuilder.append("    .save(provider, \"<Replace with Recipe ID>\");");
         return codeBuilder.toString();
     }
 
@@ -473,7 +473,8 @@ public class MultiblockConversionRecipe implements IMultiblockRecipe, IDatagen {
         @Override
         public ResourceLocation getDefaultResultId() {
             throw new IllegalStateException(
-                "multiblock_conversion recipe cannot generate default recipe id! please use save(output, id) method"
+                "'multiblock_conversion' recipe cannot generate default recipe id! "
+                + "Please use 'save(RecipeOutput output, ResourceLocation id)' method"
             );
         }
     }

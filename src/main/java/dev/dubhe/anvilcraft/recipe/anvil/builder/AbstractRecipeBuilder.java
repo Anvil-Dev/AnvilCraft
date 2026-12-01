@@ -92,11 +92,28 @@ public abstract class AbstractRecipeBuilder<T extends Recipe<?>> implements Reci
     /**
      * 保存配方
      *
-     * @param recipeOutput 配方输出
+     * @param output 配方输出
      */
     @Override
-    public void save(RecipeOutput recipeOutput) {
-        this.save(recipeOutput, this.getDefaultResultId().withPrefix(this.getType() + "/"));
+    public void save(RecipeOutput output) {
+        this.save(output, this.getDefaultResultId().withPrefix(this.getType() + "/"));
+    }
+
+    /**
+     * 保存配方到指定位置
+     *
+     * @param output 配方输出
+     * @param namespace 配方 ID 的命名空间
+     */
+    public void saveWith(RecipeOutput output, String namespace) {
+        ResourceLocation defaultId = this.getDefaultResultId();
+        if (namespace.equals(defaultId.getNamespace())) {
+            throw new IllegalStateException(
+                "Recipe " + defaultId + " should replace its 'saveWith' with 'save(output)' as it is equal to default one"
+            );
+        } else {
+            this.save(output, ResourceLocation.fromNamespaceAndPath(namespace, defaultId.getPath()).withPrefix(this.getType() + "/"));
+        }
     }
 
     /**

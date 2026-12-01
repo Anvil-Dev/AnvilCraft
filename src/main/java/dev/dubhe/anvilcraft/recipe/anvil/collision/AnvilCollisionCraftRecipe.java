@@ -13,7 +13,6 @@ import dev.dubhe.anvilcraft.recipe.anvil.input.IItemsInput;
 import lombok.Setter;
 import lombok.experimental.Accessors;
 import net.minecraft.core.HolderLookup;
-import net.minecraft.data.recipes.RecipeOutput;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.resources.ResourceLocation;
@@ -196,7 +195,7 @@ public record AnvilCollisionCraftRecipe(
          */
         @Override
         public MapCodec<AnvilCollisionCraftRecipe> codec() {
-            return CODEC;
+            return Serializer.CODEC;
         }
 
         /**
@@ -206,7 +205,7 @@ public record AnvilCollisionCraftRecipe(
          */
         @Override
         public StreamCodec<RegistryFriendlyByteBuf, AnvilCollisionCraftRecipe> streamCodec() {
-            return STREAM_CODEC;
+            return Serializer.STREAM_CODEC;
         }
 
         /**
@@ -515,22 +514,14 @@ public record AnvilCollisionCraftRecipe(
             return "anvil_collision";
         }
 
-        /**
-         * 保存配方
-         *
-         * @param recipeOutput 配方输出
-         */
         @Override
-        public void save(RecipeOutput recipeOutput) {
-            this.save(
-                recipeOutput,
-                AnvilCraft.of(
-                    Objects.requireNonNull(this.anvil).getKey().getPath()
-                    + "_and_"
-                    + Objects.requireNonNull(this.hitBlock).getKey().getPath()
-                    + "_"
-                    + this.speed
-                ).withPrefix(this.getType() + "/")
+        public ResourceLocation getDefaultResultId() {
+            return AnvilCraft.of(
+                Objects.requireNonNull(this.anvil).getKey().getPath()
+                + "_and_"
+                + Objects.requireNonNull(this.hitBlock).getKey().getPath()
+                + "_"
+                + this.speed
             );
         }
     }
