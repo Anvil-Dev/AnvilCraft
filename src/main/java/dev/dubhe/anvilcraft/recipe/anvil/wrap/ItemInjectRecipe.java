@@ -25,7 +25,6 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.phys.Vec3;
 
 import java.util.List;
-import java.util.Objects;
 import java.util.function.Supplier;
 import javax.annotation.Nullable;
 
@@ -48,7 +47,7 @@ public class ItemInjectRecipe extends AbstractProcessRecipe<ItemInjectRecipe> {
         List<ItemIngredientPredicate> itemIngredients,
         List<ChanceItemStack> results,
         BlockStatePredicate blockIngredient,
-        ChanceBlockState blockResult
+        @Nullable ChanceBlockState blockResult
     ) {
         super(
             new Property()
@@ -215,7 +214,7 @@ public class ItemInjectRecipe extends AbstractProcessRecipe<ItemInjectRecipe> {
 
         @Override
         protected ItemInjectRecipe of(List<ItemIngredientPredicate> itemIngredients, List<ChanceItemStack> results) {
-            return new ItemInjectRecipe(itemIngredients, results, this.blockIngredient.build(), Objects.requireNonNull(this.blockResult));
+            return new ItemInjectRecipe(itemIngredients, results, this.blockIngredient.build(), this.blockResult);
         }
 
         @Override
