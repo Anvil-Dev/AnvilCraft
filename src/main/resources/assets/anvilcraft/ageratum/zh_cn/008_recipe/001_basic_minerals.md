@@ -68,7 +68,7 @@ navigation:
 
 <row halign="center">
 <recipe id="anvilcraft:rotten_flesh_block"/>
-<recipe id="minecraft:netherrack"/>
+<recipe id="anvilcraft:smelting/netherrack"/>
 <recipe id="anvilcraft:block_crush/nether_dust"/>
 <recipe id="anvilcraft:mesh/nether_dust"/>
 </row>
