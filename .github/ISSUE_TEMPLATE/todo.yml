@@ -1,6 +1,7 @@
 name: TODO
 description: Add a to-do list for a project - 添加一个项目的待做事项
 title: "[TODO] "
+type: Task
 labels:
   - 📋️ TODO
 
