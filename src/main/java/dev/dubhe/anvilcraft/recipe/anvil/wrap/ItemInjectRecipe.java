@@ -6,10 +6,13 @@ import dev.anvilcraft.lib.v2.util.predicate.BlockStatePredicate;
 import dev.anvilcraft.lib.v2.util.predicate.ChanceBlockState;
 import dev.anvilcraft.lib.v2.util.predicate.ChanceItemStack;
 import dev.anvilcraft.lib.v2.util.predicate.ItemIngredientPredicate;
+import dev.dubhe.anvilcraft.AnvilCraft;
 import dev.dubhe.anvilcraft.init.recipe.ModRecipeTypes;
 import dev.dubhe.anvilcraft.recipe.anvil.util.WrapUtils;
+import dev.dubhe.anvilcraft.util.ResourceLocationUtil;
 import lombok.Getter;
 import net.minecraft.core.Vec3i;
+import net.minecraft.data.recipes.RecipeBuilder;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
@@ -23,6 +26,7 @@ import net.minecraft.world.phys.Vec3;
 
 import java.util.List;
 import java.util.function.Supplier;
+import javax.annotation.Nullable;
 
 /**
  * 物品注入配方类
@@ -43,7 +47,7 @@ public class ItemInjectRecipe extends AbstractProcessRecipe<ItemInjectRecipe> {
         List<ItemIngredientPredicate> itemIngredients,
         List<ChanceItemStack> results,
         BlockStatePredicate blockIngredient,
-        ChanceBlockState blockResult
+        @Nullable ChanceBlockState blockResult
     ) {
         super(
             new Property()
@@ -142,6 +146,7 @@ public class ItemInjectRecipe extends AbstractProcessRecipe<ItemInjectRecipe> {
         /**
          * 方块结果
          */
+        @Nullable
         ChanceBlockState blockResult = null;
 
         /**
@@ -215,6 +220,24 @@ public class ItemInjectRecipe extends AbstractProcessRecipe<ItemInjectRecipe> {
         @Override
         public Item getResult() {
             return this.blockResult == null ? super.getResult() : WrapUtils.getItem(this.blockResult);
+        }
+
+        @Override
+        public ResourceLocation getDefaultResultId() {
+            if (!this.results.isEmpty()) {
+                return ResourceLocationUtil.replaceNamespaceWhen(
+                    RecipeBuilder.getDefaultRecipeId(this.results.getFirst().getItem()),
+                    AnvilCraft.MOD_ID,
+                    namespace -> namespace.equals(ResourceLocation.DEFAULT_NAMESPACE)
+                );
+            } else if (this.blockResult != null) {
+                return ResourceLocationUtil.replaceNamespaceWhen(
+                    RecipeBuilder.getDefaultRecipeId(this.blockResult.state().getBlock()),
+                    AnvilCraft.MOD_ID,
+                    namespace -> namespace.equals(ResourceLocation.DEFAULT_NAMESPACE)
+                );
+            }
+            return super.getDefaultResultId();
         }
 
         @Override

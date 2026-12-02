@@ -70,17 +70,17 @@ public final class BuildingRodRenderer {
     public static void clear() {
         BuildingRodRenderer.ANIMATION.clear();
         BuildingRodRenderer.clearMesh();
-        if (features != null) {
-            features.close();
-            features = null;
+        if (BuildingRodRenderer.features != null) {
+            BuildingRodRenderer.features.close();
+            BuildingRodRenderer.features = null;
         }
     }
 
-    @EventBusSubscriber(modid = AnvilCraft.MOD_ID, value = Dist.CLIENT, bus = EventBusSubscriber.Bus.MOD)
+    @EventBusSubscriber(modid = AnvilCraft.MOD_ID, value = Dist.CLIENT)
     static final class Reload {
         @SubscribeEvent
         static void reload(ModelEvent.BakingCompleted event) {
-            clear();
+            BuildingRodRenderer.clear();
             BuildingRodPlacementAnimation.clear();
             BuildingRodModelParts.clear();
             BuildingRodRenderTypes.clearLayers();
@@ -93,15 +93,15 @@ public final class BuildingRodRenderer {
 
     private static void clearMesh() {
         BuildingRodRenderer.built = null;
-        if (mesh != null) {
-            mesh.close();
-            mesh = null;
+        if (BuildingRodRenderer.mesh != null) {
+            BuildingRodRenderer.mesh.close();
+            BuildingRodRenderer.mesh = null;
         }
-        placementCells = List.of();
-        placementBounds = null;
-        PLACEMENT_UNITS.clear();
-        BLOCK_ENTITIES.clear();
-        BLUEPRINT_ENTITIES.clear();
+        BuildingRodRenderer.placementCells = List.of();
+        BuildingRodRenderer.placementBounds = null;
+        BuildingRodRenderer.PLACEMENT_UNITS.clear();
+        BuildingRodRenderer.BLOCK_ENTITIES.clear();
+        BuildingRodRenderer.BLUEPRINT_ENTITIES.clear();
     }
 
     @SubscribeEvent
@@ -115,16 +115,16 @@ public final class BuildingRodRenderer {
             return;
         }
         int generation = IrisState.shaderGeneration();
-        if (shaderPack != shaders || shaderGeneration != generation) {
-            clearMesh();
-            shaderPack = shaders;
-            shaderGeneration = generation;
+        if (BuildingRodRenderer.shaderPack != shaders || BuildingRodRenderer.shaderGeneration != generation) {
+            BuildingRodRenderer.clearMesh();
+            BuildingRodRenderer.shaderPack = shaders;
+            BuildingRodRenderer.shaderGeneration = generation;
         }
         var matrices = RenderSystem.getModelViewStack();
         matrices.pushMatrix().set(event.getModelViewMatrix());
         RenderSystem.applyModelViewMatrix();
         try {
-            renderProjection(event);
+            BuildingRodRenderer.renderProjection(event);
         } finally {
             matrices.popMatrix();
             RenderSystem.applyModelViewMatrix();
@@ -140,7 +140,7 @@ public final class BuildingRodRenderer {
         StructureSnapshot snapshot = BuildingRodClient.snapshot;
         if (snapshot == null) {
             if (BuildingRodItem.isHeld(mc.player) && BuildingRodItem.isPlacementMaterial(BuildingRodItem.material(mc.player))) {
-                renderMaterial(event, mc.level);
+                BuildingRodRenderer.renderMaterial(event, mc.level);
             }
             return;
         }
@@ -159,37 +159,43 @@ public final class BuildingRodRenderer {
             return;
         }
         var placement = BuildingRodClient.placement;
-        if (built != snapshot || rotation != placement.rotation() || mirror != placement.mirror()
-            || layer != BuildingRodClient.layer) {
-            build(snapshot, placement);
+        if (
+            BuildingRodRenderer.built != snapshot
+            || BuildingRodRenderer.rotation != placement.rotation()
+            || BuildingRodRenderer.mirror != placement.mirror()
+            || BuildingRodRenderer.layer != BuildingRodClient.layer
+        ) {
+            BuildingRodRenderer.build(snapshot, placement);
         }
         var copies = BuildingRodClient.blueprintPlacements();
         for (var copy : copies) {
-            renderCopy(event, snapshot, copy, copies.size() == 1);
+            BuildingRodRenderer.renderCopy(event, snapshot, copy, copies.size() == 1);
         }
     }
 
     private static void renderMaterial(RenderLevelStageEvent event, ClientLevel level) {
         List<BuildingRodService.Cell> cells = BuildingRodClient.placementPreview();
-        if (placementCells != cells && !placementCells.equals(cells)) {
-            clearMesh();
+        if (BuildingRodRenderer.placementCells != cells && !BuildingRodRenderer.placementCells.equals(cells)) {
+            BuildingRodRenderer.clearMesh();
             if (!cells.isEmpty()) {
-                buildMaterial(level, cells);
+                BuildingRodRenderer.buildMaterial(level, cells);
             }
-            placementCells = cells;
+            BuildingRodRenderer.placementCells = cells;
         }
         Vec3 camera = event.getCamera().getPosition();
         BoundingBox bounds = BuildingRodClient.selectionBounds();
-        if (placementBounds != null) {
+        if (BuildingRodRenderer.placementBounds != null) {
             var pose = event.getPoseStack();
             pose.pushPose();
             try {
-                pose.translate(placementBounds.minX() - camera.x, placementBounds.minY() - camera.y, placementBounds.minZ() - camera.z);
-                drawGhost(event, MATERIAL_ALPHA);
+                pose.translate(
+                    BuildingRodRenderer.placementBounds.minX() - camera.x, BuildingRodRenderer.placementBounds.minY() - camera.y,
+                               BuildingRodRenderer.placementBounds.minZ() - camera.z);
+                BuildingRodRenderer.drawGhost(event, BuildingRodRenderer.MATERIAL_ALPHA);
             } finally {
                 pose.popPose();
             }
-            bounds = bounds == null ? placementBounds : bounds.encapsulate(placementBounds);
+            bounds = bounds == null ? BuildingRodRenderer.placementBounds : bounds.encapsulate(BuildingRodRenderer.placementBounds);
         }
         if (bounds != null) {
             AABB box = AABB.of(bounds).move(-camera.x, -camera.y, -camera.z).inflate(0.002);
@@ -210,22 +216,22 @@ public final class BuildingRodRenderer {
     private static void buildMaterial(ClientLevel level, List<BuildingRodService.Cell> cells) {
         BoundingBox bounds = new BoundingBox(cells.getFirst().pos());
         Map<BlockPos, BoundingBox> groups = new HashMap<>();
-        var view = new BlueprintRenderView(level, cells.getFirst().pos(), PLACEMENT_UNITS, false);
+        var view = new BlueprintRenderView(level, cells.getFirst().pos(), BuildingRodRenderer.PLACEMENT_UNITS, false);
         for (var cell : cells) {
             BlockPos pos = cell.pos();
             bounds.encapsulate(pos);
             var core = BlueprintMultiblocks.core(pos, cell.state());
             var unit = groups.computeIfAbsent(core, ignored -> new BoundingBox(pos));
             unit.encapsulate(pos);
-            PLACEMENT_UNITS.put(pos, unit);
+            BuildingRodRenderer.PLACEMENT_UNITS.put(pos, unit);
             var entity = BlueprintBlockEntities.create(level, pos, cell.state(), cell.config().isEmpty() ? null : cell.config());
             if (entity != null) {
-                BLOCK_ENTITIES.add(entity);
+                BuildingRodRenderer.BLOCK_ENTITIES.add(entity);
             }
             view.put(pos, cell.state(), entity);
         }
-        placementBounds = bounds;
-        bake(view, MATERIAL_ALPHA);
+        BuildingRodRenderer.placementBounds = bounds;
+        BuildingRodRenderer.bake(view, BuildingRodRenderer.MATERIAL_ALPHA);
     }
 
     private static void bake(BlueprintRenderView view, int alpha) {
@@ -236,21 +242,23 @@ public final class BuildingRodRenderer {
             var vertices = new PlacementVertices();
             for (var block : view.blocks()) {
                 BlockPos pos = block.getKey();
-                var unit = PLACEMENT_UNITS.get(pos);
+                var unit = BuildingRodRenderer.PLACEMENT_UNITS.get(pos);
                 Vec3 pivot = unit == null ? Vec3.atLowerCornerOf(pos) : AABB.of(unit).getCenter();
                 vertices.bake(view, renderer, pos, block.getValue(), pivot);
-                var relative = placementBounds == null ? pivot
-                    : pivot.subtract(placementBounds.minX(), placementBounds.minY(), placementBounds.minZ());
+                var relative = BuildingRodRenderer.placementBounds == null ? pivot
+                                                                           : pivot.subtract(
+                        BuildingRodRenderer.placementBounds.minX(),
+                        BuildingRodRenderer.placementBounds.minY(), BuildingRodRenderer.placementBounds.minZ());
                 vertices.draw(buffer, 0, vertices.end(), (float) relative.x, (float) relative.y,
-                    (float) relative.z, unit == null ? 1 : MATERIAL_SCALE, alpha);
+                              (float) relative.z, unit == null ? 1 : BuildingRodRenderer.MATERIAL_SCALE, alpha);
                 vertices.clear();
             }
             var data = buffer.build();
             if (data != null) {
-                mesh = new VertexBuffer(VertexBuffer.Usage.STATIC);
+                BuildingRodRenderer.mesh = new VertexBuffer(VertexBuffer.Usage.STATIC);
                 try {
-                    mesh.bind();
-                    IrisState.uploadUnextended(mesh, data);
+                    BuildingRodRenderer.mesh.bind();
+                    IrisState.uploadUnextended(BuildingRodRenderer.mesh, data);
                 } finally {
                     VertexBuffer.unbind();
                 }
@@ -260,46 +268,50 @@ public final class BuildingRodRenderer {
 
     private static void drawGhost(RenderLevelStageEvent event, int alpha) {
         var pose = event.getPoseStack();
-        if (mesh != null) {
+        if (BuildingRodRenderer.mesh != null) {
             var type = BuildingRodRenderTypes.BLOCK_GHOST;
             type.setupRenderState();
             try {
-                mesh.bind();
+                BuildingRodRenderer.mesh.bind();
                 var modelView = new Matrix4f(RenderSystem.getModelViewMatrix()).mul(pose.last().pose());
-                mesh.drawWithShader(modelView, event.getProjectionMatrix(), RenderSystem.getShader());
+                BuildingRodRenderer.mesh.drawWithShader(modelView, event.getProjectionMatrix(), RenderSystem.getShader());
             } finally {
                 VertexBuffer.unbind();
                 type.clearRenderState();
             }
         }
-        if (BLOCK_ENTITIES.isEmpty() && BLUEPRINT_ENTITIES.isEmpty()) {
+        if (BuildingRodRenderer.BLOCK_ENTITIES.isEmpty() && BuildingRodRenderer.BLUEPRINT_ENTITIES.isEmpty()) {
             return;
         }
-        if (features == null) {
-            features = new BuildingRodGhostFeatures();
+        if (BuildingRodRenderer.features == null) {
+            BuildingRodRenderer.features = new BuildingRodGhostFeatures();
         }
-        for (var entity : BLOCK_ENTITIES) {
+        for (var entity : BuildingRodRenderer.BLOCK_ENTITIES) {
             BlockPos pos = entity.getBlockPos();
             pose.pushPose();
             try {
-                var unit = PLACEMENT_UNITS.get(pos);
-                if (unit == null || placementBounds == null) {
+                var unit = BuildingRodRenderer.PLACEMENT_UNITS.get(pos);
+                if (unit == null || BuildingRodRenderer.placementBounds == null) {
                     pose.translate(pos.getX(), pos.getY(), pos.getZ());
                 } else {
                     Vec3 pivot = AABB.of(unit).getCenter();
-                    pose.translate(pivot.x - placementBounds.minX(), pivot.y - placementBounds.minY(), pivot.z - placementBounds.minZ());
-                    pose.scale(MATERIAL_SCALE, MATERIAL_SCALE, MATERIAL_SCALE);
+                    pose.translate(
+                        pivot.x - BuildingRodRenderer.placementBounds.minX(),
+                        pivot.y - BuildingRodRenderer.placementBounds.minY(),
+                        pivot.z - BuildingRodRenderer.placementBounds.minZ()
+                    );
+                    pose.scale(BuildingRodRenderer.MATERIAL_SCALE, BuildingRodRenderer.MATERIAL_SCALE, BuildingRodRenderer.MATERIAL_SCALE);
                     pose.translate(pos.getX() - pivot.x, pos.getY() - pivot.y, pos.getZ() - pivot.z);
                 }
-                features.renderPreview(entity, pose, alpha);
+                BuildingRodRenderer.features.renderPreview(entity, pose, alpha);
             } finally {
                 pose.popPose();
             }
         }
-        for (var entity : BLUEPRINT_ENTITIES) {
-            features.renderPreview(entity, pose, alpha);
+        for (var entity : BuildingRodRenderer.BLUEPRINT_ENTITIES) {
+            BuildingRodRenderer.features.renderPreview(entity, pose, alpha);
         }
-        features.endBatch();
+        BuildingRodRenderer.features.endBatch();
     }
 
     private static void renderCopy(
@@ -353,7 +365,7 @@ public final class BuildingRodRenderer {
             if (reversed) {
                 GL11.glFrontFace(originalFace == GL11.GL_CCW ? GL11.GL_CW : GL11.GL_CCW);
             }
-            drawGhost(event, BLUEPRINT_ALPHA);
+            BuildingRodRenderer.drawGhost(event, BuildingRodRenderer.BLUEPRINT_ALPHA);
         } finally {
             if (reversed) {
                 GL11.glFrontFace(originalFace);
@@ -391,15 +403,15 @@ public final class BuildingRodRenderer {
             }).orElse(null);
             BlockEntity entity = BlueprintBlockEntities.create(mc.level, pos, state, data);
             if (entity != null) {
-                BLOCK_ENTITIES.add(entity);
+                BuildingRodRenderer.BLOCK_ENTITIES.add(entity);
             }
             view.put(pos, state, entity);
         }
         for (var entry : snapshot.entities()) {
             EntityBuildAdapters.create(BuildingEntityTransform.transform(entry, local), mc.level)
-                .filter(entity -> !EntityBuildAdapters.isTransient(entity)).ifPresent(BLUEPRINT_ENTITIES::add);
+                .filter(entity -> !EntityBuildAdapters.isTransient(entity)).ifPresent(BuildingRodRenderer.BLUEPRINT_ENTITIES::add);
         }
-        bake(view, BLUEPRINT_ALPHA);
+        BuildingRodRenderer.bake(view, BuildingRodRenderer.BLUEPRINT_ALPHA);
         BuildingRodRenderer.built = snapshot;
         BuildingRodRenderer.rotation = placement.rotation();
         BuildingRodRenderer.mirror = placement.mirror();

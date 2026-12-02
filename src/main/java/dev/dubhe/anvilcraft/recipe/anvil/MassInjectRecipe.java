@@ -6,6 +6,7 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import dev.dubhe.anvilcraft.AnvilCraft;
 import dev.dubhe.anvilcraft.init.recipe.ModRecipeTypes;
 import dev.dubhe.anvilcraft.recipe.anvil.builder.AbstractRecipeBuilder;
+import dev.dubhe.anvilcraft.util.ResourceLocationUtil;
 import lombok.Getter;
 import lombok.experimental.Accessors;
 import net.minecraft.core.HolderLookup;
@@ -30,6 +31,9 @@ import net.minecraft.world.level.Level;
 import net.neoforged.neoforge.common.conditions.NotCondition;
 import net.neoforged.neoforge.common.conditions.TagEmptyCondition;
 import org.jetbrains.annotations.Contract;
+
+import java.util.Objects;
+import javax.annotation.Nullable;
 
 
 /**
@@ -74,7 +78,7 @@ public class MassInjectRecipe extends SingleItemRecipe {
      * @return 显示质量值的组件
      */
     public Component displayMassValue() {
-        return displayMassValue(this.mass);
+        return MassInjectRecipe.displayMassValue(this.mass);
     }
 
     /**
@@ -223,7 +227,7 @@ public class MassInjectRecipe extends SingleItemRecipe {
         /**
          * 配方原料
          */
-        private Ingredient ingredient = null;
+        private @Nullable Ingredient ingredient = null;
 
         /**
          * 质量值
@@ -233,12 +237,12 @@ public class MassInjectRecipe extends SingleItemRecipe {
         /**
          * 默认ID
          */
-        private String defaultId = null;
+        private @Nullable String defaultId = null;
 
         /**
          * 标签条件
          */
-        private TagKey<Item> tagCondition = null;
+        private @Nullable TagKey<Item> tagCondition = null;
 
         /**
          * 设置配方原料
@@ -258,7 +262,8 @@ public class MassInjectRecipe extends SingleItemRecipe {
          * @return 构建器实例
          */
         public Builder requires(ItemLike item) {
-            this.defaultId = BuiltInRegistries.ITEM.getKey(item.asItem()).toString().replace(':', '_');
+            this.defaultId = ResourceLocationUtil.toShortStringWithAncAsDefault(BuiltInRegistries.ITEM.getKey(item.asItem()))
+                .replace(':', '/');
             return this.requires(Ingredient.of(item));
         }
 
@@ -269,7 +274,8 @@ public class MassInjectRecipe extends SingleItemRecipe {
          * @return 构建器实例
          */
         public Builder requires(TagKey<Item> tag) {
-            this.defaultId = tag.location().toString().replace(':', '_');
+            this.defaultId = ResourceLocationUtil.toShortStringWithAncAsDefault(tag.location())
+                .replace(':', '/');
             this.tagCondition = tag;
             return this.requires(Ingredient.of(tag));
         }
@@ -292,7 +298,7 @@ public class MassInjectRecipe extends SingleItemRecipe {
          */
         @Override
         public MassInjectRecipe buildRecipe() {
-            return new MassInjectRecipe(this.ingredient, this.mass);
+            return new MassInjectRecipe(Objects.requireNonNull(this.ingredient), this.mass);
         }
 
         /**
@@ -306,8 +312,7 @@ public class MassInjectRecipe extends SingleItemRecipe {
                 throw new IllegalArgumentException("Recipe ingredient must not be null, RecipeId: " + id);
             }
             if (this.mass <= 0) {
-                throw new IllegalArgumentException("Mass value must be non-negative, RecipeId: " + id
-                                                   + "value: " + this.mass);
+                throw new IllegalArgumentException("Mass value must be non-negative, RecipeId: " + id + "value: " + this.mass);
             }
         }
 
@@ -331,15 +336,12 @@ public class MassInjectRecipe extends SingleItemRecipe {
             return Items.AIR;
         }
 
-        /**
-         * 保存配方
-         *
-         * @param recipeOutput 配方输出
-         */
         @Override
-        public void save(RecipeOutput recipeOutput) {
-            if (this.defaultId == null) this.defaultId = Integer.toHexString(this.hashCode());
-            this.save(recipeOutput, AnvilCraft.of("mass_inject/" + this.defaultId));
+        public ResourceLocation getDefaultResultId() {
+            if (this.defaultId == null) {
+                this.defaultId = Integer.toHexString(this.hashCode());
+            }
+            return AnvilCraft.of(this.defaultId);
         }
 
         /**

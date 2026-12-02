@@ -43,13 +43,13 @@ public class BlockSmearRecipeLoader {
             Block block = holder.value();
             Block waxedOff = HoneycombItem.WAX_OFF_BY_BLOCK.get().get(block);
             if (waxedOff != null) {
-                blockSmear(provider, invertedGrindstone, block, waxedOff, "dewax");
+                BlockSmearRecipeLoader.blockSmear(provider, invertedGrindstone, block, waxedOff, "dewax");
             }
             WeatheringCopper.getPrevious(block.defaultBlockState())
-                .ifPresent(state -> blockSmear(provider, invertedGrindstone, block, state.getBlock(), "deoxidize"));
+                .ifPresent(state -> BlockSmearRecipeLoader.blockSmear(provider, invertedGrindstone, block, state.getBlock(), "deoxidize"));
             BlockState stripped = AxeItem.getAxeStrippingState(block.defaultBlockState());
             if (stripped != null) {
-                blockSmear(provider, invertedGrindstone, block, stripped.getBlock(), "strip");
+                BlockSmearRecipeLoader.blockSmear(provider, invertedGrindstone, block, stripped.getBlock(), "strip");
             }
         }
     }

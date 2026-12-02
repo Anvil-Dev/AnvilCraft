@@ -3,7 +3,6 @@ package dev.dubhe.anvilcraft.recipe;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-import dev.dubhe.anvilcraft.AnvilCraft;
 import dev.dubhe.anvilcraft.init.block.ModBlocks;
 import dev.dubhe.anvilcraft.init.item.ModItemTags;
 import dev.dubhe.anvilcraft.init.item.ModItems;
@@ -14,8 +13,6 @@ import lombok.Setter;
 import lombok.experimental.Accessors;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.component.DataComponents;
-import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.data.recipes.RecipeOutput;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.resources.ResourceLocation;
@@ -33,6 +30,9 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import org.jetbrains.annotations.Contract;
 
+import java.util.Objects;
+import javax.annotation.Nullable;
+
 @Getter
 public class ChargerChargingRecipe implements Recipe<SingleRecipeInput> {
     public final Ingredient ingredient;
@@ -48,8 +48,8 @@ public class ChargerChargingRecipe implements Recipe<SingleRecipeInput> {
     }
 
     @Contract(" -> new")
-    public static ChargerChargingRecipe.Builder builder() {
-        return new ChargerChargingRecipe.Builder();
+    public static Builder builder() {
+        return new Builder();
     }
 
     @Override
@@ -107,7 +107,7 @@ public class ChargerChargingRecipe implements Recipe<SingleRecipeInput> {
         ).apply(ins, ChargerChargingRecipe::new));
 
         public static final StreamCodec<RegistryFriendlyByteBuf, ChargerChargingRecipe> STREAM_CODEC = StreamCodec.of(
-            ChargerChargingRecipe.Serializer::encode, ChargerChargingRecipe.Serializer::decode
+            Serializer::encode, Serializer::decode
         );
 
         @Override
@@ -139,39 +139,44 @@ public class ChargerChargingRecipe implements Recipe<SingleRecipeInput> {
     @Setter
     @Accessors(fluent = true, chain = true)
     public static class Builder extends AbstractRecipeBuilder<ChargerChargingRecipe> {
-        private Ingredient ingredient = null;
-        private ItemStack result = null;
+        private @Nullable Ingredient ingredient = null;
+        private @Nullable ItemStack result = null;
         private int power = 0;
         private int time = 0;
 
-        public ChargerChargingRecipe.Builder requires(ItemLike item) {
+        public Builder requires(ItemLike item) {
             this.ingredient = Ingredient.of(item);
             return this;
         }
 
-        public ChargerChargingRecipe.Builder requires(TagKey<Item> tag) {
+        public Builder requires(TagKey<Item> tag) {
             this.ingredient = Ingredient.of(tag);
             return this;
         }
 
-        public ChargerChargingRecipe.Builder result(ItemLike item) {
+        public Builder result(ItemLike item) {
             this.result = item.asItem().getDefaultInstance();
             return this;
         }
 
-        public ChargerChargingRecipe.Builder power(int power) {
+        public Builder power(int power) {
             this.power = power;
             return this;
         }
 
-        public ChargerChargingRecipe.Builder time(int time) {
+        public Builder time(int time) {
             this.time = time;
             return this;
         }
 
         @Override
         public ChargerChargingRecipe buildRecipe() {
-            return new ChargerChargingRecipe(this.ingredient, this.result, this.power, this.time);
+            return new ChargerChargingRecipe(
+                Objects.requireNonNull(this.ingredient),
+                Objects.requireNonNull(this.result),
+                this.power,
+                this.time
+            );
         }
 
         @Override
@@ -197,17 +202,7 @@ public class ChargerChargingRecipe implements Recipe<SingleRecipeInput> {
 
         @Override
         public Item getResult() {
-            return this.result.getItem();
-        }
-
-        @Override
-        public void save(RecipeOutput recipeOutput) {
-            save(
-                recipeOutput,
-                AnvilCraft.of(BuiltInRegistries.ITEM.getKey(this.getResult()).getPath())
-                    .withPrefix(this.getType() + "/")
-            );
+            return Objects.requireNonNull(this.result).getItem();
         }
     }
-
 }

@@ -1,12 +1,12 @@
 package dev.dubhe.anvilcraft.recipe.anvil.builder;
 
 import dev.dubhe.anvilcraft.AnvilCraft;
+import dev.dubhe.anvilcraft.util.ResourceLocationUtil;
 import net.minecraft.advancements.Advancement;
 import net.minecraft.advancements.AdvancementRequirements;
 import net.minecraft.advancements.AdvancementRewards;
 import net.minecraft.advancements.Criterion;
 import net.minecraft.advancements.critereon.RecipeUnlockedTrigger;
-import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.data.recipes.RecipeBuilder;
 import net.minecraft.data.recipes.RecipeOutput;
 import net.minecraft.resources.ResourceLocation;
@@ -80,17 +80,40 @@ public abstract class AbstractRecipeBuilder<T extends Recipe<?>> implements Reci
      */
     @Override
     public void save(RecipeOutput output, String id) {
-        this.save(output, AnvilCraft.of(id).withPrefix(this.getType() + "/"));
+        ResourceLocation defaultId = this.getDefaultResultId();
+        ResourceLocation inputId = ResourceLocationUtil.parseWithAncAsDefault(id);
+        if (inputId.equals(defaultId)) {
+            throw new IllegalStateException("Recipe " + id + " should remove its 'save' argument as it is equal to default one");
+        } else {
+            this.save(output, inputId.withPrefix(this.getType() + "/"));
+        }
     }
 
     /**
      * 保存配方
      *
-     * @param recipeOutput 配方输出
+     * @param output 配方输出
      */
     @Override
-    public void save(RecipeOutput recipeOutput) {
-        this.save(recipeOutput, BuiltInRegistries.ITEM.getKey(this.getResult()).getPath());
+    public void save(RecipeOutput output) {
+        this.save(output, this.getDefaultResultId().withPrefix(this.getType() + "/"));
+    }
+
+    /**
+     * 保存配方到指定位置
+     *
+     * @param output 配方输出
+     * @param namespace 配方 ID 的命名空间
+     */
+    public void saveWith(RecipeOutput output, String namespace) {
+        ResourceLocation defaultId = this.getDefaultResultId();
+        if (namespace.equals(defaultId.getNamespace())) {
+            throw new IllegalStateException(
+                "Recipe " + defaultId + " should replace its 'saveWith' with 'save(output)' as it is equal to default one"
+            );
+        } else {
+            this.save(output, ResourceLocation.fromNamespaceAndPath(namespace, defaultId.getPath()).withPrefix(this.getType() + "/"));
+        }
     }
 
     /**
@@ -120,4 +143,19 @@ public abstract class AbstractRecipeBuilder<T extends Recipe<?>> implements Reci
      * @return 配方结果物品
      */
     public abstract Item getResult();
+
+    /**
+     * 获取默认配方结果 ID
+     *
+     * <p>原版物品的结果 ID 会被替换为 AnvilCraft 命名空间，其他模组的物品保留原命名空间</p>
+     *
+     * @return 默认配方结果 ID
+     */
+    public ResourceLocation getDefaultResultId() {
+        return ResourceLocationUtil.replaceNamespaceWhen(
+            RecipeBuilder.getDefaultRecipeId(this.getResult()),
+            AnvilCraft.MOD_ID,
+            namespace -> namespace.equals(ResourceLocation.DEFAULT_NAMESPACE)
+        );
+    }
 }

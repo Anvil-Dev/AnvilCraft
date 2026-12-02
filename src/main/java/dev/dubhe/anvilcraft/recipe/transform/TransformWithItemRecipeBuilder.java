@@ -103,6 +103,6 @@ public class TransformWithItemRecipeBuilder {
             .requirements(AdvancementRequirements.Strategy.OR);
         this.criteria.forEach(advancement::addCriterion);
         MobTransformWithItemRecipe recipe = this.create();
-        output.accept(id, recipe, advancement.build(id.withPrefix("recipe/")));
+        output.accept(id, recipe, advancement.build(id.withPrefix("recipes/")));
     }
 }
