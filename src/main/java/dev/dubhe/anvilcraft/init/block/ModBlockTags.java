@@ -124,6 +124,7 @@ public class ModBlockTags {
 
     public static final TagKey<Block> FELLING_APPLICABLE = ModBlockTags.bind("felling_applicable");
     public static final TagKey<Block> CLEANING_APPLICABLE = ModBlockTags.bind("cleaning_applicable");
+    public static final TagKey<Block> BROKEN_CRYSTALS_CORNERS = ModBlockTags.bind("broken_crystals_corners");
     public static final TagKey<Block> BROKEN_CRYSTALS_CLUSTERS = ModBlockTags.bind("broken_crystals_clusters");
 
     public static final TagKey<Block> COLLISION_IMMUNE = ModBlockTags.bind("collision_immune");
