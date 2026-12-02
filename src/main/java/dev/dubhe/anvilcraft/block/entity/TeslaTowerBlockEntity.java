@@ -21,7 +21,6 @@ import dev.dubhe.anvilcraft.entity.WeaponBeamEntity;
 import dev.dubhe.anvilcraft.init.ModMenuTypes;
 import dev.dubhe.anvilcraft.init.ModSoundEvents;
 import dev.dubhe.anvilcraft.init.block.ModBlockEntities;
-import dev.dubhe.anvilcraft.init.block.ModBlockTags;
 import dev.dubhe.anvilcraft.init.block.ModBlocks;
 import dev.dubhe.anvilcraft.inventory.TeslaTowerMenu;
 import dev.dubhe.anvilcraft.network.TeslaFilterSyncPacket;
@@ -293,8 +292,8 @@ public class TeslaTowerBlockEntity extends BlockEntity
             BlockPos.betweenClosedStream(aabb)
                 .forEach(it -> {
                     BlockState blockState = this.level.getBlockState(it);
-                    if (blockState.is(ModBlockTags.LIGHTNING_RODS)) {
-                        lightningRods.add(it.above(0));
+                    if (blockState.getBlock() instanceof LightningRodBlock) {
+                        lightningRods.add(it.immutable());
                     }
                 });
             Optional<BlockPos> targetBlock = lightningRods.stream()
