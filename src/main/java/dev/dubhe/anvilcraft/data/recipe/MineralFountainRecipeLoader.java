@@ -57,12 +57,12 @@ public class MineralFountainRecipeLoader {
         MineralFountainPassiveRecipe.builder()
             .priority(-1)
             .toBlock(result(ModBlocks.CINERITE.get()))
-            .save(provider, "cinerite");
+            .save(provider);
         MineralFountainPassiveRecipe.builder()
             .dimension(Level.NETHER.identifier())
             .weight(1)
             .toBlock(result(ModBlocks.NETHER_DUST.get()))
-            .save(provider, "nether_dust");
+            .save(provider);
         MineralFountainPassiveRecipe.builder()
             .dimension(Level.NETHER.identifier())
             .weight(1)
@@ -72,7 +72,7 @@ public class MineralFountainRecipeLoader {
             .dimension(Level.END.identifier())
             .weight(1)
             .toBlock(result(ModBlocks.END_DUST.get()))
-            .save(provider, "end_dust");
+            .save(provider);
         MineralFountainPassiveRecipe.builder()
             .dimension(Level.END.identifier())
             .weight(1)

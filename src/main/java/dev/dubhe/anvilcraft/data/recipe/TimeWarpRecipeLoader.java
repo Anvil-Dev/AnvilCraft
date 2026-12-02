@@ -296,7 +296,7 @@ public class TimeWarpRecipeLoader {
             .result(ModBlocks.AMBER_BLOCK)
             .unlockedBy(AnvilCraftDatagen.hasItem(ModBlocks.RESIN_BLOCK),
                 AnvilCraftDatagen.has(provider.getItems(), ModBlocks.RESIN_BLOCK))
-            .save(provider, "amber_block");
+            .save(provider);
 
         ExtendInWorldRecipeBuilder.extendCompatible(ModRecipeTriggers.ON_ANVIL_FALL_ON)
             .hasCauldron(0, -1, 0)

@@ -80,14 +80,14 @@ public class ItemCrushRecipeLoader {
                 .choice(SpawnItem.builder().offset(0, -.6875, 0).item(ModItems.SAPPHIRE).build(), .25F)
                 .choice(SpawnItem.builder().offset(0, -.6875, 0).item(Items.EMERALD).build(), .25F))
             .spawnItem(builder -> builder.offset(0, -.6875, 0).item(Items.QUARTZ).count(3F))
-            .save(provider, AnvilCraft.of("item_crush/gem_from_chromatic_stone"));
+            .save(provider, AnvilCraft.of("gem_from_chromatic_stone"));
 
         ItemCrushRecipe.builder().requires(Items.CREEPER_HEAD).result(Items.GUNPOWDER, 64).save(provider);
 
         ItemCrushRecipe.builder()
             .requires(Items.SKELETON_SKULL)
             .result(Items.BONE_MEAL, 64)
-            .save(provider, AnvilCraft.of("item_crush/bone_meal_from_skeleton_skull"));
+            .save(provider, "bone_meal_from_skeleton_skull");
 
         ItemCrushRecipeLoader.armor(provider, Items.CHAINMAIL_HELMET, Items.IRON_CHAIN);
         ItemCrushRecipeLoader.armor(provider, Items.CHAINMAIL_CHESTPLATE, Items.IRON_CHAIN);
@@ -160,7 +160,7 @@ public class ItemCrushRecipeLoader {
         ItemCrushRecipe.builder()
             .requires(Items.NETHERITE_NAUTILUS_ARMOR)
             .result(Items.NETHERITE_INGOT, 0.5F)
-            .save(provider, AnvilCraft.of("item_crush/armor/netherite_nautilus_armor_2_netherite_ingot"));
+            .save(provider, "armor/netherite_nautilus_armor_2_netherite_ingot");
 
         ItemCrushRecipeLoader.blockCrush(provider, Items.STONE, Items.COBBLESTONE);
         ItemCrushRecipe.builder()
@@ -238,7 +238,7 @@ public class ItemCrushRecipeLoader {
             )
             .result(Items.SHULKER_SHELL)
             .result(Items.SHULKER_SHELL, 0.5F)
-            .save(provider, AnvilCraft.of("item_crush/shulker_shell_from_shulker_box"));
+            .save(provider, "shulker_shell_from_shulker_box");
     }
 
     private static void tool(RegistrumRecipeProvider provider, ItemLike tool, ItemLike result) {
@@ -247,34 +247,35 @@ public class ItemCrushRecipeLoader {
             .result(result, 0.5F)
             .save(
                 provider,
-                AnvilCraft.of("item_crush/tool/%s_2_%s".formatted(RecipeLoaderUtil.getName(tool), RecipeLoaderUtil.getName(result))));
+                "tool/%s_2_%s".formatted(RecipeLoaderUtil.getName(tool), RecipeLoaderUtil.getName(result))
+            );
     }
 
     private static void blockCrush(RegistrumRecipeProvider provider, ItemLike input, ItemLike result) {
         ItemCrushRecipe.builder().requires(input).result(result, 0.8F).save(
             provider,
-            AnvilCraft.of("item_crush/block_crush/%s_from_%s".formatted(RecipeLoaderUtil.getName(result), RecipeLoaderUtil.getName(input)))
+            "block_crush/%s_from_%s".formatted(RecipeLoaderUtil.getName(result), RecipeLoaderUtil.getName(input))
         );
     }
 
     private static void armor(RegistrumRecipeProvider provider, ItemLike armor, ItemLike result) {
         ItemCrushRecipe.builder().requires(armor).result(result, UniformGenerator.between(0.0F, 2.0F)).save(
             provider,
-            AnvilCraft.of("item_crush/armor/%s_2_%s".formatted(RecipeLoaderUtil.getName(armor), RecipeLoaderUtil.getName(result)))
+            "armor/%s_2_%s".formatted(RecipeLoaderUtil.getName(armor), RecipeLoaderUtil.getName(result))
         );
     }
 
     public static void flower(RegistrumRecipeProvider provider, ItemLike flower, ItemLike result) {
         ItemCrushRecipe.builder().requires(flower).result(result, 2).save(
             provider,
-            AnvilCraft.of("item_crush/flower/%s_from_%s".formatted(RecipeLoaderUtil.getName(result), RecipeLoaderUtil.getName(flower)))
+            "flower/%s_from_%s".formatted(RecipeLoaderUtil.getName(result), RecipeLoaderUtil.getName(flower))
         );
     }
 
     public static void flower(RegistrumRecipeProvider provider, ItemLike flower, ItemLike result, int resultNum) {
         ItemCrushRecipe.builder().requires(flower).result(result, resultNum).save(
             provider,
-            AnvilCraft.of("item_crush/flower/%s_from_%s".formatted(RecipeLoaderUtil.getName(result), RecipeLoaderUtil.getName(flower)))
+            "flower/%s_from_%s".formatted(RecipeLoaderUtil.getName(result), RecipeLoaderUtil.getName(flower))
         );
     }
 

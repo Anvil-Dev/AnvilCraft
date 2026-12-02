@@ -682,7 +682,7 @@ public class RegistrumItemRecipeLoader {
                 .requires(ModItemTags.SILVER_INGOTS, 1)
                 .result(ctx.get());
             builderConsumer.accept(builder);
-            builder.save(provider, ctx.getName());
+            builder.save(provider);
         };
     }
 

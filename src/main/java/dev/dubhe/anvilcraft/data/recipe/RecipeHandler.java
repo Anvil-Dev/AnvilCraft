@@ -4,7 +4,7 @@ import dev.anvilcraft.lib.v2.registrum.providers.generators.RegistrumRecipeProvi
 
 public class RecipeHandler {
     public static void init(RegistrumRecipeProvider provider) {
-        new StoneCutterRecipeLoader(provider);
+        new StonecuttingRecipeLoader(provider);
         new ShapedRecipeLoader(provider);
 
         BlockCrushRecipeLoader.init(provider);

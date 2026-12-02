@@ -15,7 +15,7 @@ items:
 - Like hay bales, reduces fall damage, but those who touch it gain 30 seconds of Nausea effect
 - Can be smelted
 
-<recipe id="minecraft:netherrack"/>
+<recipe id="anvilcraft:smelting/netherrack"/>
 
 # Properties
 

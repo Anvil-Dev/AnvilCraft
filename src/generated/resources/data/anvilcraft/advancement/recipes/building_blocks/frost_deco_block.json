@@ -1,7 +1,7 @@
 {
   "parent": "minecraft:recipes/root",
   "criteria": {
-    "has_frost_metal_nugget": {
+    "has_nuggets/frost_metal": {
       "conditions": {
         "items": [
           {
@@ -21,7 +21,7 @@
   "requirements": [
     [
       "has_the_recipe",
-      "has_frost_metal_nugget"
+      "has_nuggets/frost_metal"
     ]
   ],
   "rewards": {

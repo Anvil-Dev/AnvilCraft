@@ -68,8 +68,8 @@ public class ItemCrushCategory extends AbstractProgressCategory<ItemCrushRecipe>
             JeiRecipeUtil.getRecipeHoldersFromType(ModRecipeTypes.ITEM_CRUSH.get())
         );
         recipes.add(new RecipeHolder<>(
-            ResourceKey.create(Registries.RECIPE, AnvilCraft.of("item_crush/item_crush/gem_from_chromatic_stone")),
-            chromaticStoneRecipe()
+            ResourceKey.create(Registries.RECIPE, AnvilCraft.of("item_crush/gem_from_chromatic_stone")),
+            ItemCrushCategory.chromaticStoneRecipe()
         ));
         registration.addRecipes(AnvilCraftJeiPlugin.ITEM_CRUSH, recipes);
     }

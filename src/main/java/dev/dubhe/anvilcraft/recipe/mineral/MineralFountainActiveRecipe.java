@@ -5,6 +5,7 @@ import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import dev.anvilcraft.lib.v2.util.predicate.BlockStatePredicate;
 import dev.anvilcraft.lib.v2.util.predicate.ChanceBlockState;
+import dev.dubhe.anvilcraft.AnvilCraft;
 import dev.dubhe.anvilcraft.init.recipe.ModRecipeTypes;
 import dev.dubhe.anvilcraft.recipe.anvil.builder.AbstractRecipeBuilder;
 import lombok.Getter;
@@ -214,6 +215,15 @@ public class MineralFountainActiveRecipe extends AbstractMineralFountainRecipe {
         @Override
         public ItemStackTemplate getResult() {
             return new ItemStackTemplate(this.toBlock == null ? Items.AIR : this.toBlock.state().getBlock().asItem());
+        }
+
+        /// 无对应物品的方块结果以 air 作为默认 ID，避免构造空物品栈
+        @Override
+        public Identifier getDefaultResultId() {
+            if (this.toBlock == null || this.toBlock.state().getBlock().asItem() == Items.AIR) {
+                return AnvilCraft.of("air");
+            }
+            return super.getDefaultResultId();
         }
     }
 }

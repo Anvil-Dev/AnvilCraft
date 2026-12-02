@@ -1,7 +1,7 @@
 {
   "parent": "minecraft:recipes/root",
   "criteria": {
-    "has_bronze_block": {
+    "has_storage_blocks/bronze": {
       "conditions": {
         "items": [
           {
@@ -21,7 +21,7 @@
   "requirements": [
     [
       "has_the_recipe",
-      "has_bronze_block"
+      "has_storage_blocks/bronze"
     ]
   ],
   "rewards": {

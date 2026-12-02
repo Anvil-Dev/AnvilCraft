@@ -5,11 +5,14 @@ import dev.anvilcraft.lib.v2.util.predicate.BlockStatePredicate;
 import dev.anvilcraft.lib.v2.util.predicate.ChanceBlockState;
 import dev.anvilcraft.lib.v2.util.predicate.ChanceItemStack;
 import dev.anvilcraft.lib.v2.util.predicate.ItemIngredientPredicate;
+import dev.dubhe.anvilcraft.AnvilCraft;
 import dev.dubhe.anvilcraft.init.recipe.ModRecipeTypes;
 import dev.dubhe.anvilcraft.recipe.anvil.util.WrapUtils;
+import dev.dubhe.anvilcraft.util.IdentifierUtil;
 import lombok.Getter;
 import net.minecraft.core.HolderGetter;
 import net.minecraft.core.Vec3i;
+import net.minecraft.data.recipes.RecipeBuilder;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.resources.Identifier;
@@ -178,6 +181,26 @@ public class ItemInjectRecipe extends AbstractProcessRecipe<ItemInjectRecipe> {
         @Override
         public ItemStackTemplate getResult() {
             return this.blockResult == null ? super.getResult() : WrapUtils.getItem(this.blockResult);
+        }
+
+        @Override
+        public Identifier getDefaultResultId() {
+            if (!this.results.isEmpty()) {
+                return IdentifierUtil.replaceNamespaceWhen(
+                    RecipeBuilder.getDefaultRecipeId(this.results.getFirst().stack()).identifier(),
+                    AnvilCraft.MOD_ID,
+                    namespace -> namespace.equals(Identifier.DEFAULT_NAMESPACE)
+                );
+            } else if (this.blockResult != null) {
+                return IdentifierUtil.replaceNamespaceWhen(
+                    RecipeBuilder.getDefaultRecipeId(
+                        new ItemStackTemplate(this.blockResult.state().getBlock().asItem())
+                    ).identifier(),
+                    AnvilCraft.MOD_ID,
+                    namespace -> namespace.equals(Identifier.DEFAULT_NAMESPACE)
+                );
+            }
+            return super.getDefaultResultId();
         }
 
         @Override

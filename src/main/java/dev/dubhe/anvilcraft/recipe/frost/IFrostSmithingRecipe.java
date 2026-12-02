@@ -9,7 +9,6 @@ import net.minecraft.advancements.criterion.DataComponentMatchers;
 import net.minecraft.core.HolderGetter;
 import net.minecraft.core.component.DataComponentExactPredicate;
 import net.minecraft.core.component.DataComponents;
-import net.minecraft.data.recipes.RecipeOutput;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -168,12 +167,6 @@ public interface IFrostSmithingRecipe extends Recipe<FrostSmithingRecipeInput> {
 
         public B template(HolderGetter<Item> items, TagKey<Item> templateTag) {
             return this.template(1, items, templateTag);
-        }
-
-        @Deprecated
-        @Override
-        public void save(RecipeOutput output) {
-            this.save(output, this.getResult().typeHolder().getKey().identifier().withPrefix(this.getType() + "/"));
         }
     }
 }

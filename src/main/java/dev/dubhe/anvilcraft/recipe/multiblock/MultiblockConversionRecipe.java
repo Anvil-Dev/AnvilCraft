@@ -10,13 +10,14 @@ import dev.dubhe.anvilcraft.block.entity.HasMobBlockEntity;
 import dev.dubhe.anvilcraft.init.recipe.ModRecipeTypes;
 import dev.dubhe.anvilcraft.recipe.IDatagen;
 import dev.dubhe.anvilcraft.recipe.anvil.builder.AbstractRecipeBuilder;
+import dev.dubhe.anvilcraft.util.IdentifierUtil;
 import lombok.Getter;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
-import net.minecraft.core.HolderLookup;
 import net.minecraft.core.HolderSet;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.data.recipes.RecipeOutput;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
@@ -25,7 +26,6 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.ItemStackTemplate;
 import net.minecraft.world.item.Items;
@@ -93,7 +93,7 @@ public class MultiblockConversionRecipe implements IMultiblockRecipe, IDatagen {
 
     @Override
     public RecipeSerializer<MultiblockConversionRecipe> getSerializer() {
-        return SERIALIZER;
+        return MultiblockConversionRecipe.SERIALIZER;
     }
 
     @Override
@@ -325,10 +325,10 @@ public class MultiblockConversionRecipe implements IMultiblockRecipe, IDatagen {
     public String toDatagen() {
         StringBuilder codeBuilder = new StringBuilder("MultiblockConversionRecipe.builder()\n");
 
-        datagenForPattern(codeBuilder, this.inputPattern, "input");
-        datagenForPattern(codeBuilder, this.outputPattern, "output");
+        MultiblockConversionRecipe.datagenForPattern(codeBuilder, this.inputPattern, "input");
+        MultiblockConversionRecipe.datagenForPattern(codeBuilder, this.outputPattern, "output");
 
-        codeBuilder.append("    .save(provider);");
+        codeBuilder.append("    .save(provider, AnvilCraft.of(\"<Replace with Recipe ID>\"));");
         return codeBuilder.toString();
     }
 
@@ -491,6 +491,19 @@ public class MultiblockConversionRecipe implements IMultiblockRecipe, IDatagen {
         public ResourceKey<Recipe<?>> defaultId() {
             return ResourceKey.create(Registries.RECIPE, AnvilCraft.of(this.getType() + "/" + this.buildRecipe().getSuggestedName()));
         }
+
+        @Override
+        public void save(RecipeOutput output, String id) {
+            this.save(output, IdentifierUtil.parseWithAncAsDefault(id));
+        }
+
+        @Override
+        public Identifier getDefaultResultId() {
+            throw new IllegalStateException(
+                "'multiblock_conversion' recipe cannot generate default recipe id! "
+                + "Please use 'save(RecipeOutput output, Identifier id)' method"
+            );
+        }
     }
 
     private static final MapCodec<MultiblockConversionRecipe> CODEC =
@@ -515,5 +528,8 @@ public class MultiblockConversionRecipe implements IMultiblockRecipe, IDatagen {
             MultiblockConversionRecipe::new
         );
 
-    public static final RecipeSerializer<MultiblockConversionRecipe> SERIALIZER = new RecipeSerializer<>(CODEC, STREAM_CODEC);
+    public static final RecipeSerializer<MultiblockConversionRecipe> SERIALIZER = new RecipeSerializer<>(
+        MultiblockConversionRecipe.CODEC,
+        MultiblockConversionRecipe.STREAM_CODEC
+    );
 }

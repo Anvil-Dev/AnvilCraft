@@ -12,7 +12,6 @@ import dev.dubhe.anvilcraft.recipe.anvil.input.IItemsInput;
 import lombok.Setter;
 import lombok.experimental.Accessors;
 import net.minecraft.core.HolderGetter;
-import net.minecraft.data.recipes.RecipeOutput;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.resources.Identifier;
@@ -35,6 +34,7 @@ import org.jspecify.annotations.Nullable;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 
 /// 铁砧碰撞工艺配方类，用于定义铁砧与方块碰撞时的工艺配方
 /// 该类定义了铁砧碰撞特定方块时的输入、输出和转换规则
@@ -76,7 +76,7 @@ public record AnvilCollisionCraftRecipe(
                 .fieldOf("speed")
                 .forGetter(AnvilCollisionCraftRecipe::speed)
         ).apply(it, AnvilCollisionCraftRecipe::new)),
-        StreamCodec.of(AnvilCollisionCraftRecipe.Serializer::encode, AnvilCollisionCraftRecipe.Serializer::decode)
+        StreamCodec.of(Serializer::encode, Serializer::decode)
     );
 
     /// 判断配方是否匹配给定的输入和世界
@@ -396,10 +396,21 @@ public record AnvilCollisionCraftRecipe(
         /// @return 配方结果物品
         @Override
         public ItemStackTemplate getResult() {
-            if (this.anvil.getStatesCache().isEmpty()) {
+            if (Objects.requireNonNull(this.anvil).getStatesCache().isEmpty()) {
                 return new ItemStackTemplate(Blocks.ANVIL.asItem());
             }
             return new ItemStackTemplate(this.anvil.getStatesCache().getFirst().getBlock().asItem());
+        }
+
+        @Override
+        public Identifier getDefaultResultId() {
+            return AnvilCraft.of(
+                Objects.requireNonNull(this.anvil).getKey().getPath()
+                + "_and_"
+                + Objects.requireNonNull(this.hitBlock).getKey().getPath()
+                + "_"
+                + this.speed
+            );
         }
 
         /// 构建配方
@@ -408,9 +419,9 @@ public record AnvilCollisionCraftRecipe(
         @Override
         public AnvilCollisionCraftRecipe buildRecipe() {
             return new AnvilCollisionCraftRecipe(
-                this.anvil,
+                Objects.requireNonNull(this.anvil),
                 this.consume,
-                this.hitBlock,
+                Objects.requireNonNull(this.hitBlock),
                 this.transformBlocks,
                 this.outputItems,
                 this.speed
@@ -437,24 +448,12 @@ public record AnvilCollisionCraftRecipe(
         public String getType() {
             return "anvil_collision";
         }
-
-        /// 保存配方
-        ///
-        /// @param recipeOutput 配方输出
-        @Override
-        public void save(RecipeOutput recipeOutput) {
-            this.save(
-                recipeOutput,
-                AnvilCraft.of(this.anvil.getKey().getPath() + "_and_" + this.hitBlock.getKey().getPath() + "_" + this.speed)
-                    .withPrefix(this.getType() + "/")
-            );
-        }
     }
 
     /// 创建一个新的铁砧碰撞工艺配方构建器
     ///
     /// @return 配方构建器
-    public static AnvilCollisionCraftRecipe.Builder builder() {
-        return new AnvilCollisionCraftRecipe.Builder();
+    public static Builder builder() {
+        return new Builder();
     }
 }
