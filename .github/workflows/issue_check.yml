@@ -2,6 +2,8 @@ name: Check Issue Format and Version
 on:
   issues:
     types: [opened, edited, reopened]
+  issue_comment:
+    types: [created]
 
 # Reported build numbers are `ci.yml` run numbers: snapshots come from the `dev/<mc>/<mod>`
 # branches, while beta (`build`) and hotfix builds come from the matching `releases/<mc>/<mod>`
@@ -12,7 +14,11 @@ on:
 # with every mod version, so those are dated instead of compared by number.
 jobs:
   check:
-    if: ${{ !github.event.issue.pull_request && github.event.issue.state == 'open' }}
+    if: >-
+      ${{ !github.event.issue.pull_request && (
+        (github.event_name == 'issues' && github.event.issue.state == 'open') ||
+        (github.event_name == 'issue_comment' && github.event.issue.state == 'closed' && github.event.comment.user.type != 'Bot' && contains(github.event.comment.body, '@github-action'))
+      ) }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
@@ -29,24 +35,33 @@ jobs:
           github-token: ${{ github.token }}
           script: |
             const { owner, repo } = context.repo;
-            const issue = context.payload.issue;
-            const number = issue.number;
-            const body = issue.body ?? '';
+            const payloadIssue = context.payload.issue;
+            const number = payloadIssue.number;
+            const isCommentTrigger = context.eventName === 'issue_comment';
 
-            if (issue.pull_request) {
+            if (payloadIssue.pull_request) {
               core.info(`#${number} is a pull request, skipping.`);
               return;
+            }
+
+            if (isCommentTrigger) {
+              const commentBody = context.payload.comment?.body ?? '';
+              const mentionPattern = /(?:^|[^a-zA-Z0-9_.-])@github-actions?(?:\[bot\])?(?=$|[^a-zA-Z0-9_-])/;
+              if (!mentionPattern.test(commentBody.toLowerCase())) {
+                core.info(`Comment on #${number} does not mention @github-actions, skipping.`);
+                return;
+              }
             }
 
             // Only the author and people with write access can edit or re-open an issue, so any
             // other actor means a maintainer is curating this issue by hand and the check steps
             // aside. Re-opening is also the documented way to say "this still matters".
-            if (['OWNER', 'MEMBER', 'COLLABORATOR'].includes(issue.author_association)) {
-              core.info(`#${number} was opened by a ${issue.author_association}, skipping.`);
+            if (['OWNER', 'MEMBER', 'COLLABORATOR'].includes(payloadIssue.author_association)) {
+              core.info(`#${number} was opened by a ${payloadIssue.author_association}, skipping.`);
               return;
             }
             const actor = context.payload.sender?.login;
-            if (actor !== undefined && actor !== issue.user?.login) {
+            if (actor !== undefined && actor !== payloadIssue.user?.login) {
               core.info(`#${number} was last changed by ${actor} rather than its author, skipping.`);
               return;
             }
@@ -56,6 +71,41 @@ jobs:
             const marker = '<!-- anvilcraft-issue-check -->';
             const outdatedLabel = '⏰ Outdated';
             const invalidLabel = '❌︎ Invalid';
+
+            const comments = await github.paginate(github.rest.issues.listComments, {
+              owner,
+              repo,
+              issue_number: number,
+              per_page: 100
+            });
+            // The marker identifies our own comment, but a user can paste it, so the author has to
+            // be a bot as well before we edit or delete it.
+            const previous = comments.find(
+              (comment) => comment.user?.type === 'Bot' && (comment.body ?? '').includes(marker)
+            );
+
+            let currentIssue = payloadIssue;
+            if (isCommentTrigger) {
+              if (previous === undefined) {
+                core.info(`#${number} has no automatic check comment, skipping comment trigger.`);
+                return;
+              }
+              const { data: fetched } = await github.rest.issues.get({
+                owner,
+                repo,
+                issue_number: number
+              });
+              if (fetched.state !== 'closed' || fetched.closed_by?.login !== 'github-actions[bot]') {
+                core.info(`#${number} was not closed by github-actions[bot], skipping reopen check.`);
+                return;
+              }
+              currentIssue = fetched;
+            }
+
+            const body = currentIssue.body ?? '';
+            const title = currentIssue.title ?? '';
+            const presentLabels = (currentIssue.labels ?? [])
+              .map((label) => (typeof label === 'string' ? label : label.name));
 
             const reasons = [];
             const note = (kind, text) => reasons.push({ kind, text });
@@ -118,7 +168,34 @@ jobs:
                 + '  勾选了「我承认此前未充分核实便勾选了所有选项并直接提交此 Issue ，且同意该 Issue 可被直接关闭。」选项。');
             }
 
-            const title = issue.title ?? '';
+            const checksSection = sectionText(body, 'Checks');
+            const issueTypeName = (currentIssue.type?.name ?? '').toLowerCase();
+            const requiresChecklist = checksSection !== ''
+              || issueTypeName === 'bug'
+              || issueTypeName === 'feature'
+              || presentLabels.includes('🐛 Bug')
+              || presentLabels.includes('🪁 Enhancement');
+            if (requiresChecklist) {
+              const checkedItems = checksSection
+                .split(/\r?\n/)
+                .map((line) => line.match(/^\s*[-*]\s*\[[xX]\]\s*(.+)$/))
+                .filter((match) => match !== null)
+                .map((match) => match[1].toLowerCase());
+              const requiredChecks = [
+                'i have searched the',
+                'i confirm that i am currently using the latest snapshot or lts version',
+                'i promise to provide a detailed description'
+              ];
+              const missingRequired = requiredChecks.some(
+                (pattern) => !checkedItems.some((item) => item.includes(pattern))
+              );
+              if (missingRequired) {
+                note('format',
+                  '- Not all required confirmation items in the `Checks` section are checked. Please read each option in `Checks` carefully and check the confirmation items that apply.\n'
+                  + '  「Checks - 检查项」中存在未勾选的确认项，请仔细阅读检查项中的每一条内容并勾选需要确认的选项。');
+              }
+            }
+
             if (!/^\[[^\[\]]+\]\s+\S/.test(title)) {
               note('format',
                 '- The title must start with a bracketed prefix, followed by a space and the title text, for example `[Bug] Something is broken`.\n'
@@ -298,20 +375,6 @@ jobs:
               }
             }
 
-            const comments = await github.paginate(github.rest.issues.listComments, {
-              owner,
-              repo,
-              issue_number: number,
-              per_page: 100
-            });
-            // The marker identifies our own comment, but a user can paste it, so the author has to
-            // be a bot as well before we edit or delete it.
-            const previous = comments.find(
-              (comment) => comment.user?.type === 'Bot' && (comment.body ?? '').includes(marker)
-            );
-            const presentLabels = (issue.labels ?? [])
-              .map((label) => (typeof label === 'string' ? label : label.name));
-
             // A later edit can fix the issue, so a passing check withdraws what an earlier check
             // left. Both labels are ordinary triage labels a maintainer may have applied by hand,
             // so they are only taken back when our own closing comment proves the last close was
@@ -328,6 +391,15 @@ jobs:
                   await github.rest.issues.removeLabel({ owner, repo, issue_number: number, name: label });
                 }
               }
+              if (isCommentTrigger && currentIssue.state === 'closed') {
+                await github.rest.issues.update({
+                  owner,
+                  repo,
+                  issue_number: number,
+                  state: 'open',
+                  state_reason: 'reopened'
+                });
+              }
               return;
             }
 
@@ -340,24 +412,37 @@ jobs:
             if (reasons.some((reason) => reason.kind === 'version')) {
               labels.push(outdatedLabel);
             }
-            await github.rest.issues.addLabels({ owner, repo, issue_number: number, labels });
+            const missingLabels = labels.filter((label) => !presentLabels.includes(label));
+            if (missingLabels.length > 0) {
+              await github.rest.issues.addLabels({ owner, repo, issue_number: number, labels: missingLabels });
+            }
+            if (previous !== undefined) {
+              for (const label of [outdatedLabel, invalidLabel]) {
+                if (presentLabels.includes(label) && !labels.includes(label)) {
+                  await github.rest.issues.removeLabel({ owner, repo, issue_number: number, name: label });
+                }
+              }
+            }
 
-            const text = `${marker}\nThis issue was closed automatically because it does not follow the issue requirements. - 该 Issue 因不符合要求已被自动关闭。\n\n${reasons.map((reason) => reason.text).join('\n')}\n\nPlease fix the problem described above and reopen or recreate the issue. - 请修正以上问题后重新打开或重新提交 Issue。`;
-            // Editing a comment does not notify anyone, so a re-open that still fails replaces the
-            // old comment with a new one instead of silently rewriting it.
-            if (previous !== undefined && context.payload.action === 'reopened') {
+            const text = `${marker}\nThis issue was closed automatically because it does not follow the issue requirements. - 该 Issue 因不符合要求已被自动关闭。\n\n${reasons.map((reason) => reason.text).join('\n')}\n\nPlease fix the problem described above, then comment \`@github-actions\` to re-run the check and reopen this issue (or recreate the issue). - 请修正以上问题后，在评论区回复 \`@github-actions\` 触发重新检查并自动重新打开此 Issue（或重新提交 Issue）。`;
+            // Editing a comment does not notify anyone, so a re-open or comment trigger that still
+            // fails replaces the old comment with a new one instead of silently rewriting it.
+            const shouldRepost = context.payload.action === 'reopened' || isCommentTrigger;
+            if (previous !== undefined && shouldRepost) {
               await github.rest.issues.deleteComment({ owner, repo, comment_id: previous.id });
             }
-            if (previous === undefined || context.payload.action === 'reopened') {
+            if (previous === undefined || shouldRepost) {
               await github.rest.issues.createComment({ owner, repo, issue_number: number, body: text });
             } else {
               await github.rest.issues.updateComment({ owner, repo, comment_id: previous.id, body: text });
             }
 
-            await github.rest.issues.update({
-              owner,
-              repo,
-              issue_number: number,
-              state: 'closed',
-              state_reason: 'not_planned'
-            });
+            if (currentIssue.state === 'open') {
+              await github.rest.issues.update({
+                owner,
+                repo,
+                issue_number: number,
+                state: 'closed',
+                state_reason: 'not_planned'
+              });
+            }
