@@ -329,6 +329,9 @@ public class BlockTagLoader {
             .addTag(BlockTags.WALL_CORALS)
             .addTag(BlockTags.CORAL_PLANTS);
 
+        provider.addTag(ModBlockTags.BROKEN_CRYSTALS_CORNERS)
+            .add(findResourceKey(Blocks.AMETHYST_BLOCK));
+
         provider.addTag(ModBlockTags.BROKEN_CRYSTALS_CLUSTERS)
             .add(findResourceKey(Blocks.AMETHYST_CLUSTER));
 

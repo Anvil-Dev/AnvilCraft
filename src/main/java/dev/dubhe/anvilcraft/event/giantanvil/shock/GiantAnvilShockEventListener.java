@@ -92,7 +92,7 @@ public class GiantAnvilShockEventListener {
                         it -> it.putAttachment(GiantAnvilShockEventListener.DESTROY_TYPE, DestroyType.GENERAL)
                     ),
                     TreeNode.<ShockContext>predicatedExecutable(
-                        it -> it.unwrap().testCorner(Blocks.AMETHYST_BLOCK)
+                        it -> it.unwrap().testCorner(ModBlockTags.BROKEN_CRYSTALS_CORNERS)
                     ).executes(
                         it -> it.putAttachment(GiantAnvilShockEventListener.DESTROY_TYPE, DestroyType.BROKEN_CRYSTALS)
                     )

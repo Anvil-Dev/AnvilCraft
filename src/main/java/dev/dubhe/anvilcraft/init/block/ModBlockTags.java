@@ -120,6 +120,7 @@ public class ModBlockTags {
 
     public static final TagKey<Block> FELLING_APPLICABLE = bind("felling_applicable");
     public static final TagKey<Block> CLEANING_APPLICABLE = bind("cleaning_applicable");
+    public static final TagKey<Block> BROKEN_CRYSTALS_CORNERS = bind("broken_crystals_corners");
     public static final TagKey<Block> BROKEN_CRYSTALS_CLUSTERS = bind("broken_crystals_clusters");
 
     public static final TagKey<Block> COLLISION_IMMUNE = bind("collision_immune");
