@@ -35,7 +35,9 @@ public class LightningEventListener {
 
     private static void strikeOnLightningRod(Level level, BlockPos targetPos, BlockState targetState) {
         LightningEventListener.lightningCharge(targetPos, level, targetState);
-        if (targetState.is(Blocks.LIGHTNING_ROD)) targetPos = targetPos.below();
+        if (targetState.getBlock() instanceof LightningRodBlock) {
+            targetPos = targetPos.below();
+        }
         int depth = AnvilCraft.CONFIG.world.lightningStrikeDepth;
         int radius = AnvilCraft.CONFIG.world.lightningStrikeRadius;
         for (BlockPos blockPos : BlockPos.betweenClosed(targetPos.offset(radius, 0, radius), targetPos.offset(-radius, -depth, -radius))) {
@@ -51,7 +53,7 @@ public class LightningEventListener {
     }
 
     private static void lightningCharge(BlockPos pos, Level level, BlockState state) {
-        if (state.is(Blocks.COPPER_BLOCK) || state.is(Blocks.LIGHTNING_ROD)) {
+        if (state.is(Blocks.COPPER_BLOCK) || state.getBlock() instanceof LightningRodBlock) {
             ChargeCollectorManager.charge(32, level, pos);
         }
     }

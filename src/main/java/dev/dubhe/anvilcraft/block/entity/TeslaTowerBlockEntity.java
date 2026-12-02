@@ -48,7 +48,6 @@ import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.LightningRodBlock;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
@@ -262,7 +261,9 @@ public class TeslaTowerBlockEntity extends BlockEntity
             ArrayList<BlockPos> lightningRods = new ArrayList<>();
             BlockPos.betweenClosedStream(aabb)
                 .forEach(it -> {
-                    if (this.level.getBlockState(it).is(Blocks.LIGHTNING_ROD)) lightningRods.add(it.above(0));
+                    if (this.level.getBlockState(it).getBlock() instanceof LightningRodBlock) {
+                        lightningRods.add(it.above(0));
+                    }
                 });
             Optional<BlockPos> targetBlock = lightningRods.stream()
                 .min((b1, b2) -> new DistanceComparator(getBlockPos().getCenter()).compare(b1.getCenter(), b2.getCenter()));
@@ -276,11 +277,8 @@ public class TeslaTowerBlockEntity extends BlockEntity
             this.targetLightningRod = targetLightningRod;
             this.lastStrikeTime = this.level.getGameTime();
             this.level.sendBlockUpdated(this.getBlockPos(), state, state, 2);
-            ((LightningRodBlock) Blocks.LIGHTNING_ROD).onLightningStrike(
-                this.level.getBlockState(targetLightningRod),
-                this.level,
-                targetLightningRod
-            );
+            BlockState targetState = this.level.getBlockState(targetLightningRod);
+            ((LightningRodBlock) targetState.getBlock()).onLightningStrike(targetState, this.level, targetLightningRod);
             this.flashTimer = 5;
             this.level.playSound(null, getBlockPos(), ModSoundEvents.TESLA_TOWER_STRIKE.get(), SoundSource.BLOCKS, 1.0f, 1.0f);
         }
