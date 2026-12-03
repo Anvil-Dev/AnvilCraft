@@ -62,6 +62,10 @@ public class AnvilCraftServerConfig {
         @BoundedDiscrete(min = 4, max = 16)
         public int giantAnvilMaxShockRadius = 16;
 
+        @Comment("Controls the number of times of the ripening by the Giant Anvil's Shock broken crystals mode")
+        @BoundedDiscrete(min = 1, max = 100)
+        public int brokenCrystalsRipenTimes = 5;
+
         @SerializedName("Anvil Collision Explosion Speed Threshold")
         @Comment("Controls the minimum collision speed at which Anvils explode instead of merely stopping (in blocks/tick)")
         public int anvilCollisionCraftSpeed = 16;
