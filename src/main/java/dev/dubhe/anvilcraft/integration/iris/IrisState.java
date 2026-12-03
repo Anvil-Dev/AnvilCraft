@@ -51,16 +51,10 @@ public class IrisState {
 
     private void onLoadComplete(FMLLoadCompleteEvent event) {
         event.enqueueWork(() -> {
-            // NeoForge 26.1 的无光照物品管线尚未在 Iris 中默认注册，缺失时复制原版物品管线的动态映射（含手持阶段）
-            copyPipelineIfAbsent(RenderPipelines.ITEM_CUTOUT, NeoForgeRenderPipelines.ITEM_CUTOUT_UNLIT);
-            copyPipelineIfAbsent(RenderPipelines.ITEM_TRANSLUCENT, NeoForgeRenderPipelines.ITEM_TRANSLUCENT_UNLIT);
+            // 针对当前 Iris 未默认注册 NeoForge 26.1 无光照物品管线的兜底映射（同时复制主通道动态切换与阴影通道）
+            copyPipeline(RenderPipelines.ITEM_CUTOUT, NeoForgeRenderPipelines.ITEM_CUTOUT_UNLIT);
+            copyPipeline(RenderPipelines.ITEM_TRANSLUCENT, NeoForgeRenderPipelines.ITEM_TRANSLUCENT_UNLIT);
         });
-    }
-
-    private static void copyPipelineIfAbsent(RenderPipeline source, RenderPipeline target) {
-        if (IrisPipelines.getPipeline(null, target) == null) {
-            IrisPipelines.copyPipeline(source, target);
-        }
     }
 
     public static void copyPipeline(RenderPipeline source, RenderPipeline target) {
