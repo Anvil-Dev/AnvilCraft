@@ -2,7 +2,6 @@ package dev.dubhe.anvilcraft.api.tooltip;
 
 import com.google.common.collect.Maps;
 import dev.dubhe.anvilcraft.AnvilCraft;
-import dev.dubhe.anvilcraft.block.state.Color;
 import dev.dubhe.anvilcraft.block.entity.SmartBlockPlacerBlockEntity;
 import dev.dubhe.anvilcraft.block.entity.SmartBlockPlacerBlockEntity.TargetMode;
 import dev.dubhe.anvilcraft.block.power.converter.PowerConverterBigBlock;
@@ -10,6 +9,7 @@ import dev.dubhe.anvilcraft.block.power.converter.PowerConverterExtremelyBigBloc
 import dev.dubhe.anvilcraft.block.power.converter.PowerConverterMiddleBlock;
 import dev.dubhe.anvilcraft.block.power.converter.PowerConverterSmallBlock;
 import dev.dubhe.anvilcraft.block.power.converter.PowerConverterSuperBigBlock;
+import dev.dubhe.anvilcraft.block.state.Color;
 import dev.dubhe.anvilcraft.client.rpc.StorageClientStub;
 import dev.dubhe.anvilcraft.init.block.ModBlocks;
 import dev.dubhe.anvilcraft.init.item.ModComponents;
@@ -655,7 +655,7 @@ public class ItemTooltipManager {
         ItemTooltipManager.NORMAL.put(ModItems.TESLA_GUN.get(), "Hold right-click to consume power and fire chain lightning that bounces between mobs");
         ItemTooltipManager.NORMAL.put(ModItems.ANVIL_RAILGUN.get(), "Hold right-click to charge, then release to launch an anvil from your inventory");
         ItemTooltipManager.NORMAL.put(ModItems.SPECTRAL_WEAPON_LAUNCHER.get(), "Hold right-click to consume power and fires spectral weapons");
-        ItemTooltipManager.NORMAL.put(ModItems.SPECTRAL_SLINGSHOT.get(), "Hold right-click to consume power and fires spectral weapons");
+        ItemTooltipManager.NORMAL.put(ModItems.SPECTRAL_SLINGSHOT.get(), "Hold right-click to fire spectral weapons");
         ItemTooltipManager.NORMAL.put(ModItems.ENERGY_WEAPON_PLATFORM.get(), "640 MFE stored, but will only inherit the result of Energy Weapon Making");
         ItemTooltipManager.NORMAL.put(
             ModBlocks.INFINITE_COLLECTOR.asItem(), """
