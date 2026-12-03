@@ -94,6 +94,7 @@ public class LargeBlockPlacePreviewEventListener {
     private static final ObjectArrayList<RenderEntry> renderEntries = new ObjectArrayList<>();
     private static final PreviewProjection placementProjection = new PreviewProjection();
     private static final PreviewProjection amplifierProjection = new PreviewProjection();
+    private static @Nullable PreviewFrame deferredPreview;
 
     private static final long MISSING_AMPLIFIER_PREVIEW_DURATION_MS = 10_000L;
     private static final Map<BlockPos, Long> missingAmplifierAnvilPositions = new HashMap<>();
@@ -164,6 +165,7 @@ public class LargeBlockPlacePreviewEventListener {
             renderEntries.clear();
             placementProjection.clear();
             amplifierProjection.clear();
+            deferredPreview = null;
         }
     }
 
@@ -384,21 +386,29 @@ public class LargeBlockPlacePreviewEventListener {
 
     @SubscribeEvent
     public static void renderProjections(RenderLevelStageEvent.AfterTranslucentBlocks event) {
-        if (!IrisState.isShaderEnabled() && !IrisState.isRenderingShadows()) {
-            renderProjectionsInternal(event);
+        if (IrisState.isRenderingShadows()) {
+            return;
+        }
+        PreviewFrame frame = event.getLevelRenderState().getRenderData(PREVIEW);
+        if (IrisState.isShaderEnabled()) {
+            deferredPreview = frame;
+        } else {
+            deferredPreview = null;
+            renderProjectionsInternal(frame, event);
         }
     }
 
     @SubscribeEvent
     public static void renderProjectionsAfterLevel(RenderLevelStageEvent.AfterLevel event) {
+        PreviewFrame frame = deferredPreview;
+        deferredPreview = null;
         if (!IrisState.isShaderEnabled() || IrisState.isRenderingShadows()) {
             return;
         }
-        renderProjectionsInternal(event);
+        renderProjectionsInternal(frame, event);
     }
 
-    private static void renderProjectionsInternal(RenderLevelStageEvent event) {
-        PreviewFrame frame = event.getLevelRenderState().getRenderData(PREVIEW);
+    private static void renderProjectionsInternal(@Nullable PreviewFrame frame, RenderLevelStageEvent event) {
         Minecraft mc = Minecraft.getInstance();
         if (frame == null || mc.level == null) {
             placementProjection.clear();
