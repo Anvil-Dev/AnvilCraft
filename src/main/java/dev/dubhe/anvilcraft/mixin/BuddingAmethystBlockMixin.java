@@ -6,6 +6,7 @@ import dev.dubhe.anvilcraft.api.injection.block.IBuddingAmethystBlockExtension;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.AmethystClusterBlock;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.BuddingAmethystBlock;
 import net.minecraft.world.level.block.state.BlockState;
@@ -33,6 +34,7 @@ public class BuddingAmethystBlockMixin implements IBuddingAmethystBlockExtension
             level,
             pos,
             DIRECTIONS,
+            AmethystClusterBlock.FACING,
             Blocks.SMALL_AMETHYST_BUD,
             Blocks.MEDIUM_AMETHYST_BUD,
             Blocks.LARGE_AMETHYST_BUD,
@@ -47,6 +49,7 @@ public class BuddingAmethystBlockMixin implements IBuddingAmethystBlockExtension
             pos,
             breaker,
             DIRECTIONS,
+            AmethystClusterBlock.FACING,
             Blocks.AMETHYST_CLUSTER
         );
     }
