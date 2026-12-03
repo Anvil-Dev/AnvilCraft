@@ -29,9 +29,14 @@ public class BuddingAmethystBlockMixin implements IBuddingAmethystBlockExtension
     public void anvilcraft$tryGrowBuds(Level level, BlockPos pos, BlockState state) {
         BuddingAmethystBlock thiz = Util.cast(this);
         if (!thiz.equals(Blocks.BUDDING_AMETHYST)) {
-            if (level instanceof ServerLevel serverLevel) {
+            if (state.isRandomlyTicking() && level instanceof ServerLevel serverLevel) {
                 for (int i = 0; i < AnvilCraft.CONFIG.world.brokenCrystalsRipenTimes; i++) {
                     state.randomTick(serverLevel, pos, level.getRandom());
+                    BlockState stateNew = serverLevel.getBlockState(pos);
+                    if (!state.is(stateNew.getBlock())) {
+                        return;
+                    }
+                    state = stateNew;
                 }
             }
             return;
