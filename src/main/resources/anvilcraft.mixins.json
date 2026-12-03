@@ -164,6 +164,7 @@
     "compat.XaeroMinimapHighlighterRegistryMixin",
     "compat.IrisStellarMixin",
     "compat.IrisHandRendererAccessor",
+    "compat.IrisPipelinesAccessor",
     "client.OverworldSkyMixin",
     "compat.JemiPluginMixin",
     "compat.JemiUtilMixin",
