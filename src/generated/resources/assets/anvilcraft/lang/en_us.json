@@ -641,6 +641,8 @@
   "anvilcraft.configuration.world.block_devourer_upward_chain_devouring_distance.tooltip": "Controls the maximum distance of the Block Devourer's upward chain devouring (in blocks)",
   "anvilcraft.configuration.world.block_placer_max_recursive_retrieval_distance": "Block Placer Max Recursive Retrieval Distance",
   "anvilcraft.configuration.world.block_placer_max_recursive_retrieval_distance.tooltip": "Controls the maximum distance for the Block Placer to recursively retrieve items from containers (in blocks)",
+  "anvilcraft.configuration.world.broken_crystals_ripen_times": "Broken Crystals Ripen Times",
+  "anvilcraft.configuration.world.broken_crystals_ripen_times.tooltip": "Controls the number of times of ripening non-Budding-Amethyst budding blocks by the Giant Anvil's Shock broken crystals mode",
   "anvilcraft.configuration.world.button": "World & Physics",
   "anvilcraft.configuration.world.cement_solidify_chance": "Cement Solidify Chance",
   "anvilcraft.configuration.world.cement_solidify_chance.tooltip": "Controls the chance that a settled source of Cement solidifies per random tick",
