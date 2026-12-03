@@ -4,7 +4,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.AmethystClusterBlock;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.BuddingAmethystBlock;
 import net.minecraft.world.level.block.state.BlockState;
@@ -55,14 +54,12 @@ public interface IBrokenCrystalsBudding {
         BlockState budState = level.getBlockState(budPos);
 
         Block advancedBud = null;
-        if (budState.getBlock() instanceof AmethystClusterBlock) {
-            if (budState.is(smallBud)) {
-                advancedBud = mediumBud;
-            } else if (budState.is(mediumBud)) {
-                advancedBud = largeBud;
-            } else if (budState.is(largeBud)) {
-                advancedBud = cluster;
-            }
+        if (budState.is(smallBud)) {
+            advancedBud = mediumBud;
+        } else if (budState.is(mediumBud)) {
+            advancedBud = largeBud;
+        } else if (budState.is(largeBud)) {
+            advancedBud = cluster;
         } else if (BuddingAmethystBlock.canClusterGrowAtState(budState)) {
             advancedBud = smallBud;
         }
