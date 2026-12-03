@@ -42,9 +42,13 @@ abstract class DispenseItemEmptyBucketBehaviorMixin extends DefaultDispenseItemB
         BlockPos blockPos = source.pos().relative(source.state().getValue(DispenserBlock.FACING));
         ServerLevel level = source.level();
         ServerLevel levelAccessor = source.level();
-        List<AbstractCow> cows =
-            level.getEntities(EntityTypeTest.forClass(AbstractCow.class), new AABB(blockPos), Entity::isAlive).stream()
-                .toList();
+        List<AbstractCow> cows = level.getEntities(
+                EntityTypeTest.forClass(AbstractCow.class),
+                new AABB(blockPos),
+                e -> e.isAlive() && !e.isBaby()
+            )
+            .stream()
+            .toList();
         List<Goat> goats =
             level.getEntities(EntityTypeTest.forClass(Goat.class), new AABB(blockPos), Entity::isAlive).stream()
                 .toList();
