@@ -48,14 +48,12 @@ public interface IBrokenCrystalsBudding {
         BlockState budState = level.getBlockState(budPos);
 
         Block advancedBud = null;
-        if (budState.getBlock() instanceof AmethystClusterBlock) {
-            if (budState.is(smallBud)) {
-                advancedBud = mediumBud;
-            } else if (budState.is(mediumBud)) {
-                advancedBud = largeBud;
-            } else if (budState.is(largeBud)) {
-                advancedBud = cluster;
-            }
+        if (budState.is(smallBud)) {
+            advancedBud = mediumBud;
+        } else if (budState.is(mediumBud)) {
+            advancedBud = largeBud;
+        } else if (budState.is(largeBud)) {
+            advancedBud = cluster;
         } else if (BuddingAmethystBlock.canClusterGrowAtState(budState)) {
             advancedBud = smallBud;
         }
