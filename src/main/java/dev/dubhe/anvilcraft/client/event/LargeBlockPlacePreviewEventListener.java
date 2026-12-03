@@ -20,6 +20,7 @@ import dev.dubhe.anvilcraft.client.selection.SelectionModel;
 import dev.dubhe.anvilcraft.config.AnvilCraftClientConfig.EffectsSettings.MultiPartPreviewMode;
 import dev.dubhe.anvilcraft.init.block.ModBlockTags;
 import dev.dubhe.anvilcraft.init.block.ModBlocks;
+import dev.dubhe.anvilcraft.integration.iris.IrisState;
 import dev.dubhe.anvilcraft.item.BuildingRodItem;
 import dev.dubhe.anvilcraft.item.block.PlaceInWaterBlockItem;
 import dev.dubhe.anvilcraft.util.BlockPlacementPicking;
@@ -383,6 +384,20 @@ public class LargeBlockPlacePreviewEventListener {
 
     @SubscribeEvent
     public static void renderProjections(RenderLevelStageEvent.AfterTranslucentBlocks event) {
+        if (!IrisState.isShaderEnabled() && !IrisState.isRenderingShadows()) {
+            renderProjectionsInternal(event);
+        }
+    }
+
+    @SubscribeEvent
+    public static void renderProjectionsAfterLevel(RenderLevelStageEvent.AfterLevel event) {
+        if (!IrisState.isShaderEnabled() || IrisState.isRenderingShadows()) {
+            return;
+        }
+        renderProjectionsInternal(event);
+    }
+
+    private static void renderProjectionsInternal(RenderLevelStageEvent event) {
         PreviewFrame frame = event.getLevelRenderState().getRenderData(PREVIEW);
         Minecraft mc = Minecraft.getInstance();
         if (frame == null || mc.level == null) {
