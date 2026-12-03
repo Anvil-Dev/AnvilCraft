@@ -68,7 +68,7 @@ public class AnvilCraftServerConfig {
         @Comment(
             "Controls the number of times of ripening non-Budding-Amethyst budding blocks by the Giant Anvil's Shock broken crystals mode"
         )
-        @BoundedDiscrete(min = 1, max = 100)
+        @BoundedDiscrete(min = 0, max = 100)
         public int brokenCrystalsRipenTimes = 5;
 
         @SerializedName("Anvil Collision Explosion Speed Threshold")

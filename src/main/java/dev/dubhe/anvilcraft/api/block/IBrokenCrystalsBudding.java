@@ -16,15 +16,12 @@ import java.util.List;
 import java.util.function.BiConsumer;
 
 /// 撼地时对母岩方块催熟晶芽、破坏晶簇的扩展接口。
-///
-/// 默认机制只覆盖紫水晶母岩，其他模组可实现本接口并调用静态方法，传入自己的晶芽方块复用同一套逻辑。
 public interface IBrokenCrystalsBudding {
     void anvilcraft$tryGrowBuds(Level level, BlockPos pos, BlockState state);
 
     /// 在给定方向中随机挑选一个位置，把该处的晶芽推进到下一阶段；相邻的空气或水源会生成小型晶芽。
     ///
     /// 晶芽按 `smallBud`、`mediumBud`、`largeBud`、`cluster` 的顺序依次推进。
-    /// 晶芽方块需为 `AmethystClusterBlock` 子类并具备 `FACING`、`WATERLOGGED` 属性。
     static void anvilcraft$tryGrowBuds(
         Level level,
         BlockPos pos,
@@ -80,7 +77,6 @@ public interface IBrokenCrystalsBudding {
     void anvilcraft$tryBreakClusters(Level level, BlockPos pos, BlockState state, BiConsumer<BlockPos, BlockState> breaker);
 
     /// 对给定方向上以该母岩为依附面的指定晶簇执行破坏回调。
-    /// 晶簇方块需为 `AmethystClusterBlock` 子类，`FACING` 指向离开母岩的方向。
     static void anvilcraft$tryBreakClusters(
         Level level,
         BlockPos pos,
