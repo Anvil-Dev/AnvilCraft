@@ -8,6 +8,8 @@ import net.minecraft.world.level.block.AmethystClusterBlock;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.BuddingAmethystBlock;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.level.block.state.properties.EnumProperty;
 import net.minecraft.world.level.material.Fluids;
 
 import java.util.ArrayList;
@@ -21,6 +23,7 @@ public interface IBrokenCrystalsBudding {
         Level level,
         BlockPos pos,
         Direction[] dirs,
+        EnumProperty<Direction> facingProp,
         Block smallBud,
         Block mediumBud,
         Block largeBud,
@@ -62,9 +65,9 @@ public interface IBrokenCrystalsBudding {
         level.setBlockAndUpdate(
             budPos,
             advancedBud.defaultBlockState()
-                .setValue(AmethystClusterBlock.FACING, chosen)
-                .setValue(
-                    AmethystClusterBlock.WATERLOGGED,
+                .setValue(facingProp, chosen)
+                .trySetValue(
+                    BlockStateProperties.WATERLOGGED,
                     budState.getFluidState().getType() == Fluids.WATER
                 )
         );
@@ -77,6 +80,7 @@ public interface IBrokenCrystalsBudding {
         BlockPos pos,
         BiConsumer<BlockPos, BlockState> breaker,
         Direction[] dirs,
+        EnumProperty<Direction> facingProp,
         Block cluster
     ) {
         for (Direction dir : dirs) {
@@ -84,7 +88,7 @@ public interface IBrokenCrystalsBudding {
             BlockState neighborState = level.getBlockState(neighborPos);
             if (
                 neighborState.is(cluster)
-                && neighborState.getValue(AmethystClusterBlock.FACING) == dir
+                && neighborState.getValue(facingProp) == dir
             ) {
                 breaker.accept(neighborPos, neighborState);
             }
