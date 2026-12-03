@@ -7,6 +7,7 @@ import dev.dubhe.anvilcraft.client.renderer.Line;
 import dev.dubhe.anvilcraft.client.support.PowerGridSupport;
 import dev.dubhe.anvilcraft.util.ColorUtil;
 import dev.dubhe.anvilcraft.util.geometry.DelaunayTriangulator;
+import lombok.AccessLevel;
 import lombok.Getter;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
@@ -63,6 +64,8 @@ public class SimplePowerGrid {
     private final BlockPos pos;
     private final List<BlockPos> blocks = new ArrayList<>();
     private final List<PowerComponentInfo> powerComponentInfoList = new ArrayList<>();
+    @Getter(AccessLevel.NONE)
+    private final Map<BlockPos, PowerComponentInfo> componentInfoByPos;
     private Set<Line> powerTransmitterLines = Set.of();
     private final int generate; // 发电功率
     private final int consume; // 耗电功率
@@ -92,8 +95,13 @@ public class SimplePowerGrid {
         this.generate = generate;
         this.consume = consume;
         this.infinitePower = infinitePower;
-        this.blocks.addAll(powerComponentInfoList.stream().map(PowerComponentInfo::pos).toList());
-        this.powerComponentInfoList.addAll(powerComponentInfoList);
+        this.componentInfoByPos = HashMap.newHashMap(powerComponentInfoList.size());
+        for (PowerComponentInfo info : powerComponentInfoList) {
+            BlockPos componentPos = info.pos().immutable();
+            this.blocks.add(componentPos);
+            this.powerComponentInfoList.add(info);
+            this.componentInfoByPos.putIfAbsent(componentPos, info);
+        }
     }
 
     public SimplePowerGrid(PowerGrid grid) {
@@ -106,11 +114,12 @@ public class SimplePowerGrid {
         powerComponents.addAll(grid.consumers);
         powerComponents.addAll(grid.transmitters);
         this.color = 0;
+        this.componentInfoByPos = HashMap.newHashMap(powerComponents.size());
         for (IPowerComponent component : powerComponents) {
-            switch (component.getComponentType()) {
+            PowerComponentInfo info = switch (component.getComponentType()) {
                 case STORAGE -> {
                     IPowerStorage it = (IPowerStorage) component;
-                    this.powerComponentInfoList.add(new PowerComponentInfo(
+                    yield new PowerComponentInfo(
                         it.getPos(),
                         0,
                         0,
@@ -119,11 +128,11 @@ public class SimplePowerGrid {
                         it.getRange(),
                         PowerComponentType.STORAGE,
                         false
-                    ));
+                    );
                 }
                 case CONSUMER -> {
                     IPowerConsumer it = (IPowerConsumer) component;
-                    this.powerComponentInfoList.add(new PowerComponentInfo(
+                    yield new PowerComponentInfo(
                         it.getPos(),
                         it.getInputPower(),
                         0,
@@ -132,11 +141,11 @@ public class SimplePowerGrid {
                         it.getRange(),
                         PowerComponentType.CONSUMER,
                         false
-                    ));
+                    );
                 }
                 case PRODUCER -> {
                     IPowerProducer it = (IPowerProducer) component;
-                    this.powerComponentInfoList.add(new PowerComponentInfo(
+                    yield new PowerComponentInfo(
                         it.getPos(),
                         0,
                         it.getOutputPower(),
@@ -145,12 +154,11 @@ public class SimplePowerGrid {
                         it.getRange(),
                         PowerComponentType.PRODUCER,
                         it.isInfinitePower()
-                    ));
+                    );
                 }
-
                 case TRANSMITTER -> {
                     IPowerTransmitter it = (IPowerTransmitter) component;
-                    this.powerComponentInfoList.add(new PowerComponentInfo(
+                    yield new PowerComponentInfo(
                         it.getPos(),
                         0,
                         0,
@@ -159,10 +167,9 @@ public class SimplePowerGrid {
                         it.getRange(),
                         PowerComponentType.TRANSMITTER,
                         false
-                    ));
+                    );
                 }
-
-                default -> this.powerComponentInfoList.add(new PowerComponentInfo(
+                default -> new PowerComponentInfo(
                     component.getPos(),
                     0,
                     0,
@@ -171,8 +178,12 @@ public class SimplePowerGrid {
                     component.getRange(),
                     PowerComponentType.INVALID,
                     false
-                ));
-            }
+                );
+            };
+            BlockPos componentPos = info.pos().immutable();
+            this.blocks.add(componentPos);
+            this.powerComponentInfoList.add(info);
+            this.componentInfoByPos.putIfAbsent(componentPos, info);
         }
         this.consume = grid.getConsume();
         this.generate = grid.getGenerate();
@@ -183,14 +194,7 @@ public class SimplePowerGrid {
      * 寻找电网
      */
     public static Optional<SimplePowerGrid> findPowerGrid(BlockPos pos) {
-        for (SimplePowerGrid value : PowerGridSupport.getGridMap().values()) {
-            for (BlockPos block : value.blocks) {
-                if (block.equals(pos)) {
-                    return Optional.of(value);
-                }
-            }
-        }
-        return Optional.empty();
+        return PowerGridSupport.findGrid(pos);
     }
 
     public static void recreateExecutorLimitedParallelism() {
@@ -232,7 +236,7 @@ public class SimplePowerGrid {
      * 获得指定坐标的电网元件信息
      */
     public Optional<PowerComponentInfo> getInfoForPos(BlockPos pos) {
-        return this.powerComponentInfoList.stream().filter(it -> it.pos().equals(pos)).findFirst();
+        return Optional.ofNullable(this.componentInfoByPos.get(pos));
     }
 
     public boolean isOverloaded() {
