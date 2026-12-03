@@ -4,7 +4,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.AmethystClusterBlock;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.BuddingAmethystBlock;
 import net.minecraft.world.level.block.state.BlockState;
@@ -34,7 +33,7 @@ public interface IBrokenCrystalsBudding {
             BlockPos neighborPos = pos.relative(dir);
             BlockState neighborState = level.getBlockState(neighborPos);
             boolean validBud = (neighborState.is(smallBud) || neighborState.is(mediumBud) || neighborState.is(largeBud))
-                               && neighborState.getValue(AmethystClusterBlock.FACING) == dir;
+                               && neighborState.getValue(facingProp) == dir;
             if (BuddingAmethystBlock.canClusterGrowAtState(neighborState) || validBud) {
                 budDirs.add(dir);
             }
