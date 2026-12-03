@@ -45,11 +45,6 @@ public class ModRenderPipelines {
         .withDepthStencilState(new DepthStencilState(CompareOp.LESS_THAN_OR_EQUAL, false))
         .build();
 
-    public static final RenderPipeline GLASS_PIPE_FLUID = RenderPipeline.builder(RenderPipelines.BLOCK_SNIPPET)
-        .withColorTargetState(new ColorTargetState(BlendFunction.TRANSLUCENT))
-        .withLocation(AnvilCraft.of("pipeline/glass_pipe_fluid"))
-        .build();
-
     public static final RenderPipeline STRUCTURE_PREVIEW_RANGE = RenderPipeline.builder(RenderPipelines.GUI_SNIPPET)
         .withCull(false)
         .withLocation(AnvilCraft.of("pipeline/structure_preview_range"))
@@ -341,7 +336,6 @@ public class ModRenderPipelines {
         event.registerPipeline(ModRenderPipelines.ENCHANTED_GOLD_GLINT);
         event.registerPipeline(ModRenderPipelines.GEODE_HIGHLIGHT);
         event.registerPipeline(ModRenderPipelines.HYPERCUBE);
-        event.registerPipeline(ModRenderPipelines.GLASS_PIPE_FLUID);
         event.registerPipeline(ModRenderPipelines.STRUCTURE_PREVIEW_RANGE);
         event.registerPipeline(ModRenderPipelines.EQUIPMENT_CHARGE);
         event.registerPipeline(ModRenderPipelines.FITTED_ITEM);
