@@ -24,7 +24,7 @@ public record MeshRecipeGroup(ItemIngredientPredicate ingredient, List<Result> r
     public static int maxRows;
 
     public static ImmutableList<MeshRecipeGroup> getAllRecipesGrouped() {
-        MeshRecipeGroup.maxRows = 1;
+        MeshRecipeGroup.maxRows = 2;
 
         List<MeshRecipe> recipes = JeiRecipeUtil.getRecipesFromType(ModRecipeTypes.MESH.get());
         Multimap<ItemIngredientPredicate, MeshRecipe> ingredientGrouper = ArrayListMultimap.create();
