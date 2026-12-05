@@ -82,12 +82,25 @@ public class MeshRecipeCategory implements IRecipeCategory<MeshRecipeGroup> {
     public void setRecipe(IRecipeLayoutBuilder builder, MeshRecipeGroup recipe, IFocusGroup focuses) {
         builder.addSlot(RecipeIngredientRole.INPUT, 37, 14).addIngredients(Ingredient.of(recipe.ingredient().getItems()));
 
+        int columns = MeshRecipeCategory.columnsOf(recipe.results().size());
+        int offsetX = this.gridOffsetX(columns);
         for (int i = 0; i < recipe.results().size(); i++) {
             MeshRecipeGroup.Result result = recipe.results().get(i);
-            IRecipeSlotBuilder slot = builder.addSlot(RecipeIngredientRole.OUTPUT, 1 + (i % 9) * 18, 1 + ROW_START + 18 * (i / 9))
-                .addItemStack(result.item());
+            IRecipeSlotBuilder slot = builder.addSlot(
+                RecipeIngredientRole.OUTPUT,
+                1 + offsetX + (i % columns) * 18,
+                1 + ROW_START + 18 * (i / columns)
+            ).addItemStack(result.item());
             JeiRecipeUtil.addTooltips(slot, result.item().getCount(), result.provider());
         }
+    }
+
+    public static int columnsOf(int count) {
+        return Math.min(MeshRecipeGroup.COLUMNS, Math.max(1, count));
+    }
+
+    private int gridOffsetX(int columns) {
+        return (WIDTH - columns * 18) / 2;
     }
 
     @Override
@@ -121,10 +134,10 @@ public class MeshRecipeCategory implements IRecipeCategory<MeshRecipeGroup> {
         this.arrowIn.draw(guiGraphics, 55, 17);
         this.slotDefault.draw(guiGraphics, 36, 13);
 
-        for (int row = 0; row < MeshRecipeGroup.maxRows; row++) {
-            for (int column = 0; column < 9; column++) {
-                this.slotProbability.draw(guiGraphics, column * 18, ROW_START + row * 18);
-            }
+        int columns = MeshRecipeCategory.columnsOf(recipe.results().size());
+        int offsetX = this.gridOffsetX(columns);
+        for (int i = 0; i < recipe.results().size(); i++) {
+            this.slotProbability.draw(guiGraphics, offsetX + (i % columns) * 18, ROW_START + (i / columns) * 18);
         }
     }
 
