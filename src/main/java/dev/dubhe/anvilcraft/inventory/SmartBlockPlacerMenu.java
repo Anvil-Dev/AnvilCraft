@@ -12,6 +12,7 @@ import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.ContainerLevelAccess;
+import net.minecraft.world.inventory.DataSlot;
 import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
@@ -26,6 +27,9 @@ public class SmartBlockPlacerMenu extends AbstractContainerMenu {
     @Nullable
     private final SmartBlockPlacerBlockEntity blockEntity;
     private final Level level;
+    // 菜单按注册顺序同步，客户端必须先收到版本号再收到对应的操作计数。
+    private final DataSlot selectionRevision = this.addDataSlot(DataSlot.standalone());
+    private final DataSlot processedActions = this.addDataSlot(DataSlot.standalone());
     @Getter
     private final SimpleContainer bookInventory;
     private final SimpleContainer outputBookInventory;
@@ -122,6 +126,21 @@ public class SmartBlockPlacerMenu extends AbstractContainerMenu {
         @Nullable MenuType<?> menuType, int containerId, Inventory inventory, FriendlyByteBuf extraData) {
         this(menuType, containerId, inventory, Objects.requireNonNull(
             inventory.player.level().getBlockEntity(extraData.readBlockPos())));
+    }
+
+    /** 每个菜单单独计数，避免其他玩家的操作被误认为本次操作的回执。 */
+    public void acknowledgeAction(int revision) {
+        this.selectionRevision.set(revision);
+        this.processedActions.set(this.processedActions.get() + 1);
+    }
+
+    /** 菜单回执与方块实体更新可能先后到达，两者齐备后才能覆盖本地选择。 */
+    public boolean hasPendingActions(int sentActions) {
+        if (sentActions == 0) {
+            return false;
+        }
+        return sentActions != this.processedActions.get()
+            || this.blockEntity != null && this.blockEntity.getSelectionRevision() - this.selectionRevision.get() < 0;
     }
 
     @Nullable
