@@ -85,13 +85,25 @@ public class MeshRecipeCategory implements IRecipeCategory<MeshRecipeGroup> {
             Arrays.stream(recipe.ingredient().getItems()).map(ItemStackTemplate::create).toList()
         );
 
+        int columns = MeshRecipeCategory.columnsOf(recipe.results().size());
+        int offsetX = MeshRecipeCategory.gridOffsetX(columns);
         for (int i = 0; i < recipe.results().size(); i++) {
             MeshRecipeGroup.Result result = recipe.results().get(i);
-            IRecipeSlotBuilder slot = builder.addSlot(RecipeIngredientRole.OUTPUT, 1 + (i % 9) * 18, 1 + MeshRecipeCategory.ROW_START
-                                                                                                     + 18 * (i / 9)).add(
-                result.item());
+            IRecipeSlotBuilder slot = builder.addSlot(
+                RecipeIngredientRole.OUTPUT,
+                1 + offsetX + (i % columns) * 18,
+                1 + MeshRecipeCategory.ROW_START + 18 * (i / columns)
+            ).add(result.item());
             JeiRecipeUtil.addTooltips(slot, result.item().count(), result.provider());
         }
+    }
+
+    public static int columnsOf(int count) {
+        return Math.min(MeshRecipeGroup.COLUMNS, Math.max(1, count));
+    }
+
+    private static int gridOffsetX(int columns) {
+        return (MeshRecipeCategory.WIDTH - columns * 18) / 2;
     }
 
     @Override
@@ -118,10 +130,10 @@ public class MeshRecipeCategory implements IRecipeCategory<MeshRecipeGroup> {
         this.arrowIn.draw(graphics, 55, 17);
         this.slotDefault.draw(graphics, 36, 13);
 
-        for (int row = 0; row < MeshRecipeGroup.maxRows; row++) {
-            for (int column = 0; column < 9; column++) {
-                this.slotProbability.draw(graphics, column * 18, MeshRecipeCategory.ROW_START + row * 18);
-            }
+        int columns = MeshRecipeCategory.columnsOf(recipe.results().size());
+        int offsetX = MeshRecipeCategory.gridOffsetX(columns);
+        for (int i = 0; i < recipe.results().size(); i++) {
+            this.slotProbability.draw(graphics, offsetX + (i % columns) * 18, MeshRecipeCategory.ROW_START + (i / columns) * 18);
         }
     }
 
