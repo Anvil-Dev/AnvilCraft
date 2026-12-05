@@ -6,6 +6,7 @@ import dev.dubhe.anvilcraft.init.block.ModFluids;
 import dev.dubhe.anvilcraft.init.recipe.ModRecipeTypes;
 import dev.dubhe.anvilcraft.integration.jei.AnvilCraftJeiPlugin;
 import dev.dubhe.anvilcraft.integration.jei.drawable.DrawableBlockStateIcon;
+import dev.dubhe.anvilcraft.integration.jei.util.JeiItemUtil;
 import dev.dubhe.anvilcraft.integration.jei.util.JeiRecipeUtil;
 import dev.dubhe.anvilcraft.recipe.anvil.wrap.TimeWarpRecipe;
 import mezz.jei.api.gui.builder.IIngredientAcceptor;
@@ -17,13 +18,11 @@ import mezz.jei.api.recipe.types.IRecipeHolderType;
 import mezz.jei.api.registration.IRecipeCatalystRegistration;
 import mezz.jei.api.registration.IRecipeRegistration;
 import net.minecraft.network.chat.Component;
-import net.minecraft.world.item.ItemStackTemplate;
 import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 
-import java.util.Arrays;
 import java.util.List;
 
 public class TimeWarpCategory extends AbstractLiquidCategory<TimeWarpRecipe> {
@@ -67,7 +66,7 @@ public class TimeWarpCategory extends AbstractLiquidCategory<TimeWarpRecipe> {
         if (inputs.isEmpty()) return;
         IIngredientAcceptor<?> lookup = builder.addInvisibleIngredients(RecipeIngredientRole.OUTPUT);
         for (ItemIngredientPredicate input : inputs) {
-            lookup.addItemStacks(Arrays.stream(input.getItems()).map(ItemStackTemplate::create).toList());
+            lookup.addItemStacks(JeiItemUtil.displayStacks(input));
         }
     }
 

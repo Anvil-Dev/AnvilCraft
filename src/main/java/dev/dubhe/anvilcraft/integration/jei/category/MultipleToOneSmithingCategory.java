@@ -4,6 +4,7 @@ import dev.dubhe.anvilcraft.constant.SharedTextures;
 import dev.dubhe.anvilcraft.init.block.ModBlocks;
 import dev.dubhe.anvilcraft.init.recipe.ModRecipeTypes;
 import dev.dubhe.anvilcraft.integration.jei.AnvilCraftJeiPlugin;
+import dev.dubhe.anvilcraft.integration.jei.util.JeiItemUtil;
 import dev.dubhe.anvilcraft.integration.jei.util.JeiRecipeUtil;
 import dev.dubhe.anvilcraft.integration.jei.util.JeiTextures;
 import dev.dubhe.anvilcraft.recipe.multiple.BaseMultipleToOneSmithingRecipe;
@@ -23,10 +24,7 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.ItemStackTemplate;
 import net.minecraft.world.item.crafting.RecipeHolder;
-
-import java.util.Arrays;
 
 public class MultipleToOneSmithingCategory implements IRecipeCategory<RecipeHolder<BaseMultipleToOneSmithingRecipe>> {
     public static final int WIDTH = 176;
@@ -82,13 +80,13 @@ public class MultipleToOneSmithingCategory implements IRecipeCategory<RecipeHold
     public void setRecipe(IRecipeLayoutBuilder builder, RecipeHolder<BaseMultipleToOneSmithingRecipe> recipe, IFocusGroup focuses) {
         BaseMultipleToOneSmithingRecipe smithingRecipe = recipe.value();
         builder.addSlot(RecipeIngredientRole.CRAFTING_STATION, TEMPLATE_X, TEMPLATE_Y)
-            .addItemStacks(Arrays.stream(smithingRecipe.getTemplate().getItems()).map(ItemStackTemplate::create).toList())
+            .addItemStacks(JeiItemUtil.displayStacks(smithingRecipe.getTemplate()))
             .addRichTooltipCallback((_, tooltip) -> tooltip.add(TOOLTIP_NOT_CONSUMED));
         builder.addSlot(RecipeIngredientRole.INPUT, CENTER_INPUT_X, CENTER_INPUT_Y)
-            .addItemStacks(Arrays.stream(smithingRecipe.getMaterial().getItems()).map(ItemStackTemplate::create).toList());
+            .addItemStacks(JeiItemUtil.displayStacks(smithingRecipe.getMaterial()));
         for (int i = 0; i < Math.min(8, smithingRecipe.getInputs().size()); i++) {
             builder.addSlot(RecipeIngredientRole.INPUT, INPUT_X[i], INPUT_Y[i])
-                .addItemStacks(Arrays.stream(smithingRecipe.getInputs().get(i).getItems()).map(ItemStackTemplate::create).toList());
+                .addItemStacks(JeiItemUtil.displayStacks(smithingRecipe.getInputs().get(i)));
         }
         builder.addSlot(RecipeIngredientRole.OUTPUT, OUTPUT_X, OUTPUT_Y).add(smithingRecipe.getResult().result().create());
     }

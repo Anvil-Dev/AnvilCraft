@@ -48,7 +48,7 @@ public class StampingCategory extends AbstractProgressCategory<BaseStampingRecip
         BaseStampingRecipe<?> recipe = recipeHolder.value();
         int requiredCount = getMultipleToOneCount(recipe);
         if (requiredCount > 0) {
-            JeiSlotUtil.addSlotWithCount(builder, JeiSlotUtil.INPUT_X, JeiSlotUtil.DEFAULT_Y,
+            JeiItemUtil.addSlotWithCount(builder, JeiSlotUtil.INPUT_X, JeiSlotUtil.DEFAULT_Y,
                 ItemIngredientPredicate.of(BuiltInRegistries.ITEM, ModItemTags.TEMPLATES).withCount(requiredCount).build());
         } else if (recipe instanceof StampingDiffRecipe diff) {
             JeiSlotUtil.addDiffInputSlots(builder, diff.getDiffInputItems().getFirst());
