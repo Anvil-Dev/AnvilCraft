@@ -6,6 +6,7 @@ import dev.dubhe.anvilcraft.init.block.ModFluids;
 import dev.dubhe.anvilcraft.init.recipe.ModRecipeTypes;
 import dev.dubhe.anvilcraft.integration.jei.AnvilCraftJeiPlugin;
 import dev.dubhe.anvilcraft.integration.jei.drawable.DrawableBlockStateIcon;
+import dev.dubhe.anvilcraft.integration.jei.util.JeiItemUtil;
 import dev.dubhe.anvilcraft.integration.jei.util.JeiRecipeUtil;
 import dev.dubhe.anvilcraft.recipe.anvil.wrap.TimeWarpRecipe;
 import mezz.jei.api.gui.builder.IIngredientAcceptor;
@@ -77,7 +78,7 @@ public class TimeWarpCategory extends AbstractLiquidCategory<TimeWarpRecipe> {
         if (inputs.isEmpty()) return;
         IIngredientAcceptor<?> lookup = builder.addInvisibleIngredients(RecipeIngredientRole.OUTPUT);
         for (ItemIngredientPredicate input : inputs) {
-            lookup.addItemStacks(List.of(input.getItems()));
+            lookup.addItemStacks(JeiItemUtil.displayStacks(input));
         }
     }
 

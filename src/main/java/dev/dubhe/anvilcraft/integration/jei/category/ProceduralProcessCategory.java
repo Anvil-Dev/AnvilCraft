@@ -8,6 +8,7 @@ import dev.dubhe.anvilcraft.client.support.RenderSupport;
 import dev.dubhe.anvilcraft.init.recipe.ModRecipeTypes;
 import dev.dubhe.anvilcraft.integration.jei.AnvilCraftJeiPlugin;
 import dev.dubhe.anvilcraft.integration.jei.util.JeiBlockIngredientUtil;
+import dev.dubhe.anvilcraft.integration.jei.util.JeiItemUtil;
 import dev.dubhe.anvilcraft.integration.jei.util.JeiRecipeUtil;
 import dev.dubhe.anvilcraft.integration.jei.util.JeiRenderHelper;
 import dev.dubhe.anvilcraft.recipe.anvil.procedural.ProceduralProcessRecipe;
@@ -30,6 +31,7 @@ import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.core.Holder;
+import net.minecraft.core.component.DataComponentPatch;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -141,7 +143,7 @@ public class ProceduralProcessCategory implements IRecipeCategory<RecipeHolder<P
                     ITEM_Y,
                     ITEM_PREVIEW_SIZE,
                     ITEM_PREVIEW_SIZE,
-                    List.of(ingredient.getItems())
+                    JeiItemUtil.displayStacks(ingredient)
                 );
             }
 
@@ -420,7 +422,7 @@ public class ProceduralProcessCategory implements IRecipeCategory<RecipeHolder<P
      * 同一材料出现多次时合并计数，保持首次出现的顺序。
      */
     private static List<ItemStack> collectRequiredMaterials(ProceduralProcessRecipe recipe) {
-        Map<Item, Integer> counts = new LinkedHashMap<>();
+        Map<Material, Integer> counts = new LinkedHashMap<>();
         int loop = Math.max(recipe.getLoop(), 1);
         for (int currentLoop = 0; currentLoop < loop; currentLoop++) {
             for (int stepIndex = 0; stepIndex < recipe.getSteps().size(); stepIndex++) {
@@ -438,7 +440,7 @@ public class ProceduralProcessCategory implements IRecipeCategory<RecipeHolder<P
         // 若某个配方没有把它写进步骤输入，这里补上以免遗漏。
         addInitialBlockIfMissing(counts, recipe.getInitialBlock());
         return counts.entrySet().stream()
-            .map(entry -> new ItemStack(entry.getKey(), entry.getValue()))
+            .map(entry -> new ItemStack(entry.getKey().item(), entry.getValue(), entry.getKey().components()))
             .toList();
     }
 
@@ -456,25 +458,33 @@ public class ProceduralProcessCategory implements IRecipeCategory<RecipeHolder<P
         return List.of(inputs.getFirst());
     }
 
-    private static void addInitialBlockIfMissing(Map<Item, Integer> counts, BlockStatePredicate initialBlock) {
-        Item item = firstMaterialItem(initialBlock);
-        if (item != null && !counts.containsKey(item)) {
-            counts.put(item, 1);
+    private record Material(Holder<Item> item, DataComponentPatch components) {
+        private Material(ItemStack stack) {
+            this(stack.getItemHolder(), stack.getComponentsPatch());
         }
     }
 
-    private static void addBlock(Map<Item, Integer> counts, BlockStatePredicate predicate) {
+    private static void addInitialBlockIfMissing(Map<Material, Integer> counts, BlockStatePredicate initialBlock) {
+        Item item = firstMaterialItem(initialBlock);
+        if (item != null) {
+            counts.putIfAbsent(new Material(item.getDefaultInstance()), 1);
+        }
+    }
+
+    private static void addBlock(Map<Material, Integer> counts, BlockStatePredicate predicate) {
         Item item = firstMaterialItem(predicate);
         if (item != null) {
-            counts.merge(item, 1, Integer::sum);
+            counts.merge(new Material(item.getDefaultInstance()), 1, Integer::sum);
         }
     }
 
     /** 物品输入会被消耗，数量取自谓词的 {@code count}。 */
-    private static void addItem(Map<Item, Integer> counts, ItemIngredientPredicate predicate) {
-        ItemStack[] items = predicate.getItems();
-        if (items.length == 0 || items[0].isEmpty()) return;
-        counts.merge(items[0].getItem(), Math.max(predicate.count(), 1), Integer::sum);
+    private static void addItem(Map<Material, Integer> counts, ItemIngredientPredicate predicate) {
+        List<ItemStack> items = JeiItemUtil.displayStacks(predicate);
+        if (items.isEmpty() || items.getFirst().isEmpty()) {
+            return;
+        }
+        counts.merge(new Material(items.getFirst()), Math.max(predicate.count(), 1), Integer::sum);
     }
 
     /**

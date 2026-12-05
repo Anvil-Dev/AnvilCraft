@@ -9,7 +9,6 @@ import dev.anvilcraft.lib.v2.util.predicate.ItemIngredientPredicate;
 import dev.dubhe.anvilcraft.init.recipe.ModRecipeTypes;
 import dev.dubhe.anvilcraft.integration.jei.util.JeiRecipeUtil;
 import dev.dubhe.anvilcraft.recipe.anvil.wrap.MeshRecipe;
-import net.minecraft.util.Mth;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.storage.loot.providers.number.ConstantValue;
 import net.minecraft.world.level.storage.loot.providers.number.NumberProvider;
@@ -66,15 +65,17 @@ public record MeshRecipeGroup(ItemIngredientPredicate ingredient, List<Result> r
     public static final int COLUMNS = 9;
 
     public static int rowsOf(int count) {
-        return Math.max(1, Mth.ceil(count / (float) MeshRecipeGroup.COLUMNS));
+        return Math.max(1, Math.ceilDiv(count, MeshRecipeGroup.COLUMNS));
     }
 
     public int rows() {
         return MeshRecipeGroup.rowsOf(this.results.size());
     }
 
-    public int columns() {
-        return Math.min(MeshRecipeGroup.COLUMNS, Math.max(1, this.results.size()));
+    public int columns(int row) {
+        int count = this.results.size();
+        int rows = this.rows();
+        return count / rows + (row < count % rows ? 1 : 0);
     }
 
     public record Result(ItemStack item, NumberProvider provider, double expectedCount) {

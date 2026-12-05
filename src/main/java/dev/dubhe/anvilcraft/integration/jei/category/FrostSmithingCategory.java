@@ -6,6 +6,7 @@ import dev.dubhe.anvilcraft.init.block.ModBlocks;
 import dev.dubhe.anvilcraft.init.item.ModItemTags;
 import dev.dubhe.anvilcraft.init.recipe.ModRecipeTypes;
 import dev.dubhe.anvilcraft.integration.jei.AnvilCraftJeiPlugin;
+import dev.dubhe.anvilcraft.integration.jei.util.JeiItemUtil;
 import dev.dubhe.anvilcraft.integration.jei.util.JeiRecipeUtil;
 import dev.dubhe.anvilcraft.integration.jei.util.JeiRenderHelper;
 import dev.dubhe.anvilcraft.recipe.frost.AndFrostMaterialPredicate;
@@ -34,7 +35,6 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.crafting.Ingredient;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -273,7 +273,7 @@ public class FrostSmithingCategory implements IRecipeCategory<FrostSmithingCateg
     public void setRecipe(IRecipeLayoutBuilder builder, Display display, IFocusGroup focuses) {
         builder.addSlot(RecipeIngredientRole.CATALYST, 1, 10)
             .setStandardSlotBackground()
-            .addIngredients(Ingredient.of(FrostSmithingCategory.templateOf(display.recipe()).getItems()))
+            .addItemStacks(JeiItemUtil.displayStacks(FrostSmithingCategory.templateOf(display.recipe())))
             .addRichTooltipCallback((slot, tooltip) -> tooltip.add(
                 Component.translatable("jei.anvilcraft.tooltip.not_consumed").withStyle(ChatFormatting.GOLD)
             ));
