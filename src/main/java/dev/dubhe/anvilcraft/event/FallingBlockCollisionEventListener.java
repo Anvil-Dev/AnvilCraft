@@ -55,7 +55,7 @@ public class FallingBlockCollisionEventListener {
         }
         Vec3 entityPos = event.getEntity().position();
         BlockPos pos = event.getPos();
-        if (event.getSpeed() <= AnvilCraft.CONFIG.world.anvilCollisionCraftSpeed) {
+        if (event.getSpeed() <= AnvilCraft.CONFIG.world.anvilCollisionCraftSpeed || !event.hasSufficientNormalSpeed()) {
             return;
         }
         RecipeHolder<AnvilCollisionCraftRecipe> resultRecipe = null;

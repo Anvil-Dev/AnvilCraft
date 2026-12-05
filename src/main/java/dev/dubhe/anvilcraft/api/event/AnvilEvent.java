@@ -45,24 +45,45 @@ public class AnvilEvent extends EntityEvent {
 
     @Getter
     public static class CollisionBlock extends AnvilEvent implements ICancellableEvent {
+        private static final double MIN_NORMAL_SPEED_RATIO = 0.25;
+
         private final Level level;
         private final BlockPos pos;
         private final double speed;
+        private final double normalSpeed;
 
         @Setter
         private boolean isAnvilDamage = false;
 
-        /// 铁砧落地事件
-        ///
-        /// @param level  世界
-        /// @param pos    位置
-        /// @param entity 铁砧
-        /// @param speed  撞击速度
+        /** 仅提供速率时，将其作为正面撞击的速度。 */
         public CollisionBlock(Level level, BlockPos pos, FallingBlockEntity entity, double speed) {
+            this(level, pos, entity, speed, speed);
+        }
+
+        /**
+         * 铁砧接触方块时的入射速度。
+         *
+         * @param level       碰撞所在世界
+         * @param pos         接触的方块位置
+         * @param entity      撞击方块的铁砧
+         * @param speed       碰撞前的总速率
+         * @param normalSpeed 碰撞前沿撞击面法线朝向方块的速度分量
+         */
+        public CollisionBlock(Level level, BlockPos pos, FallingBlockEntity entity, double speed, double normalSpeed) {
             super(entity);
             this.level = level;
             this.pos = pos;
             this.speed = speed;
+            this.normalSpeed = normalSpeed;
+        }
+
+        /** 高速擦过表面时只报告接触，配方和爆炸还需要足够的法向速度。 */
+        public static boolean hasSufficientNormalSpeed(double speed, double normalSpeed) {
+            return normalSpeed > 0 && normalSpeed >= speed * MIN_NORMAL_SPEED_RATIO;
+        }
+
+        public boolean hasSufficientNormalSpeed() {
+            return hasSufficientNormalSpeed(this.speed, this.normalSpeed);
         }
     }
 
