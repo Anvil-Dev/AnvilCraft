@@ -194,6 +194,8 @@ public class RailgunAnvilEntity extends FallingBlockEntity {
                     blockedY ? -step.y * 0.1 : step.y,
                     blockedZ ? -step.z * 0.1 : step.z
                 );
+                // 后续子步需要按反弹后的整刻速度判断下一次撞击。
+                this.setDeltaMovement(step.scale(steps));
             } else if (reachesEntity) {
                 if (entityHit.getEntity().isAlive()) {
                     this.hit(entityHit);

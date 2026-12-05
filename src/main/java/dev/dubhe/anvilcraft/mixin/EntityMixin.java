@@ -87,6 +87,8 @@ public abstract class EntityMixin implements IEntityExtension {
     private Vec3 anvil$beforeBoundingMovement = Vec3.ZERO;
     @Unique
     private @Nullable BlockPos anvilcraft$collisionPos;
+    @Unique
+    private double anvilcraft$normalCollisionSpeed;
 
     @Shadow
     private Level level;
@@ -331,8 +333,10 @@ public abstract class EntityMixin implements IEntityExtension {
             || entity instanceof IAnvilCraftEntityExtension extension && !extension.anvilcraft$canCollisionCraft()) {
             return resolved;
         }
+        final Vec3 velocity = this.anvil$beforeBoundingMovement;
+        final double speed = velocity.length();
         AABB box = entity.getBoundingBox();
-        // 按原版逐轴移动的顺序定位接触面，后续沿墙滑动不能改变已经撞到的方块。
+        // 沿原版轴顺序选择第一个法向速度达标的面，避免擦地遮住同一次移动中撞上的墙。
         for (Direction.Axis axis : (Math.abs(movement.x) < Math.abs(movement.z)
             ? new Direction.Axis[] {Direction.Axis.Y, Direction.Axis.Z, Direction.Axis.X}
             : new Direction.Axis[] {Direction.Axis.Y, Direction.Axis.X, Direction.Axis.Z})) {
@@ -344,8 +348,15 @@ public abstract class EntityMixin implements IEntityExtension {
             var collisions = new BlockCollisions<>(this.level, entity, box.deflate(1.0E-7).move(offset), false,
                 (pos, shape) -> pos.immutable());
             if (collisions.hasNext()) {
-                this.anvilcraft$collisionPos = collisions.next();
-                break;
+                double normalSpeed = velocity.get(axis) * Math.signum(movement.get(axis));
+                boolean sufficient = AnvilEvent.CollisionBlock.hasSufficientNormalSpeed(speed, normalSpeed);
+                if (this.anvilcraft$collisionPos == null || sufficient) {
+                    this.anvilcraft$collisionPos = collisions.next();
+                    this.anvilcraft$normalCollisionSpeed = normalSpeed;
+                }
+                if (sufficient) {
+                    break;
+                }
             }
         }
         return resolved;
@@ -358,7 +369,7 @@ public abstract class EntityMixin implements IEntityExtension {
             return;
         }
         NeoForge.EVENT_BUS.post(new AnvilEvent.CollisionBlock(
-            this.level, this.anvilcraft$collisionPos, thiz, this.anvil$beforeBoundingMovement.length()
+            this.level, this.anvilcraft$collisionPos, thiz, this.anvil$beforeBoundingMovement.length(), this.anvilcraft$normalCollisionSpeed
         ));
     }
 
