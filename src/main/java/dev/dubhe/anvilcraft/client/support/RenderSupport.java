@@ -10,6 +10,8 @@ import com.mojang.blaze3d.vertex.VertexFormat;
 import com.mojang.blaze3d.vertex.VertexMultiConsumer;
 import com.mojang.math.Axis;
 import com.mojang.math.MatrixUtil;
+import dev.dubhe.anvilcraft.block.container.storage.HyperdimensionStorageStationBlock;
+import dev.dubhe.anvilcraft.block.state.Cube3x3PartHalf;
 import dev.dubhe.anvilcraft.client.renderer.blockentity.BaseShowItemRenderer;
 import dev.dubhe.anvilcraft.recipe.anvil.procedural.ProceduralProcessRecipe;
 import dev.dubhe.anvilcraft.util.LevelLike;
@@ -39,6 +41,7 @@ import net.minecraft.client.resources.model.BakedModel;
 import net.minecraft.client.resources.model.ModelResourceLocation;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.Vec3i;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.util.FastColor;
@@ -104,6 +107,10 @@ public class RenderSupport {
             renderDoorBlock(blockRenderDispatcher, blockState, poseStack, buffers);
             return;
         }
+        if (blockState.getBlock() instanceof HyperdimensionStorageStationBlock station) {
+            renderHyperdimensionStorageStation(blockRenderDispatcher, station, blockState, poseStack, buffers);
+            return;
+        }
         renderBlockState(blockRenderDispatcher, blockState, poseStack, buffers);
         if (currentClientLevel == null) return;
         getCachedBlockEntity(blockState).ifPresent(blockEntity -> {
@@ -138,6 +145,23 @@ public class RenderSupport {
             buffers
         );
         poseStack.popPose();
+    }
+
+    private static void renderHyperdimensionStorageStation(
+        BlockRenderDispatcher blockRenderDispatcher,
+        HyperdimensionStorageStationBlock station,
+        BlockState blockState,
+        PoseStack poseStack,
+        MultiBufferSource buffers
+    ) {
+        BlockState centerState = blockState.setValue(HyperdimensionStorageStationBlock.HALF, Cube3x3PartHalf.MID_CENTER);
+        for (Cube3x3PartHalf part : station.getParts()) {
+            Vec3i offset = station.offsetFrom(centerState, part);
+            poseStack.pushPose();
+            poseStack.translate(offset.getX(), offset.getY(), offset.getZ());
+            renderBlockState(blockRenderDispatcher, station.placedState(part, centerState), poseStack, buffers);
+            poseStack.popPose();
+        }
     }
 
     private static void renderBlockState(
