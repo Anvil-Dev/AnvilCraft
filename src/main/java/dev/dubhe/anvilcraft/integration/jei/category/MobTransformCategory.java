@@ -11,6 +11,7 @@ import dev.dubhe.anvilcraft.init.block.ModBlocks;
 import dev.dubhe.anvilcraft.init.recipe.ModRecipeTypes;
 import dev.dubhe.anvilcraft.integration.jei.AnvilCraftJeiPlugin;
 import dev.dubhe.anvilcraft.integration.jei.recipe.MobTransformJeiRecipe;
+import dev.dubhe.anvilcraft.integration.jei.util.JeiItemUtil;
 import dev.dubhe.anvilcraft.integration.jei.util.JeiRecipeUtil;
 import dev.dubhe.anvilcraft.integration.jei.util.JeiRenderHelper;
 import dev.dubhe.anvilcraft.recipe.transform.TransformResult;
@@ -122,7 +123,7 @@ public class MobTransformCategory implements IRecipeCategory<MobTransformJeiReci
             ItemIngredientPredicate ingredient = recipe.inputItems().get(i);
             var slot = builder.addSlot(RecipeIngredientRole.INPUT, INPUT_ITEM_X + i * 19, HELD_ITEM_Y)
                 .setSlotName(i == 0 ? INPUT_ITEM_SLOT : INPUT_ITEM_SLOT + "_" + i);
-            for (var item : ingredient.getItems()) slot.add(item.withCount(ingredient.count()));
+            slot.addItemStacks(JeiItemUtil.displayStacks(ingredient));
         }
         if (!recipe.outputItem().isEmpty()) {
             builder.addSlot(RecipeIngredientRole.OUTPUT, OUTPUT_ITEM_X, HELD_ITEM_Y)

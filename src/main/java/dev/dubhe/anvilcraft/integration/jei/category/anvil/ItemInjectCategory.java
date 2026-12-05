@@ -45,7 +45,6 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.ItemStackTemplate;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
@@ -53,7 +52,6 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.neoforge.common.Tags;
 
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.List;
 
 public class ItemInjectCategory implements IRecipeCategory<RecipeHolder<ItemInjectRecipe>> {
@@ -120,8 +118,7 @@ public class ItemInjectCategory implements IRecipeCategory<RecipeHolder<ItemInje
                 JeiSlotUtil.INPUT_X,
                 JeiSlotUtil.DEFAULT_Y
             )
-                .add(Ingredient.of(Arrays.stream(recipe.getInputItems().getFirst().getItems())
-                    .map(template -> template.item().value())));
+                .addItemStacks(JeiItemUtil.displayStacks(recipe.getInputItems().getFirst()));
             inputSlot.addRichTooltipCallback((slotView, tooltip) -> tooltip.add(Component.translatable(
                 "gui.anvilcraft.category.item_inject.transcendium.enchantments",
                 switch (transcendiumTier) {

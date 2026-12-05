@@ -8,10 +8,8 @@ import mezz.jei.api.gui.drawable.IDrawable;
 import mezz.jei.api.recipe.RecipeIngredientRole;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.world.item.ItemStackTemplate;
-import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.level.storage.loot.providers.number.ConstantValue;
 
-import java.util.Arrays;
 import java.util.List;
 import java.util.function.IntFunction;
 
@@ -178,24 +176,18 @@ public class JeiSlotUtil {
         }
     }
 
-    public static void addSlotWithCount(IRecipeLayoutBuilder builder, int slotX, int slotY, ItemIngredientPredicate entry) {
-        IRecipeSlotBuilder slot = builder.addSlot(RecipeIngredientRole.INPUT, slotX, slotY);
-        Arrays.stream(entry.getItems()).forEach(template -> slot.add(template.withCount(entry.count())));
-    }
-
     public static void addDiffInputSlots(IRecipeLayoutBuilder builder, ItemIngredientPredicate ingredient) {
         int inputSize = ingredient.count();
         if (inputSize == 0) return;
         if (inputSize == 1) {
-            IRecipeSlotBuilder slot = builder.addSlot(RecipeIngredientRole.INPUT, 21, 24);
-            slot.add(Ingredient.of(Arrays.stream(ingredient.getItems()).map(template -> template.item().value())));
+            JeiItemUtil.addSlotWithCount(builder, 21, 24, ingredient);
         } else if (inputSize <= 4) {
             int startX = 11;
             int startY = 15;
             for (int index = 0; index < inputSize; index++) {
                 int row = index / 2;
                 int col = index % 2;
-                JeiSlotUtil.addSlotWithCount(builder, startX + 19 * col, startY + 19 * row, ingredient.withCount(1));
+                JeiItemUtil.addSlotWithCount(builder, startX + 19 * col, startY + 19 * row, ingredient.withCount(1));
             }
         } else if (inputSize <= 6) {
             int startX = 2;
@@ -203,7 +195,7 @@ public class JeiSlotUtil {
             for (int index = 0; index < inputSize; index++) {
                 int row = index / 3;
                 int col = index % 3;
-                JeiSlotUtil.addSlotWithCount(builder, startX + 19 * col, startY + 19 * row, ingredient.withCount(1));
+                JeiItemUtil.addSlotWithCount(builder, startX + 19 * col, startY + 19 * row, ingredient.withCount(1));
             }
         } else {
             int startX = 1;
@@ -212,7 +204,7 @@ public class JeiSlotUtil {
                 if (index > 9) break;
                 int row = index / 3;
                 int col = index % 3;
-                JeiSlotUtil.addSlotWithCount(builder, startX + 19 * col, startY + 19 * row, ingredient.withCount(1));
+                JeiItemUtil.addSlotWithCount(builder, startX + 19 * col, startY + 19 * row, ingredient.withCount(1));
             }
         }
     }
@@ -222,15 +214,14 @@ public class JeiSlotUtil {
         if (inputSize == 0) return;
         if (inputSize == 1) {
             ItemIngredientPredicate ingredient = mergedIngredients.getFirst();
-            IRecipeSlotBuilder slot = builder.addSlot(RecipeIngredientRole.INPUT, 21, 24);
-            slot.add(Ingredient.of(Arrays.stream(ingredient.getItems()).map(template -> template.item().value())));
+            JeiItemUtil.addSlotWithCount(builder, 21, 24, ingredient);
         } else if (inputSize <= 4) {
             int startX = 11;
             int startY = 15;
             for (int index = 0; index < inputSize; index++) {
                 int row = index / 2;
                 int col = index % 2;
-                JeiSlotUtil.addSlotWithCount(builder, startX + 19 * col, startY + 19 * row, mergedIngredients.get(index));
+                JeiItemUtil.addSlotWithCount(builder, startX + 19 * col, startY + 19 * row, mergedIngredients.get(index));
             }
         } else if (inputSize <= 6) {
             int startX = 2;
@@ -238,7 +229,7 @@ public class JeiSlotUtil {
             for (int index = 0; index < inputSize; index++) {
                 int row = index / 3;
                 int col = index % 3;
-                JeiSlotUtil.addSlotWithCount(builder, startX + 19 * col, startY + 19 * row, mergedIngredients.get(index));
+                JeiItemUtil.addSlotWithCount(builder, startX + 19 * col, startY + 19 * row, mergedIngredients.get(index));
             }
         } else {
             int startX = 1;
@@ -247,7 +238,7 @@ public class JeiSlotUtil {
                 if (index > 9) break;
                 int row = index / 3;
                 int col = index % 3;
-                JeiSlotUtil.addSlotWithCount(builder, startX + 19 * col, startY + 19 * row, mergedIngredients.get(index));
+                JeiItemUtil.addSlotWithCount(builder, startX + 19 * col, startY + 19 * row, mergedIngredients.get(index));
             }
         }
     }
