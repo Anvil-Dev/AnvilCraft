@@ -46,7 +46,8 @@ public class LevelEventListener {
     /// 世界加载事件
     @SubscribeEvent
     public static void onLevelLoad(LevelEvent.Load event) {
-        if (event.getLevel() instanceof ServerLevel) {
+        // 加载额外维度时保留已创建的玩家池，以便继续复用其他维度的假玩家。
+        if (event.getLevel() instanceof ServerLevel serverLevel && serverLevel.dimension() == Level.OVERWORLD) {
             AnvilCraftFakePlayers.blockPlacer = new AnvilCraftFakeBlockPlacer();
             AnvilCraftFakePlayers.killer = new AnvilCraftFakeKiller();
             AnvilCraftFakePlayers.destroyer = new AnvilCraftFakeDestroyer();
