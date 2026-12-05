@@ -55,12 +55,26 @@ public record MeshRecipeGroup(ItemIngredientPredicate ingredient, List<Result> r
             results.sort(resultSorter);
 
             jeiRecipes.add(new MeshRecipeGroup(ingredient, results));
-            int rows = Mth.ceil(values.size() / 9F);
+            int rows = MeshRecipeGroup.rowsOf(results.size());
             if (rows > MeshRecipeGroup.maxRows) {
                 MeshRecipeGroup.maxRows = rows;
             }
         }
         return jeiRecipes.build();
+    }
+
+    public static final int COLUMNS = 9;
+
+    public static int rowsOf(int count) {
+        return Math.max(1, Mth.ceil(count / (float) MeshRecipeGroup.COLUMNS));
+    }
+
+    public int rows() {
+        return MeshRecipeGroup.rowsOf(this.results.size());
+    }
+
+    public int columns() {
+        return Math.min(MeshRecipeGroup.COLUMNS, Math.max(1, this.results.size()));
     }
 
     public record Result(ItemStackTemplate item, NumberProvider provider, double expectedCount) {
