@@ -86,17 +86,6 @@ public class RenderSupport {
     );
     private static final Function<RenderType, RenderType> FULL_BRIGHT_ITEM_TYPES = Util.memoize(RenderSupport::fullBrightItemType);
     private static final int MAX_CACHE_SIZE = 64;
-    private static final List<Cube3x3PartHalf> HYPERDIMENSION_STORAGE_STATION_RENDER_PARTS = List.of(
-        Cube3x3PartHalf.MID_CENTER,
-        Cube3x3PartHalf.BOTTOM_WN,
-        Cube3x3PartHalf.BOTTOM_WS,
-        Cube3x3PartHalf.BOTTOM_EN,
-        Cube3x3PartHalf.BOTTOM_ES,
-        Cube3x3PartHalf.TOP_WN,
-        Cube3x3PartHalf.TOP_WS,
-        Cube3x3PartHalf.TOP_EN,
-        Cube3x3PartHalf.TOP_ES
-    );
     private static final LinkedHashMap<BlockState, BlockEntity> BLOCK_ENTITY_CACHE = new LinkedHashMap<>();
     private static final RandomSource RANDOM = RandomSource.createNewThreadLocalInstance();
     public static final Vector3f L1 = new Vector3f(0.4F, 0.0F, 1.0F).normalize();
@@ -166,7 +155,7 @@ public class RenderSupport {
         MultiBufferSource buffers
     ) {
         BlockState centerState = blockState.setValue(HyperdimensionStorageStationBlock.HALF, Cube3x3PartHalf.MID_CENTER);
-        for (Cube3x3PartHalf part : HYPERDIMENSION_STORAGE_STATION_RENDER_PARTS) {
+        for (Cube3x3PartHalf part : station.getParts()) {
             Vec3i offset = station.offsetFrom(centerState, part);
             poseStack.pushPose();
             poseStack.translate(offset.getX(), offset.getY(), offset.getZ());
