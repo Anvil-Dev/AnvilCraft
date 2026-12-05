@@ -4,8 +4,10 @@ import dev.anvilcraft.lib.v2.recipe.cache.IItemHandlerCache;
 import dev.anvilcraft.lib.v2.recipe.cache.item.ICacheElement;
 import dev.anvilcraft.lib.v2.recipe.util.InWorldRecipeContext;
 import dev.dubhe.anvilcraft.api.recipe.CauldronProcessing;
+import dev.dubhe.anvilcraft.block.ProcessingTableBlock;
 import dev.dubhe.anvilcraft.block.entity.FishTankBlockEntity;
 import dev.dubhe.anvilcraft.block.entity.LargeCauldronBlockEntity;
+import dev.dubhe.anvilcraft.init.ModDataAttachments;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.tags.BlockTags;
@@ -28,7 +30,13 @@ public final class RecipeOutputTracker {
 
     public static void mark(ItemEntity entity) {
         BlockPos pos = entity.blockPosition();
-        if (!entity.level().getBlockState(pos).is(BlockTags.CAULDRONS)) return;
+        BlockState state = entity.level().getBlockState(pos);
+        if (state.getBlock() instanceof ProcessingTableBlock) {
+            entity.setData(ModDataAttachments.PROCESSING_TABLE_OUTPUT, true);
+        }
+        if (!state.is(BlockTags.CAULDRONS)) {
+            return;
+        }
         CompoundTag data = entity.getPersistentData();
         data.putLong(POSITION, pos.asLong());
         data.putString(DIMENSION, entity.level().dimension().location().toString());
@@ -50,8 +58,14 @@ public final class RecipeOutputTracker {
         return pos.equals(getOrigin(entity));
     }
 
+    /** 加工台产物允许进入鱼缸，但仍需防止被加工台吸回。 */
+    public static boolean isProcessingTableOutput(ItemEntity entity) {
+        return Boolean.TRUE.equals(entity.getExistingDataOrNull(ModDataAttachments.PROCESSING_TABLE_OUTPUT));
+    }
+
     public static boolean canMerge(ItemEntity first, ItemEntity second) {
-        return Objects.equals(getOrigin(first), getOrigin(second));
+        return isProcessingTableOutput(first) == isProcessingTableOutput(second)
+            && Objects.equals(getOrigin(first), getOrigin(second));
     }
 
     public static Predicate<ICacheElement> compressionSources(InWorldRecipeContext context) {
