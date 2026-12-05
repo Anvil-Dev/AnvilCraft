@@ -143,25 +143,8 @@ public final class EntityBuildAdapters {
         return BuildingEntityTransform.withWorldPos(nbt, world);
     }
 
-    static CompoundTag normalizeType(CompoundTag tag) {
-        CompoundTag normalized = tag.copy();
-        String id = normalized.getStringOr("id", "");
-        if (id.equals("minecraft:boat") || id.equals("minecraft:chest_boat")) {
-            String wood = normalized.getStringOr("Type", "oak");
-            if (!List.of("oak", "spruce", "birch", "jungle", "acacia", "dark_oak", "mangrove", "cherry", "bamboo").contains(wood)) {
-                wood = "oak";
-            }
-            String suffix = wood.equals("bamboo") ? "raft" : "boat";
-            normalized.putString("id", "minecraft:" + wood + (id.endsWith("chest_boat") ? "_chest_" : "_") + suffix);
-            normalized.remove("Type");
-        }
-        return normalized;
-    }
-
     static Optional<EntityType<?>> typeOf(CompoundTag tag) {
-        String id = tag.getStringOr("id", "");
-        if (id.equals("minecraft:boat") || id.equals("minecraft:chest_boat")) id = normalizeType(tag).getStringOr("id", "");
-        return EntityType.byString(id);
+        return EntityType.byString(BlueprintVanillaIds.entityId(tag));
     }
 
     private static Optional<EntityBuildAdapter> findType(BuildingEntityOp op) {

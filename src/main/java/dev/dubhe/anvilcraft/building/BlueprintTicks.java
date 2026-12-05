@@ -41,8 +41,9 @@ public final class BlueprintTicks {
         for (Tag value : saved) {
             CompoundTag entry = (CompoundTag) value;
             BlockPos pos = entry.read("pos", BlockPos.CODEC).orElseThrow();
-            Identifier type = Identifier.parse(entry.getStringOr("type", ""));
+            String id = entry.getStringOr("type", "");
             boolean fluid = entry.getBooleanOr("fluid", false);
+            Identifier type = Identifier.parse(fluid ? id : BlueprintVanillaIds.blockOrItem(id));
             if (!(fluid ? BuiltInRegistries.FLUID.containsKey(type) : BuiltInRegistries.BLOCK.containsKey(type))) {
                 throw new IllegalArgumentException("Unknown scheduled tick type " + type);
             }

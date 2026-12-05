@@ -69,7 +69,8 @@ final class BlueprintLeashes {
     @Nullable
     static Entity create(CompoundTag tag, Level level) {
         if (!"minecraft:leash_knot".equals(tag.getStringOr("id", ""))) {
-            CompoundTag normalized = EntityBuildAdapters.normalizeType(tag);
+            CompoundTag normalized = tag.copy();
+            BlueprintVanillaIds.convertEntityType(normalized);
             if (normalized.contains("Leash") && !normalized.contains(Leashable.LEASH_TAG)) {
                 transform(normalized, BlockPos.ZERO,
                     new BlueprintPlacement(BlockPos.ZERO, Rotation.NONE,
