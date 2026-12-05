@@ -150,7 +150,7 @@ public class TradingStationBlock extends WaterloggedFlexibleMultiPartBlock<Direc
     @Override
     public boolean onDestroyedByPlayer(BlockState state, Level level, BlockPos pos, Player player, boolean willHarvest, FluidState fluid) {
         if (level instanceof ServerLevel serverside) {
-            TradingStationMessageManager.get().onPlayerBreak(serverside, pos, player);
+            TradingStationMessageManager.get().onPlayerBreak(serverside, this.getMainPartPos(pos, state), player);
         }
         return super.onDestroyedByPlayer(state, level, pos, player, willHarvest, fluid);
     }
