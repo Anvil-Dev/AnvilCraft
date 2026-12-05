@@ -111,6 +111,7 @@ public class SmartBlockPlacerScreen extends AbstractContainerScreen<SmartBlockPl
     private int currentViewLayer = 0;
     private boolean[] layerPositions = new boolean[SmartBlockPlacerBlockEntity.POSITION_COUNT];
     private boolean showAllLayers = true;
+    private int sentActions;
     private boolean isPickupMode = true;
     private boolean isSkipMissingMode = true;  // true=跳过缺少方块, false=停止在缺少方块
 
@@ -180,7 +181,7 @@ public class SmartBlockPlacerScreen extends AbstractContainerScreen<SmartBlockPl
         this.titleLabelY = Constant.SCREEN_TITLE_Y;
 
         SmartBlockPlacerBlockEntity blockEntity = this.menu.getBlockEntity();
-        if (blockEntity != null) {
+        if (blockEntity != null && !this.menu.hasPendingActions(this.sentActions)) {
             this.currentViewLayer = blockEntity.getSelectedLayer();
             this.layerPositions = blockEntity.getLayerPositions().clone();
             this.isPickupMode = blockEntity.isPickupMode();
@@ -438,6 +439,11 @@ public class SmartBlockPlacerScreen extends AbstractContainerScreen<SmartBlockPl
         }
     }
 
+    private void sendAction(SmartBlockPlacerActionPacket packet) {
+        this.sentActions++;
+        ClientPacketDistributor.sendToServer(packet);
+    }
+
     private void onSkipMissingButtonClick() {
         this.setSkipMissingMode(true);
     }
@@ -452,7 +458,7 @@ public class SmartBlockPlacerScreen extends AbstractContainerScreen<SmartBlockPl
         }
         this.isSkipMissingMode = skipMissingMode;
         this.updateMissingModeButtonState();
-        ClientPacketDistributor.sendToServer(new SmartBlockPlacerActionPacket("missingMode", skipMissingMode ? 1 : 0));
+        this.sendAction(new SmartBlockPlacerActionPacket("missingMode", skipMissingMode ? 1 : 0));
     }
 
     private void updateMissingModeButtonState() {
@@ -559,26 +565,12 @@ public class SmartBlockPlacerScreen extends AbstractContainerScreen<SmartBlockPl
 
     private void onLayerButtonClick(int index) {
         this.currentViewLayer = index;
-
-        // 从服务端获取最新配置，创建深拷贝
-        SmartBlockPlacerBlockEntity blockEntity = this.menu.getBlockEntity();
-        if (blockEntity != null) {
-            this.layerPositions = blockEntity.getLayerPositions().clone();
-        }
-
-        // 更新layer按钮（互斥）
         this.updateLayerButtonState();
-
-        // 更新棋盘显示
         this.updatePositionButtons();
-
-        // 更新分层显示切换按钮的tooltip
         if (!this.showAllLayers) {
             this.updateLayerModeButtonState();
         }
-
-        // 通知服务端
-        ClientPacketDistributor.sendToServer(new SmartBlockPlacerActionPacket("layer", index));
+        this.sendAction(new SmartBlockPlacerActionPacket("layer", index));
     }
 
     private void updateLayerButtonState() {
@@ -595,9 +587,7 @@ public class SmartBlockPlacerScreen extends AbstractContainerScreen<SmartBlockPl
     private void onOperationModeButtonClick() {
         this.isPickupMode = !this.isPickupMode;
         this.updateOperationModeButtonState();
-
-        // 发送网络数据包同步到服务端
-        ClientPacketDistributor.sendToServer(new SmartBlockPlacerActionPacket("mode", this.isPickupMode ? 1 : 0));
+        this.sendAction(new SmartBlockPlacerActionPacket("mode", this.isPickupMode ? 1 : 0));
     }
 
     private void updatePositionButtons() {
@@ -665,7 +655,7 @@ public class SmartBlockPlacerScreen extends AbstractContainerScreen<SmartBlockPl
         button.setTooltips(newState ? tooltipSelected : tooltipUnselected);
         this.layerPositions[SmartBlockPlacerBlockEntity.getPositionIndex(this.currentViewLayer, positionIndex)] = newState;
 
-        ClientPacketDistributor.sendToServer(new SmartBlockPlacerActionPacket(
+        this.sendAction(new SmartBlockPlacerActionPacket(
             "position",
             positionIndex,
             this.currentViewLayer + ":" + positionIndex + ":" + newState
@@ -775,20 +765,8 @@ public class SmartBlockPlacerScreen extends AbstractContainerScreen<SmartBlockPl
             for (int row = 0; row < 5; row++) {
                 for (int col = 0; col < 5; col++) {
                     TriStateButton btn = this.positionButtons[row][col];
-                    if (btn != null && btn.isMouseOver(mouseX, mouseY)) {
-                        int positionIndex = row * 5 + col;
-                        if (btn.isSelected() != targetState) {
-                            btn.setSelected(targetState);
-                            this.layerPositions[SmartBlockPlacerBlockEntity.getPositionIndex(
-                                this.currentViewLayer,
-                                positionIndex
-                            )] = targetState;
-                            ClientPacketDistributor.sendToServer(new SmartBlockPlacerActionPacket(
-                                "position",
-                                positionIndex,
-                                this.currentViewLayer + ":" + positionIndex + ":" + targetState
-                            ));
-                        }
+                    if (btn != null && btn.isMouseOver(mouseX, mouseY) && btn.isSelected() != targetState) {
+                        btn.onClick(event, false);
                     }
                 }
             }
@@ -938,6 +916,9 @@ public class SmartBlockPlacerScreen extends AbstractContainerScreen<SmartBlockPl
 
     private void synchronizeFromBlockEntity(SmartBlockPlacerBlockEntity blockEntity) {
         this.updateBlueprintMode(blockEntity);
+        if (this.menu.hasPendingActions(this.sentActions)) {
+            return;
+        }
 
         boolean updatePositionButtons = false;
         boolean[] newLayerPositions = blockEntity.getLayerPositions();
@@ -950,6 +931,7 @@ public class SmartBlockPlacerScreen extends AbstractContainerScreen<SmartBlockPl
         if (newViewLayer != this.currentViewLayer) {
             this.currentViewLayer = newViewLayer;
             this.updateLayerButtonState();
+            this.updateLayerModeButtonState();
             updatePositionButtons = true;
         }
         if (updatePositionButtons) {

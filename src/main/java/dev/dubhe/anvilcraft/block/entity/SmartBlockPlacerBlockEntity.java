@@ -112,6 +112,7 @@ public class SmartBlockPlacerBlockEntity extends BlockEntity
     private int animationTicks = DEFAULT_PLACEMENT_INTERVAL;
     private @Nullable ITargetPointer pointer;
     private int selectedLayer;
+    private int selectionRevision;
     private int currentPlacementIndex;
     private final boolean[] layerPositions = new boolean[POSITION_COUNT];
     private StructureBlueprint blueprint = StructureBlueprint.empty();
@@ -1044,6 +1045,9 @@ public class SmartBlockPlacerBlockEntity extends BlockEntity
         this.setChanged();
         Level level = this.getLevel();
         if (level != null) {
+            if (!level.isClientSide()) {
+                this.selectionRevision++;
+            }
             level.sendBlockUpdated(this.getBlockPos(), this.getBlockState(), this.getBlockState(), 3);
         }
     }
@@ -1452,7 +1456,9 @@ public class SmartBlockPlacerBlockEntity extends BlockEntity
     // region BlockEntity - Update
     @Override
     public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
-        return this.saveWithoutMetadata(registries);
+        CompoundTag tag = this.saveWithoutMetadata(registries);
+        tag.putInt("selectionRevision", this.selectionRevision);
+        return tag;
     }
 
     @Override
@@ -1481,6 +1487,7 @@ public class SmartBlockPlacerBlockEntity extends BlockEntity
     @Override
     protected void loadAdditional(ValueInput input) {
         super.loadAdditional(input);
+        this.selectionRevision = input.getIntOr("selectionRevision", this.selectionRevision);
         CompoundTag tag = input.read(MapCodec.assumeMapUnsafe(CompoundTag.CODEC)).orElseGet(CompoundTag::new);
         HolderLookup.Provider registries = input.lookup();
         RegistryOps<Tag> ops = registries.createSerializationContext(NbtOps.INSTANCE);
