@@ -185,7 +185,7 @@ public class ChargerBlockEntity extends BlockEntity
 
     /** 蓝图必须按加工槽实际提供的原料计算功耗，只有创造模式可保留配方进度。 */
     public void restoreBlueprintCharging(boolean preserveProgress) {
-        int remaining = this.timeLeft;
+        final int remaining = this.timeLeft;
         this.timeLeft = 0;
         this.timeTotalCache = 0;
         this.powerValue = 0;
@@ -207,6 +207,24 @@ public class ChargerBlockEntity extends BlockEntity
         }
         if (this.timeLeft > 0) {
             this.setStartupCoolDown(20);
+        }
+    }
+
+    @Override
+    public void onLoad() {
+        super.onLoad();
+        if (!(this.level instanceof ServerLevel) || this.timeLeft <= 0 || this.isFeCharging || this.powerValue != 0) {
+            return;
+        }
+        // 已开始的配方若只保存了进度，必须按加工槽原料恢复耗电。
+        ItemStack input = this.itemHandler.getStackInSlot(1);
+        if (input.isEmpty()) {
+            return;
+        }
+        ChargerChargingRecipe recipe = this.getItemRecipe(input);
+        if (recipe != null && !this.checkRecipeItemNotValid(recipe, input)) {
+            this.powerValue = recipe.power;
+            this.setChanged();
         }
     }
 
