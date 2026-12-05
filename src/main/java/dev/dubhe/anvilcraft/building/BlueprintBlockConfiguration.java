@@ -381,6 +381,10 @@ public final class BlueprintBlockConfiguration {
     }
 
     static void afterContents(BlockEntity entity, CompoundTag settings, ServerPlayer player) {
+        if (entity instanceof ChargerBlockEntity charger) {
+            charger.restoreBlueprintCharging(player.isCreative());
+            return;
+        }
         CompoundTag runtime = BlueprintRuntimeData.take(entity, settings.copy());
         if (!runtime.isEmpty()) {
             CompoundTag restored = entity.saveWithFullMetadata(player.registryAccess()).merge(runtime);
