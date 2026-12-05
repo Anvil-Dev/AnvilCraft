@@ -42,8 +42,9 @@ public final class BlueprintTicks {
         for (Tag value : saved) {
             CompoundTag entry = (CompoundTag) value;
             BlockPos pos = NbtUtils.readBlockPos(entry, "pos").orElseThrow();
-            ResourceLocation type = ResourceLocation.parse(entry.getString("type"));
+            String id = entry.getString("type");
             boolean fluid = entry.getBoolean("fluid");
+            ResourceLocation type = ResourceLocation.parse(fluid ? id : BlueprintVanillaIds.blockOrItem(id));
             if (!(fluid ? BuiltInRegistries.FLUID.containsKey(type) : BuiltInRegistries.BLOCK.containsKey(type))) {
                 throw new IllegalArgumentException("Unknown scheduled tick type " + type);
             }
