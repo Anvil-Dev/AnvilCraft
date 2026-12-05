@@ -3,7 +3,9 @@ package dev.dubhe.anvilcraft.client.support;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import dev.anvilcraft.lib.v2.rendering.gui.GuiRenderExtras;
+import dev.dubhe.anvilcraft.block.container.storage.HyperdimensionStorageStationBlock;
 import dev.dubhe.anvilcraft.block.entity.WipBlockEntity;
+import dev.dubhe.anvilcraft.block.state.Cube3x3PartHalf;
 import dev.dubhe.anvilcraft.client.renderer.blockentity.WipBlockEntityRenderer;
 import dev.dubhe.anvilcraft.init.block.ModBlocks;
 import dev.dubhe.anvilcraft.recipe.anvil.wrap.AbstractProcessRecipe;
@@ -21,6 +23,7 @@ import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.client.renderer.blockentity.state.BlockEntityRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Vec3i;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.LightCoordsUtil;
 import net.minecraft.util.Mth;
@@ -39,7 +42,9 @@ import org.joml.Matrix4f;
 import org.joml.Quaternionf;
 import org.jspecify.annotations.Nullable;
 
+import java.util.ArrayList;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Optional;
 import java.util.function.BiConsumer;
 
@@ -58,6 +63,17 @@ public class RenderSupport {
 
     private static final int MAX_CACHE_SIZE = 64;
     private static final float WIP_PREVIEW_SCALE = 0.6F;
+    private static final List<Cube3x3PartHalf> HYPERDIMENSION_STORAGE_STATION_RENDER_PARTS = List.of(
+        Cube3x3PartHalf.MID_CENTER,
+        Cube3x3PartHalf.BOTTOM_WN,
+        Cube3x3PartHalf.BOTTOM_WS,
+        Cube3x3PartHalf.BOTTOM_EN,
+        Cube3x3PartHalf.BOTTOM_ES,
+        Cube3x3PartHalf.TOP_WN,
+        Cube3x3PartHalf.TOP_WS,
+        Cube3x3PartHalf.TOP_EN,
+        Cube3x3PartHalf.TOP_ES
+    );
     private static final LinkedHashMap<BlockState, BlockEntity> BLOCK_ENTITY_CACHE = new LinkedHashMap<>();
     private static final LinkedHashMap<WipPreviewKey, LevelLike> WIP_LEVEL_CACHE = new LinkedHashMap<>();
     private static final LinkedHashMap<BlockState, StructurePreviewScene> FLUID_PREVIEWS = new LinkedHashMap<>();
@@ -143,9 +159,35 @@ public class RenderSupport {
                 pose.popPose();
                 upper.submitMultiLayer(pose, collector, LightCoordsUtil.FULL_BRIGHT, OverlayTexture.NO_OVERLAY, 0);
             });
+        } else if (block.getBlock() instanceof HyperdimensionStorageStationBlock station) {
+            RenderSupport.renderModelsAt(graphics, x, y, scale, RenderSupport.extractHyperdimensionStorageStation(station, block));
         } else if (!RenderSupport.renderBlockEntityAt(graphics, block, x, y, scale)) {
             RenderSupport.renderSingleBlockAt(graphics, block, x, y, scale);
         }
+    }
+
+    private static BiConsumer<SubmitNodeCollector, PoseStack> extractHyperdimensionStorageStation(
+        HyperdimensionStorageStationBlock station, BlockState block
+    ) {
+        var models = Minecraft.getInstance().getModelManager().getBlockStateModelSet();
+        BlockState centerState = block.setValue(HyperdimensionStorageStationBlock.HALF, Cube3x3PartHalf.MID_CENTER);
+        List<StationPart> parts = new ArrayList<>(RenderSupport.HYPERDIMENSION_STORAGE_STATION_RENDER_PARTS.size());
+        for (Cube3x3PartHalf part : RenderSupport.HYPERDIMENSION_STORAGE_STATION_RENDER_PARTS) {
+            BlockState partState = station.placedState(part, centerState);
+            parts.add(new StationPart(
+                RenderSupport.previewModel(models.get(partState), partState, false),
+                station.offsetFrom(centerState, part)
+            ));
+        }
+        return (collector, pose) -> {
+            for (StationPart part : parts) {
+                Vec3i offset = part.offset();
+                pose.pushPose();
+                pose.translate(offset.getX(), offset.getY(), offset.getZ());
+                part.model().submitMultiLayer(pose, collector, LightCoordsUtil.FULL_BRIGHT, OverlayTexture.NO_OVERLAY, 0);
+                pose.popPose();
+            }
+        };
     }
 
     private static boolean renderBlockEntityAt(GuiGraphicsExtractor graphics, BlockState block, float x, float y, float scale) {
@@ -277,6 +319,9 @@ public class RenderSupport {
 
     public static BiConsumer<SubmitNodeCollector, PoseStack> extractProcessBlock(BlockState block, @Nullable Identifier displayedModel) {
         if (block.is(ModBlocks.WIP_BLOCK)) return extractWipBlock(displayedModel);
+        if (block.getBlock() instanceof HyperdimensionStorageStationBlock station) {
+            return RenderSupport.extractHyperdimensionStorageStation(station, block);
+        }
         var entity = extractBlockEntity(block);
         if (entity != null) return entity;
         var model = previewModel(Minecraft.getInstance().getModelManager().getBlockStateModelSet().get(block), block, false);
@@ -325,6 +370,9 @@ public class RenderSupport {
     }
 
     private record PreviewModelKey(BlockStateModel model, BlockState state, boolean translucent) {
+    }
+
+    private record StationPart(BlockModelRenderState model, Vec3i offset) {
     }
 
     /** 保持配方动画的锚点、缩放和旋转，模型由砧库渲染器绘制。 */
