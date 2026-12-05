@@ -9,7 +9,6 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundSource;
-import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.ItemStack;
@@ -21,12 +20,7 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.common.util.FakePlayerFactory;
 
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.List;
-import java.util.Queue;
 import java.util.UUID;
-import java.util.concurrent.ConcurrentLinkedQueue;
 import java.util.function.IntFunction;
 import javax.annotation.Nullable;
 
@@ -35,22 +29,13 @@ public class AnvilCraftFakeBlockPlacer {
         UUID.randomUUID(),
         "[AnvilCraft Fake Block Placer No." + num + "]"
     );
-    private final Queue<Placer> disabledPlacers = new ConcurrentLinkedQueue<>();
-    private final List<Placer> enabledPlacers = Collections.synchronizedList(new ArrayList<>());
+    private final FakePlayerPool players = new FakePlayerPool((level, index) -> new Placer(level, index).getPlayer());
 
     public AnvilCraftFakeBlockPlacer() {
     }
 
     public ServerPlayer offerPlayer(ServerLevel level) {
-        Placer placer;
-        do {
-            placer = this.disabledPlacers.poll();
-        } while (placer != null && placer.getPlayer().level() != level);
-        if (placer == null) {
-            placer = new Placer(level, this.enabledPlacers.size());
-        }
-        this.enabledPlacers.add(placer);
-        return placer.getPlayer();
+        return this.players.acquire(level);
     }
 
     /// 放置方块
@@ -162,29 +147,11 @@ public class AnvilCraftFakeBlockPlacer {
     }
 
     public void disable(ServerPlayer player) {
-        this.enabledPlacers.stream()
-            .filter(placer -> placer.getUUID().equals(player.getUUID()))
-            .findFirst()
-            .ifPresent(placer -> {
-                placer.getPlayer().setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
-                this.disabledPlacers.offer(placer);
-                this.enabledPlacers.remove(placer);
-            });
+        this.players.release(player);
     }
 
     public void clear(ServerLevel level) {
-        this.disabledPlacers.removeIf(placer -> clearIfInLevel(placer.getPlayer(), level));
-        synchronized (this.enabledPlacers) {
-            this.enabledPlacers.removeIf(placer -> clearIfInLevel(placer.getPlayer(), level));
-        }
-    }
-
-    private static boolean clearIfInLevel(ServerPlayer player, ServerLevel level) {
-        if (player.level() != level) {
-            return false;
-        }
-        player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
-        return true;
+        this.players.clear(level);
     }
 
     @Data
