@@ -150,37 +150,77 @@ public class ChargerBlockEntity extends BlockEntity
     }
 
     private void moveItemToTransformingSlot() {
-        ItemResource resource = this.itemHandler.getResource(0);
-        if (resource.isEmpty()) return;
-        if (!this.itemHandler.getResource(1).isEmpty()) return;
-
-        ChargerChargingRecipe recipe = this.getItemRecipe(resource);
-        if (!this.checkRecipeItemNotValid(recipe)) {
-            this.isFeCharging = false;
-            this.itemHandler.set(0, ItemResource.EMPTY, 0);
-            this.itemHandler.set(1, resource, 1);
-            this.timeLeft = recipe.time() + 1; // since there is a "timeLeft--" after this, here +1 to negate
-            this.timeTotalCache = recipe.time();
-            this.powerValue = recipe.power();
-            this.syncPacket();
+        ItemResource input = this.itemHandler.getResource(0);
+        if (input.isEmpty() || !this.itemHandler.getResource(1).isEmpty()) {
             return;
         }
+        if (!this.startCharging(input)) {
+            return;
+        }
+        this.itemHandler.set(0, ItemResource.EMPTY, 0);
+        this.itemHandler.set(1, input, 1);
+        this.syncPacket();
+    }
 
-        // FE充电：物品可接收FE时开始充电
-        ItemStack stack = this.itemHandler.getStacks().get(0).copy();
-        EnergyHandler energyHandler = Capabilities.Energy.ITEM.getCapability(stack, ItemAccess.forStack(stack));
-        if (energyHandler != null
-            && energyHandler.getAmountAsInt() < energyHandler.getCapacityAsInt()
-        ) {
-            this.isFeCharging = true;
-            this.feCooldown = 0;
-            this.itemHandler.set(0, ItemResource.EMPTY, 0);
-            this.itemHandler.set(1, resource, 1);
-            int remainingFE = energyHandler.getCapacityAsInt() - energyHandler.getAmountAsInt();
-            this.timeLeft = remainingFE;
-            this.timeTotalCache = energyHandler.getCapacityAsInt();
-            this.powerValue = 0;
-            this.syncPacket();
+    private boolean startCharging(ItemResource input) {
+        ChargerChargingRecipe recipe = this.getItemRecipe(input);
+        if (recipe != null && !this.checkRecipeItemNotValid(recipe)) {
+            this.isFeCharging = false;
+            // 开始充电的同一刻也可能递减剩余时间。
+            this.timeLeft = recipe.time() + 1;
+            this.timeTotalCache = recipe.time();
+            this.powerValue = recipe.power();
+            return true;
+        }
+        ItemStack stack = input.toStack();
+        EnergyHandler energy = Capabilities.Energy.ITEM.getCapability(stack, ItemAccess.forStack(stack));
+        if (energy == null || energy.getAmountAsInt() >= energy.getCapacityAsInt()) {
+            return false;
+        }
+        this.isFeCharging = true;
+        this.feCooldown = 0;
+        this.timeTotalCache = energy.getCapacityAsInt();
+        this.timeLeft = this.timeTotalCache - energy.getAmountAsInt();
+        this.powerValue = 0;
+        return true;
+    }
+
+    /** 蓝图必须按加工槽实际提供的原料计算功耗，只有创造模式可保留配方进度。 */
+    public void restoreBlueprintCharging(boolean preserveProgress) {
+        final int remaining = this.timeLeft;
+        this.stopProcessing();
+        this.isFeCharged = false;
+        ItemResource input = this.itemHandler.getResource(1);
+        if (input.isEmpty()) {
+            return;
+        }
+        if (!this.startCharging(input)) {
+            this.isFeCharged = true;
+            return;
+        }
+        if (preserveProgress && !this.isFeCharging) {
+            this.timeLeft = Math.clamp(remaining, 0, this.timeLeft);
+            if (this.timeLeft == 0) {
+                this.powerValue = 0;
+            }
+        }
+    }
+
+    @Override
+    public void onLoad() {
+        super.onLoad();
+        if (!(this.level instanceof ServerLevel) || this.timeLeft <= 0 || this.isFeCharging || this.powerValue != 0) {
+            return;
+        }
+        // 已开始的配方若只保存了进度，必须按加工槽原料恢复耗电。
+        ItemResource input = this.itemHandler.getResource(1);
+        if (input.isEmpty()) {
+            return;
+        }
+        ChargerChargingRecipe recipe = this.getItemRecipe(input);
+        if (recipe != null && !this.checkRecipeItemNotValid(recipe)) {
+            this.powerValue = recipe.power();
+            this.setChanged();
         }
     }
 
@@ -258,6 +298,7 @@ public class ChargerBlockEntity extends BlockEntity
         super.saveAdditional(output);
         output.putInt("TimeLeft", this.timeLeft);
         output.putInt("TimeTotalCache", this.timeTotalCache);
+        output.putInt("PowerValue", this.powerValue);
         this.itemHandler.serialize(output.child("Depository"));
         output.putBoolean("FeCharging", this.isFeCharging);
         output.putBoolean("FeCharged", this.isFeCharged);
@@ -269,6 +310,7 @@ public class ChargerBlockEntity extends BlockEntity
         super.loadAdditional(input);
         this.timeLeft = input.getIntOr("TimeLeft", 0);
         this.timeTotalCache = input.getIntOr("TimeTotalCache", 0);
+        this.powerValue = input.getIntOr("PowerValue", 0);
         this.itemHandler.deserialize(input.childOrEmpty("Depository"));
         this.isFeCharging = input.getBooleanOr("FeCharging", false);
         this.isFeCharged = input.getBooleanOr("FeCharged", false);
