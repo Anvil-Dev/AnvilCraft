@@ -18,11 +18,14 @@ import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.block.BlockAndTintGetter;
 import net.minecraft.client.renderer.block.BlockModelRenderState;
+import net.minecraft.client.renderer.block.BlockStateModelSet;
 import net.minecraft.client.renderer.block.dispatch.BlockStateModel;
+import net.minecraft.client.renderer.block.dispatch.BlockStateModelPart;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.client.renderer.blockentity.state.BlockEntityRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.Vec3i;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.LightCoordsUtil;
@@ -63,17 +66,6 @@ public class RenderSupport {
 
     private static final int MAX_CACHE_SIZE = 64;
     private static final float WIP_PREVIEW_SCALE = 0.6F;
-    private static final List<Cube3x3PartHalf> HYPERDIMENSION_STORAGE_STATION_RENDER_PARTS = List.of(
-        Cube3x3PartHalf.MID_CENTER,
-        Cube3x3PartHalf.BOTTOM_WN,
-        Cube3x3PartHalf.BOTTOM_WS,
-        Cube3x3PartHalf.BOTTOM_EN,
-        Cube3x3PartHalf.BOTTOM_ES,
-        Cube3x3PartHalf.TOP_WN,
-        Cube3x3PartHalf.TOP_WS,
-        Cube3x3PartHalf.TOP_EN,
-        Cube3x3PartHalf.TOP_ES
-    );
     private static final LinkedHashMap<BlockState, BlockEntity> BLOCK_ENTITY_CACHE = new LinkedHashMap<>();
     private static final LinkedHashMap<WipPreviewKey, LevelLike> WIP_LEVEL_CACHE = new LinkedHashMap<>();
     private static final LinkedHashMap<BlockState, StructurePreviewScene> FLUID_PREVIEWS = new LinkedHashMap<>();
@@ -83,6 +75,7 @@ public class RenderSupport {
     // public static final Vector3f L2 = new Vector3f(-0.4F, 1.0F, -0.2F).normalize();
     private static final PoseStack.Pose BLOCK_DISPLAY_POSE;
     private static @Nullable ClientLevel currentClientLevel;
+    private static @Nullable StationPreviewCache stationPreviewCache;
 
     static {
         BLOCK_DISPLAY_POSE = new PoseStack.Pose();
@@ -169,25 +162,42 @@ public class RenderSupport {
     private static BiConsumer<SubmitNodeCollector, PoseStack> extractHyperdimensionStorageStation(
         HyperdimensionStorageStationBlock station, BlockState block
     ) {
-        var models = Minecraft.getInstance().getModelManager().getBlockStateModelSet();
+        BlockStateModelSet models = Minecraft.getInstance().getModelManager().getBlockStateModelSet();
         BlockState centerState = block.setValue(HyperdimensionStorageStationBlock.HALF, Cube3x3PartHalf.MID_CENTER);
-        List<StationPart> parts = new ArrayList<>(RenderSupport.HYPERDIMENSION_STORAGE_STATION_RENDER_PARTS.size());
-        for (Cube3x3PartHalf part : RenderSupport.HYPERDIMENSION_STORAGE_STATION_RENDER_PARTS) {
-            BlockState partState = station.placedState(part, centerState);
-            parts.add(new StationPart(
-                RenderSupport.previewModel(models.get(partState), partState, false),
-                station.offsetFrom(centerState, part)
-            ));
+        StationPreviewCache cached = RenderSupport.stationPreviewCache;
+        if (cached != null && cached.models() == models && cached.centerState() == centerState) {
+            return cached.draw();
         }
-        return (collector, pose) -> {
-            for (StationPart part : parts) {
-                Vec3i offset = part.offset();
-                pose.pushPose();
-                pose.translate(offset.getX(), offset.getY(), offset.getZ());
-                part.model().submitMultiLayer(pose, collector, LightCoordsUtil.FULL_BRIGHT, OverlayTexture.NO_OVERLAY, 0);
-                pose.popPose();
+        List<BlockModelRenderState> visibleParts = new ArrayList<>();
+        for (Cube3x3PartHalf part : station.getParts()) {
+            BlockState partState = station.placedState(part, centerState);
+            List<BlockStateModelPart> collected = new ArrayList<>();
+            models.get(partState).collectParts(BlockAndTintGetter.EMPTY, BlockPos.ZERO, partState, RandomSource.create(42), collected);
+            if (!RenderSupport.hasVisibleQuads(collected)) continue;
+            Vec3i offset = station.offsetFrom(centerState, part);
+            BlockModelRenderState renderState = new BlockModelRenderState();
+            renderState.setupModel(new Matrix4f().translation(offset.getX(), offset.getY(), offset.getZ()), false)
+                .addAll(collected);
+            visibleParts.add(renderState);
+        }
+        List<BlockModelRenderState> parts = List.copyOf(visibleParts);
+        BiConsumer<SubmitNodeCollector, PoseStack> draw = (collector, pose) -> {
+            for (BlockModelRenderState part : parts) {
+                part.submitMultiLayer(pose, collector, LightCoordsUtil.FULL_BRIGHT, OverlayTexture.NO_OVERLAY, 0);
             }
         };
+        RenderSupport.stationPreviewCache = new StationPreviewCache(models, centerState, draw);
+        return draw;
+    }
+
+    private static boolean hasVisibleQuads(List<BlockStateModelPart> parts) {
+        for (BlockStateModelPart part : parts) {
+            if (!part.getQuads(null).isEmpty()) return true;
+            for (Direction direction : Direction.values()) {
+                if (!part.getQuads(direction).isEmpty()) return true;
+            }
+        }
+        return false;
     }
 
     private static boolean renderBlockEntityAt(GuiGraphicsExtractor graphics, BlockState block, float x, float y, float scale) {
@@ -372,7 +382,11 @@ public class RenderSupport {
     private record PreviewModelKey(BlockStateModel model, BlockState state, boolean translucent) {
     }
 
-    private record StationPart(BlockModelRenderState model, Vec3i offset) {
+    private record StationPreviewCache(
+        BlockStateModelSet models,
+        BlockState centerState,
+        BiConsumer<SubmitNodeCollector, PoseStack> draw
+    ) {
     }
 
     /** 保持配方动画的锚点、缩放和旋转，模型由砧库渲染器绘制。 */
