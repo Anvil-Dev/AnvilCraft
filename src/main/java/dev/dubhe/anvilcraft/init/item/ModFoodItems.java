@@ -7,7 +7,6 @@ import dev.dubhe.anvilcraft.data.recipe.RegistrumItemRecipeLoader;
 import dev.dubhe.anvilcraft.init.block.ModBlocks;
 import dev.dubhe.anvilcraft.item.food.CannedFoodItem;
 import dev.dubhe.anvilcraft.item.food.CursedGoldenAppleItem;
-import dev.dubhe.anvilcraft.item.food.UtusanItem;
 import dev.dubhe.anvilcraft.recipe.anvil.wrap.StampingRecipe;
 import net.minecraft.client.color.item.Potion;
 import net.minecraft.client.data.models.model.ItemModelUtils;
@@ -90,10 +89,6 @@ public class ModFoodItems {
             .usingConvertsTo(Items.BOWL)
         )
         .tag(Tags.Items.FOODS)
-        .register();
-
-    public static final ItemEntry<UtusanItem> UTUSAN = REGISTRUM
-        .item("utusan", UtusanItem::new)
         .register();
 
     public static final ItemEntry<CannedFoodItem> CANNED_FOOD = REGISTRUM.item("canned_food", CannedFoodItem::new)

@@ -45,14 +45,5 @@ public class FastCookingRecipeLoader {
             .requires(Items.MUD)
             .result(Items.CLAY)
             .save(provider);
-
-        FastCookingRecipe.builder()
-            .requires(Items.SPIDER_EYE)
-            .requires(Items.PUFFERFISH)
-            .requires(Items.POISONOUS_POTATO)
-            .requires(Items.LILY_OF_THE_VALLEY)
-            .requires(Items.WITHER_ROSE)
-            .result(ModFoodItems.UTUSAN)
-            .save(provider);
     }
 }
