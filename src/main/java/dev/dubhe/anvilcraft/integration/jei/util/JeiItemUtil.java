@@ -2,14 +2,22 @@ package dev.dubhe.anvilcraft.integration.jei.util;
 
 import dev.anvilcraft.lib.v2.util.predicate.ChanceItemStack;
 import dev.anvilcraft.lib.v2.util.predicate.ItemIngredientPredicate;
+import dev.dubhe.anvilcraft.init.block.ModBlocks;
+import dev.dubhe.anvilcraft.init.item.ModComponents;
+import dev.dubhe.anvilcraft.init.item.ModItemSubPredicates;
+import dev.dubhe.anvilcraft.item.property.component.SavedEntity;
+import dev.dubhe.anvilcraft.item.property.predicate.ItemSavedEntityPredicate;
 import mezz.jei.api.gui.builder.IRecipeLayoutBuilder;
 import mezz.jei.api.gui.builder.IRecipeSlotBuilder;
 import mezz.jei.api.recipe.RecipeIngredientRole;
+import net.minecraft.core.Holder;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
+import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.level.storage.loot.providers.number.ConstantValue;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Stream;
 
@@ -52,7 +60,7 @@ public class JeiItemUtil {
             boolean catalyst = index >= ingredients.size();
             RecipeIngredientRole role = catalyst ? RecipeIngredientRole.CATALYST : RecipeIngredientRole.INPUT;
             IRecipeSlotBuilder slot = builder.addSlot(role, x, y);
-            slot.addIngredients(Ingredient.of(all.get(index).getItems()));
+            slot.addItemStacks(JeiItemUtil.displayStacks(all.get(index)));
             if (catalyst) {
                 slot.addRichTooltipCallback((view, tooltip) -> tooltip.add(Component.translatable("gui.anvilcraft.category.catalyst")));
             }
@@ -96,9 +104,56 @@ public class JeiItemUtil {
         }
     }
 
+    /**
+     * 原料缓存只包含精确组件。封存生物的条件需要转换成独立的展示物品，供图标和提示共同使用。
+     */
+    public static List<ItemStack> displayStacks(ItemIngredientPredicate input) {
+        List<ItemStack> items = List.of(input.getItems());
+        var predicate = input.subPredicates().get(ModItemSubPredicates.SAVED_ENTITY.get());
+        if (!(predicate instanceof ItemSavedEntityPredicate saved)
+            || input.components().asPatch().get(ModComponents.SAVED_ENTITY) != null) {
+            return items;
+        }
+        List<EntityType<?>> types = saved.entitys()
+            .map(set -> set.stream().map(Holder::value).toList())
+            .orElseGet(() -> List.of(saved.isMonster() ? EntityType.ZOMBIE : EntityType.COW));
+        List<ItemStack> samples = new ArrayList<>();
+        for (ItemStack item : items) {
+            for (EntityType<?> type : types) {
+                boolean monster = !type.getCategory().isFriendly();
+                if (saved.isMonster() && !monster) {
+                    continue;
+                }
+                CompoundTag tag = new CompoundTag();
+                tag.putString("id", EntityType.getKey(type).toString());
+                if (type == EntityType.CREEPER) {
+                    tag.putBoolean("powered", false);
+                    if (saved.predicates().stream().anyMatch(p -> p.tagKeyPath().equals("powered") && !p.test(tag))) {
+                        tag.putBoolean("powered", true);
+                    }
+                }
+                ItemStack sample = item.copy();
+                sample.set(ModComponents.SAVED_ENTITY, new SavedEntity(tag, monster));
+                samples.add(sample);
+            }
+        }
+        return samples;
+    }
+
     public static void addSlotWithCount(IRecipeLayoutBuilder builder, int x, int y, ItemIngredientPredicate entry) {
-        IRecipeSlotBuilder slot = builder.addSlot(RecipeIngredientRole.INPUT, x, y);
-        slot.addIngredients(Ingredient.of(entry.getItems()));
+        List<ItemStack> stacks = JeiItemUtil.displayStacks(entry);
+        IRecipeSlotBuilder slot = builder.addSlot(RecipeIngredientRole.INPUT, x, y).addItemStacks(stacks);
+        if (stacks.stream().anyMatch(stack -> stack.is(ModBlocks.RESIN_BLOCK.asItem()) && stack.has(ModComponents.SAVED_ENTITY))) {
+            slot.addRichTooltipCallback((view, tooltip) -> view.getDisplayedItemStack().ifPresent(stack -> {
+                SavedEntity entity = stack.get(ModComponents.SAVED_ENTITY);
+                if (stack.is(ModBlocks.RESIN_BLOCK.asItem()) && entity != null
+                    && EntityType.by(entity.tag()).orElse(null) == EntityType.CREEPER) {
+                    tooltip.add(Component.translatable(entity.tag().getBoolean("powered")
+                        ? "gui.anvilcraft.category.item_compress.supercapacitor.resin"
+                        : "gui.anvilcraft.category.item_compress.supercapacitor_empty.resin"));
+                }
+            }));
+        }
     }
 
     public static void addOutputSlot(IRecipeLayoutBuilder builder, int x, int y, ChanceItemStack stack) {

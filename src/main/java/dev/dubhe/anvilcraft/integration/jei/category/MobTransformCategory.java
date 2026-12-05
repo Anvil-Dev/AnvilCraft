@@ -11,6 +11,7 @@ import dev.dubhe.anvilcraft.init.block.ModBlocks;
 import dev.dubhe.anvilcraft.init.recipe.ModRecipeTypes;
 import dev.dubhe.anvilcraft.integration.jei.AnvilCraftJeiPlugin;
 import dev.dubhe.anvilcraft.integration.jei.recipe.MobTransformJeiRecipe;
+import dev.dubhe.anvilcraft.integration.jei.util.JeiItemUtil;
 import dev.dubhe.anvilcraft.integration.jei.util.JeiRecipeUtil;
 import dev.dubhe.anvilcraft.integration.jei.util.JeiRenderHelper;
 import dev.dubhe.anvilcraft.recipe.transform.TransformResult;
@@ -39,7 +40,6 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
@@ -121,7 +121,7 @@ public class MobTransformCategory implements IRecipeCategory<MobTransformJeiReci
             ItemIngredientPredicate ingredient = recipe.inputItems().get(i);
             builder.addSlot(RecipeIngredientRole.INPUT, INPUT_ITEM_X + i * 19, HELD_ITEM_Y)
                 .setSlotName(i == 0 ? INPUT_ITEM_SLOT : INPUT_ITEM_SLOT + "_" + i)
-                .addIngredients(Ingredient.of(ingredient.getItems()));
+                .addItemStacks(JeiItemUtil.displayStacks(ingredient));
         }
         if (!recipe.outputItem().isEmpty()) {
             builder.addSlot(RecipeIngredientRole.OUTPUT, OUTPUT_ITEM_X, HELD_ITEM_Y)
