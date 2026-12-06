@@ -25,6 +25,9 @@ public class ModDataAttachments {
         "pockets", () -> AttachmentType.builder(PocketInventory::new).serialize(PocketInventory.CODEC)
             .copyOnDeath().sync((holder, player) -> holder == player, PocketInventory.STREAM_CODEC).build());
 
+    public static final Supplier<AttachmentType<Boolean>> PROCESSING_TABLE_OUTPUT = ATTACHMENT_TYPES.register(
+        "processing_table_output", () -> AttachmentType.builder(() -> false).build());
+
     public static final Supplier<AttachmentType<Vec3>> MAGNETIZED_ITEM_POSITION = ATTACHMENT_TYPES.register(
         "magnetized_item_position", () -> AttachmentType.builder(() -> Vec3.ZERO).sync(StreamCodecUtil.VEC3).build());
 
