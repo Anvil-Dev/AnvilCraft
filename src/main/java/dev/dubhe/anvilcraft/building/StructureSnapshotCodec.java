@@ -138,7 +138,7 @@ public final class StructureSnapshotCodec {
         Set<String> unknownIds = new LinkedHashSet<>();
         List<CompoundTag> states = new ArrayList<>(paletteTag.size());
         for (int index = 0; index < paletteTag.size(); index++) {
-            CompoundTag stateTag = paletteTag.getCompound(index);
+            CompoundTag stateTag = BlueprintVanillaIds.blockState(paletteTag.getCompound(index));
             String rawName = stateTag.getString("Name");
             ResourceLocation id = ResourceLocation.tryParse(rawName);
             if (id == null) {
@@ -216,11 +216,14 @@ public final class StructureSnapshotCodec {
                 throw new ConstructionBlueprintException("corrupt_palette", "state index " + stateIndex);
             }
             Optional<CompoundTag> nbt = blockTag.contains("nbt", Tag.TAG_COMPOUND)
-                ? Optional.of(blockTag.getCompound("nbt").copy())
+                ? Optional.of(BlueprintVanillaIds.blockEntity(blockTag.getCompound("nbt")))
                 : Optional.empty();
             Optional<BlockState> replacedPart = Optional.empty();
             if (blockTag.contains("anvilcraft:replaced_part")) {
-                replacedPart = BlockState.CODEC.parse(NbtOps.INSTANCE, blockTag.get("anvilcraft:replaced_part")).result();
+                Tag part = blockTag.get("anvilcraft:replaced_part");
+                if (part instanceof CompoundTag state) {
+                    replacedPart = BlockState.CODEC.parse(NbtOps.INSTANCE, BlueprintVanillaIds.blockState(state)).result();
+                }
                 if (replacedPart.isEmpty()) {
                     throw new ConstructionBlueprintException("corrupt_blocks", "invalid replaced part at " + pos.toShortString());
                 }
@@ -258,7 +261,7 @@ public final class StructureSnapshotCodec {
             if (posTag.size() != 3 || blockPosTag.size() != 3) {
                 throw new ConstructionBlueprintException("corrupt_entities", "entity position lists malformed");
             }
-            CompoundTag nbt = entityTag.getCompound("nbt").copy();
+            CompoundTag nbt = BlueprintVanillaIds.entity(entityTag.getCompound("nbt"));
             String rawId = nbt.getString("id");
             if (rawId.isEmpty()) {
                 // 原版对乘客实体会保存空数据,加载时同样跳过;保留条目并给出警告。
