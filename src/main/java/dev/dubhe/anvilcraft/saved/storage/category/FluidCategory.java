@@ -13,7 +13,7 @@ import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.fluids.capability.IFluidHandlerItem;
 
-/** 匹配仓储端口中的流体和装有流体的物品。 */
+/** 匹配仓储端口中的流体、装有流体的物品以及可以装流体的空容器。 */
 public record FluidCategory() implements ICategory {
     public static final FluidCategory INSTANCE = new FluidCategory();
 
@@ -29,12 +29,19 @@ public record FluidCategory() implements ICategory {
 
     @Override
     public boolean test(UnlimitedItemStack stack) {
-        IFluidHandlerItem handler = stack.getStack().copyWithCount(1).getCapability(Capabilities.FluidHandler.ITEM);
+        ItemStack single = stack.getStack().copyWithCount(1);
+        IFluidHandlerItem handler = single.getCapability(Capabilities.FluidHandler.ITEM);
         if (handler == null) {
-            return false;
+            // 空桶在部分环境下不会注册物品流体能力，直接按物品兜底
+            return single.is(Items.BUCKET);
         }
         for (int index = 0; index < handler.getTanks(); index++) {
             if (!handler.getFluidInTank(index).isEmpty()) {
+                return true;
+            }
+        }
+        for (int index = 0; index < handler.getTanks(); index++) {
+            if (handler.getTankCapacity(index) > 0) {
                 return true;
             }
         }

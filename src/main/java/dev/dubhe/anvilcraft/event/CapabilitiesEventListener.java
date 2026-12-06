@@ -3,7 +3,6 @@ package dev.dubhe.anvilcraft.event;
 import dev.dubhe.anvilcraft.AnvilCraft;
 import dev.dubhe.anvilcraft.api.energy.ItemFEStorage;
 import dev.dubhe.anvilcraft.api.fluid.BottleFluidHandler;
-import dev.dubhe.anvilcraft.api.fluid.EnchantedBookFluidHandler;
 import dev.dubhe.anvilcraft.api.fluid.FireCauldronWrapper;
 import dev.dubhe.anvilcraft.api.fluid.FluidTankItemHandler;
 import dev.dubhe.anvilcraft.api.fluid.LargeFluidTankItemHandler;
@@ -246,11 +245,6 @@ public class CapabilitiesEventListener {
             Items.HONEY_BOTTLE, Items.GLASS_BOTTLE
         );
 
-        event.registerItem(
-            Capabilities.FluidHandler.ITEM,
-            (stack, ctx) -> new EnchantedBookFluidHandler(stack),
-            Items.BOOK, Items.ENCHANTED_BOOK
-        );
 
         // 储罐物品也接入 ITEM 流体能力，仓储界面等通用逻辑才能统一处理
         event.registerItem(
