@@ -262,7 +262,7 @@ public class TeslaTowerBlockEntity extends BlockEntity
             BlockPos.betweenClosedStream(aabb)
                 .forEach(it -> {
                     if (this.level.getBlockState(it).getBlock() instanceof LightningRodBlock) {
-                        lightningRods.add(it.above(0));
+                        lightningRods.add(it.immutable());
                     }
                 });
             Optional<BlockPos> targetBlock = lightningRods.stream()
@@ -278,7 +278,9 @@ public class TeslaTowerBlockEntity extends BlockEntity
             this.lastStrikeTime = this.level.getGameTime();
             this.level.sendBlockUpdated(this.getBlockPos(), state, state, 2);
             BlockState targetState = this.level.getBlockState(targetLightningRod);
-            ((LightningRodBlock) targetState.getBlock()).onLightningStrike(targetState, this.level, targetLightningRod);
+            if (targetState.getBlock() instanceof LightningRodBlock rodBlock) {
+                rodBlock.onLightningStrike(targetState, this.level, targetLightningRod);
+            }
             this.flashTimer = 5;
             this.level.playSound(null, getBlockPos(), ModSoundEvents.TESLA_TOWER_STRIKE.get(), SoundSource.BLOCKS, 1.0f, 1.0f);
         }
