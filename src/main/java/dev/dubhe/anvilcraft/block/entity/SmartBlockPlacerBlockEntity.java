@@ -105,6 +105,7 @@ public class SmartBlockPlacerBlockEntity extends BlockEntity implements IPowerCo
     private int animationTicks = DEFAULT_PLACEMENT_INTERVAL;
     private @Nullable ITargetPointer pointer;
     private int selectedLayer;
+    private int selectionRevision;
     private int currentPlacementIndex;
     private final boolean[] layerPositions = new boolean[POSITION_COUNT];
     private StructureBlueprint blueprint = StructureBlueprint.empty();
@@ -1079,6 +1080,9 @@ public class SmartBlockPlacerBlockEntity extends BlockEntity implements IPowerCo
         this.setChanged();
         Level level = this.getLevel();
         if (level != null) {
+            if (!level.isClientSide()) {
+                this.selectionRevision++;
+            }
             level.sendBlockUpdated(this.getBlockPos(), this.getBlockState(), this.getBlockState(), 3);
         }
     }
@@ -1532,6 +1536,7 @@ public class SmartBlockPlacerBlockEntity extends BlockEntity implements IPowerCo
     public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
         CompoundTag tag = super.getUpdateTag(registries);
         this.saveAdditional(tag, registries);
+        tag.putInt("selectionRevision", this.selectionRevision);
         return tag;
     }
 
@@ -1560,6 +1565,9 @@ public class SmartBlockPlacerBlockEntity extends BlockEntity implements IPowerCo
     @Override
     protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.loadAdditional(tag, registries);
+        if (tag.contains("selectionRevision")) {
+            this.selectionRevision = tag.getInt("selectionRevision");
+        }
         RegistryOps<Tag> ops = registries.createSerializationContext(NbtOps.INSTANCE);
         if (tag.contains("operation")) {
             this.operation = OperationMode.CODEC.parse(ops, tag.get("operation")).result().orElse(OperationMode.PICKUP);
