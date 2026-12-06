@@ -7,6 +7,7 @@ import dev.dubhe.anvilcraft.block.RedstoneWireBlock;
 import dev.dubhe.anvilcraft.block.RedstoneWireNetworkManager;
 import dev.dubhe.anvilcraft.block.UseItemOnBlock;
 import dev.dubhe.anvilcraft.block.cfa.CelestialForgingAnvilAmplifierBlock;
+import dev.dubhe.anvilcraft.block.entity.TradingStationBlockEntity;
 import dev.dubhe.anvilcraft.block.item.FlexibleMultiPartBlockItem;
 import dev.dubhe.anvilcraft.block.item.LargeCakeBlockItem;
 import dev.dubhe.anvilcraft.block.item.SimpleMultiPartBlockItem;
@@ -964,6 +965,9 @@ public final class BuildingRodService {
                     if (supplied != null) {
                         BlockItem.updateCustomBlockEntityTag(player.level(), player, cell.pos(), supplied);
                         blockEntity.applyComponentsFromItemStack(supplied);
+                    }
+                    if (!quiet && blockEntity instanceof TradingStationBlockEntity station) {
+                        station.setOwner(player.getUUID());
                     }
                     if (quiet && !SignDecorationAdapter.isSign(cell.state())) {
                         BlueprintBlockConfiguration.apply(blockEntity, cell.config(), player);
