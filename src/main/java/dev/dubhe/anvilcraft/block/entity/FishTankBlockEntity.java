@@ -20,6 +20,7 @@ import dev.dubhe.anvilcraft.init.block.ModBlocks;
 import dev.dubhe.anvilcraft.init.block.ModFluidTags;
 import dev.dubhe.anvilcraft.init.block.ModFluids;
 import dev.dubhe.anvilcraft.init.item.ModItemTags;
+import dev.dubhe.anvilcraft.recipe.anvil.util.RecipeOutputTracker;
 import dev.dubhe.anvilcraft.util.AnvilUtil;
 import dev.dubhe.anvilcraft.util.EntityUtil;
 import dev.dubhe.anvilcraft.util.ExperienceMending;
@@ -739,7 +740,7 @@ public class FishTankBlockEntity extends BlockEntity implements IItemResourceHan
     /// @param handler 鱼缸物品处理器
     /// @param entity  要放入的物品实体
     public static void insertItemToTank(@Nullable ResourceHandler<ItemResource> handler, ItemEntity entity) {
-        if (!entity.anvilcraft$isAdsorbable()) {
+        if (entity.isRemoved() || !entity.anvilcraft$isAdsorbable() && !RecipeOutputTracker.isProcessingTableOutput(entity)) {
             return;
         }
         ItemStack stack = entity.getItem();
