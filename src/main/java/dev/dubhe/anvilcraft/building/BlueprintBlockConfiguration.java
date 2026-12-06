@@ -103,7 +103,8 @@ public final class BlueprintBlockConfiguration {
         }
         if (entity instanceof BaseChuteBlockEntity) source.remove("Cooldown");
         if (entity instanceof ChargerBlockEntity || entity instanceof DischargerBlockEntity) {
-            remove(source, "TimeLeft", "TimeTotalCache", "PowerValue", "StartupCoolDown", "FeCharging", "FeDischarging", "FeCooldown");
+            remove(source, "TimeLeft", "TimeTotalCache", "PowerValue", "StartupCoolDown",
+                "FeCharging", "FeCharged", "FeDischarging", "FeCooldown");
         }
         if (entity instanceof TradingStationBlockEntity) {
             result.put("Filters", filterSamples(source.getCompoundOrEmpty("Filters"), 3, registries));
@@ -378,6 +379,10 @@ public final class BlueprintBlockConfiguration {
     }
 
     static void afterContents(BlockEntity entity, CompoundTag settings, ServerPlayer player) {
+        if (entity instanceof ChargerBlockEntity charger) {
+            charger.restoreBlueprintCharging(player.isCreative());
+            return;
+        }
         CompoundTag runtime = BlueprintRuntimeData.take(entity, settings.copy());
         if (!runtime.isEmpty()) {
             CompoundTag restored = entity.saveWithFullMetadata(player.registryAccess()).merge(runtime);
