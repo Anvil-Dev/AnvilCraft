@@ -9,7 +9,6 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundSource;
-import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.ItemStack;
@@ -22,12 +21,7 @@ import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.common.util.FakePlayerFactory;
 import org.jspecify.annotations.Nullable;
 
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.List;
-import java.util.Queue;
 import java.util.UUID;
-import java.util.concurrent.ConcurrentLinkedQueue;
 import java.util.function.IntFunction;
 
 public class AnvilCraftFakeBlockPlacer {
@@ -35,19 +29,13 @@ public class AnvilCraftFakeBlockPlacer {
         UUID.randomUUID(),
         "[AnvilCraft Fake Block Placer No." + num + "]"
     );
-    private final Queue<Placer> disabledPlacers = new ConcurrentLinkedQueue<>();
-    private final List<Placer> enabledPlacers = Collections.synchronizedList(new ArrayList<>());
+    private final FakePlayerPool players = new FakePlayerPool((level, index) -> new Placer(level, index).player());
 
     public AnvilCraftFakeBlockPlacer() {
     }
 
     public ServerPlayer offerPlayer(ServerLevel level) {
-        Placer placer = this.disabledPlacers.poll();
-        if (placer == null) {
-            placer = new Placer(level, this.enabledPlacers.size());
-        }
-        this.enabledPlacers.add(placer);
-        return placer.player();
+        return this.players.acquire(level);
     }
 
     /// 放置方块
@@ -169,22 +157,11 @@ public class AnvilCraftFakeBlockPlacer {
     }
 
     public void disable(ServerPlayer player) {
-        synchronized (this.enabledPlacers) {
-            for (Placer placer : this.enabledPlacers) {
-                if (!placer.getUUID().equals(player.getUUID())) continue;
-                placer.player().setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
-                this.disabledPlacers.offer(placer);
-                this.enabledPlacers.remove(placer);
-                break;
-            }
-        }
+        this.players.release(player);
     }
 
     public void clear(ServerLevel level) {
-        this.disabledPlacers.removeIf(placer -> AnvilCraftFakePlayers.clearIfInLevel(placer.player(), level));
-        synchronized (this.enabledPlacers) {
-            this.enabledPlacers.removeIf(placer -> AnvilCraftFakePlayers.clearIfInLevel(placer.player(), level));
-        }
+        this.players.clear(level);
     }
 
     public record Placer(ServerPlayer player) {

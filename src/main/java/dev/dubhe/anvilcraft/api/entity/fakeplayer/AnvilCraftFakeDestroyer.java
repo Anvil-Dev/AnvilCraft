@@ -8,12 +8,7 @@ import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.common.util.FakePlayerFactory;
 import org.jspecify.annotations.Nullable;
 
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.List;
-import java.util.Queue;
 import java.util.UUID;
-import java.util.concurrent.ConcurrentLinkedQueue;
 import java.util.function.IntFunction;
 
 public class AnvilCraftFakeDestroyer {
@@ -21,20 +16,14 @@ public class AnvilCraftFakeDestroyer {
         UUID.randomUUID(),
         "[AnvilCraft Fake Destroyer No." + num + "]"
     );
-    private final Queue<Destroyer> disabledDestroyers = new ConcurrentLinkedQueue<>();
-    private final List<Destroyer> enabledDestroyers = Collections.synchronizedList(new ArrayList<>());
+    private final FakePlayerPool players = new FakePlayerPool((level, index) -> new Destroyer(level, index).player());
     private @Nullable ItemStack dummyBreakTool;
 
     public AnvilCraftFakeDestroyer() {
     }
 
     public ServerPlayer offerPlayer(ServerLevel level) {
-        Destroyer destroyer = this.disabledDestroyers.poll();
-        if (destroyer == null) {
-            destroyer = new Destroyer(level, this.enabledDestroyers.size());
-        }
-        this.enabledDestroyers.add(destroyer);
-        return destroyer.player();
+        return this.players.acquire(level);
     }
 
     public void enabledDestroy(ServerPlayer player, ItemStack itemStack) {
@@ -45,22 +34,11 @@ public class AnvilCraftFakeDestroyer {
     }
 
     public void disable(ServerPlayer player) {
-        synchronized (this.enabledDestroyers) {
-            for (Destroyer destroyer : this.enabledDestroyers) {
-                if (!destroyer.getUUID().equals(player.getUUID())) continue;
-                destroyer.player().setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
-                this.disabledDestroyers.offer(destroyer);
-                this.enabledDestroyers.remove(destroyer);
-                break;
-            }
-        }
+        this.players.release(player);
     }
 
     public void clear(ServerLevel level) {
-        this.disabledDestroyers.removeIf(destroyer -> AnvilCraftFakePlayers.clearIfInLevel(destroyer.player(), level));
-        synchronized (this.enabledDestroyers) {
-            this.enabledDestroyers.removeIf(destroyer -> AnvilCraftFakePlayers.clearIfInLevel(destroyer.player(), level));
-        }
+        this.players.clear(level);
         this.dummyBreakTool = null;
     }
 

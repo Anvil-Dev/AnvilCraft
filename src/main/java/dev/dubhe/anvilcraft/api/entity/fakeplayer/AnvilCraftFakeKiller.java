@@ -14,12 +14,7 @@ import net.minecraft.world.item.enchantment.Enchantments;
 import net.neoforged.neoforge.common.util.FakePlayerFactory;
 import org.jspecify.annotations.Nullable;
 
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.List;
-import java.util.Queue;
 import java.util.UUID;
-import java.util.concurrent.ConcurrentLinkedQueue;
 import java.util.function.IntFunction;
 
 public class AnvilCraftFakeKiller {
@@ -27,8 +22,7 @@ public class AnvilCraftFakeKiller {
         UUID.randomUUID(),
         "[AnvilCraft Fake Killer No." + num + "]"
     );
-    private final Queue<Killer> disabledKillers = new ConcurrentLinkedQueue<>();
-    private final List<Killer> enabledKillers = Collections.synchronizedList(new ArrayList<>());
+    private final FakePlayerPool players = new FakePlayerPool((level, index) -> new Killer(level, index).player());
 
     private @Nullable ItemStack dummyLooting5Weapon;
     private @Nullable ItemStack dummyDisintegrationWeapon;
@@ -37,12 +31,7 @@ public class AnvilCraftFakeKiller {
     }
 
     public ServerPlayer offerPlayer(ServerLevel level) {
-        Killer killer = this.disabledKillers.poll();
-        if (killer == null) {
-            killer = new Killer(level, this.enabledKillers.size());
-        }
-        this.enabledKillers.add(killer);
-        return killer.player();
+        return this.players.acquire(level);
     }
 
     public void enableLooting5(ServerLevel level, ServerPlayer player) {
@@ -70,22 +59,11 @@ public class AnvilCraftFakeKiller {
     }
 
     public void disable(ServerPlayer player) {
-        synchronized (this.enabledKillers) {
-            for (Killer killer : this.enabledKillers) {
-                if (!killer.getUUID().equals(player.getUUID())) continue;
-                killer.player().setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
-                this.disabledKillers.offer(killer);
-                this.enabledKillers.remove(killer);
-                break;
-            }
-        }
+        this.players.release(player);
     }
 
     public void clear(ServerLevel level) {
-        this.disabledKillers.removeIf(killer -> AnvilCraftFakePlayers.clearIfInLevel(killer.player(), level));
-        synchronized (this.enabledKillers) {
-            this.enabledKillers.removeIf(killer -> AnvilCraftFakePlayers.clearIfInLevel(killer.player(), level));
-        }
+        this.players.clear(level);
         this.dummyLooting5Weapon = null;
         this.dummyDisintegrationWeapon = null;
     }
