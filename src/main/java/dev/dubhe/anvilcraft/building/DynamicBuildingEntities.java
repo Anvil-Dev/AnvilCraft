@@ -55,7 +55,8 @@ final class DynamicBuildingEntities implements EntityBuildAdapter {
     public boolean matches(EntityType<?> type, CompoundTag nbt) {
         return nbt.contains("BlockState") || nbt.contains("Health") || SpawnEggItem.byId(type).isPresent()
             || nbt.contains("item") || type == EntityType.SNOWBALL || type == EntityType.EGG || type == EntityType.ENDER_PEARL
-            || type == EntityType.SPLASH_POTION || type == EntityType.FIREBALL || type == EntityType.SMALL_FIREBALL
+            || type == EntityType.SPLASH_POTION || type == EntityType.LINGERING_POTION
+            || type == EntityType.FIREBALL || type == EntityType.SMALL_FIREBALL
             || type == EntityType.FALLING_BLOCK || type == EntityType.TNT || type == EntityType.ITEM
             || type == EntityType.END_CRYSTAL || "anvilcraft:sliding_block".equals(nbt.getStringOr("id", ""))
             || "anvilcraft:ionocraft".equals(nbt.getStringOr("id", ""));

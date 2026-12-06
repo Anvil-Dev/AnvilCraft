@@ -11,6 +11,7 @@ import net.minecraft.nbt.DoubleTag;
 import net.minecraft.nbt.IntTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.NbtIo;
+import net.minecraft.nbt.NbtOps;
 import net.minecraft.nbt.NbtUtils;
 import net.minecraft.nbt.Tag;
 import net.minecraft.resources.Identifier;
@@ -133,8 +134,10 @@ public final class StructureSnapshotCodec {
         throws ConstructionBlueprintException {
         HolderGetter<Block> lookup = registries.lookupOrThrow(Registries.BLOCK);
         Set<String> unknownIds = new LinkedHashSet<>();
+        List<CompoundTag> states = new ArrayList<>(paletteTag.size());
         for (int index = 0; index < paletteTag.size(); index++) {
-            CompoundTag stateTag = paletteTag.getCompoundOrEmpty(index);
+            CompoundTag stateTag = BlueprintVanillaIds.blockState(paletteTag.getCompoundOrEmpty(index));
+            states.add(stateTag);
             String rawName = stateTag.getStringOr("Name", "");
             Identifier id = Identifier.tryParse(rawName);
             if (id == null) {
@@ -149,7 +152,7 @@ public final class StructureSnapshotCodec {
         }
         List<BlockState> palette = new ArrayList<>(paletteTag.size());
         for (int index = 0; index < paletteTag.size(); index++) {
-            palette.add(NbtUtils.readBlockState(lookup, paletteTag.getCompoundOrEmpty(index)));
+            palette.add(NbtUtils.readBlockState(lookup, states.get(index)));
         }
         return palette;
     }
@@ -189,11 +192,14 @@ public final class StructureSnapshotCodec {
                 throw new ConstructionBlueprintException("corrupt_palette", "state index " + stateIndex);
             }
             Optional<CompoundTag> nbt = (blockTag.get("nbt") instanceof CompoundTag)
-                ? Optional.of(blockTag.getCompoundOrEmpty("nbt").copy())
+                ? Optional.of(BlueprintVanillaIds.blockEntity(blockTag.getCompoundOrEmpty("nbt")))
                 : Optional.empty();
             Optional<BlockState> replacedPart = Optional.empty();
             if (blockTag.contains("anvilcraft:replaced_part")) {
-                replacedPart = blockTag.read("anvilcraft:replaced_part", BlockState.CODEC);
+                Tag part = blockTag.get("anvilcraft:replaced_part");
+                if (part instanceof CompoundTag state) {
+                    replacedPart = BlockState.CODEC.parse(NbtOps.INSTANCE, BlueprintVanillaIds.blockState(state)).result();
+                }
                 if (replacedPart.isEmpty()) {
                     throw new ConstructionBlueprintException("corrupt_blocks", "invalid replaced part at " + pos.toShortString());
                 }
@@ -231,7 +237,7 @@ public final class StructureSnapshotCodec {
             if (posTag.size() != 3 || blockPosTag.size() != 3) {
                 throw new ConstructionBlueprintException("corrupt_entities", "entity position lists malformed");
             }
-            CompoundTag nbt = EntityBuildAdapters.normalizeType(entityTag.getCompoundOrEmpty("nbt"));
+            CompoundTag nbt = BlueprintVanillaIds.entity(entityTag.getCompoundOrEmpty("nbt"));
             String rawId = nbt.getStringOr("id", "");
             if (rawId.isEmpty()) {
                 // 原版对乘客实体会保存空数据,加载时同样跳过;保留条目并给出警告。
