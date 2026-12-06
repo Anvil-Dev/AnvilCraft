@@ -149,39 +149,82 @@ public class ChargerBlockEntity extends BlockEntity
     }
 
     private void moveItemToTransformingSlot() {
-        ItemStack stack = this.itemHandler.getStackInSlot(0).copy();
-        if (stack.isEmpty()) return;
-        if (!this.itemHandler.getStackInSlot(1).isEmpty()) return;
+        ItemStack input = this.itemHandler.getStackInSlot(0).copy();
+        if (input.isEmpty() || !this.itemHandler.getStackInSlot(1).isEmpty()) {
+            return;
+        }
+        if (!this.startCharging(input)) {
+            return;
+        }
+        this.itemHandler.setStackInSlot(0, ItemStack.EMPTY);
+        this.itemHandler.setStackInSlot(1, input);
+        this.syncPacket();
+    }
 
-        ChargerChargingRecipe recipe = this.getItemRecipe(stack);
-        if (!this.checkRecipeItemNotValid(recipe, stack)) {
+    private boolean startCharging(ItemStack input) {
+        ChargerChargingRecipe recipe = this.getItemRecipe(input);
+        if (recipe != null && !this.checkRecipeItemNotValid(recipe, input)) {
             this.isFeCharging = false;
-            this.itemHandler.setStackInSlot(0, ItemStack.EMPTY);
-            this.itemHandler.setStackInSlot(1, stack);
             this.timeLeft = recipe.time + 1;
             this.timeTotalCache = recipe.time;
             this.powerValue = recipe.power;
-            this.syncPacket();
+            return true;
+        }
+        IEnergyStorage energy = input.getCapability(Capabilities.EnergyStorage.ITEM);
+        if (energy == null || !energy.canReceive() || energy.getEnergyStored() >= energy.getMaxEnergyStored()) {
+            return false;
+        }
+        this.isFeCharging = true;
+        this.feCooldown = 0;
+        this.timeTotalCache = energy.getMaxEnergyStored();
+        this.timeLeft = this.timeTotalCache - energy.getEnergyStored();
+        this.powerValue = 0;
+        this.setStartupCoolDown(20);
+        return true;
+    }
+
+    /** 蓝图必须按加工槽实际提供的原料计算功耗，只有创造模式可保留配方进度。 */
+    public void restoreBlueprintCharging(boolean preserveProgress) {
+        final int remaining = this.timeLeft;
+        this.timeLeft = 0;
+        this.timeTotalCache = 0;
+        this.powerValue = 0;
+        this.isFeCharging = false;
+        this.feCooldown = 0;
+        this.startupCoolDown = 0;
+        ItemStack input = this.itemHandler.getStackInSlot(1);
+        if (input.isEmpty()) {
             return;
         }
-
-        // 充电器：物品可接收FE时开始充电
-        IEnergyStorage energyStorage = stack.getCapability(Capabilities.EnergyStorage.ITEM);
-        if (energyStorage != null && energyStorage.canReceive()) {
-            int maxEnergy = energyStorage.getMaxEnergyStored();
-            int currentEnergy = energyStorage.getEnergyStored();
-            int remainingFE = maxEnergy - currentEnergy;
-            if (remainingFE > 0) {
-                this.isFeCharging = true;
-                this.feCooldown = 0;
-                this.itemHandler.setStackInSlot(0, ItemStack.EMPTY);
-                this.itemHandler.setStackInSlot(1, stack);
-                this.timeLeft = remainingFE;
-                this.timeTotalCache = maxEnergy;
+        if (!this.startCharging(input)) {
+            return;
+        }
+        if (preserveProgress && !this.isFeCharging) {
+            this.timeLeft = Math.clamp(remaining, 0, this.timeLeft);
+            if (this.timeLeft == 0) {
                 this.powerValue = 0;
-                this.setStartupCoolDown(20);
-                this.syncPacket();
             }
+        }
+        if (this.timeLeft > 0) {
+            this.setStartupCoolDown(20);
+        }
+    }
+
+    @Override
+    public void onLoad() {
+        super.onLoad();
+        if (!(this.level instanceof ServerLevel) || this.timeLeft <= 0 || this.isFeCharging || this.powerValue != 0) {
+            return;
+        }
+        // 已开始的配方若只保存了进度，必须按加工槽原料恢复耗电。
+        ItemStack input = this.itemHandler.getStackInSlot(1);
+        if (input.isEmpty()) {
+            return;
+        }
+        ChargerChargingRecipe recipe = this.getItemRecipe(input);
+        if (recipe != null && !this.checkRecipeItemNotValid(recipe, input)) {
+            this.powerValue = recipe.power;
+            this.setChanged();
         }
     }
 
