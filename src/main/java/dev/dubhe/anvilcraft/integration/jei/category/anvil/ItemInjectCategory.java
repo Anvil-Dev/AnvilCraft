@@ -40,7 +40,6 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
@@ -112,7 +111,7 @@ public class ItemInjectCategory implements IRecipeCategory<RecipeHolder<ItemInje
         int transcendiumTier = getTranscendiumTier(recipeHolder);
         if (transcendiumTier >= 0) {
             builder.addSlot(RecipeIngredientRole.INPUT, JeiSlotUtil.INPUT_X, JeiSlotUtil.DEFAULT_Y)
-                .addIngredients(Ingredient.of(recipe.getInputItems().getFirst().getItems()))
+                .addItemStacks(JeiItemUtil.displayStacks(recipe.getInputItems().getFirst()))
                 .addRichTooltipCallback((slotView, tooltip) -> tooltip.add(Component.translatable(
                     "gui.anvilcraft.category.item_inject.transcendium.enchantments",
                     switch (transcendiumTier) {

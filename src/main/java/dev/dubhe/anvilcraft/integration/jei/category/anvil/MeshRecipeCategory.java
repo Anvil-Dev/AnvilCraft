@@ -5,6 +5,7 @@ import dev.dubhe.anvilcraft.init.block.ModBlocks;
 import dev.dubhe.anvilcraft.integration.jei.AnvilCraftJeiPlugin;
 import dev.dubhe.anvilcraft.integration.jei.drawable.DrawableBlockStateIcon;
 import dev.dubhe.anvilcraft.integration.jei.recipe.MeshRecipeGroup;
+import dev.dubhe.anvilcraft.integration.jei.util.JeiItemUtil;
 import dev.dubhe.anvilcraft.integration.jei.util.JeiRecipeUtil;
 import dev.dubhe.anvilcraft.integration.jei.util.JeiRenderHelper;
 import mezz.jei.api.gui.ITickTimer;
@@ -23,7 +24,6 @@ import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.level.block.Blocks;
 import org.jetbrains.annotations.Nullable;
 
@@ -80,27 +80,20 @@ public class MeshRecipeCategory implements IRecipeCategory<MeshRecipeGroup> {
 
     @Override
     public void setRecipe(IRecipeLayoutBuilder builder, MeshRecipeGroup recipe, IFocusGroup focuses) {
-        builder.addSlot(RecipeIngredientRole.INPUT, 37, 14).addIngredients(Ingredient.of(recipe.ingredient().getItems()));
+        JeiItemUtil.addSlotWithCount(builder, 37, 14, recipe.ingredient());
 
-        int columns = MeshRecipeCategory.columnsOf(recipe.results().size());
-        int offsetX = this.gridOffsetX(columns);
-        for (int i = 0; i < recipe.results().size(); i++) {
-            MeshRecipeGroup.Result result = recipe.results().get(i);
-            IRecipeSlotBuilder slot = builder.addSlot(
-                RecipeIngredientRole.OUTPUT,
-                1 + offsetX + (i % columns) * 18,
-                1 + ROW_START + 18 * (i / columns)
-            ).addItemStack(result.item());
-            JeiRecipeUtil.addTooltips(slot, result.item().getCount(), result.provider());
+        int index = 0;
+        for (int row = 0; row < recipe.rows(); row++) {
+            int columns = recipe.columns(row);
+            int startX = (MeshRecipeCategory.WIDTH - columns * 18) / 2;
+            for (int col = 0; col < columns; col++) {
+                MeshRecipeGroup.Result result = recipe.results().get(index++);
+                IRecipeSlotBuilder slot = builder.addSlot(
+                    RecipeIngredientRole.OUTPUT, 1 + startX + col * 18, 1 + MeshRecipeCategory.ROW_START + row * 18
+                ).setBackground(this.slotProbability, -1, -1).addItemStack(result.item());
+                JeiRecipeUtil.addTooltips(slot, result.item().getCount(), result.provider());
+            }
         }
-    }
-
-    public static int columnsOf(int count) {
-        return Math.min(MeshRecipeGroup.COLUMNS, Math.max(1, count));
-    }
-
-    private int gridOffsetX(int columns) {
-        return (WIDTH - columns * 18) / 2;
     }
 
     @Override
@@ -133,12 +126,6 @@ public class MeshRecipeCategory implements IRecipeCategory<MeshRecipeGroup> {
 
         this.arrowIn.draw(guiGraphics, 55, 17);
         this.slotDefault.draw(guiGraphics, 36, 13);
-
-        int columns = MeshRecipeCategory.columnsOf(recipe.results().size());
-        int offsetX = this.gridOffsetX(columns);
-        for (int i = 0; i < recipe.results().size(); i++) {
-            this.slotProbability.draw(guiGraphics, offsetX + (i % columns) * 18, ROW_START + (i / columns) * 18);
-        }
     }
 
     public static void registerRecipes(IRecipeRegistration registration) {
