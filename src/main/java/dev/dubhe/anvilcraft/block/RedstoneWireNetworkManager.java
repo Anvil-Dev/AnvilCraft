@@ -2,6 +2,7 @@ package dev.dubhe.anvilcraft.block;
 
 import dev.dubhe.anvilcraft.AnvilCraft;
 import dev.dubhe.anvilcraft.network.RedstoneWirePowerSyncPacket;
+import it.unimi.dsi.fastutil.booleans.BooleanArrayList;
 import it.unimi.dsi.fastutil.bytes.ByteArrayList;
 import it.unimi.dsi.fastutil.ints.IntArrayList;
 import it.unimi.dsi.fastutil.longs.Long2ByteOpenHashMap;
@@ -1112,6 +1113,7 @@ public final class RedstoneWireNetworkManager {
                         Direction tangent = RedstoneWireBlock.getLocalDirection(attachment, index);
                         BlockPos adjacent = pos.relative(tangent);
                         if (side.isExtended()) {
+                            network.addOutputOnlyTerminal(entry.getLongKey(), adjacent, tangent);
                             network.addTerminal(entry.getLongKey(), adjacent.relative(attachment), attachment);
                             if (side == RedstoneWireBlock.ConnectionType.CORNER_WRAP) {
                                 network.addTerminal(entry.getLongKey(), pos.relative(attachment), tangent.getOpposite());
@@ -1139,6 +1141,9 @@ public final class RedstoneWireNetworkManager {
             try {
                 // 只遍历预计算的端点，不扫描内部节点；长导线的信号采样成本由端子数而非总长度决定。
                 for (int index = 0; index < network.terminalTargets.size(); index++) {
+                    if (!network.terminalSamplesInput.getBoolean(index)) {
+                        continue;
+                    }
                     BlockPos inputPos = BlockPos.of(network.terminalTargets.getLong(index));
                     BlockState inputState = this.level.getBlockState(inputPos);
                     Direction inputDirection = Direction.values()[network.terminalDirections.getByte(index)];
@@ -1368,6 +1373,8 @@ public final class RedstoneWireNetworkManager {
         private final LongArrayList terminalTargets = new LongArrayList();
         /** 从端点接触面指向目标方块的世界方向。 */
         private final ByteArrayList terminalDirections = new ByteArrayList();
+        /** 标记该端点是否参与输入采样；断口延伸段的直连格仅需要接收输出方块更新。 */
+        private final BooleanArrayList terminalSamplesInput = new BooleanArrayList();
         /** 网络跨越的已加载区块，用于快速响应卸载。 */
         private final LongOpenHashSet chunks = new LongOpenHashSet();
         /** 检测面正对网络中任意导线的原版侦测器位置；没有侦测器的网络不分配集合。 */
@@ -1390,9 +1397,18 @@ public final class RedstoneWireNetworkManager {
         }
 
         private void addTerminal(long wire, BlockPos target, Direction direction) {
+            this.addTerminal(wire, target, direction, true);
+        }
+
+        private void addTerminal(long wire, BlockPos target, Direction direction, boolean samplesInput) {
             this.terminalWires.add(wire);
             this.terminalTargets.add(target.asLong());
             this.terminalDirections.add((byte) direction.ordinal());
+            this.terminalSamplesInput.add(samplesInput);
+        }
+
+        private void addOutputOnlyTerminal(long wire, BlockPos target, Direction direction) {
+            this.addTerminal(wire, target, direction, false);
         }
 
         private @Nullable Node nodeAt(long packedPos) {
