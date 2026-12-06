@@ -3754,5 +3754,7 @@
   "advancements.anvilcraft.wisdom_tree.description": "在主世界触摸石碑，获得来自远古的启示",
   "advancements.anvilcraft.wisdom_tree.title": "智慧树",
   "advancements.anvilcraft.wormhole_delivery.description": "使用物流接口通过虫洞将物品运送到另一个维度",
-  "advancements.anvilcraft.wormhole_delivery.title": "跨维快递"
+  "advancements.anvilcraft.wormhole_delivery.title": "跨维快递",
+  "anvilcraft.configuration.world.broken_crystals_ripen_times": "振晶催熟次数",
+  "anvilcraft.configuration.world.broken_crystals_ripen_times.tooltip": "控制巨型铁砧的撼地振晶催熟非紫水晶母岩的次数"
 }
