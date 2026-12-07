@@ -7,6 +7,7 @@ import dev.dubhe.anvilcraft.api.thought.ThoughtManager;
 import dev.dubhe.anvilcraft.api.tooltip.ItemTooltipManager;
 import dev.dubhe.anvilcraft.block.entity.ItemCollectorBlockEntity;
 import dev.dubhe.anvilcraft.client.AnvilCraftClient;
+import dev.dubhe.anvilcraft.client.gui.tooltip.TooltipHoverWindow;
 import dev.dubhe.anvilcraft.client.init.ModAtlasIds;
 import dev.dubhe.anvilcraft.client.init.ModKeyMappings;
 import dev.dubhe.anvilcraft.client.init.ModTextureAtlases;
@@ -18,7 +19,6 @@ import dev.dubhe.anvilcraft.client.rpc.TerminalReachabilityCache;
 import dev.dubhe.anvilcraft.client.support.AmuletSelectorSupport;
 import dev.dubhe.anvilcraft.client.support.AnvilParticleManager;
 import dev.dubhe.anvilcraft.client.support.BoxSelectionTarget;
-import dev.dubhe.anvilcraft.client.support.FilterSelectorSupport;
 import dev.dubhe.anvilcraft.client.support.ScreenShakeManager;
 import dev.dubhe.anvilcraft.client.support.SeismicBounceManager;
 import dev.dubhe.anvilcraft.client.support.StructureDiskPreviewSupport;
@@ -32,7 +32,6 @@ import dev.dubhe.anvilcraft.network.UsePillBoxPacket;
 import dev.dubhe.anvilcraft.recipe.sync.RecipesRecord;
 import dev.dubhe.anvilcraft.util.BlockHighlightUtil;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.multiplayer.ClientPacketListener;
@@ -273,34 +272,24 @@ public class ClientEventListener {
     }
 
     @SubscribeEvent
-    public static void onRenderTooltip(RenderTooltipEvent.Pre event) {
-        GuiGraphicsExtractor graphics = event.getGraphics();
-        int x = event.getX();
-        int y = event.getY();
+    public static void onScreenRenderPre(ScreenEvent.Render.Pre event) {
+        TooltipHoverWindow.beginFrame();
+    }
 
+    @SubscribeEvent
+    public static void onRenderTooltip(RenderTooltipEvent.Pre event) {
         ItemStack itemStack = event.getItemStack();
         ClientEventListener.updateBoxSelectors(itemStack);
-        if (itemStack.is(ModItems.AMULET_BOX)) {
+        if (!TooltipHoverWindow.matches(itemStack)) return;
+        int y = event.getY();
+        TooltipHoverWindow.onTooltip(event);
+        if (TooltipHoverWindow.shouldShiftTooltip(itemStack)) {
             event.setY(y + 13);
-            AmuletSelectorSupport.render(graphics, x, y);
-        } else if (itemStack.is(ModItems.PILL_BOX)) {
-            event.setY(y + 13);
-            AnvilCraftClient.pillSelectorSupport.render(graphics, x, y);
-        } else if (itemStack.is(ModItems.FILTER)) {
-            event.setY(y + 13);
-            FilterSelectorSupport.setCurrentFilterStack(itemStack);
-            FilterSelectorSupport.render(graphics, x, y);
-        } else if (itemStack.is(ModItems.STRUCTURE_DISK)) {
-            int tooltipWidth = event.getComponents().stream().mapToInt(component -> component.getWidth(event.getFont())).max().orElse(0);
-            int tooltipHeight = event.getComponents().stream().mapToInt(component -> component.getHeight(event.getFont())).sum();
-            if (event.getComponents().size() == 1) {
-                tooltipHeight -= 2;
-            }
-            var position = event.getTooltipPositioner().positionTooltip(event.getScreenWidth(), event.getScreenHeight(),
-                x, y, tooltipWidth, tooltipHeight);
-            StructureDiskPreviewSupport.renderPreviewAt(graphics, itemStack, x, y, position.x(), position.y(), tooltipWidth);
-        } else {
-            FilterSelectorSupport.setCurrentFilterStack(ItemStack.EMPTY);
         }
+    }
+
+    @SubscribeEvent
+    public static void onContainerScreenRenderPost(ScreenEvent.Render.Post event) {
+        TooltipHoverWindow.render(event.getGuiGraphics(), event.getMouseX(), event.getMouseY());
     }
 }
