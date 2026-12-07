@@ -553,7 +553,6 @@ public class ClientEventListener {
 
     @SubscribeEvent
     public static void onScreenRenderPre(ScreenEvent.Render.Pre event) {
-        // 每帧屏幕渲染前清空悬停窗口的锚点，避免沿用上一帧的位置
         TooltipHoverWindow.beginFrame();
     }
 
@@ -565,11 +564,8 @@ public class ClientEventListener {
         }
         ItemStack itemStack = event.getItemStack();
         if (!TooltipHoverWindow.matches(itemStack)) return;
-        int x = event.getX();
         int y = event.getY();
-        // 窗口画在 tooltip 上方，先记录锚点再让出高度；窗口本身在屏幕渲染结束时统一绘制
-        // （与终端悬浮窗一致），这样接管了原版 tooltip 渲染的模组下也不会丢失窗口
-        TooltipHoverWindow.onTooltip(itemStack, x, y);
+        TooltipHoverWindow.onTooltip(event);
         if (TooltipHoverWindow.shouldShiftTooltip(itemStack)) {
             event.setY(y + 13);
         }
@@ -596,7 +592,6 @@ public class ClientEventListener {
                 event.getPartialTick()
             );
         }
-        // 悬停窗口统一在屏幕渲染完成后绘制，不依赖 tooltip 事件
         TooltipHoverWindow.render(event.getGuiGraphics(), event.getMouseX(), event.getMouseY());
     }
 }
