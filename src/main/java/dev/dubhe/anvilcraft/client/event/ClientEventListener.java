@@ -7,14 +7,13 @@ import dev.dubhe.anvilcraft.api.thought.ThoughtManager;
 import dev.dubhe.anvilcraft.api.tooltip.HudTooltipManager;
 import dev.dubhe.anvilcraft.client.AnvilCraftClient;
 import dev.dubhe.anvilcraft.client.gui.screen.StorageScreen;
-import dev.dubhe.anvilcraft.client.gui.tooltip.FilterContentHoverWindow;
+import dev.dubhe.anvilcraft.client.gui.tooltip.TooltipHoverWindow;
 import dev.dubhe.anvilcraft.client.init.ModKeyMappings;
 import dev.dubhe.anvilcraft.client.overseer.OverseerMapData;
 import dev.dubhe.anvilcraft.client.rpc.SettingClientStub;
 import dev.dubhe.anvilcraft.client.rpc.StorageTerminalClientStub;
 import dev.dubhe.anvilcraft.client.rpc.TerminalReachabilityCache;
 import dev.dubhe.anvilcraft.client.support.AmuletSelectorSupport;
-import dev.dubhe.anvilcraft.client.support.StructureDiskPreviewSupport;
 import dev.dubhe.anvilcraft.client.support.TerminalRemoteOverlay;
 import dev.dubhe.anvilcraft.init.block.ModBlocks;
 import dev.dubhe.anvilcraft.init.item.ModItems;
@@ -26,7 +25,6 @@ import dev.dubhe.anvilcraft.network.OpenHammerAnvilPacket;
 import dev.dubhe.anvilcraft.network.UsePillBoxPacket;
 import dev.dubhe.anvilcraft.util.BlockHighlightUtil;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen;
@@ -554,50 +552,22 @@ public class ClientEventListener {
     }
 
     @SubscribeEvent
+    public static void onScreenRenderPre(ScreenEvent.Render.Pre event) {
+        TooltipHoverWindow.beginFrame();
+    }
+
+    @SubscribeEvent
     public static void onRenderTooltip(RenderTooltipEvent.Pre event) {
         // 鼠标在终端上时，浮窗跟随 tooltip 渲染在其左上方；原 tooltip 保留
         if (TerminalRemoteOverlay.isHovering()) {
             TerminalRemoteOverlay.updateForTooltip(event.getX(), event.getY());
         }
-        GuiGraphics guiGraphics = event.getGraphics();
-        int x = event.getX();
-        int y = event.getY();
-
         ItemStack itemStack = event.getItemStack();
-        if (itemStack.is(ModItems.AMULET_BOX)) {
+        if (!TooltipHoverWindow.matches(itemStack)) return;
+        int y = event.getY();
+        TooltipHoverWindow.onTooltip(event);
+        if (TooltipHoverWindow.shouldShiftTooltip(itemStack)) {
             event.setY(y + 13);
-            AmuletSelectorSupport.setHoveredSlot(
-                Minecraft.getInstance().screen instanceof AbstractContainerScreen<?> screen
-                    ? ClientEventListener.menuSlotIndex(screen)
-                    : -1
-            );
-            AmuletSelectorSupport.setCurrentHoveringItemStack(itemStack);
-            AmuletSelectorSupport.render(guiGraphics, x, y);
-        } else if (itemStack.is(ModItems.PILL_BOX)) {
-            event.setY(y + 13);
-            AnvilCraftClient.pillSelectorSupport.render(guiGraphics, x, y);
-        } else if (itemStack.is(ModItems.FILTER)) {
-            // 过滤内容以"外挂窗口"（裁剪过滤器 GUI 贴图）显示在 tooltip 上方
-            event.setY(y + 13);
-            FilterContentHoverWindow.render(guiGraphics, itemStack, x, y, event.getFont());
-        } else if (itemStack.is(ModItems.STRUCTURE_DISK.get())) {
-            AmuletSelectorSupport.setCurrentHoveringItemStack(ItemStack.EMPTY);
-            int tooltipWidth = event.getComponents().stream().mapToInt(component -> component.getWidth(event.getFont())).max().orElse(0);
-            int tooltipHeight = event.getComponents().stream().mapToInt(component -> component.getHeight()).sum();
-            if (event.getComponents().size() == 1) {
-                tooltipHeight -= 2;
-            }
-            var position = event.getTooltipPositioner().positionTooltip(event.getScreenWidth(), event.getScreenHeight(),
-                x, y, tooltipWidth, tooltipHeight);
-            guiGraphics.pose().pushPose();
-            try {
-                guiGraphics.pose().translate(0, 0, 400);
-                StructureDiskPreviewSupport.renderPreviewAt(guiGraphics, itemStack, x, y, position.x(), position.y(), tooltipWidth);
-            } finally {
-                guiGraphics.pose().popPose();
-            }
-        } else {
-            AmuletSelectorSupport.setCurrentHoveringItemStack(ItemStack.EMPTY);
         }
     }
 
@@ -622,6 +592,6 @@ public class ClientEventListener {
                 event.getPartialTick()
             );
         }
-
+        TooltipHoverWindow.render(event.getGuiGraphics(), event.getMouseX(), event.getMouseY());
     }
 }
