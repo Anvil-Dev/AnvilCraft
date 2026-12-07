@@ -7,14 +7,13 @@ import dev.dubhe.anvilcraft.api.thought.ThoughtManager;
 import dev.dubhe.anvilcraft.api.tooltip.HudTooltipManager;
 import dev.dubhe.anvilcraft.client.AnvilCraftClient;
 import dev.dubhe.anvilcraft.client.gui.screen.StorageScreen;
-import dev.dubhe.anvilcraft.client.gui.tooltip.FilterContentHoverWindow;
+import dev.dubhe.anvilcraft.client.gui.tooltip.TooltipHoverWindow;
 import dev.dubhe.anvilcraft.client.init.ModKeyMappings;
 import dev.dubhe.anvilcraft.client.overseer.OverseerMapData;
 import dev.dubhe.anvilcraft.client.rpc.SettingClientStub;
 import dev.dubhe.anvilcraft.client.rpc.StorageTerminalClientStub;
 import dev.dubhe.anvilcraft.client.rpc.TerminalReachabilityCache;
 import dev.dubhe.anvilcraft.client.support.AmuletSelectorSupport;
-import dev.dubhe.anvilcraft.client.support.StructureDiskPreviewSupport;
 import dev.dubhe.anvilcraft.client.support.TerminalRemoteOverlay;
 import dev.dubhe.anvilcraft.init.block.ModBlocks;
 import dev.dubhe.anvilcraft.init.item.ModItems;
@@ -26,7 +25,6 @@ import dev.dubhe.anvilcraft.network.OpenHammerAnvilPacket;
 import dev.dubhe.anvilcraft.network.UsePillBoxPacket;
 import dev.dubhe.anvilcraft.util.BlockHighlightUtil;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen;
@@ -554,50 +552,26 @@ public class ClientEventListener {
     }
 
     @SubscribeEvent
+    public static void onScreenRenderPre(ScreenEvent.Render.Pre event) {
+        // 每帧屏幕渲染前清空悬停窗口的锚点，避免沿用上一帧的位置
+        TooltipHoverWindow.beginFrame();
+    }
+
+    @SubscribeEvent
     public static void onRenderTooltip(RenderTooltipEvent.Pre event) {
         // 鼠标在终端上时，浮窗跟随 tooltip 渲染在其左上方；原 tooltip 保留
         if (TerminalRemoteOverlay.isHovering()) {
             TerminalRemoteOverlay.updateForTooltip(event.getX(), event.getY());
         }
-        GuiGraphics guiGraphics = event.getGraphics();
+        ItemStack itemStack = event.getItemStack();
+        if (!TooltipHoverWindow.matches(itemStack)) return;
         int x = event.getX();
         int y = event.getY();
-
-        ItemStack itemStack = event.getItemStack();
-        if (itemStack.is(ModItems.AMULET_BOX)) {
+        // 窗口画在 tooltip 上方，先记录锚点再让出高度；窗口本身在屏幕渲染结束时统一绘制
+        // （与终端悬浮窗一致），这样接管了原版 tooltip 渲染的模组下也不会丢失窗口
+        TooltipHoverWindow.onTooltip(itemStack, x, y);
+        if (TooltipHoverWindow.shouldShiftTooltip(itemStack)) {
             event.setY(y + 13);
-            AmuletSelectorSupport.setHoveredSlot(
-                Minecraft.getInstance().screen instanceof AbstractContainerScreen<?> screen
-                    ? ClientEventListener.menuSlotIndex(screen)
-                    : -1
-            );
-            AmuletSelectorSupport.setCurrentHoveringItemStack(itemStack);
-            AmuletSelectorSupport.render(guiGraphics, x, y);
-        } else if (itemStack.is(ModItems.PILL_BOX)) {
-            event.setY(y + 13);
-            AnvilCraftClient.pillSelectorSupport.render(guiGraphics, x, y);
-        } else if (itemStack.is(ModItems.FILTER)) {
-            // 过滤内容以"外挂窗口"（裁剪过滤器 GUI 贴图）显示在 tooltip 上方
-            event.setY(y + 13);
-            FilterContentHoverWindow.render(guiGraphics, itemStack, x, y, event.getFont());
-        } else if (itemStack.is(ModItems.STRUCTURE_DISK.get())) {
-            AmuletSelectorSupport.setCurrentHoveringItemStack(ItemStack.EMPTY);
-            int tooltipWidth = event.getComponents().stream().mapToInt(component -> component.getWidth(event.getFont())).max().orElse(0);
-            int tooltipHeight = event.getComponents().stream().mapToInt(component -> component.getHeight()).sum();
-            if (event.getComponents().size() == 1) {
-                tooltipHeight -= 2;
-            }
-            var position = event.getTooltipPositioner().positionTooltip(event.getScreenWidth(), event.getScreenHeight(),
-                x, y, tooltipWidth, tooltipHeight);
-            guiGraphics.pose().pushPose();
-            try {
-                guiGraphics.pose().translate(0, 0, 400);
-                StructureDiskPreviewSupport.renderPreviewAt(guiGraphics, itemStack, x, y, position.x(), position.y(), tooltipWidth);
-            } finally {
-                guiGraphics.pose().popPose();
-            }
-        } else {
-            AmuletSelectorSupport.setCurrentHoveringItemStack(ItemStack.EMPTY);
         }
     }
 
@@ -622,6 +596,7 @@ public class ClientEventListener {
                 event.getPartialTick()
             );
         }
-
+        // 悬停窗口统一在屏幕渲染完成后绘制，不依赖 tooltip 事件
+        TooltipHoverWindow.render(event.getGuiGraphics(), event.getMouseX(), event.getMouseY());
     }
 }
