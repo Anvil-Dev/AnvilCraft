@@ -16,6 +16,7 @@ import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
+import net.neoforged.neoforge.client.event.RenderTooltipEvent;
 import org.joml.Vector2ic;
 import org.jspecify.annotations.Nullable;
 
@@ -26,10 +27,15 @@ import java.util.Map;
 public final class TooltipHoverWindow {
     private static final Map<Item, Entry> WINDOWS = new LinkedHashMap<>();
 
-    private static ItemStack hoveredStack = ItemStack.EMPTY;
+    private static @Nullable ItemStack hoveredStack;
+    private static @Nullable List<ClientTooltipComponent> hoveredComponents;
+    private static @Nullable Font hoveredFont;
     private static int anchorX;
     private static int anchorY;
-    private static boolean hasAnchor;
+    private static int tooltipX;
+    private static int tooltipY;
+    private static int tooltipWidth;
+    private static int tooltipHeight;
 
     static {
         TooltipHoverWindow.register(
@@ -74,22 +80,55 @@ public final class TooltipHoverWindow {
     }
 
     public static void beginFrame() {
-        TooltipHoverWindow.hoveredStack = ItemStack.EMPTY;
-        TooltipHoverWindow.hasAnchor = false;
+        TooltipHoverWindow.hoveredStack = null;
+        TooltipHoverWindow.hoveredComponents = null;
+        TooltipHoverWindow.hoveredFont = null;
     }
 
-    public static void onTooltip(ItemStack stack, int x, int y) {
+    public static void onTooltip(RenderTooltipEvent.Pre event) {
+        ItemStack stack = event.getItemStack();
+        if (!TooltipHoverWindow.matches(stack)) return;
+
+        Font font = event.getFont();
+        List<ClientTooltipComponent> components = event.getComponents();
+        int width = 0;
+        int height = components.size() == 1 ? -2 : 0;
+        for (ClientTooltipComponent component : components) {
+            width = Math.max(width, component.getWidth(font));
+            height += component.getHeight(font);
+        }
+        final Vector2ic position = event.getTooltipPositioner().positionTooltip(
+            event.getScreenWidth(),
+            event.getScreenHeight(),
+            event.getX(),
+            event.getY(),
+            width,
+            height
+        );
+
         TooltipHoverWindow.hoveredStack = stack;
-        TooltipHoverWindow.anchorX = x;
-        TooltipHoverWindow.anchorY = y;
-        TooltipHoverWindow.hasAnchor = true;
+        TooltipHoverWindow.hoveredComponents = components;
+        TooltipHoverWindow.hoveredFont = font;
+        TooltipHoverWindow.anchorX = event.getX();
+        TooltipHoverWindow.anchorY = event.getY();
+        TooltipHoverWindow.tooltipX = position.x();
+        TooltipHoverWindow.tooltipY = position.y();
+        TooltipHoverWindow.tooltipWidth = width;
+        TooltipHoverWindow.tooltipHeight = height;
     }
 
     public static void render(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
         Minecraft minecraft = Minecraft.getInstance();
         if (!(minecraft.screen instanceof AbstractContainerScreen<?> container)) return;
-        Slot slot = container.getHoveredSlot();
-        ItemStack stack = slot != null ? slot.getItem() : TooltipHoverWindow.hoveredStack;
+        if (!container.getMenu().getCarried().isEmpty()) {
+            TooltipHoverWindow.runResets(null);
+            return;
+        }
+        ItemStack stack = TooltipHoverWindow.hoveredStack;
+        if (stack == null) {
+            Slot hoveredSlot = container.getHoveredSlot();
+            stack = hoveredSlot != null ? hoveredSlot.getItem() : ItemStack.EMPTY;
+        }
         Entry entry = TooltipHoverWindow.WINDOWS.get(stack.getItem());
         if (entry == null) {
             TooltipHoverWindow.runResets(null);
@@ -97,40 +136,71 @@ public final class TooltipHoverWindow {
         }
         TooltipHoverWindow.runResets(stack.getItem());
 
-        Font font = minecraft.font;
-        List<ClientTooltipComponent> components = TooltipHoverWindow.tooltipComponents(stack, minecraft);
-        if (components.isEmpty()) return;
-
-        int width = components.stream().mapToInt(component -> component.getWidth(font)).max().orElse(0);
-        int height = components.stream().mapToInt(component -> component.getHeight(font)).sum();
-        if (components.size() == 1) height -= 2;
-        int x;
-        int y;
-        if (TooltipHoverWindow.hasAnchor) {
-            x = TooltipHoverWindow.anchorX;
-            y = TooltipHoverWindow.anchorY;
-        } else {
-            Vector2ic position = DefaultTooltipPositioner.INSTANCE.positionTooltip(
-                graphics.guiWidth(),
-                graphics.guiHeight(),
-                mouseX,
-                mouseY,
-                width,
-                height
-            );
-            x = position.x() - 12;
-            y = position.y() + 12;
-        }
-
-        Context context = new Context(
-            graphics, font, container, slot, stack, x, y, mouseX, mouseY, width, height
-        );
+        Context context = TooltipHoverWindow.context(graphics, container, stack, minecraft, mouseX, mouseY);
+        if (context == null) return;
         graphics.pose().pushMatrix();
         try {
             entry.renderer().render(context);
         } finally {
             graphics.pose().popMatrix();
         }
+    }
+
+    private static @Nullable Context context(
+        GuiGraphicsExtractor graphics,
+        AbstractContainerScreen<?> container,
+        ItemStack stack,
+        Minecraft minecraft,
+        int mouseX,
+        int mouseY
+    ) {
+        List<ClientTooltipComponent> components = TooltipHoverWindow.hoveredComponents;
+        if (components != null) {
+            Font font = TooltipHoverWindow.hoveredFont != null ? TooltipHoverWindow.hoveredFont : minecraft.font;
+            return new Context(
+                graphics,
+                font,
+                container,
+                stack,
+                TooltipHoverWindow.anchorX,
+                TooltipHoverWindow.anchorY,
+                TooltipHoverWindow.tooltipX,
+                TooltipHoverWindow.tooltipY,
+                mouseX,
+                mouseY,
+                TooltipHoverWindow.tooltipWidth,
+                TooltipHoverWindow.tooltipHeight
+            );
+        }
+
+        components = TooltipHoverWindow.tooltipComponents(stack, minecraft);
+        if (components.isEmpty()) return null;
+        Font font = minecraft.font;
+        int width = components.stream().mapToInt(component -> component.getWidth(font)).max().orElse(0);
+        int height = components.stream().mapToInt(component -> component.getHeight(font)).sum();
+        if (components.size() == 1) height -= 2;
+        Vector2ic position = DefaultTooltipPositioner.INSTANCE.positionTooltip(
+            graphics.guiWidth(),
+            graphics.guiHeight(),
+            mouseX,
+            mouseY,
+            width,
+            height
+        );
+        return new Context(
+            graphics,
+            font,
+            container,
+            stack,
+            position.x() - 12,
+            position.y() + 12,
+            position.x(),
+            position.y(),
+            mouseX,
+            mouseY,
+            width,
+            height
+        );
     }
 
     private static void runResets(@Nullable Item hovered) {
@@ -152,7 +222,7 @@ public final class TooltipHoverWindow {
     }
 
     private static void renderAmuletBox(Context context) {
-        AmuletSelectorSupport.render(context.graphics(), context.x(), context.y());
+        AmuletSelectorSupport.render(context.graphics(), context.anchorX(), context.anchorY());
     }
 
     private static void clearAmuletBox() {
@@ -160,12 +230,12 @@ public final class TooltipHoverWindow {
     }
 
     private static void renderPillBox(Context context) {
-        AnvilCraftClient.pillSelectorSupport.render(context.graphics(), context.x(), context.y());
+        AnvilCraftClient.pillSelectorSupport.render(context.graphics(), context.anchorX(), context.anchorY());
     }
 
     private static void renderFilter(Context context) {
         FilterSelectorSupport.setCurrentFilterStack(context.stack());
-        FilterSelectorSupport.render(context.graphics(), context.x(), context.y());
+        FilterSelectorSupport.render(context.graphics(), context.anchorX(), context.anchorY());
     }
 
     private static void clearFilter() {
@@ -173,21 +243,13 @@ public final class TooltipHoverWindow {
     }
 
     private static void renderStructureDisk(Context context) {
-        Vector2ic position = DefaultTooltipPositioner.INSTANCE.positionTooltip(
-            context.graphics().guiWidth(),
-            context.graphics().guiHeight(),
-            context.x(),
-            context.y(),
-            context.width(),
-            context.height()
-        );
         StructureDiskPreviewSupport.renderPreviewAt(
             context.graphics(),
             context.stack(),
             context.mouseX(),
             context.mouseY(),
-            position.x(),
-            position.y(),
+            context.tooltipX(),
+            context.tooltipY(),
             context.width()
         );
     }
@@ -204,10 +266,11 @@ public final class TooltipHoverWindow {
         GuiGraphicsExtractor graphics,
         Font font,
         AbstractContainerScreen<?> container,
-        @Nullable Slot slot,
         ItemStack stack,
-        int x,
-        int y,
+        int anchorX,
+        int anchorY,
+        int tooltipX,
+        int tooltipY,
         int mouseX,
         int mouseY,
         int width,
