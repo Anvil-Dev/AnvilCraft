@@ -7,6 +7,7 @@ import dev.dubhe.anvilcraft.api.thought.ThoughtManager;
 import dev.dubhe.anvilcraft.api.tooltip.ItemTooltipManager;
 import dev.dubhe.anvilcraft.block.entity.ItemCollectorBlockEntity;
 import dev.dubhe.anvilcraft.client.AnvilCraftClient;
+import dev.dubhe.anvilcraft.client.gui.tooltip.TooltipHoverWindow;
 import dev.dubhe.anvilcraft.client.init.ModAtlasIds;
 import dev.dubhe.anvilcraft.client.init.ModKeyMappings;
 import dev.dubhe.anvilcraft.client.init.ModTextureAtlases;
@@ -18,7 +19,6 @@ import dev.dubhe.anvilcraft.client.rpc.TerminalReachabilityCache;
 import dev.dubhe.anvilcraft.client.support.AmuletSelectorSupport;
 import dev.dubhe.anvilcraft.client.support.AnvilParticleManager;
 import dev.dubhe.anvilcraft.client.support.BoxSelectionTarget;
-import dev.dubhe.anvilcraft.client.support.FilterSelectorSupport;
 import dev.dubhe.anvilcraft.client.support.ScreenShakeManager;
 import dev.dubhe.anvilcraft.client.support.SeismicBounceManager;
 import dev.dubhe.anvilcraft.client.support.StructureDiskPreviewSupport;
@@ -32,7 +32,6 @@ import dev.dubhe.anvilcraft.network.UsePillBoxPacket;
 import dev.dubhe.anvilcraft.recipe.sync.RecipesRecord;
 import dev.dubhe.anvilcraft.util.BlockHighlightUtil;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.multiplayer.ClientPacketListener;
@@ -273,34 +272,27 @@ public class ClientEventListener {
     }
 
     @SubscribeEvent
-    public static void onRenderTooltip(RenderTooltipEvent.Pre event) {
-        GuiGraphicsExtractor graphics = event.getGraphics();
-        int x = event.getX();
-        int y = event.getY();
+    public static void onScreenRenderPre(ScreenEvent.Render.Pre event) {
+        // 每帧屏幕渲染前清空悬停窗口的锚点，避免沿用上一帧的位置
+        TooltipHoverWindow.beginFrame();
+    }
 
+    @SubscribeEvent
+    public static void onRenderTooltip(RenderTooltipEvent.Pre event) {
         ItemStack itemStack = event.getItemStack();
         ClientEventListener.updateBoxSelectors(itemStack);
-        if (itemStack.is(ModItems.AMULET_BOX)) {
-            event.setY(y + 13);
-            AmuletSelectorSupport.render(graphics, x, y);
-        } else if (itemStack.is(ModItems.PILL_BOX)) {
-            event.setY(y + 13);
-            AnvilCraftClient.pillSelectorSupport.render(graphics, x, y);
-        } else if (itemStack.is(ModItems.FILTER)) {
-            event.setY(y + 13);
-            FilterSelectorSupport.setCurrentFilterStack(itemStack);
-            FilterSelectorSupport.render(graphics, x, y);
-        } else if (itemStack.is(ModItems.STRUCTURE_DISK)) {
-            int tooltipWidth = event.getComponents().stream().mapToInt(component -> component.getWidth(event.getFont())).max().orElse(0);
-            int tooltipHeight = event.getComponents().stream().mapToInt(component -> component.getHeight(event.getFont())).sum();
-            if (event.getComponents().size() == 1) {
-                tooltipHeight -= 2;
-            }
-            var position = event.getTooltipPositioner().positionTooltip(event.getScreenWidth(), event.getScreenHeight(),
-                x, y, tooltipWidth, tooltipHeight);
-            StructureDiskPreviewSupport.renderPreviewAt(graphics, itemStack, x, y, position.x(), position.y(), tooltipWidth);
-        } else {
-            FilterSelectorSupport.setCurrentFilterStack(ItemStack.EMPTY);
+        if (!TooltipHoverWindow.matches(itemStack)) return;
+        // 窗口画在 tooltip 上方，先记录锚点再让出高度；窗口本身在屏幕渲染结束时统一绘制
+        // （与终端悬浮窗一致），这样接管了原版 tooltip 渲染的模组下也不会丢失窗口
+        TooltipHoverWindow.onTooltip(itemStack, event.getX(), event.getY());
+        if (TooltipHoverWindow.shouldShiftTooltip(itemStack)) {
+            event.setY(event.getY() + 13);
         }
+    }
+
+    @SubscribeEvent
+    public static void onContainerScreenRenderPost(ScreenEvent.Render.Post event) {
+        // 悬停窗口统一在屏幕渲染完成后绘制，不依赖 tooltip 事件
+        TooltipHoverWindow.render(event.getGuiGraphics(), event.getMouseX(), event.getMouseY());
     }
 }
