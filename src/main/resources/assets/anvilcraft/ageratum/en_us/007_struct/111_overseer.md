@@ -13,12 +13,18 @@ items:
 
 - When players leave their base, chunk unloading can easily cause machines to break
 - <ref item="anvilcraft:overseer"/> can maintain chunk loading within a certain range
-- Using it requires building a multiblock structure:
-  - The base must be filled with 0-3 layers of 3x3 building blocks made from <ref item="anvilcraft:royal_steel_ingot"/> or <ref item="anvilcraft:frost_metal_block"/>
-  - 0-layer base loads the chunk it is located in
-  - 1-layer base loads a 3x3 chunk area
-  - 2-layer base loads a 5x5 chunk area
-  - 3-layer base loads a 7x7 chunk area
-  - When the base contains at least 4 waterlogged blocks, it can generate *random ticks*
+- Build a beacon-like base underneath it to activate the overseer
+- Beacon base blocks such as blocks of iron and gold can activate the overseer, but they only activate it and cannot load chunks
+- Replace them with advanced metal blocks such as royal steel and frost metal to make the base load chunks
+- The chunk the overseer is in is always loaded. Using it as the origin, the blocks on the top layer of the base decide the loading behavior of the chunk at the matching relative position
 
-<structure id="../../structures/overseer.snbt"/>
+
+|       Block type       |                         Loading behavior                          |
+|:----------------------:|:-----------------------------------------------------------------:|
+|      Royal Steel       |                     Generates *random ticks*                      |
+|      Frost Metal       |                         No *random ticks*                         |
+| Ember Metal, Netherite |          Generates *random ticks*, allows *fire spread*           |
+|   Multiphase Matter    |              No *random ticks*, allows *fire spread*              |
+|      Transcendium      | No *random ticks*, allows *natural spawning and spawner spawning* |
+
+<structure id="../../structures/overseer.nbt"/>
