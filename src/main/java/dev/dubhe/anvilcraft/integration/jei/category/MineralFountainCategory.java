@@ -187,9 +187,14 @@ public class MineralFountainCategory implements IRecipeCategory<MineralFountainJ
         double mouseY
     ) {
 
+        // 位置 0/1 画在涌泉前、2/3 画在其后；各深度层通过 nextStratum 隔离，
+        // 避免流体预览（屏幕空间 bounds）与普通方块预览（局部空间 bounds）在同层内错位遮挡。
         List<MineralFountainJeiRecipe.SideRequirement> sideSlots = recipe.sideSlots();
-        for (int i = 0; i < Math.min(2, sideSlots.size()); i++) {
-            MineralFountainCategory.renderSideSlot(guiGraphics, recipeSlotsView, sideSlots, i);
+        if (!sideSlots.isEmpty()) {
+            for (int i = 0; i < Math.min(2, sideSlots.size()); i++) {
+                MineralFountainCategory.renderSideSlot(guiGraphics, recipeSlotsView, sideSlots, i);
+            }
+            guiGraphics.nextStratum();
         }
 
         RenderSupport.renderBlockAt(
@@ -199,10 +204,22 @@ public class MineralFountainCategory implements IRecipeCategory<MineralFountainJ
             50,
             MineralFountainCategory.BLOCK_SCALE
         );
+        RenderSupport.renderBlockAt(
+            guiGraphics,
+            ModBlocks.MINERAL_FOUNTAIN.getDefaultState(),
+            126,
+            50,
+            MineralFountainCategory.BLOCK_SCALE
+        );
 
-        for (int i = 2; i < Math.min(4, sideSlots.size()); i++) {
-            MineralFountainCategory.renderSideSlot(guiGraphics, recipeSlotsView, sideSlots, i);
+        if (sideSlots.size() > 2) {
+            guiGraphics.nextStratum();
+            for (int i = 2; i < Math.min(4, sideSlots.size()); i++) {
+                MineralFountainCategory.renderSideSlot(guiGraphics, recipeSlotsView, sideSlots, i);
+            }
         }
+
+        guiGraphics.nextStratum();
 
         if (!recipe.fromBlocks().isEmpty()) {
             JeiBlockIngredientUtil.getDisplayedState(recipeSlotsView,
@@ -216,14 +233,6 @@ public class MineralFountainCategory implements IRecipeCategory<MineralFountainJ
                 )
             );
         }
-
-        RenderSupport.renderBlockAt(
-            guiGraphics,
-            ModBlocks.MINERAL_FOUNTAIN.getDefaultState(),
-            126,
-            50,
-            MineralFountainCategory.BLOCK_SCALE
-        );
 
         BlockState resultState = JeiBlockIngredientUtil.toBlockState(
             JeiBlockIngredientUtil.getDisplayedIngredient(recipeSlotsView, MineralFountainCategory.OUTPUT_BLOCK).orElse(null),
