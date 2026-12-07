@@ -19,12 +19,12 @@ items:
 - The chunk the overseer is in is always loaded. Using it as the origin, the blocks on the top layer of the base decide the loading behavior of the chunk at the matching relative position
 
 
-|             Block type | Loading behavior                                                  |
-|-----------------------:|:------------------------------------------------------------------|
-|            Royal Steel | Generates *random ticks*                                          |
-|            Frost Metal | No *random ticks*                                                 |
-| Ember Metal, Netherite | Generates *random ticks*, allows *fire spread*                    |
-|      Multiphase Matter | No *random ticks*, allows *fire spread*                           |
-|           Transcendium | No *random ticks*, allows *natural spawning and spawner spawning* |
+|     Block type      |                 Loading behavior                 |
+|:-------------------:|:------------------------------------------------:|
+|     Royal Steel     |              Generates *random ticks*             |
+|     Frost Metal     |              No *random ticks*                    |
+| Ember Metal, Netherite |    Generates *random ticks*, allows *fire spread*  |
+|  Multiphase Matter  |  No *random ticks*, allows *fire spread*          |
+|     Transcendium    | No *random ticks*, allows *natural spawning and spawner spawning* |
 
 <structure id="../../structures/overseer.nbt"/>
