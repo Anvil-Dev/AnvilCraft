@@ -52,7 +52,9 @@ public class ControlValveBlockEntityRenderer
     @SuppressWarnings("deprecation")
     private static final RenderType FLUID_RENDER_TYPE = RenderType.create(
         AnvilCraft.of("control_valve_filter").toString(),
-        RenderSetup.nonOitBuilder(RenderPipelines.block(new RenderPipelines.BlockParameters(BlockRenderPipelineVariant.TRANSLUCENT, null)))
+        RenderSetup.builder(stage -> RenderPipelines.block(
+            new RenderPipelines.BlockParameters(BlockRenderPipelineVariant.TRANSLUCENT, stage)
+        ))
             .withTexture("Sampler0", TextureAtlas.LOCATION_BLOCKS)
             .useLightmap()
             .sortOnUpload()

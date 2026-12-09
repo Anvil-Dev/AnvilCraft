@@ -93,7 +93,7 @@ public final class StellarEnvelopeRenderer {
 
     private static final class Layers {
         private static final RenderType TYPE = RenderType.create("anvilcraft:stellar_envelope",
-            RenderSetup.nonOitBuilder(ModRenderPipelines.STELLAR_ENVELOPE).withTexture("Sampler0", Sheets.BLOCKS_MAPPER.sheet())
+            RenderSetup.builder(ModRenderPipelines::stellarEnvelope).withTexture("Sampler0", Sheets.BLOCKS_MAPPER.sheet())
                 .useLightmap().sortOnUpload().createRenderSetup());
     }
 }

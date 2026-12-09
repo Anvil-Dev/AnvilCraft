@@ -233,7 +233,7 @@ public final class FittedItemRenderer {
         var resources = TextureResources.from2dImage(texture::toString, cropped);
         cropped.close();
         Minecraft.getInstance().getTextureManager().registerProvider(texture, new ExternalTextureProvider(resources));
-        var renderType = RenderType.create("anvilcraft_fitted_icon", RenderSetup.nonOitBuilder(ModRenderPipelines.FITTED_ITEM)
+        var renderType = RenderType.create("anvilcraft_fitted_icon", RenderSetup.builder(ModRenderPipelines::fittedItem)
             .useLightmap().useOverlay().withTexture("Sampler0", texture).createRenderSetup());
         Icon old = ICONS.put(key, new Icon(texture, resources, renderType, width, height, request.state.getModelIdentity(),
             request.animated, request.createdAt));

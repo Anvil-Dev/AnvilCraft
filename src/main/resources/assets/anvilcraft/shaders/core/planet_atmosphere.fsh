@@ -3,6 +3,7 @@
 
 #include <minecraft:fog.glsl>
 #include <minecraft:dynamictransforms.glsl>
+#include <minecraft:oit.glsl>
 
 const float Thickness = 0.1875;
 layout(location = 0) in vec3 localPosition;
@@ -12,7 +13,9 @@ layout(location = 3) in float atmosphereOpacity;
 layout(location = 4) flat in vec3 CameraLocal;
 layout(location = 5) flat in vec3 LightLocal;
 layout(location = 6) in vec3 AtmosphereColor;
+#ifndef OIT_ALPHA_ONLY
 layout(location = 0) out vec4 fragColor;
+#endif
 
 vec2 cubeInterval(vec3 origin, vec3 direction, float halfSize) {
     vec3 inverseRay = sign(direction + vec3(1e-12)) / max(abs(direction), vec3(1e-9));
@@ -49,6 +52,14 @@ void main() {
     }
     float opacity = 1.0 - exp(-column * 0.12 / scaleHeight);
     vec3 haze = AtmosphereColor * scattering / max(column, 1e-8);
-    fragColor = vec4(haze, opacity * atmosphereOpacity * (1.0 - total_fog_value(vertexDistance, cylindricalVertexDistance,
+    vec4 color = vec4(haze, opacity * atmosphereOpacity * (1.0 - total_fog_value(vertexDistance, cylindricalVertexDistance,
         FogEnvironmentalStart, FogEnvironmentalEnd, FogRenderDistanceStart, FogRenderDistanceEnd))) * ColorModulator;
+    #ifdef OIT_ALPHA_ONLY
+    executeAlphaOnlyPhase(gl_FragCoord.z, color.a);
+    #else
+    #ifdef OIT_ACCUMULATE
+    color = sampleColorForAccumulation(color);
+    #endif
+    fragColor = color;
+    #endif
 }

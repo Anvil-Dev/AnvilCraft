@@ -206,7 +206,7 @@ public final class StellarEmissionRenderer {
         );
         private static final RenderType CORONA = RenderType.create(
             "anvilcraft:stellar_corona",
-            RenderSetup.nonOitBuilder(ModRenderPipelines.STELLAR_CORONA)
+            RenderSetup.builder(ModRenderPipelines::stellarCorona)
                 .withTexture("Sampler0", Sheets.BLOCKS_MAPPER.sheet()).createRenderSetup()
         );
     }
