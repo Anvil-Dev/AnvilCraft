@@ -1,6 +1,7 @@
 package dev.dubhe.anvilcraft.mixin;
 
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
+import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.llamalad7.mixinextras.sugar.Local;
@@ -27,7 +28,6 @@ import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
-import org.spongepowered.asm.mixin.injection.ModifyVariable;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(FirstPersonHandsAndItemsRenderer.class)
@@ -89,9 +89,8 @@ abstract class ItemInHandRendererMixin {
         this.anvilcraft$manager = new ItemInHandRendererManager(minecraft.getItemModelResolver(), this::anvilcraft$submitItem);
     }
 
-    @ModifyVariable(method = "submitArmWithItem", at = @At("HEAD"), argsOnly = true, ordinal = 2)
-    private float anvilcraft$holdButtonHand(
-        float original,
+    @WrapMethod(method = "submitArmWithItem")
+    private void anvilcraft$holdButtonHand(
         PlayerRenderState playerState,
         FirstPersonHandsAndItemsRenderState state,
         float partialTicks,
@@ -102,9 +101,32 @@ abstract class ItemInHandRendererMixin {
         float inverseArmHeight,
         PoseStack poseStack,
         SubmitNodeCollector collector,
-        int lightCoords
+        int lightCoords,
+        Operation<Void> original
     ) {
-        return BigRedButtonInputListener.getHandSwingProgress(hand, partialTicks, original);
+        if (!BigRedButtonInputListener.isHoldingButtonHand(hand)) {
+            original.call(
+                playerState, state, partialTicks, rotX, hand, attack, itemStack, inverseArmHeight, poseStack, collector, lightCoords
+            );
+            return;
+        }
+        float heldAttack = BigRedButtonInputListener.getHandSwingProgress(hand, partialTicks, attack);
+        var avatarState = playerState.avatarRenderState;
+        if (avatarState == null) {
+            original.call(
+                playerState, state, partialTicks, rotX, hand, heldAttack, itemStack, inverseArmHeight, poseStack, collector, lightCoords
+            );
+            return;
+        }
+        var previousSwing = avatarState.currentSwing;
+        avatarState.currentSwing = BigRedButtonInputListener.getHeldSwingDescription();
+        try {
+            original.call(
+                playerState, state, partialTicks, rotX, hand, heldAttack, itemStack, inverseArmHeight, poseStack, collector, lightCoords
+            );
+        } finally {
+            avatarState.currentSwing = previousSwing;
+        }
     }
 
     @WrapOperation(

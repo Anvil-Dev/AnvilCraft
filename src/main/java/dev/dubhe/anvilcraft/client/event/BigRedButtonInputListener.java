@@ -12,6 +12,8 @@ import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.core.BlockPos;
 import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.item.component.SwingAnimation;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
@@ -32,6 +34,11 @@ public class BigRedButtonInputListener {
     private static int holdId;
     private static boolean confirmed;
     private static final float HELD_SWING_PROGRESS = 0.125f;
+    private static final LivingEntity.SwingDescription HELD_SWING = new LivingEntity.SwingDescription(
+        InteractionHand.MAIN_HAND,
+        SwingAnimation.DEFAULT,
+        SwingAnimation.DEFAULT.duration()
+    );
     private static @Nullable ClientLevel animationLevel;
     private static float previousSwingProgress;
     private static float swingProgress;
@@ -106,8 +113,16 @@ public class BigRedButtonInputListener {
         confirmed = accepted;
     }
 
+    public static boolean isHoldingButtonHand(InteractionHand hand) {
+        return hand == InteractionHand.MAIN_HAND && (swingProgress != 0 || previousSwingProgress != 0);
+    }
+
+    public static LivingEntity.SwingDescription getHeldSwingDescription() {
+        return HELD_SWING;
+    }
+
     public static float getHandSwingProgress(InteractionHand hand, float partialTick, float vanillaProgress) {
-        if (hand != InteractionHand.MAIN_HAND || (swingProgress == 0 && previousSwingProgress == 0)) {
+        if (!isHoldingButtonHand(hand)) {
             return vanillaProgress;
         }
         return Mth.lerp(partialTick, previousSwingProgress, swingProgress);
