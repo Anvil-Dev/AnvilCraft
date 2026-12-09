@@ -11,7 +11,7 @@ from urllib.error import HTTPError
 from urllib.parse import quote
 from urllib.request import Request, urlopen
 
-LINES = ("1.21", "26.1")
+LINES = ("1.21", "26.1", "26.4")
 ANCHOR = "1.21"
 BRANCHES = {line: f"releases/{line}/1.6" for line in LINES}
 VERSION_CORE = r"(?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*)"

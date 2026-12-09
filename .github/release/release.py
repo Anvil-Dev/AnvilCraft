@@ -1,4 +1,4 @@
-"""锁定两条分支，供构建与发布任务复用同一份计划。"""
+"""锁定各发布分支，供构建与发布任务复用同一份计划。"""
 
 import json
 import os
@@ -33,7 +33,7 @@ def prepare():
                 require(sha == os.environ["GITHUB_SHA"], "Default branch advanced before preflight; dispatch again")
             props = contents("gradle.properties", sha)
             java = re.search(rb"(?m)^java_version=(\d+)\s*$", props).group(1).decode()
-            # 在构建前检查两条分支是否都已完成适配。
+            # 在构建前检查各发布分支是否都已完成适配。
             contents("gradle/scripts/release.gradle", sha)
             targets[line] = {"sha": sha, "java": java}
         plan = {"repo": repo(), "tag": tag, "version": tag,
@@ -127,7 +127,7 @@ def seal():
             github(f"releases/assets/{old['id']}", method="DELETE")
         gh("release", "upload", tag, str(path))
     verify_assets(github(f"releases/{release['id']}"), plan["targets"])
-    summary(f"Verified two assets for {tag}.")
+    summary(f"Verified {len(paths)} assets for {tag}.")
 
 
 def publish(tag):

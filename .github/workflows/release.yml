@@ -11,7 +11,7 @@ on:
         type: boolean
         default: false
       dry_run:
-        description: Build and verify both releases without publishing
+        description: Build and verify all releases without publishing
         type: boolean
         default: false
 
