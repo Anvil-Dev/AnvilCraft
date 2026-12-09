@@ -2,6 +2,7 @@ package dev.dubhe.anvilcraft.client.support;
 
 import dev.anvilcraft.lib.v2.rendering.cachedber.pipeline.CachedBlockEntityRenderingPipeline;
 import dev.dubhe.anvilcraft.api.hammer.IHasHammerEffect;
+import dev.dubhe.anvilcraft.block.entity.BaseLaserBlockEntity;
 import dev.dubhe.anvilcraft.block.multipart.IMultiPartBlockModelHolder;
 import dev.dubhe.anvilcraft.block.multipart.IMultiPartBlockModelHolder.ModelRenderTarget;
 import dev.dubhe.anvilcraft.client.init.ModRenderTypes;
@@ -10,6 +11,7 @@ import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 
 import java.util.HashSet;
@@ -74,6 +76,10 @@ public final class HammerPreviewState implements IHasHammerEffect {
             && effect.shouldSkipRebuildBlock() && effect.hiddenBlockPos().equals(pos);
     }
 
+    public static boolean hidesBlockEntity(BlockEntity entity) {
+        return !(entity instanceof BaseLaserBlockEntity) && hidesBlock(entity.getBlockPos());
+    }
+
     public static boolean hidesNeighbor(BlockPos pos, Direction face) {
         var positions = hidden;
         return !positions.isEmpty() && positions.contains(pos.relative(face));
@@ -89,7 +95,7 @@ public final class HammerPreviewState implements IHasHammerEffect {
             var state = client.level.getBlockState(pos);
             client.level.sendBlockUpdated(pos, state, state, Block.UPDATE_ALL | Block.UPDATE_IMMEDIATE);
             var entity = client.level.getBlockEntity(pos);
-            if (entity != null && pipeline != null) {
+            if (entity != null && !(entity instanceof BaseLaserBlockEntity) && pipeline != null) {
                 pipeline.update(entity, true);
             }
         }

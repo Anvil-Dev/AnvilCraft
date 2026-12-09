@@ -22,7 +22,7 @@ abstract class HammerCachedBlockEntityMixin {
         BlockEntity entity, float partialTick, Camera camera, CallbackInfoReturnable<CachedBlockEntityRenderState> callback
     ) {
         if (!HammerPreviewEntity.isExtracting() && (BuildingRodPlacementAnimation.hidesBlock(entity.getBlockPos())
-            || HammerPreviewState.hidesBlock(entity.getBlockPos()))) {
+            || HammerPreviewState.hidesBlockEntity(entity))) {
             callback.setReturnValue(null);
         }
     }
