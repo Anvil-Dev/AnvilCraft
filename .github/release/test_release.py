@@ -42,7 +42,7 @@ class ReleaseTests(unittest.TestCase):
             release.prepare()
             plan = json.loads(Path("release-plan.json").read_text())
             self.assertEqual((plan["tag"], plan["version"]), (tag, tag))
-            self.assertEqual(set(plan["targets"]), set(LINES))
+            self.assertEqual(set(plan["targets"]), {"1.21", "26.1", "26.4"})
             self.assertEqual(dict(c.args for c in output.call_args_list)["tag"], tag)
 
     def test_staging_digest_covers_extra_and_modified_files(self):
@@ -118,7 +118,8 @@ class ReleaseTests(unittest.TestCase):
                 release.seal()
             release.seal()
             release.seal()
-            self.assertEqual((len(tags), len(drafts), len(uploads), len(set(uploads))), (1, 1, 2, 2))
+            self.assertEqual((len(tags), len(drafts), len(uploads), len(set(uploads))),
+                             (1, 1, len(LINES), len(LINES)))
 
     def test_partial_curseforge_failure_is_not_retried(self):
         ledger, uploads = {}, []
@@ -153,54 +154,55 @@ class ReleaseTests(unittest.TestCase):
 
     def test_bump_preserves_bytes_and_reuses_single_commit_and_pr(self):
         original = b"# Config\r\nmod_version=1.6.0+snapshot.42\r\njava_version=25\r\n"
-        files = {"base": original, "sha-26.1": original}
-        head, prs, payloads = [], [], []
-        def github(path, data=None, **kwargs):
-            if data is not None:
-                payloads.append((path, data))
-                if path == "git/trees":
-                    files["bump"] = data["tree"][0]["content"].encode()
-                    return {"sha": "new-tree"}
-                if path == "git/commits":
-                    return {"sha": "bump"}
-                if path == "git/refs":
-                    head.append({"object": {"sha": "bump"}})
-                    return {}
-                if path == "pulls":
-                    prs.append(dict(data, state="open", number=1, html_url="example"))
-                    return prs[0]
-            if path.startswith("git/ref/heads/release-bump"):
-                return head[0] if head else None
-            if path.startswith("git/ref/heads/releases/"):
-                return {"object": {"sha": "base"}}
-            if path == "git/commits/base":
-                return {"tree": {"sha": "base-tree"}}
-            if path == "commits/bump":
-                message = next(data["message"] for key, data in payloads if key == "git/commits")
-                return {"commit": {"message": message}, "parents": [{"sha": "base"}], "files": [{"filename": "gradle.properties"}]}
-            if path.startswith("pulls?"):
-                return prs
-            self.fail(path)
-        with patch.object(release, "tag_manifest", return_value=PLAN), \
-                patch.object(release, "release_by_tag", return_value={"draft": False}), \
-                patch.object(release, "contents", side_effect=lambda _, sha: files[sha]), \
-                patch.object(release, "github", side_effect=github):
-            release.bump(TAG, "26.1")
-            release.bump(TAG, "26.1")
-            self.assertEqual(files["bump"], original.replace(b"1.6.0+snapshot.42", b"2.0.1"))
-            self.assertEqual(len(payloads), 4)
-            self.assertEqual(prs[0]["title"], next(d["message"] for key, d in payloads if key == "git/commits"))
-            self.assertIn("[skip ci]", prs[0]["title"])
-            files["base"] = files["bump"]
-            release.bump(TAG, "26.1")
-            files["base"] = original.replace(b"1.6.0+snapshot.42", b"2.1.0")
-            with self.assertRaisesRegex(ValueError, "expected"):
-                release.bump(TAG, "26.1")
-            files["base"] = original
-            prs[0]["state"] = "closed"
-            with self.assertRaisesRegex(ValueError, "was closed"):
-                release.bump(TAG, "26.1")
-            self.assertEqual(len(payloads), 4)
+        for line in ("26.1", "26.4"):
+            files = {"base": original, f"sha-{line}": original}
+            head, prs, payloads = [], [], []
+            def github(path, data=None, **kwargs):
+                if data is not None:
+                    payloads.append((path, data))
+                    if path == "git/trees":
+                        files["bump"] = data["tree"][0]["content"].encode()
+                        return {"sha": "new-tree"}
+                    if path == "git/commits":
+                        return {"sha": "bump"}
+                    if path == "git/refs":
+                        head.append({"object": {"sha": "bump"}})
+                        return {}
+                    if path == "pulls":
+                        prs.append(dict(data, state="open", number=1, html_url="example"))
+                        return prs[0]
+                if path.startswith("git/ref/heads/release-bump"):
+                    return head[0] if head else None
+                if path.startswith("git/ref/heads/releases/"):
+                    return {"object": {"sha": "base"}}
+                if path == "git/commits/base":
+                    return {"tree": {"sha": "base-tree"}}
+                if path == "commits/bump":
+                    message = next(data["message"] for key, data in payloads if key == "git/commits")
+                    return {"commit": {"message": message}, "parents": [{"sha": "base"}], "files": [{"filename": "gradle.properties"}]}
+                if path.startswith("pulls?"):
+                    return prs
+                self.fail(path)
+            with self.subTest(line=line), patch.object(release, "tag_manifest", return_value=PLAN), \
+                    patch.object(release, "release_by_tag", return_value={"draft": False}), \
+                    patch.object(release, "contents", side_effect=lambda _, sha: files[sha]), \
+                    patch.object(release, "github", side_effect=github):
+                release.bump(TAG, line)
+                release.bump(TAG, line)
+                self.assertEqual(files["bump"], original.replace(b"1.6.0+snapshot.42", b"2.0.1"))
+                self.assertEqual(len(payloads), 4)
+                self.assertEqual(prs[0]["title"], next(d["message"] for key, d in payloads if key == "git/commits"))
+                self.assertIn("[skip ci]", prs[0]["title"])
+                files["base"] = files["bump"]
+                release.bump(TAG, line)
+                files["base"] = original.replace(b"1.6.0+snapshot.42", b"2.1.0")
+                with self.assertRaisesRegex(ValueError, "expected"):
+                    release.bump(TAG, line)
+                files["base"] = original
+                prs[0]["state"] = "closed"
+                with self.assertRaisesRegex(ValueError, "was closed"):
+                    release.bump(TAG, line)
+                self.assertEqual(len(payloads), 4)
 
     def test_requires_one_nonempty_development_version(self):
         for raw in (b"", b"mod_version=", b"mod_version=   ",
