@@ -20,17 +20,17 @@ import java.util.function.Function;
 public class ModRenderTypes {
     private static final com.mojang.blaze3d.pipeline.RenderPipeline CUTOUT_BLOCK_PIPELINE =
         RenderPipelines.block(new RenderPipelines.BlockParameters(BlockRenderPipelineVariant.CUTOUT, null));
-    private static final com.mojang.blaze3d.pipeline.RenderPipeline TRANSLUCENT_BLOCK_PIPELINE =
-        RenderPipelines.block(new RenderPipelines.BlockParameters(BlockRenderPipelineVariant.TRANSLUCENT, null));
 
     public static final RenderType GEODE_HIGHLIGHT = RenderType.create(
         "anvilcraft:geode_highlight",
-        RenderSetup.nonOitBuilder(ModRenderPipelines.GEODE_HIGHLIGHT).createRenderSetup()
+        RenderSetup.builder(ModRenderPipelines::geodeHighlight).createRenderSetup()
     );
 
     public static final RenderType FISH_TANK_FLUID = RenderType.create(
         "anvilcraft:fish_tank_fluid",
-        RenderSetup.nonOitBuilder(TRANSLUCENT_BLOCK_PIPELINE)
+        RenderSetup.builder(stage -> RenderPipelines.block(
+            new RenderPipelines.BlockParameters(BlockRenderPipelineVariant.TRANSLUCENT, stage)
+        ))
             .useLightmap().sortOnUpload().affectsCrumbling()
             .withTexture("Sampler0", Sheets.BLOCKS_MAPPER.sheet())
             .createRenderSetup()
@@ -38,7 +38,7 @@ public class ModRenderTypes {
 
     public static final RenderType TRANSLUCENT_COLORED_OVERLAY = RenderType.create(
         "anvilcraft:translucent_colored_overlay",
-        RenderSetup.nonOitBuilder(ModRenderPipelines.COLORED_OVERLAY)
+        RenderSetup.builder(ModRenderPipelines::coloredOverlay)
             .useLightmap().sortOnUpload()
             .withTexture("Sampler0", Sheets.BLOCKS_MAPPER.sheet())
             .createRenderSetup()
@@ -46,7 +46,7 @@ public class ModRenderTypes {
 
     public static final RenderType HYPERCUBE = RenderType.create(
         "anvilcraft:hypercube",
-        RenderSetup.nonOitBuilder(ModRenderPipelines.HYPERCUBE)
+        RenderSetup.builder(ModRenderPipelines::hypercube)
             .useLightmap().sortOnUpload().affectsCrumbling()
             .withTexture("Sampler0", Sheets.BLOCKS_MAPPER.sheet())
             .createRenderSetup()
@@ -62,7 +62,7 @@ public class ModRenderTypes {
 
     public static final RenderType PLACEMENT_GHOST = RenderType.create(
         "anvilcraft:placement_ghost",
-        RenderSetup.nonOitBuilder(ModRenderPipelines.PLACEMENT_GHOST)
+        RenderSetup.builder(ModRenderPipelines::placementGhost)
             .useLightmap()
             .sortOnUpload()
             .withTexture("Sampler0", Sheets.BLOCKS_MAPPER.sheet())
@@ -71,14 +71,16 @@ public class ModRenderTypes {
 
     public static final RenderType LINE_BLOOM = RenderType.create(
         "anvilcraft:line_bloom",
-        RenderSetup.nonOitBuilder(RenderPipelines.lines(new RenderPipelines.LinesParameters(LineRenderPipelineVariant.TRANSLUCENT, null)))
+        RenderSetup.builder(stage -> RenderPipelines.lines(
+            new RenderPipelines.LinesParameters(LineRenderPipelineVariant.TRANSLUCENT_NO_DEPTH_WRITE, stage)
+        ))
             .setLayeringTransform(LayeringTransform.VIEW_OFFSET_Z_LAYERING)
             .createRenderSetup()
     );
 
     public static final RenderType LASER_TRANSLUCENT = RenderType.create(
         "anvilcraft:laser_translucent",
-        RenderSetup.nonOitBuilder(ModRenderPipelines.LASER_TRANSLUCENT)
+        RenderSetup.builder(ModRenderPipelines::laserTranslucent)
             .useLightmap()
             .sortOnUpload()
             .withTexture("Sampler0", ModTextureAtlases.LOCATION_LASER)
@@ -97,14 +99,14 @@ public class ModRenderTypes {
 
     public static final RenderType LIGHTNING = RenderType.create(
         "anvilcraft:lightning",
-        RenderSetup.nonOitBuilder(ModRenderPipelines.LIGHTNING)
+        RenderSetup.builder(ModRenderPipelines::lightning)
             .affectsCrumbling()
             .createRenderSetup()
     );
 
     public static final RenderType SUPERNOVA_BEAM = RenderType.create(
         "anvilcraft:supernova_beam",
-        RenderSetup.nonOitBuilder(ModRenderPipelines.SUPERNOVA_BEAM)
+        RenderSetup.builder(ModRenderPipelines::supernovaBeam)
             .useLightmap()
             .withTexture("Sampler0", ModTextureAtlases.LOCATION_LASER)
             .createRenderSetup()
@@ -112,23 +114,21 @@ public class ModRenderTypes {
 
     public static final RenderType HELIOSTATS_BEAM = RenderType.create(
         "anvilcraft:heliostats_beam",
-        RenderSetup.nonOitBuilder(
-            RenderPipelines.debugPrimitive(
-                new RenderPipelines.DebugPrimitiveParameters(DebugPrimitiveRenderPipelineVariant.QUADS, null)
-            )
-        ).sortOnUpload().createRenderSetup()
+        RenderSetup.builder(stage -> RenderPipelines.debugPrimitive(
+            new RenderPipelines.DebugPrimitiveParameters(DebugPrimitiveRenderPipelineVariant.QUADS, stage)
+        )).sortOnUpload().createRenderSetup()
     );
 
     public static final RenderType STELLAR_BEAM = RenderType.create(
         "anvilcraft:stellar_beam",
-        RenderSetup.nonOitBuilder(ModRenderPipelines.STELLAR_BEAM)
+        RenderSetup.builder(ModRenderPipelines::stellarBeam)
             .sortOnUpload()
             .createRenderSetup()
     );
 
     public static final RenderType BEACON_GLASS = RenderType.create(
         "anvilcraft:beacon_glass",
-        RenderSetup.nonOitBuilder(ModRenderPipelines.BEACON_GLASS)
+        RenderSetup.builder(ModRenderPipelines::beaconGlass)
             .useLightmap().sortOnUpload().affectsCrumbling()
             .withTexture("Sampler0", Sheets.BLOCKS_MAPPER.sheet())
             .createRenderSetup()
@@ -141,14 +141,14 @@ public class ModRenderTypes {
 
     public static final RenderType CORRUPTED_BEACON_BEAM = RenderType.create(
         "anvilcraft:corrupted_beacon_beam",
-        RenderSetup.nonOitBuilder(ModRenderPipelines.CORRUPTED_BEACON_BEAM).createRenderSetup()
+        RenderSetup.builder(ModRenderPipelines::corruptedBeaconBeam).createRenderSetup()
     );
 
     private static final Identifier WHITE_TEXTURE = AnvilCraft.of("textures/misc/white.png");
 
     public static final RenderType STAR_COLOR_OVERLAY = RenderType.create(
             "anvilcraft:star_color_overlay",
-            RenderSetup.nonOitBuilder(ModRenderPipelines.STAR_COLOR_OVERLAY)
+            RenderSetup.builder(ModRenderPipelines::starColorOverlay)
                     .useLightmap()
                     .withTexture("Sampler0", ModRenderTypes.WHITE_TEXTURE)
                     .createRenderSetup()
@@ -156,7 +156,7 @@ public class ModRenderTypes {
 
     public static final RenderType CELESTIAL_ATMOSPHERE = RenderType.create(
             "anvilcraft:celestial_atmosphere",
-            RenderSetup.nonOitBuilder(ModRenderPipelines.CELESTIAL_ATMOSPHERE)
+            RenderSetup.builder(ModRenderPipelines::celestialAtmosphere)
                     .useLightmap()
                     .sortOnUpload()
                     .withTexture("Sampler0", ModRenderTypes.WHITE_TEXTURE)
@@ -175,7 +175,7 @@ public class ModRenderTypes {
     public static final Function<Identifier, RenderType> CELESTIAL_RING = Util.memoize(
             tex -> RenderType.create(
                     "anvilcraft:celestial_ring",
-                    RenderSetup.nonOitBuilder(ModRenderPipelines.CELESTIAL_RING)
+                    RenderSetup.builder(ModRenderPipelines::celestialRing)
                             .withTexture("Sampler0", tex)
                             .useLightmap()
                             .affectsCrumbling()
@@ -186,7 +186,7 @@ public class ModRenderTypes {
     public static final Function<Identifier, RenderType> SUPERNOVA_FLASH = Util.memoize(
             tex -> RenderType.create(
                     "anvilcraft:supernova_flash",
-                    RenderSetup.nonOitBuilder(ModRenderPipelines.SUPERNOVA_FLASH)
+                    RenderSetup.builder(ModRenderPipelines::supernovaFlash)
                             .useLightmap()
                             .withTexture("Sampler0", tex)
                             .createRenderSetup()
@@ -206,7 +206,9 @@ public class ModRenderTypes {
     public static final Function<Identifier, RenderType> TRANSLUCENT_NO_LIGHTING = Util.memoize(
             tex -> RenderType.create(
                     "anvilcraft:translucent_no_lighting",
-                    RenderSetup.nonOitBuilder(TRANSLUCENT_BLOCK_PIPELINE)
+                    RenderSetup.builder(stage -> RenderPipelines.block(
+                        new RenderPipelines.BlockParameters(BlockRenderPipelineVariant.TRANSLUCENT, stage)
+                    ))
                             .withTexture("Sampler0", tex)
                             .useLightmap()
                             .sortOnUpload()
@@ -225,7 +227,9 @@ public class ModRenderTypes {
 
     public static final RenderType GLASS_PIPE_FLUID = RenderType.create(
         "anvilcraft:glass_pipe_fluid",
-        RenderSetup.nonOitBuilder(TRANSLUCENT_BLOCK_PIPELINE)
+        RenderSetup.builder(stage -> RenderPipelines.block(
+            new RenderPipelines.BlockParameters(BlockRenderPipelineVariant.TRANSLUCENT, stage)
+        ))
             .withTexture("Sampler0", Sheets.BLOCKS_MAPPER.sheet())
             .useLightmap()
             .sortOnUpload()

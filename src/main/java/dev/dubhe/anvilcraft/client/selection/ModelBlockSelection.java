@@ -19,6 +19,7 @@ import dev.dubhe.anvilcraft.client.renderer.blockentity.RuinsRenderContext;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
+import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -392,7 +393,17 @@ public final class ModelBlockSelection {
                 float blue = (color & 255) / 255F;
                 float alpha = (color >>> 24) / 255F;
                 float strokeWidth = secondary ? 7.0F : lineWidth;
-                collector.submitCustomGeometry(pose, secondary ? RenderTypes.linesTranslucent() : RenderTypes.lines(),
+                RenderType renderType;
+                if (secondary) {
+                    renderType = RenderTypes.lines();
+                } else if (renderState.highContrast()) {
+                    renderType = RenderTypes.linesDepthBias();
+                } else if (Minecraft.getInstance().gameRenderer.useImprovedTransparency()) {
+                    renderType = RenderTypes.linesTranslucentNoDepthWrite();
+                } else {
+                    renderType = RenderTypes.linesTranslucent();
+                }
+                collector.submitCustomGeometry(pose, renderType,
                     (entry, consumer) -> {
                         PoseStack local = new PoseStack();
                         local.last().set(entry);

@@ -54,11 +54,11 @@ public final class CelestialShellRenderer {
 
     private static final class Layers {
         private static final RenderType MULTIPLY = RenderType.create("anvilcraft:celestial_color_shell",
-            RenderSetup.nonOitBuilder(ModRenderPipelines.CELESTIAL_COLOR_SHELL).withTexture("Sampler0", Sheets.BLOCKS_MAPPER.sheet(),
+            RenderSetup.builder(ModRenderPipelines::celestialColorShell).withTexture("Sampler0", Sheets.BLOCKS_MAPPER.sheet(),
                 () -> RenderSystem.getSamplerCache().getClampToEdge(FilterMode.NEAREST, true))
                 .useLightmap().sortOnUpload().createRenderSetup());
         private static final RenderType TRANSLUCENT = RenderType.create("anvilcraft:celestial_translucent_shell",
-            RenderSetup.nonOitBuilder(ModRenderPipelines.STELLAR_ENVELOPE).withTexture("Sampler0", Sheets.BLOCKS_MAPPER.sheet(),
+            RenderSetup.builder(ModRenderPipelines::stellarEnvelope).withTexture("Sampler0", Sheets.BLOCKS_MAPPER.sheet(),
                 () -> RenderSystem.getSamplerCache().getClampToEdge(FilterMode.NEAREST, true))
                 .useLightmap().sortOnUpload().createRenderSetup());
     }

@@ -4,11 +4,14 @@
 #include <minecraft:fog.glsl>
 #include <minecraft:dynamictransforms.glsl>
 #include <minecraft:globals.glsl>
+#include <minecraft:oit.glsl>
 
 layout(location = 0) in vec2 texCoord0;
 layout(location = 1) in vec4 vertexColor;
 
+#ifndef OIT_ALPHA_ONLY
 layout(location = 0) out vec4 fragColor;
+#endif
 
 vec2 hash(vec2 p) {
     return 2.0 * fract(sin(p * mat2(127.1, 311.7, 269.5, 183.3)) * 43758.5453123) - 1.0;
@@ -82,5 +85,12 @@ void main() {
 
     if (color.a < 0.01) discard;
 
+    #ifdef OIT_ALPHA_ONLY
+    executeAlphaOnlyPhase(gl_FragCoord.z, color.a);
+    #else
+    #ifdef OIT_ACCUMULATE
+    color = sampleColorForAccumulation(color);
+    #endif
     fragColor = color;
+    #endif
 }
