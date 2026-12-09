@@ -13,6 +13,7 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Mob;
+import net.minecraft.world.level.BaseSpawner;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.storage.TagValueInput;
 import net.minecraft.world.level.storage.TagValueOutput;
@@ -44,7 +45,12 @@ public record SavedEntity(EntityType<?> type, CompoundTag tag, boolean isMonster
     @Nullable
     public Entity toEntity(Level level) {
         Entity entity = this.type.create(level, EntitySpawnReason.TRIGGERED);
-        if (entity == null) return null;
+        if (entity == null) {
+            return null;
+        }
+        if (level.isClientSide()) {
+            BaseSpawner.SET_DISPLAY_ENTITY_ID.process(entity);
+        }
         try (ProblemReporter.ScopedCollector reporter = new ProblemReporter.ScopedCollector(entity.problemPath(), SavedEntity.log)) {
             entity.load(TagValueInput.create(reporter, level.registryAccess(), this.tag));
         }

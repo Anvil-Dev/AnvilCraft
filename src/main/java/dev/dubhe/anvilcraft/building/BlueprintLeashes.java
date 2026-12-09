@@ -15,6 +15,7 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.Leashable;
 import net.minecraft.world.entity.decoration.LeashFenceKnotEntity;
+import net.minecraft.world.level.BaseSpawner;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Mirror;
 import net.minecraft.world.level.block.Rotation;
@@ -78,16 +79,25 @@ final class BlueprintLeashes {
                     new BlueprintPlacement(BlockPos.ZERO, Rotation.NONE,
                         Mirror.NONE));
             }
-            return EntityType.create(
+            Entity entity = EntityType.create(
                 TagValueInput.create(ProblemReporter.DISCARDING, level.registryAccess(), normalized),
                 level,
                 new EntitySpawnRequest(EntitySpawnReason.LOAD, false)
             ).orElse(null);
+            if (entity != null && level.isClientSide()) {
+                entity.getSelfAndPassengers().forEach(BaseSpawner.SET_DISPLAY_ENTITY_ID::process);
+            }
+            return entity;
         }
         var position = BlueprintNbt.list(tag, "Pos", Tag.TAG_DOUBLE);
-        if (position.size() != 3) return null;
+        if (position.size() != 3) {
+            return null;
+        }
         BlockPos pos = BlockPos.containing(position.getDoubleOr(0, 0.0), position.getDoubleOr(1, 0.0), position.getDoubleOr(2, 0.0));
         LeashFenceKnotEntity knot = new LeashFenceKnotEntity(level, pos);
+        if (level.isClientSide()) {
+            BaseSpawner.SET_DISPLAY_ENTITY_ID.process(knot);
+        }
         knot.load(TagValueInput.create(ProblemReporter.DISCARDING, level.registryAccess(), tag));
         knot.setPos(pos.getX(), pos.getY(), pos.getZ());
         return knot;

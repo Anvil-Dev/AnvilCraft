@@ -191,11 +191,6 @@ public enum CauldronProcessingClientProvider implements IBlockComponentProvider 
         }
 
         @Override
-        public void extractRenderState(GuiGraphicsExtractor graphics) {
-            this.extractRenderState(graphics, graphics.mouseX(), graphics.mouseY(), graphics.partialTicks());
-        }
-
-        @Override
         public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
             this.bar.setX(this.getX());
             this.bar.setY(this.getY());

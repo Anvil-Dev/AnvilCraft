@@ -29,6 +29,7 @@ import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.animal.fish.TropicalFish;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.BaseSpawner;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
@@ -302,7 +303,10 @@ public class FishTankRenderer extends BaseFluidHandlerHolderRenderer<FishTankBlo
         List<TropicalFish> fishes = new ArrayList<>();
         for (FishTankBlockEntity.TropicalFishData fishDatum : fishData) {
             TropicalFish fish = EntityTypes.TROPICAL_FISH.create(level, EntitySpawnReason.BUCKET);
-            if (fish == null) continue;
+            if (fish == null) {
+                continue;
+            }
+            BaseSpawner.SET_DISPLAY_ENTITY_ID.process(fish);
 
             ItemStack bucket = fishDatum.toBucket();
             fish.applyComponentsFromItemStack(bucket);
