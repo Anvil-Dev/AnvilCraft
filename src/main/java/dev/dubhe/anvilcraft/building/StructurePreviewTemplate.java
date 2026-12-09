@@ -56,8 +56,9 @@ public record StructurePreviewTemplate(StructureTemplate template, BlockPos mini
             }
         }
         var structure = StructureSnapshotCodec.canonicalize(new StructureSnapshot(size, palette, blocks, entities, List.of(), 0));
-        StructureTemplate template = new StructureTemplate();
-        template.load(registries.lookupOrThrow(Registries.BLOCK), StructureSnapshotCodec.write(structure));
+        StructureTemplate template = StructureTemplate.load(
+            registries.lookupOrThrow(Registries.BLOCK), StructureSnapshotCodec.write(structure)
+        );
         return new StructurePreviewTemplate(template, minimum);
     }
 }
