@@ -26,7 +26,7 @@ abstract class HammerBlockEntityRenderMixin {
         BlockEntity entity, float partialTick, ModelFeatureRenderer.@Nullable CrumblingOverlay overlay,
         boolean isGloballyRendered, @Nullable Frustum frustum, CallbackInfoReturnable<BlockEntityRenderState> callback
     ) {
-        if (BuildingRodPlacementAnimation.hidesBlock(entity.getBlockPos()) || HammerPreviewState.hidesBlock(entity.getBlockPos())) {
+        if (BuildingRodPlacementAnimation.hidesBlock(entity.getBlockPos()) || HammerPreviewState.hidesBlockEntity(entity)) {
             callback.setReturnValue(null);
         }
     }

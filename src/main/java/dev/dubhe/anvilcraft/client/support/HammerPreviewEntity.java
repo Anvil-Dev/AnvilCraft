@@ -3,6 +3,7 @@ package dev.dubhe.anvilcraft.client.support;
 import com.mojang.blaze3d.vertex.PoseStack;
 import dev.anvilcraft.lib.v2.rendering.cachedber.renderer.CachedBlockEntityRenderDispatcher;
 import dev.anvilcraft.lib.v2.rendering.cachedber.renderer.CachedBlockEntityRenderState;
+import dev.dubhe.anvilcraft.block.entity.BaseLaserBlockEntity;
 import dev.dubhe.anvilcraft.client.selection.ModelBlockSelection;
 import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
@@ -33,7 +34,8 @@ public record HammerPreviewEntity(
     public static @Nullable HammerPreviewEntity extract(
         @Nullable BlockEntity entity, BlockState preview, float partialTick, Camera camera, boolean icon
     ) {
-        if (entity == null || !entity.getBlockState().is(preview.getBlock()) || !entity.getType().isValid(preview)) {
+        if (entity == null || entity instanceof BaseLaserBlockEntity
+            || !entity.getBlockState().is(preview.getBlock()) || !entity.getType().isValid(preview)) {
             return null;
         }
         BlockState original = entity.getBlockState();
