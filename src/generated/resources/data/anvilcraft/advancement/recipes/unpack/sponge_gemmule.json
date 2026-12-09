@@ -3,7 +3,7 @@
   "criteria": {
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:unpack/sponge_gemmule"
+        "recipes": "anvilcraft:unpack/sponge_gemmule"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

@@ -3,7 +3,7 @@
   "criteria": {
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:two_to_one_smithing/transcendence_smithing_table"
+        "recipes": "anvilcraft:two_to_one_smithing/transcendence_smithing_table"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

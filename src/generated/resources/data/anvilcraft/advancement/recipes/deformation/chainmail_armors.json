@@ -3,7 +3,7 @@
   "criteria": {
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:deformation/chainmail_armors"
+        "recipes": "anvilcraft:deformation/chainmail_armors"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

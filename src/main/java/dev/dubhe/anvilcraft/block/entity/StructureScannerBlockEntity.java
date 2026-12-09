@@ -17,7 +17,7 @@ import dev.dubhe.anvilcraft.util.WatchableCyclingValue;
 import lombok.Getter;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.HolderLookup;
+import net.minecraft.core.HolderGetter;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.Packet;
@@ -742,7 +742,7 @@ public class StructureScannerBlockEntity extends BaseMachineBlockEntity implemen
     }
 
     @Override
-    public CompoundTag getUpdateTag(HolderLookup.Provider provider) {
+    public CompoundTag getUpdateTag(HolderGetter.Provider provider) {
         TagValueOutput output = TagValueOutput.createWithContext(new ProblemReporter.Collector(this.problemPath()), provider);
         output.store(super.getUpdateTag(provider));
         this.saveAdditionalData(output);

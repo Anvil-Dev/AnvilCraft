@@ -20,6 +20,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.tags.EnchantmentTags;
 import net.minecraft.tags.ItemTags;
+import net.minecraft.util.Prediction;
 import net.minecraft.world.Container;
 import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.entity.ExperienceOrb;
@@ -135,13 +136,13 @@ public class TranscendenceGrindstoneMenu extends AbstractContainerMenu {
             }
         };
 
-        this.addSlot(new Slot(this.source, 0, 25, 24) {
+        this.addSlot(new Slot(this.source, 0, 25, 24, Slot.Section.INPUT) {
             @Override
             public boolean mayPlace(ItemStack stack) {
                 return TranscendenceGrindstoneMenu.isValidSource(stack);
             }
         });
-        this.addSlot(new Slot(this.modifier, 0, 25, 42) {
+        this.addSlot(new Slot(this.modifier, 0, 25, 42, Slot.Section.SECOND_INPUT) {
             @Override
             public boolean mayPlace(ItemStack stack) {
                 return TranscendenceGrindstoneMenu.this.isValidModifier(stack);
@@ -152,7 +153,7 @@ public class TranscendenceGrindstoneMenu extends AbstractContainerMenu {
                 return TranscendenceGrindstoneMenu.isFluidContainer(stack) ? 1 : super.getMaxStackSize(stack);
             }
         });
-        this.addSlot(new Slot(this.result, 0, 145, 34) {
+        this.addSlot(new Slot(this.result, 0, 145, 34, Slot.Section.RESULT) {
             @Override
             public boolean mayPlace(ItemStack stack) {
                 return false;
@@ -200,11 +201,11 @@ public class TranscendenceGrindstoneMenu extends AbstractContainerMenu {
 
         for (int row = 0; row < 3; row++) {
             for (int column = 0; column < 9; column++) {
-                this.addSlot(new Slot(playerInventory, column + row * 9 + 9, 8 + column * 18, 84 + row * 18));
+                this.addSlot(new Slot(playerInventory, column + row * 9 + 9, 8 + column * 18, 84 + row * 18, Slot.Section.INVENTORY));
             }
         }
         for (int column = 0; column < 9; column++) {
-            this.addSlot(new Slot(playerInventory, column, 8 + column * 18, 142));
+            this.addSlot(new Slot(playerInventory, column, 8 + column * 18, 142, Slot.Section.HOTBAR));
         }
     }
 
@@ -530,7 +531,7 @@ public class TranscendenceGrindstoneMenu extends AbstractContainerMenu {
         this.source.setItem(0, ItemStack.EMPTY);
         this.consumeModifier(convertedCount);
         if (!player.level().isClientSide() && convertedCount > 0) {
-            player.getInventory().placeItemBackInInventory(new ItemStack(goldResult, convertedCount));
+            player.getInventory().placeItemBackInInventory(new ItemStack(goldResult, convertedCount), Prediction.SERVER_ONLY);
         }
     }
 
@@ -647,9 +648,9 @@ public class TranscendenceGrindstoneMenu extends AbstractContainerMenu {
             ItemStack stack = container.removeItemNoUpdate(slot);
             if (stack.isEmpty()) continue;
             if (!player.isAlive() || player instanceof ServerPlayer serverPlayer && serverPlayer.hasDisconnected()) {
-                player.drop(stack, false);
+                player.drop(stack, false, Prediction.SERVER_ONLY);
             } else if (player.getInventory().player instanceof ServerPlayer) {
-                player.getInventory().placeItemBackInInventory(stack);
+                player.getInventory().placeItemBackInInventory(stack, Prediction.SERVER_ONLY);
             }
         }
     }

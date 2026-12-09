@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:plywood_stairs"
+        "recipes": "anvilcraft:plywood_stairs"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

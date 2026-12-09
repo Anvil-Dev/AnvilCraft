@@ -23,7 +23,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:chute"
+        "recipes": "anvilcraft:chute"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

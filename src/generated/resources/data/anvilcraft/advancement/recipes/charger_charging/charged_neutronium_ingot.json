@@ -3,7 +3,7 @@
   "criteria": {
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:charger_charging/charged_neutronium_ingot"
+        "recipes": "anvilcraft:charger_charging/charged_neutronium_ingot"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

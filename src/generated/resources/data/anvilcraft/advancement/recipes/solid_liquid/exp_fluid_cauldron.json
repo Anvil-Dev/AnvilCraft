@@ -3,7 +3,7 @@
   "criteria": {
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:solid_liquid/exp_fluid_cauldron"
+        "recipes": "anvilcraft:solid_liquid/exp_fluid_cauldron"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

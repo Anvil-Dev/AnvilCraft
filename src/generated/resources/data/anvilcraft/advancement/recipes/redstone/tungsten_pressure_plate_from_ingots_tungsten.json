@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:tungsten_pressure_plate_from_ingots_tungsten"
+        "recipes": "anvilcraft:tungsten_pressure_plate_from_ingots_tungsten"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

@@ -12,9 +12,11 @@ import dev.dubhe.anvilcraft.network.multiple.EnergyWeaponMakePackets;
 import dev.dubhe.anvilcraft.recipe.EnergyWeaponMakeRecipe;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
+import net.minecraft.client.gui.components.inventory.SlotWidget;
+import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
@@ -27,6 +29,9 @@ import net.minecraft.world.item.ItemStackTemplate;
 import net.minecraft.world.item.crafting.RecipeHolder;
 import net.neoforged.neoforge.client.network.ClientPacketDistributor;
 import org.jspecify.annotations.Nullable;
+
+import java.util.ArrayList;
+import java.util.List;
 
 public class EnergyWeaponMakeScreen extends AbstractContainerScreen<EnergyWeaponMakeMenu> {
     private static final Identifier BACKGROUND = SharedTextures.bg("machine", "energy_weapon_platform");
@@ -67,7 +72,7 @@ public class EnergyWeaponMakeScreen extends AbstractContainerScreen<EnergyWeapon
     }
 
     @Override
-    protected void extractLabels(GuiGraphicsExtractor graphics, int xm, int ym) {
+    protected void extractLabels(GuiGraphicsExtractor graphics) {
         graphics.text(this.font, this.title, this.titleLabelX, this.titleLabelY, 0xFF404040, false);
     }
 
@@ -95,10 +100,65 @@ public class EnergyWeaponMakeScreen extends AbstractContainerScreen<EnergyWeapon
     }
 
     @Override
-    public void extractContents(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
-        super.extractContents(graphics, mouseX, mouseY, a);
-        this.extractSelectingArea(graphics, mouseX, mouseY, a);
+    protected void updateSlotWidgets() {
+        SlotWidget.TooltipProvider tooltipProvider = SlotWidget.defaultTooltip(this.minecraft);
+        List<SlotWidget> widgets = new ArrayList<>();
+        for (Slot slot : this.menu.slots) {
+            widgets.add(new SlotWidget(slot, this.minecraft, this.getImageWidth(), this.leftPos, this.topPos, tooltipProvider) {
+                @Override
+                protected void extractWidgetRenderState(GuiGraphicsExtractor graphics) {
+                    super.extractWidgetRenderState(graphics);
+                    if (!this.slot().isActive()) return;
+                    if (!(this.slot() instanceof FilteredSlot filtered) || filtered.isFilterEmpty()) return;
+
+                    int itemX = this.getX() + 1;
+                    int itemY = this.getY() + 1;
+                    if (filtered.getItem().isEmpty()) {
+                        ItemStackTemplate[] stacks = filtered.getFilter().getItems();
+                        if (stacks.length > 0) {
+                            int index = (int) ((System.currentTimeMillis() / 1000) % stacks.length);
+                            graphics.item(
+                                stacks[index].create(),
+                                itemX,
+                                itemY,
+                                filtered.x + filtered.y * EnergyWeaponMakeScreen.this.getImageWidth()
+                            );
+                            graphics.fill(GuiPipeline.DEFAULT, itemX, itemY, itemX + 16, itemY + 16, 0x60FFAAAA);
+                        }
+                    }
+
+                    String limit = String.valueOf(filtered.getMaxStackSize());
+                    graphics.pose().pushMatrix();
+                    float scale = 0.6F;
+                    graphics.pose().scale(scale, scale);
+                    int width = EnergyWeaponMakeScreen.this.font.width(limit);
+                    int x = (int) ((itemX + 16.25 - width * scale) / scale);
+                    int y = (int) ((itemY + 12 - EnergyWeaponMakeScreen.this.font.lineHeight * 2 * scale + 1) / scale);
+                    graphics.text(EnergyWeaponMakeScreen.this.font, limit, x, y, 0xFFFFA0A0, true);
+                    graphics.pose().popMatrix();
+                }
+            });
+        }
+        this.setSlotWidgets(widgets);
+    }
+
+    @Override
+    public void extractContents(GuiGraphicsExtractor graphics) {
+        super.extractContents(graphics);
+        int mouseX = graphics.mouseX();
+        int mouseY = graphics.mouseY();
+        this.extractSelectingArea(graphics, mouseX, mouseY, graphics.partialTicks());
         this.extractCantCraftBlink(graphics);
+        if (this.renderingTooltip != null && !this.renderingTooltip.isEmpty()) {
+            graphics.setTooltipForNextFrame(
+                this.font,
+                Screen.getTooltipFromItem(this.minecraft, this.renderingTooltip),
+                this.renderingTooltip.getTooltipImage(),
+                this.renderingTooltip,
+                mouseX,
+                mouseY
+            );
+        }
     }
 
     protected void extractSelectingArea(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
@@ -125,7 +185,7 @@ public class EnergyWeaponMakeScreen extends AbstractContainerScreen<EnergyWeapon
                 selected = true;
             }
 
-            graphics.blit(RenderPipelines.GUI_TEXTURED, SharedTextures.SWITCH_TABLE_BUTTON, x, y, 0, offsetV, 18, 18, 18, 54);
+            graphics.blit(GuiPipeline.TEXTURED, SharedTextures.SWITCH_TABLE_BUTTON, x, y, 0, offsetV, 18, 18, 18, 54);
             graphics.item(willRender, x + 1, y + (selected ? 1 : 0), (int) (partialTick * 100));
         }
     }
@@ -154,7 +214,7 @@ public class EnergyWeaponMakeScreen extends AbstractContainerScreen<EnergyWeapon
         int x = this.leftPos + 88 + (index % 3) * 18;
         int y = this.topPos + 24 + (index / 2) * 18;
         graphics.fill(
-            RenderPipelines.GUI,
+            GuiPipeline.DEFAULT,
             x,
             y,
             x + 18,
@@ -164,62 +224,10 @@ public class EnergyWeaponMakeScreen extends AbstractContainerScreen<EnergyWeapon
     }
 
     @Override
-    protected void extractTooltip(GuiGraphicsExtractor graphics, int x, int y) {
-        if (this.menu.getCarried().isEmpty() && this.hoveredSlot != null && this.hoveredSlot.hasItem()) {
-            ItemStack stack = this.hoveredSlot.getItem();
-            graphics.setTooltipForNextFrame(
-                this.font,
-                this.getTooltipFromContainerItem(stack),
-                stack.getTooltipImage(),
-                stack,
-                x,
-                y
-            );
-        } else if (this.renderingTooltip != null && !this.renderingTooltip.isEmpty()) {
-            graphics.setTooltipForNextFrame(
-                this.font,
-                this.getTooltipFromContainerItem(this.renderingTooltip),
-                this.renderingTooltip.getTooltipImage(),
-                this.renderingTooltip,
-                x,
-                y
-            );
-        }
-    }
-
-    @Override
-    protected void renderSlotContents(GuiGraphicsExtractor graphics, ItemStack stack, Slot slot, @Nullable String countString) {
-        if (!(slot instanceof FilteredSlot filtered) || filtered.isFilterEmpty()) {
-            super.renderSlotContents(graphics, stack, slot, countString);
-            return;
-        }
-
-        super.renderSlotContents(graphics, stack, slot, countString);
-        if (stack.isEmpty()) {
-            ItemStackTemplate[] stacks = filtered.getFilter().getItems();
-            if (stacks.length > 0) {
-                int index = (int) ((System.currentTimeMillis() / 1000) % stacks.length);
-                graphics.item(stacks[index].create(), slot.x, slot.y, slot.x + slot.y * this.getImageWidth());
-                graphics.fill(RenderPipelines.GUI, slot.x, slot.y, slot.x + 16, slot.y + 16, 0x60FFAAAA);
-            }
-        }
-
-        String limit = String.valueOf(filtered.getMaxStackSize());
-        graphics.pose().pushMatrix();
-        float scale = 0.6F;
-        graphics.pose().scale(scale, scale);
-        int width = this.font.width(limit);
-        int x = (int) ((slot.x + 16.25 - width * scale) / scale);
-        int y = (int) ((slot.y + 12 - this.font.lineHeight * 2 * scale + 1) / scale);
-        graphics.text(this.font, limit, x, y, 0xFFFFA0A0, true);
-        graphics.pose().popMatrix();
-    }
-
-    @Override
-    public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
-        super.extractBackground(graphics, mouseX, mouseY, a);
+    public void extractBackground(GuiGraphicsExtractor graphics) {
+        super.extractBackground(graphics);
         graphics.blit(
-            RenderPipelines.GUI_TEXTURED,
+            GuiPipeline.TEXTURED,
             EnergyWeaponMakeScreen.BACKGROUND,
             this.leftPos,
             this.topPos,
@@ -236,7 +244,7 @@ public class EnergyWeaponMakeScreen extends AbstractContainerScreen<EnergyWeapon
             int top = this.topPos + 24;
             int down = top + 36;
             graphics.blit(
-                RenderPipelines.GUI_TEXTURED,
+                GuiPipeline.TEXTURED,
                 SharedTextures.SWITCH_TABLE_SLIDER,
                 left,
                 top + (int) ((down - top - 12) * this.scrollable.getScrollOffs()),
@@ -269,7 +277,7 @@ public class EnergyWeaponMakeScreen extends AbstractContainerScreen<EnergyWeapon
 
                 if (!MathUtil.isInRange(event.x(), event.y(), x, y, x + 18, y + 18)) continue;
                 Minecraft.getInstance().getSoundManager().play(
-                    SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.0F)
+                    SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK)
                 );
                 if (this.menu.getSelectedIndex() == i) {
                     this.menu.setSelectedIndex(-1);

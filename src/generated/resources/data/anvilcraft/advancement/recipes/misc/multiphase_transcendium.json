@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:multiphase_transcendium"
+        "recipes": "anvilcraft:multiphase_transcendium"
       },
       "trigger": "minecraft:recipe_unlocked"
     },

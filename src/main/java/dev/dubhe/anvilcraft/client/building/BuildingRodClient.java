@@ -44,8 +44,10 @@ import net.neoforged.neoforge.client.event.InputEvent;
 import net.neoforged.neoforge.client.event.RenderGuiEvent;
 import net.neoforged.neoforge.client.settings.KeyModifier;
 import org.jspecify.annotations.Nullable;
-import org.lwjgl.glfw.GLFW;
+import org.lwjgl.sdl.SDLMouse;
+import org.lwjgl.sdl.SDLScancode;
 
+import java.nio.FloatBuffer;
 import java.util.List;
 import java.util.Objects;
 import java.util.StringJoiner;
@@ -148,7 +150,7 @@ public final class BuildingRodClient {
             && (!active() || mc.player == null || !ItemStack.isSameItemSameComponents(selected, BuildingRodItem.material(mc.player)))) {
             cancel();
         }
-        if (!active() || mc.screen != null || mc.level == null || mc.player == null) {
+        if (!active() || mc.gui.screen() != null || mc.level == null || mc.player == null) {
             if (!locked && !(traditional() && BuildingRodTraditionalControls.isActive())) cancel();
             clearSelection();
             useHeld = mc.options.keyUse.isDown();
@@ -177,7 +179,7 @@ public final class BuildingRodClient {
                         snapshot = BlueprintNormalizer.load(tag, mc.level.registryAccess(), disk.direction(), disk.upsideDown());
                     } catch (ConstructionBlueprintException | IllegalArgumentException exception) {
                         invalidDisk = true;
-                        mc.gui.setOverlayMessage(Component.translatable("message.anvilcraft.building_rod.invalid_structure"), false);
+                        mc.gui.hud.setOverlayMessage(Component.translatable("message.anvilcraft.building_rod.invalid_structure"), false);
                     }
                 });
             }
@@ -188,7 +190,7 @@ public final class BuildingRodClient {
         controls();
         if (snapshot != null && first != null) {
             BoundingBox bounds = selectionBounds();
-            mc.gui.setOverlayMessage(bounds == null ? Component.empty()
+            mc.gui.hud.setOverlayMessage(bounds == null ? Component.empty()
                 : Component.translatable("screen.anvilcraft.building_rod.selection_size",
                     bounds.getXSpan(), bounds.getYSpan(), bounds.getZSpan()), false);
         }
@@ -269,7 +271,7 @@ public final class BuildingRodClient {
     @SubscribeEvent
     public static void interaction(InputEvent.InteractionKeyMappingTriggered event) {
         Minecraft mc = Minecraft.getInstance();
-        if (mc.screen == null && holdingRod() && event.isAttack() && ((!traditional() && locked) || first != null)) {
+        if (mc.gui.screen() == null && holdingRod() && event.isAttack() && ((!traditional() && locked) || first != null)) {
             stopDestroying();
             BuildingRodItemRenderer.cancelAttack();
             cancel();
@@ -365,7 +367,7 @@ public final class BuildingRodClient {
 
     private static void clearSelection() {
         if (snapshot != null && first != null) {
-            Minecraft.getInstance().gui.setOverlayMessage(Component.empty(), false);
+            Minecraft.getInstance().gui.hud.setOverlayMessage(Component.empty(), false);
         }
         first = null;
         firstHit = null;
@@ -403,7 +405,10 @@ public final class BuildingRodClient {
 
     public static List<BuildingPlan.Cell> placementPreview() {
         var player = Minecraft.getInstance().player;
-        if (!active() || player == null || target == null || snapshot != null || Minecraft.getInstance().screen != null) return List.of();
+        if (!active() || player == null || target == null
+            || snapshot != null || Minecraft.getInstance().gui.screen() != null) {
+            return List.of();
+        }
         if (placementCells == null) {
             placementCells = BuildingRodService.preview(player, first == null ? target : first, target,
                 firstHit == null ? face : firstHit.getDirection(),
@@ -422,54 +427,54 @@ public final class BuildingRodClient {
     private static boolean canControl() {
         Minecraft mc = Minecraft.getInstance();
         return (first == null && locked && !traditional() || canAdjustDistance()) && active()
-            && mc.screen == null && mc.getOverlay() == null && mc.isWindowActive();
+            && mc.gui.screen() == null && mc.gui.overlay() == null && mc.isWindowActive();
     }
 
     private static boolean canAdjustDistance() {
         Minecraft mc = Minecraft.getInstance();
-        return (first != null || !locked && snapshot != null && !traditional()) && active() && mc.screen == null
-            && mc.getOverlay() == null && mc.isWindowActive()
-            && (physicalModifiers(mc.getWindow().handle()) & GLFW.GLFW_MOD_CONTROL) != 0;
+        return (first != null || !locked && snapshot != null && !traditional()) && active() && mc.gui.screen() == null
+            && mc.gui.overlay() == null && mc.isWindowActive()
+            && (physicalModifiers(mc.getWindow().handle()) & InputConstants.MOD_CONTROL) != 0;
     }
 
     /** 在 KeyboardHandler 入口处理，避免依赖可能被其他模组取消的 NeoForge 末尾事件。 */
     public static boolean handleKeyboardInput(int key, int scanCode, int action, int modifiers) {
         Minecraft mc = Minecraft.getInstance();
         if (ModKeyMappings.shouldIgnoreForDebugChord(action)) return false;
-        if (first != null && (key == GLFW.GLFW_KEY_LEFT_CONTROL || key == GLFW.GLFW_KEY_RIGHT_CONTROL)) {
+        if (first != null && (key == InputConstants.KEY_LCONTROL || key == InputConstants.KEY_RCONTROL)) {
             updateTarget();
         }
-        if (key == GLFW.GLFW_KEY_Z && (modifiers & GLFW.GLFW_MOD_CONTROL) != 0
-            && active() && mc.screen == null && mc.getOverlay() == null && mc.isWindowActive()) {
-            if (action == GLFW.GLFW_PRESS) {
+        if (key == InputConstants.KEY_Z && (modifiers & InputConstants.MOD_CONTROL) != 0
+            && active() && mc.gui.screen() == null && mc.gui.overlay() == null && mc.isWindowActive()) {
+            if (action == InputConstants.PRESS) {
                 Minecraft.getInstance().getConnection().send(new BuildingRodPacket(BlockPos.ZERO, BlockPos.ZERO, Direction.UP,
                     false, Rotation.NONE, Mirror.NONE, false, null, BuildingRodPacket.Action.UNDO));
             }
             return true;
         }
-        InputConstants.Key pressed = key == GLFW.GLFW_KEY_UNKNOWN ? InputConstants.Type.SCANCODE.getOrCreate(scanCode)
-            : InputConstants.Type.KEYSYM.getOrCreate(key);
-        return handleControl(pressed, scanCode, action, modifiers);
+        InputConstants.Key pressed = key == InputConstants.UNKNOWN.getValue()
+            ? InputConstants.UNKNOWN
+            : InputConstants.Type.KEYBOARD.getOrCreate(key);
+        return handleControl(pressed, action, modifiers);
     }
 
     @SubscribeEvent
     public static void mouseControl(InputEvent.MouseButton.Pre event) {
-        if (handleControl(InputConstants.Type.MOUSE.getOrCreate(event.getButton()), -1, event.getAction(), event.getModifiers())) {
+        if (handleControl(InputConstants.Type.MOUSE.getOrCreate(event.getButton()), event.getAction(), event.getModifiers())) {
             event.setCanceled(true);
         }
     }
 
-    private static boolean handleControl(InputConstants.Key pressed, int scanCode, int action, int modifiers) {
+    private static boolean handleControl(InputConstants.Key pressed, int action, int modifiers) {
         KeyMapping[] keys = controlKeys();
         boolean enabled = canControl();
         boolean handled = false;
         for (int i = 0; i < keys.length; i++) {
             InputConstants.Key bound = keys[i].getKey();
-            if (bound.equals(InputConstants.UNKNOWN)) continue;
-            if (!bound.equals(pressed) && !(bound.getType() == InputConstants.Type.SCANCODE && bound.getValue() == scanCode)) continue;
-            if (action == GLFW.GLFW_RELEASE) KEY_REPEAT.release(i);
+            if (bound.equals(InputConstants.UNKNOWN) || !bound.equals(pressed)) continue;
+            if (action == InputConstants.RELEASE) KEY_REPEAT.release(i);
             if (!enabled || !controlAvailable(i) || !modifiersMatch(keys[i], modifiers)) continue;
-            if (action == GLFW.GLFW_PRESS && KEY_REPEAT.press(i, System.nanoTime())) applyControl(i, 1);
+            if (action == InputConstants.PRESS && KEY_REPEAT.press(i, System.nanoTime())) applyControl(i, 1);
             // 系统重复事件只拦截，不执行位移；连移统一使用物理状态与自己的计时。
             handled = true;
         }
@@ -478,11 +483,11 @@ public final class BuildingRodClient {
 
     private static boolean modifiersMatch(KeyMapping key, int modifiers) {
         return switch (key.getKeyModifier()) {
-            case SHIFT -> (modifiers & GLFW.GLFW_MOD_SHIFT) != 0;
-            case CONTROL -> (modifiers & GLFW.GLFW_MOD_CONTROL) != 0;
+            case SHIFT -> (modifiers & InputConstants.MOD_SHIFT) != 0;
+            case CONTROL -> (modifiers & InputConstants.MOD_CONTROL) != 0;
             case CONTROL_OR_COMMAND -> (modifiers & (InputQuirks.REPLACE_CTRL_KEY_WITH_CMD_KEY
-                ? GLFW.GLFW_MOD_SUPER : GLFW.GLFW_MOD_CONTROL)) != 0;
-            case ALT -> (modifiers & GLFW.GLFW_MOD_ALT) != 0;
+                ? InputConstants.MOD_SUPER : InputConstants.MOD_CONTROL)) != 0;
+            case ALT -> (modifiers & InputConstants.MOD_ALT) != 0;
             case NONE -> true;
         };
     }
@@ -490,29 +495,26 @@ public final class BuildingRodClient {
     private static boolean physicalKeyDown(InputConstants.Key key, int index, long window) {
         int code = key.getValue();
         return switch (key.getType()) {
-            case KEYSYM -> code >= GLFW.GLFW_KEY_SPACE && code <= GLFW.GLFW_KEY_LAST && (GLFW.glfwGetKey(window, code) == GLFW.GLFW_PRESS);
-            case MOUSE -> code >= 0 && code <= GLFW.GLFW_MOUSE_BUTTON_LAST && GLFW.glfwGetMouseButton(window, code) == GLFW.GLFW_PRESS;
-            case SCANCODE -> KEY_REPEAT.isHeld(index);
+            case KEYBOARD -> code > 0 && code < SDLScancode.SDL_SCANCODE_COUNT && InputConstants.isKeyDown(code);
+            case MOUSE -> code >= InputConstants.MOUSE_BUTTON_LEFT
+                && code <= InputConstants.MOUSE_BUTTON_8
+                && (SDLMouse.SDL_GetMouseState((FloatBuffer) null, (FloatBuffer) null) & (1 << (code - 1))) != 0;
         };
     }
 
     private static int physicalModifiers(long window) {
         int modifiers = 0;
-        if ((GLFW.glfwGetKey(window, GLFW.GLFW_KEY_LEFT_SHIFT) == GLFW.GLFW_PRESS)
-            || (GLFW.glfwGetKey(window, GLFW.GLFW_KEY_RIGHT_SHIFT) == GLFW.GLFW_PRESS)) {
-            modifiers |= GLFW.GLFW_MOD_SHIFT;
+        if (InputConstants.isKeyDown(InputConstants.KEY_LSHIFT) || InputConstants.isKeyDown(InputConstants.KEY_RSHIFT)) {
+            modifiers |= InputConstants.MOD_SHIFT;
         }
-        if ((GLFW.glfwGetKey(window, GLFW.GLFW_KEY_LEFT_CONTROL) == GLFW.GLFW_PRESS)
-            || (GLFW.glfwGetKey(window, GLFW.GLFW_KEY_RIGHT_CONTROL) == GLFW.GLFW_PRESS)) {
-            modifiers |= GLFW.GLFW_MOD_CONTROL;
+        if (InputConstants.isKeyDown(InputConstants.KEY_LCONTROL) || InputConstants.isKeyDown(InputConstants.KEY_RCONTROL)) {
+            modifiers |= InputConstants.MOD_CONTROL;
         }
-        if ((GLFW.glfwGetKey(window, GLFW.GLFW_KEY_LEFT_ALT) == GLFW.GLFW_PRESS)
-            || (GLFW.glfwGetKey(window, GLFW.GLFW_KEY_RIGHT_ALT) == GLFW.GLFW_PRESS)) {
-            modifiers |= GLFW.GLFW_MOD_ALT;
+        if (InputConstants.isKeyDown(InputConstants.KEY_LALT) || InputConstants.isKeyDown(InputConstants.KEY_RALT)) {
+            modifiers |= InputConstants.MOD_ALT;
         }
-        if ((GLFW.glfwGetKey(window, GLFW.GLFW_KEY_LEFT_SUPER) == GLFW.GLFW_PRESS)
-            || (GLFW.glfwGetKey(window, GLFW.GLFW_KEY_RIGHT_SUPER) == GLFW.GLFW_PRESS)) {
-            modifiers |= GLFW.GLFW_MOD_SUPER;
+        if (InputConstants.isKeyDown(InputConstants.KEY_LGUI) || InputConstants.isKeyDown(InputConstants.KEY_RGUI)) {
+            modifiers |= InputConstants.MOD_SUPER;
         }
         return modifiers;
     }
@@ -635,7 +637,7 @@ public final class BuildingRodClient {
     @SubscribeEvent
     public static void scroll(InputEvent.MouseScrollingEvent event) {
         Minecraft mc = Minecraft.getInstance();
-        if (!active() || snapshot == null || mc.screen != null || !mc.isWindowActive() || mc.player == null) return;
+        if (!active() || snapshot == null || mc.gui.screen() != null || !mc.isWindowActive() || mc.player == null) return;
         if (!traditional()) return;
         BuildingRodTraditionalControls.scroll(event);
     }
@@ -697,7 +699,7 @@ public final class BuildingRodClient {
                 key(ModKeyMappings.BUILDING_ROD_MIRROR.get(), MIRROR_COLOR));
         }
         var lines = mc.font.split(text, event.getGuiGraphics().guiWidth() - 20);
-        int feedbackOffset = Math.max(Math.max(mc.gui.leftHeight, mc.gui.rightHeight) + 9, 68);
+        int feedbackOffset = Math.max(Math.max(mc.gui.hud.leftHeight, mc.gui.hud.rightHeight) + 9, 68);
         int y = event.getGuiGraphics().guiHeight() - feedbackOffset - 7 - lines.size() * 10;
         for (var line : lines) {
             int left = (event.getGuiGraphics().guiWidth() - mc.font.width(line)) / 2;
@@ -709,7 +711,7 @@ public final class BuildingRodClient {
 
     private static void renderMaterialOverlay(GuiGraphicsExtractor graphics) {
         Minecraft mc = Minecraft.getInstance();
-        if (mc.player == null || mc.screen != null || mc.options.hideGui || !active()) {
+        if (mc.player == null || mc.gui.screen() != null || mc.gui.hud.isHidden() || !active()) {
             return;
         }
         ItemStack material = BuildingRodItem.material(mc.player);
@@ -739,7 +741,7 @@ public final class BuildingRodClient {
         Component controls = Component.translatable(hint, mc.options.keyAttack.getTranslatedKeyMessage(),
             Component.translatable("screen.anvilcraft.building_rod.selection.cancel").withColor(0x55CCFF),
             mc.options.keyUse.getTranslatedKeyMessage(), action);
-        int feedbackOffset = Math.max(Math.max(mc.gui.leftHeight, mc.gui.rightHeight) + 9, 68);
+        int feedbackOffset = Math.max(Math.max(mc.gui.hud.leftHeight, mc.gui.hud.rightHeight) + 9, 68);
         int bottom = graphics.guiHeight() - feedbackOffset - 7 - mc.font.lineHeight;
         graphics.centeredText(mc.font, summary, center, bottom - mc.font.lineHeight - 2, color);
         graphics.centeredText(mc.font, controls, center, bottom, 0xFFFFFFFF);
@@ -768,11 +770,11 @@ public final class BuildingRodClient {
     }
 
     private static Component key(KeyMapping mapping) {
-        String shortName = mapping.getKey().getType() == InputConstants.Type.KEYSYM && mapping.getKeyModifier() == KeyModifier.NONE
+        String shortName = mapping.getKey().getType() == InputConstants.Type.KEYBOARD && mapping.getKeyModifier() == KeyModifier.NONE
             ? switch (mapping.getKey().getValue()) {
-            case GLFW.GLFW_KEY_EQUAL -> "=";
-            case GLFW.GLFW_KEY_PAGE_UP -> "PgUp";
-            case GLFW.GLFW_KEY_PAGE_DOWN -> "PgDn";
+            case InputConstants.KEY_EQUALS -> "=";
+            case InputConstants.KEY_PAGEUP -> "PgUp";
+            case InputConstants.KEY_PAGEDOWN -> "PgDn";
             default -> "";
         } : "";
         Component label = shortName.isEmpty() ? mapping.getTranslatedKeyMessage() : Component.literal(shortName);

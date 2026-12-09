@@ -14,7 +14,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
-import net.neoforged.neoforge.fluids.FluidType;
+import net.neoforged.neoforge.fluids.FluidInstance;
 
 public class ExpFluidCauldronBlock extends Layered4LevelCauldronBlock implements IHammerRemovable {
     public ExpFluidCauldronBlock(Properties properties) {
@@ -38,8 +38,8 @@ public class ExpFluidCauldronBlock extends Layered4LevelCauldronBlock implements
                 return;
             }
             ItemStack stack = item.getItem().copy();
-            if (ExperienceMending.repair(stack, serverLevel, FluidType.BUCKET_VOLUME,
-                amount -> level.setBlock(pos, Blocks.CAULDRON.defaultBlockState(), 3) ? FluidType.BUCKET_VOLUME : 0)) {
+            if (ExperienceMending.repair(stack, serverLevel, FluidInstance.BUCKET_VOLUME,
+                amount -> level.setBlock(pos, Blocks.CAULDRON.defaultBlockState(), 3) ? FluidInstance.BUCKET_VOLUME : 0)) {
                 item.setItem(stack);
             }
             return;

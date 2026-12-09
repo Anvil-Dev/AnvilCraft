@@ -1,12 +1,13 @@
 package dev.dubhe.anvilcraft.mixin;
 
+import com.llamalad7.mixinextras.injector.ModifyReturnValue;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import dev.anvilcraft.lib.v2.util.Util;
 import dev.dubhe.anvilcraft.api.entity.IAnvilCraftEntityExtension;
 import dev.dubhe.anvilcraft.api.event.AnvilEvent;
 import dev.dubhe.anvilcraft.api.event.EntityThroughPortalEvent;
-import dev.dubhe.anvilcraft.api.injection.entity.IEntityExtension;
+import dev.dubhe.anvilcraft.api.injection.entity.IAnvilCraftEntityInjection;
 import dev.dubhe.anvilcraft.api.portal.PortalType;
 import dev.dubhe.anvilcraft.block.entity.DeflectionRingBlockEntity;
 import dev.dubhe.anvilcraft.item.EquipmentAbilities;
@@ -25,9 +26,9 @@ import net.minecraft.world.entity.item.FallingBlockEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.level.BlockCollisions;
-import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.portal.TeleportTransition;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
@@ -43,7 +44,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 @Mixin(Entity.class)
-public abstract class EntityMixin implements IEntityExtension {
+public abstract class EntityMixin implements IAnvilCraftEntityInjection {
     @Unique
     private final GravityManager.OrbitalMotion anvilcraft$orbitalMotion = new GravityManager.OrbitalMotion();
 
@@ -154,7 +155,7 @@ public abstract class EntityMixin implements IEntityExtension {
         method = "move(Lnet/minecraft/world/entity/MoverType;Lnet/minecraft/world/phys/Vec3;)V", at = @At(
         value = "INVOKE",
         target = "Lnet/minecraft/world/phys/Vec3;add(Lnet/minecraft/world/phys/Vec3;)Lnet/minecraft/world/phys/Vec3;",
-        ordinal = 1
+        ordinal = 0
     )
     )
     public Vec3 anvilcraft$fixFallingBlockEntity(
@@ -203,18 +204,25 @@ public abstract class EntityMixin implements IEntityExtension {
         method = "move(Lnet/minecraft/world/entity/MoverType;Lnet/minecraft/world/phys/Vec3;)V",
         at = @At(
             value = "INVOKE",
-            target = "Lnet/minecraft/world/level/block/Block;"
-                     + "updateEntityMovementAfterFallOn("
-                     + "Lnet/minecraft/world/level/BlockGetter;Lnet/minecraft/world/entity/Entity;)V"
+            target = "Lnet/minecraft/world/entity/Entity;"
+                     + "restituteMovementAfterCollisions("
+                     + "Lnet/minecraft/core/BlockPos;"
+                     + "Lnet/minecraft/world/level/block/state/BlockState;"
+                     + "ZZLnet/minecraft/world/phys/Vec3;)V"
         )
     )
     private void anvilcraft$preserveVerticalSpeedAtDeflectionRing(
-        Block block,
-        BlockGetter level,
-        Entity entity,
+        Entity instance,
+        BlockPos effectPos,
+        BlockState effectState,
+        boolean collisionX,
+        boolean collisionZ,
+        Vec3 movement,
         Operation<Void> original
     ) {
-        if (!this.anvil$isMovementFixed) original.call(block, level, entity);
+        if (!this.anvil$isMovementFixed) {
+            original.call(instance, effectPos, effectState, collisionX, collisionZ, movement);
+        }
     }
 
     @Inject(method = "setPos(DDD)V", at = @At("HEAD"), cancellable = true)
@@ -249,7 +257,7 @@ public abstract class EntityMixin implements IEntityExtension {
     @Unique
     private Vec3 anvilcraft$getDeflectionTarget() {
         Entity entity = (Entity) (Object) this;
-        return this.anvil$hitDeflectionRing.getCenter().subtract(AccelerateManager.getMovementOffset(entity));
+        return Vec3.atCenterOf(this.anvil$hitDeflectionRing).subtract(AccelerateManager.getMovementOffset(entity));
     }
 
     @Unique
@@ -322,7 +330,7 @@ public abstract class EntityMixin implements IEntityExtension {
     }
 
     @WrapOperation(
-        method = "handlePortal",
+        method = "teleportToPortalDestination",
         at = @At(
             value = "INVOKE",
             target = "Lnet/minecraft/world/entity/Entity;teleport("
@@ -408,5 +416,10 @@ public abstract class EntityMixin implements IEntityExtension {
     @ModifyVariable(method = "collide", at = @At("HEAD"), argsOnly = true)
     private Vec3 anvilcraft$collideWithVoidFloor(Vec3 movement) {
         return (Object) this instanceof Player player ? EquipmentAbilities.collideWithVoidFloor(player, movement) : movement;
+    }
+
+    @ModifyReturnValue(method = "getAirDrag", at = @At("RETURN"))
+    private float anvilcraft$atmosphereDrag(float drag) {
+        return AtmosphereManager.drag((Entity) (Object) this, drag);
     }
 }

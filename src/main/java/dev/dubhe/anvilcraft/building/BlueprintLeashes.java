@@ -10,7 +10,9 @@ import net.minecraft.tags.BlockTags;
 import net.minecraft.util.ProblemReporter;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.entity.EntitySpawnRequest;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.Leashable;
 import net.minecraft.world.entity.decoration.LeashFenceKnotEntity;
 import net.minecraft.world.level.Level;
@@ -76,8 +78,11 @@ final class BlueprintLeashes {
                     new BlueprintPlacement(BlockPos.ZERO, Rotation.NONE,
                         Mirror.NONE));
             }
-            return EntityType.create(TagValueInput.create(ProblemReporter.DISCARDING, level.registryAccess(), normalized),
-                level, EntitySpawnReason.LOAD).orElse(null);
+            return EntityType.create(
+                TagValueInput.create(ProblemReporter.DISCARDING, level.registryAccess(), normalized),
+                level,
+                new EntitySpawnRequest(EntitySpawnReason.LOAD, false)
+            ).orElse(null);
         }
         var position = BlueprintNbt.list(tag, "Pos", Tag.TAG_DOUBLE);
         if (position.size() != 3) return null;
@@ -97,7 +102,7 @@ final class BlueprintLeashes {
             Entity holder = data.delayedLeashInfo.left().map(level::getEntity).orElse(null);
             Optional<BlockPos> pos = data.delayedLeashInfo.right();
             if (holder == null && pos.isPresent() && level.getBlockState(pos.get()).is(BlockTags.FENCES)) {
-                boolean existing = !level.getEntities(EntityType.LEASH_KNOT, new AABB(pos.get()).inflate(1),
+                boolean existing = !level.getEntities(EntityTypes.LEASH_KNOT, new AABB(pos.get()).inflate(1),
                     knot -> pos.get().equals(knot.getPos())).isEmpty();
                 holder = LeashFenceKnotEntity.getOrCreateKnot(level, pos.get());
                 if (!existing) created.add(holder);

@@ -12,7 +12,7 @@ import dev.dubhe.anvilcraft.network.LaserEmitPacket;
 import lombok.Getter;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.HolderLookup;
+import net.minecraft.core.HolderGetter;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.Component;
@@ -184,7 +184,7 @@ public class CreativeLaserBlockEntity extends BaseLaserBlockEntity implements Me
     }
 
     @Override
-    public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
+    public CompoundTag getUpdateTag(HolderGetter.Provider registries) {
         CompoundTag tag = super.getUpdateTag(registries);
         tag.putInt("laserLevel", this.configuredLevel);
         tag.putString("lensType", this.lensType.getSerializedName());

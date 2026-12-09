@@ -3,7 +3,7 @@ package dev.dubhe.anvilcraft.block.entity.fluid;
 import dev.dubhe.anvilcraft.block.fluid.PipeBlock;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.HolderLookup;
+import net.minecraft.core.HolderGetter;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtOps;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
@@ -226,7 +226,7 @@ public class GlassPipeBlockEntity extends AbstractPipeBlockEntity {
     }
 
     @Override
-    public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
+    public CompoundTag getUpdateTag(HolderGetter.Provider registries) {
         CompoundTag tag = super.getUpdateTag(registries);
         if (!this.displayFluid.isEmpty()) {
             tag.put(TAG_DISPLAY_FLUID, FluidStack.CODEC.encodeStart(

@@ -7,6 +7,7 @@ import dev.dubhe.anvilcraft.client.init.ModRenderPipelines;
 import dev.dubhe.anvilcraft.client.init.ModRenderTypes;
 import dev.dubhe.anvilcraft.config.AnvilCraftClientConfig.GraphicsSettings.CelestialRenderMode;
 import dev.dubhe.anvilcraft.integration.iris.CelestialIrisRenderer;
+import net.minecraft.client.renderer.RenderPassLayouts;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.rendertype.RenderSetup;
 import net.minecraft.client.renderer.rendertype.RenderType;
@@ -52,9 +53,9 @@ public final class PlanetAtmosphereRenderer {
         boolean inside = Math.max(Math.abs(camera.x), Math.max(Math.abs(camera.y), Math.abs(camera.z))) < OUTER_SIZE;
         var pipeline = inside ? ModRenderPipelines.PLANET_ATMOSPHERE_INSIDE : ModRenderPipelines.PLANET_ATMOSPHERE;
         // 此着色器把 TextureMat 当作局部到视图的矩阵，不用于纹理采样。
-        RenderType type = RenderType.create("anvilcraft_planet_atmosphere", RenderSetup.builder(pipeline)
+        RenderType type = RenderType.create("anvilcraft_planet_atmosphere", RenderSetup.nonOitBuilder(pipeline)
             .setTextureTransform(new TextureTransform("anvilcraft_planet_pose", () -> transform))
-            .bufferSize(512).createRenderSetup());
+            .createRenderSetup());
         final float red = color[0];
         final float green = color[1];
         final float blue = color[2];
@@ -79,8 +80,9 @@ public final class PlanetAtmosphereRenderer {
         if (!checked) {
             checked = true;
             try {
-                failed = !RenderSystem.getDevice().precompilePipeline(ModRenderPipelines.PLANET_ATMOSPHERE).isValid()
-                    || !RenderSystem.getDevice().precompilePipeline(ModRenderPipelines.PLANET_ATMOSPHERE_INSIDE).isValid();
+                var subpass = RenderPassLayouts.COLOR_DEPTH.subpass(0);
+                failed = RenderSystem.getCompiledPipelineNullable(ModRenderPipelines.PLANET_ATMOSPHERE, subpass) == null
+                    || RenderSystem.getCompiledPipelineNullable(ModRenderPipelines.PLANET_ATMOSPHERE_INSIDE, subpass) == null;
             } catch (RuntimeException exception) {
                 failed = true;
                 AnvilCraft.LOGGER.warn("Planet atmosphere pipeline unavailable; using vanilla atmosphere", exception);

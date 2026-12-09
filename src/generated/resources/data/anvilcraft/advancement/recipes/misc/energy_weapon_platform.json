@@ -53,7 +53,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:energy_weapon_platform"
+        "recipes": "anvilcraft:energy_weapon_platform"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

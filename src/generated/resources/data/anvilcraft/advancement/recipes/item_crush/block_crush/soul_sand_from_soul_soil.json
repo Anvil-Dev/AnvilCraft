@@ -3,7 +3,7 @@
   "criteria": {
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:item_crush/block_crush/soul_sand_from_soul_soil"
+        "recipes": "anvilcraft:item_crush/block_crush/soul_sand_from_soul_soil"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

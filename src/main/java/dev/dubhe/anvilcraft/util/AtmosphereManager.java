@@ -14,10 +14,10 @@ import net.minecraft.world.entity.animal.fish.WaterAnimal;
 import net.minecraft.world.entity.animal.golem.IronGolem;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.phys.AABB;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.neoforge.common.NeoForgeMod;
 import net.neoforged.neoforge.event.entity.living.LivingBreatheEvent;
 
 import java.util.HashMap;
@@ -85,7 +85,7 @@ public final class AtmosphereManager {
     public static boolean requiresBreathing(LivingEntity entity) {
         // 铁傀儡通过重写气息消耗逻辑实现水中生存，没有声明水下呼吸能力。
         if (entity instanceof IronGolem) return false;
-        return entity.canDrownInFluidType(NeoForgeMod.WATER_TYPE.value())
+        return !entity.canBreatheUnderFluid(Fluids.WATER)
             || entity instanceof WaterAnimal || entity instanceof Axolotl;
     }
 
@@ -99,7 +99,7 @@ public final class AtmosphereManager {
             return false;
         }
         return !entity.isEyeInFluid(FluidTags.WATER)
-            || entity.canDrownInFluidType(NeoForgeMod.WATER_TYPE.value()) && !MobEffectUtil.hasWaterBreathing(entity);
+            || !entity.canBreatheUnderFluid(Fluids.WATER) && !MobEffectUtil.hasWaterBreathing(entity);
     }
 
     @SubscribeEvent

@@ -43,7 +43,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:batch_crafter"
+        "recipes": "anvilcraft:batch_crafter"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

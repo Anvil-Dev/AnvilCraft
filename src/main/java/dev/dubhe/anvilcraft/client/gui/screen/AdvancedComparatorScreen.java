@@ -8,9 +8,9 @@ import dev.dubhe.anvilcraft.inventory.AdvancedComparatorMenu;
 import dev.dubhe.anvilcraft.network.AdvancedComparatorUpdatePacket;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Inventory;
@@ -136,15 +136,17 @@ public class AdvancedComparatorScreen extends AbstractContainerScreen<AdvancedCo
     }
 
     @Override
-    protected void extractLabels(GuiGraphicsExtractor graphics, int xm, int ym) {
+    protected void extractLabels(GuiGraphicsExtractor graphics) {
         graphics.text(this.font, this.title, this.titleLabelX, this.titleLabelY, 0xFF404040, false);
     }
 
     @Override
-    public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
-        super.extractBackground(graphics, mouseX, mouseY, a);
+    public void extractBackground(GuiGraphicsExtractor graphics) {
+        super.extractBackground(graphics);
+        int mouseX = graphics.mouseX();
+        int mouseY = graphics.mouseY();
         graphics.blit(
-            RenderPipelines.GUI_TEXTURED,
+            GuiPipeline.TEXTURED,
             AdvancedComparatorScreen.BACKGROUND,
             this.leftPos,
             this.topPos,
@@ -157,10 +159,10 @@ public class AdvancedComparatorScreen extends AbstractContainerScreen<AdvancedCo
         );
         int slider1OffsetY = this.isInSlider(mouseX, mouseY, this.slider1X, this.sliderY) ? 11 : 0;
         graphics.blit(
-            RenderPipelines.GUI_TEXTURED, SLIDER, this.slider1X, this.sliderY, 0, slider1OffsetY, 7, 11, 7, 22);
+            GuiPipeline.TEXTURED, SLIDER, this.slider1X, this.sliderY, 0, slider1OffsetY, 7, 11, 7, 22);
         int slider2OffsetY = this.isInSlider(mouseX, mouseY, this.slider2X, this.sliderY) ? 11 : 0;
         graphics.blit(
-            RenderPipelines.GUI_TEXTURED, SLIDER, this.slider2X, this.sliderY, 0, slider2OffsetY, 7, 11, 7, 22);
+            GuiPipeline.TEXTURED, SLIDER, this.slider2X, this.sliderY, 0, slider2OffsetY, 7, 11, 7, 22);
         Matrix3x2fStack pose = graphics.pose();
         pose.pushMatrix();
         pose.scale(0.5F, 0.5F);
@@ -238,7 +240,7 @@ public class AdvancedComparatorScreen extends AbstractContainerScreen<AdvancedCo
         pose.pushMatrix();
         pose.translate(axis, y - 3);
         pose.rotate((float) (Math.PI / 2));
-        graphics.blit(RenderPipelines.GUI_TEXTURED, SLIDER, 0, 0, 0, hover ? 11 : 0, 7, 11, 7, 22);
+        graphics.blit(GuiPipeline.TEXTURED, SLIDER, 0, 0, 0, hover ? 11 : 0, 7, 11, 7, 22);
         pose.popMatrix();
         pose.pushMatrix();
         pose.scale(0.5f, 0.5f);

@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:check_mark"
+        "recipes": "anvilcraft:check_mark"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

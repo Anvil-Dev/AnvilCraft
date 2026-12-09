@@ -4,25 +4,30 @@ import dev.dubhe.anvilcraft.AnvilCraft;
 import dev.dubhe.anvilcraft.block.state.Color;
 import dev.dubhe.anvilcraft.init.block.ModBlocks;
 import it.unimi.dsi.fastutil.objects.ObjectOpenHashSet;
+import net.minecraft.SharedConstants;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.tags.BlockTags;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.LiquidBlock;
+import net.minecraft.world.level.block.LiquidBlockContainer;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.block.state.StateDefinition;
-import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.FluidState;
-import net.neoforged.neoforge.fluids.BaseFlowingFluid;
+import net.minecraft.world.phys.shapes.Shapes;
+import net.minecraft.world.phys.shapes.VoxelShape;
 import org.jspecify.annotations.Nullable;
 
 import java.util.ArrayDeque;
 import java.util.Deque;
 import java.util.Set;
+import java.util.function.Supplier;
 
 /**
  * 水泥流体在世界中的行为。
@@ -36,7 +41,7 @@ import java.util.Set;
  *   <li>接触糖块的源头不凝固；接触粘液块的源头不下移；接触蜂蜜块的源头两者都不。</li>
  * </ul>
  */
-public abstract class CementFluid extends BaseFlowingFluid {
+public class CementFluid extends WaterMovementFlowingFluid {
     /**
      * 会跟随源头一起凝固的两圈流动水泥，以流体自身的 amount 表示。
      *
@@ -71,8 +76,8 @@ public abstract class CementFluid extends BaseFlowingFluid {
     private Level lastTickLevel;
     private long lastTickTime = Long.MIN_VALUE;
 
-    protected CementFluid(Properties properties, Color color) {
-        super(properties);
+    public CementFluid(Properties properties, @Nullable Supplier<? extends LiquidBlock> block, Color color) {
+        super(properties, block);
         this.color = color;
     }
 
@@ -114,8 +119,6 @@ public abstract class CementFluid extends BaseFlowingFluid {
             return false;
         }
         FluidState sourceState = level.getFluidState(sourcePos);
-        // 只比颜色，不能比实例：源头是 Source、流动部分是 Flowing，是两个不同的对象，
-        // 由流动格触发时 getType() != this 恒成立，源头就永远挪不动。
         if (!sourceState.isSource() || !this.isSameCement(sourceState)) {
             return false;
         }
@@ -171,31 +174,56 @@ public abstract class CementFluid extends BaseFlowingFluid {
         return null;
     }
 
-    /**
-     * 该状态是否为本颜色的水泥——源头或流动部分都算。
-     *
-     * <p>必须按<i>颜色</i>判定，不能写成 {@code state.getType() != this}：源头是
-     * {@link Source}、流动部分是 {@link Flowing}，两者是不同的对象。由流动格触发转移时，
-     * 被挪的源头是 {@code Source} 而 {@code this} 是 {@code Flowing}，那种写法恒为真，
-     * 源头就永远挪不动。</p>
-     */
+    /** 该状态是否为本颜色的水泥。 */
     private boolean isSameCement(FluidState state) {
         return state.getType() instanceof CementFluid cement && cement.color == this.color;
     }
 
-    /**
-     * 本格此刻能否向下淌，直接用原版 {@code spread} 判断下流时的那个条件。
-     *
-     * <p>即先取「下方若是流体该是什么」，再用与原版相同的可替换性、遮挡与能否容纳流体
-     * 这三项检查，从而与水泥自身的铺开参数保持一致。</p>
-     */
+    /** 本格此刻能否向下淌。 */
     private boolean canFlowDown(ServerLevel level, BlockPos pos) {
         BlockPos below = pos.below();
         BlockState belowState = level.getBlockState(below);
         FluidState newLiquid = this.getNewLiquid(level, below, belowState);
-        return level.getFluidState(below).canBeReplacedWith(level, below, newLiquid.getType(), Direction.DOWN)
-            && canPassThroughWall(Direction.DOWN, level, pos, level.getBlockState(pos), below, belowState)
-            && canHoldFluid(level, below, belowState, newLiquid.getType());
+        return level.getFluidState(below).canBeReplacedWith(level, below, newLiquid, Direction.DOWN)
+            && CementFluid.canPassThroughDown(level, pos, level.getBlockState(pos), below, belowState)
+            && CementFluid.canHoldCementFluid(level, below, belowState, newLiquid);
+    }
+
+    private static boolean canPassThroughDown(
+        BlockGetter level,
+        BlockPos sourcePos,
+        BlockState sourceState,
+        BlockPos targetPos,
+        BlockState targetState
+    ) {
+        if (SharedConstants.DEBUG_DISABLE_LIQUID_SPREADING
+            || SharedConstants.DEBUG_ONLY_GENERATE_HALF_THE_WORLD && targetPos.getZ() < 0) {
+            return false;
+        }
+        VoxelShape targetShape = targetState.getCollisionShape(level, targetPos);
+        if (targetShape == Shapes.block()) {
+            return false;
+        }
+        VoxelShape sourceShape = sourceState.getCollisionShape(level, sourcePos);
+        if (sourceShape == Shapes.block()) {
+            return false;
+        }
+        if (sourceShape == Shapes.empty() && targetShape == Shapes.empty()) {
+            return true;
+        }
+        return !Shapes.mergedFaceOccludes(sourceShape, targetShape, Direction.DOWN);
+    }
+
+    private static boolean canHoldCementFluid(
+        BlockGetter level,
+        BlockPos pos,
+        BlockState state,
+        FluidState newFluid
+    ) {
+        if (state.getBlock() instanceof LiquidBlockContainer container) {
+            return container.canPlaceLiquid(null, level, pos, state, newFluid);
+        }
+        return state.is(BlockTags.WASHED_AWAY_BY_FLUIDS);
     }
 
     /** 接触粘液块或蜂蜜块的源头不下移。 */
@@ -312,55 +340,5 @@ public abstract class CementFluid extends BaseFlowingFluid {
             this.concrete = cached;
         }
         return cached;
-    }
-
-    public static class Source extends CementFluid {
-        public Source(Properties properties, Color color) {
-            super(properties, color);
-        }
-
-        /**
-         * 只有源头参与随机刻，用于凝固判定。下沉走的是计划刻，与随机刻无关。
-         *
-         * <p>流动部分即便被随机刻选中也不做任何事，让它参与只会白白增加随机刻负载
-         * （水泥在地面上会摊开很大一片，流动格数量远超源头）。</p>
-         */
-        @Override
-        protected boolean isRandomlyTicking() {
-            return true;
-        }
-
-        @Override
-        public int getAmount(FluidState state) {
-            return 8;
-        }
-
-        @Override
-        public boolean isSource(FluidState state) {
-            return true;
-        }
-    }
-
-    public static class Flowing extends CementFluid {
-        public Flowing(Properties properties, Color color) {
-            super(properties, color);
-            this.registerDefaultState(this.getStateDefinition().any().setValue(LEVEL, 7));
-        }
-
-        @Override
-        protected void createFluidStateDefinition(StateDefinition.Builder<Fluid, FluidState> builder) {
-            super.createFluidStateDefinition(builder);
-            builder.add(LEVEL);
-        }
-
-        @Override
-        public int getAmount(FluidState state) {
-            return state.getValue(LEVEL);
-        }
-
-        @Override
-        public boolean isSource(FluidState state) {
-            return false;
-        }
     }
 }

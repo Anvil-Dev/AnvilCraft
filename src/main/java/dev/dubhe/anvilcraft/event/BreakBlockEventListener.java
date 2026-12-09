@@ -15,6 +15,7 @@ import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
@@ -47,7 +48,7 @@ public class BreakBlockEventListener {
             stack,
             player,
             EquipmentSlot.MAINHAND,
-            event.getPos().getCenter(),
+            Vec3.atCenterOf(event.getPos()),
             event.getState()
         );
     }

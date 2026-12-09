@@ -47,7 +47,7 @@ public final class TerminalJeiTransferPlan {
         int virtualIndex = 1000000;
         for (ItemStack stack : supplies) {
             if (stack.isEmpty()) continue;
-            var slot = new Slot(new SimpleContainer(1), 0, 0, 0);
+            var slot = new Slot(new SimpleContainer(1), 0, 0, 0, Slot.Section.CONTAINER);
             slot.index = virtualIndex++;
             available.put(slot, stack.copy());
             representatives.put(slot.index, stack.copyWithCount(1));

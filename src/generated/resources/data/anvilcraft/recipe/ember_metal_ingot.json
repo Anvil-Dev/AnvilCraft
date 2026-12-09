@@ -1,6 +1,5 @@
 {
   "type": "minecraft:crafting_shaped",
-  "category": "misc",
   "group": "anvilcraft:ember_metal_ingot",
   "key": {
     "A": "anvilcraft:ember_metal_nugget"

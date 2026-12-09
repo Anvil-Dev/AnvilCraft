@@ -23,7 +23,7 @@ version="${mod_version}"
 displayName="${mod_name}"
 displayURL = "https://www.anvilcraft.dev/"
 issueTrackerURL = "https://github.com/Anvil-Dev/AnvilCraft/issues"
-logoFile = "pack.png"
+iconFile = "pack.png"
 authors = "Gugle,XeKr"
 
 # The description text for the mod (multi line!) (#mandatory)

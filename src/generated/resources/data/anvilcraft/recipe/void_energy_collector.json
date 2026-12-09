@@ -1,6 +1,5 @@
 {
   "type": "minecraft:crafting_shaped",
-  "category": "misc",
   "key": {
     "A": "anvilcraft:void_matter",
     "B": "#c:storage_blocks/void_matter",

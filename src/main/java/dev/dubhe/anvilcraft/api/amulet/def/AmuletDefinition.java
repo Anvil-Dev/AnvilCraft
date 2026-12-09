@@ -6,13 +6,13 @@ import com.mojang.serialization.MapCodec;
 import dev.anvilcraft.lib.v2.codec.CodecUtil;
 import dev.anvilcraft.lib.v2.codec.StreamCodecUtil;
 import dev.dubhe.anvilcraft.init.item.ModAmuletDefinitionTypes;
-import net.minecraft.advancements.criterion.DamageSourcePredicate;
-import net.minecraft.advancements.criterion.EntityPredicate;
-import net.minecraft.advancements.criterion.EntitySubPredicate;
-import net.minecraft.advancements.criterion.EntityTypePredicate;
-import net.minecraft.advancements.criterion.ItemPredicate;
-import net.minecraft.advancements.criterion.SlotsPredicate;
-import net.minecraft.advancements.criterion.TagPredicate;
+import net.minecraft.advancements.predicates.DamageSourcePredicate;
+import net.minecraft.advancements.predicates.ItemPredicate;
+import net.minecraft.advancements.predicates.SlotsPredicate;
+import net.minecraft.advancements.predicates.TagPredicate;
+import net.minecraft.advancements.predicates.entity.EntityPredicate;
+import net.minecraft.advancements.predicates.entity.EntitySubPredicate;
+import net.minecraft.advancements.predicates.entity.EntityTypePredicate;
 import net.minecraft.core.HolderGetter;
 import net.minecraft.core.component.DataComponentPatch;
 import net.minecraft.core.component.DataComponentType;
@@ -198,17 +198,17 @@ public record AmuletDefinition(
             return this;
         }
 
-        public Builder obtain(TagKey<DamageType> types) {
-            return this.obtain(TagPredicate.is(types));
+        public Builder obtainDamageType(HolderGetter<DamageType> lookup, TagKey<DamageType> types) {
+            return this.obtain(TagPredicate.is(lookup, types));
         }
 
-        public Builder obtainNot(TagKey<DamageType> types) {
-            return this.obtain(TagPredicate.isNot(types));
+        public Builder obtainNotDamageType(HolderGetter<DamageType> lookup, TagKey<DamageType> types) {
+            return this.obtain(TagPredicate.isNot(lookup, types));
         }
 
         // CHECKSTYLE.SUPPRESS: OverloadMethodsDeclarationOrder
-        public Builder obtain(TagKey<DamageType> types, boolean expected) {
-            return this.obtain(new TagPredicate<>(types, expected));
+        public Builder obtainDamageType(HolderGetter<DamageType> lookup, TagKey<DamageType> types, boolean expected) {
+            return this.obtain(new TagPredicate<>(lookup.getOrThrow(types), expected));
         }
 
         public Builder obtain(Consumer<EntityPredicate.Builder> source) {
@@ -229,8 +229,8 @@ public record AmuletDefinition(
             return this.obtain(builder -> builder.entityType(EntityTypePredicate.of(lookup, types)));
         }
 
-        public Builder obtain(EntitySubPredicate sub) {
-            return this.obtain(builder -> builder.subPredicate(sub));
+        public <T extends EntitySubPredicate> Builder obtain(Codec<T> codec, T sub) {
+            return this.obtain(builder -> builder.put(codec, sub));
         }
 
         public Builder obtain(Map<SlotRange, ItemPredicate> slots) {
@@ -259,8 +259,8 @@ public record AmuletDefinition(
             return this.obtainDirect(builder -> builder.entityType(EntityTypePredicate.of(lookup, types)));
         }
 
-        public Builder obtainDirect(EntitySubPredicate sub) {
-            return this.obtainDirect(builder -> builder.subPredicate(sub));
+        public <T extends EntitySubPredicate> Builder obtainDirect(Codec<T> codec, T sub) {
+            return this.obtainDirect(builder -> builder.put(codec, sub));
         }
 
         public Builder obtainDirect(Map<SlotRange, ItemPredicate> slots) {

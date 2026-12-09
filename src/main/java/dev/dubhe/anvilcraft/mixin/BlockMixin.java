@@ -1,7 +1,7 @@
 package dev.dubhe.anvilcraft.mixin;
 
 import dev.dubhe.anvilcraft.api.block.INegativeShapeBlock;
-import dev.dubhe.anvilcraft.api.injection.block.IBlockExtension;
+import dev.dubhe.anvilcraft.api.injection.block.IAnvilCraftBlockInjection;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.BlockGetter;
@@ -13,7 +13,7 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 @Mixin(Block.class)
-abstract class BlockMixin implements IBlockExtension {
+abstract class BlockMixin implements IAnvilCraftBlockInjection {
     @Inject(
         method = "shouldRenderFace("
                  + "Lnet/minecraft/world/level/BlockGetter;"

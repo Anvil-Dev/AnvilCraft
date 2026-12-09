@@ -1,6 +1,5 @@
 package dev.dubhe.anvilcraft.block.utility;
 
-import com.mojang.serialization.MapCodec;
 import dev.anvilcraft.lib.v2.util.DistExecutor;
 import dev.dubhe.anvilcraft.api.hammer.IHammerRemovable;
 import dev.dubhe.anvilcraft.block.better.BetterBaseEntityBlock;
@@ -25,7 +24,6 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityTicker;
 import net.minecraft.world.level.block.entity.BlockEntityType;
-import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
@@ -49,11 +47,6 @@ public class SpacetimeSupercomputerBlock extends BetterBaseEntityBlock implement
         Block.box(0, 0, 0, 16, 2, 16),
         Block.box(0, 14, 0, 16, 16, 16)
     ).reduce((v1, v2) -> Shapes.join(v1, v2, BooleanOp.OR)).get();
-
-    @Override
-    protected MapCodec<? extends BaseEntityBlock> codec() {
-        return BlockBehaviour.simpleCodec(SpacetimeSupercomputerBlock::new);
-    }
 
     public SpacetimeSupercomputerBlock(Properties properties) {
         super(properties);

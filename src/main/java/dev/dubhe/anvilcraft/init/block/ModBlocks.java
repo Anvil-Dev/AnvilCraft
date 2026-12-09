@@ -319,12 +319,14 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.tags.BlockItemTags;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.tags.TagKey;
 import net.minecraft.util.ColorRGBA;
 import net.minecraft.util.Unit;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.DyeColor;
@@ -342,7 +344,7 @@ import net.minecraft.world.level.block.HorizontalDirectionalBlock;
 import net.minecraft.world.level.block.LiquidBlock;
 import net.minecraft.world.level.block.RotatedPillarBlock;
 import net.minecraft.world.level.block.SlabBlock;
-import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.sounds.BlockSoundSets;
 import net.minecraft.world.level.block.StainedGlassBlock;
 import net.minecraft.world.level.block.StairBlock;
 import net.minecraft.world.level.block.TransparentBlock;
@@ -362,8 +364,10 @@ import net.minecraft.world.level.storage.loot.functions.CopyComponentsFunction;
 import net.minecraft.world.level.storage.loot.functions.SetItemCountFunction;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 import net.minecraft.world.level.storage.loot.predicates.BonusLevelTableCondition;
+import net.minecraft.world.level.storage.loot.predicates.InvertedLootItemCondition;
 import net.minecraft.world.level.storage.loot.predicates.LootItemRandomChanceCondition;
-import net.minecraft.world.level.storage.loot.providers.number.ConstantValue;
+import net.minecraft.world.level.storage.loot.providers.number.ints.ContextIntProviders;
+import net.minecraft.world.phys.AABB;
 import net.neoforged.neoforge.common.Tags;
 
 import java.util.Collections;
@@ -453,10 +457,10 @@ public class ModBlocks {
         .blockstate(DataGenUtil::noExtraModelOrState)
         .loot((tables, block) -> tables.add(block, LootTable.lootTable()
             .withPool(tables.applyExplosionCondition(block, LootPool.lootPool()
-                .setRolls(ConstantValue.exactly(1.0f))
+                .setRolls(ContextIntProviders.exactly(1))
                 .add(LootItem.lootTableItem(ModBlocks.STAMPING_PLATFORM))))
             .withPool(tables.applyExplosionCondition(block, LootPool.lootPool()
-                .setRolls(ConstantValue.exactly(1.0f))
+                .setRolls(ContextIntProviders.exactly(1))
                 .add(LootItem.lootTableItem(Items.GRINDSTONE))))))
         .item().transform(PropertiesProviderUtil::blockItem).build()
         .tag(BlockTags.MINEABLE_WITH_PICKAXE)
@@ -471,10 +475,10 @@ public class ModBlocks {
         .blockstate(DataGenUtil::noExtraModelOrState)
         .loot((tables, block) -> tables.add(block, LootTable.lootTable()
             .withPool(tables.applyExplosionCondition(block, LootPool.lootPool()
-                .setRolls(ConstantValue.exactly(1.0f))
+                .setRolls(ContextIntProviders.exactly(1))
                 .add(LootItem.lootTableItem(ModBlocks.STAMPING_PLATFORM))))
             .withPool(tables.applyExplosionCondition(block, LootPool.lootPool()
-                .setRolls(ConstantValue.exactly(1.0f))
+                .setRolls(ContextIntProviders.exactly(1))
                 .add(LootItem.lootTableItem(Blocks.SCAFFOLDING.asItem()))))))
         .item().transform(PropertiesProviderUtil::blockItem).build()
         .tag(BlockTags.MINEABLE_WITH_PICKAXE)
@@ -488,10 +492,10 @@ public class ModBlocks {
         .blockstate(DataGenUtil::noExtraModelOrState)
         .loot((tables, block) -> tables.add(block, LootTable.lootTable()
             .withPool(tables.applyExplosionCondition(block, LootPool.lootPool()
-                .setRolls(ConstantValue.exactly(1.0f))
+                .setRolls(ContextIntProviders.exactly(1))
                 .add(LootItem.lootTableItem(ModBlocks.STAMPING_PLATFORM))))
             .withPool(tables.applyExplosionCondition(block, LootPool.lootPool()
-                .setRolls(ConstantValue.exactly(1.0f))
+                .setRolls(ContextIntProviders.exactly(1))
                 .add(LootItem.lootTableItem(Items.IRON_TRAPDOOR))))))
         .item().transform(PropertiesProviderUtil::blockItem).build()
         .tag(BlockTags.MINEABLE_WITH_PICKAXE)
@@ -512,21 +516,21 @@ public class ModBlocks {
     public static final BlockEntry<PipeStraightBlock> PIPE_STRAIGHT = REGISTRUM
         .block("pipe_straight", PipeStraightBlock::new)
         .initialProperties(() -> Blocks.IRON_BLOCK)
-        .properties(p -> p.noOcclusion().sound(SoundType.METAL))
+        .properties(p -> p.noOcclusion().sound(BlockSoundSets.METAL))
         .blockstate(DataGenUtil::noExtraModelOrState)
         .tag(BlockTags.MINEABLE_WITH_PICKAXE, BlockTags.ENCHANTMENT_POWER_TRANSMITTER)
         .register();
     public static final BlockEntry<PipeCornerBlock> PIPE_CORNER = REGISTRUM
         .block("pipe_corner", PipeCornerBlock::new)
         .initialProperties(() -> Blocks.IRON_BLOCK)
-        .properties(p -> p.noOcclusion().sound(SoundType.METAL))
+        .properties(p -> p.noOcclusion().sound(BlockSoundSets.METAL))
         .blockstate(DataGenUtil::noExtraModelOrState)
         .tag(BlockTags.MINEABLE_WITH_PICKAXE, BlockTags.ENCHANTMENT_POWER_TRANSMITTER)
         .register();
     public static final BlockEntry<PipeNodeBlock> PIPE_NODE = REGISTRUM
         .block("pipe_node", PipeNodeBlock::new)
         .initialProperties(() -> Blocks.IRON_BLOCK)
-        .properties(p -> p.noOcclusion().sound(SoundType.METAL))
+        .properties(p -> p.noOcclusion().sound(BlockSoundSets.METAL))
         .blockstate(DataGenUtil::noExtraModelOrState)
         .tag(BlockTags.MINEABLE_WITH_PICKAXE, BlockTags.ENCHANTMENT_POWER_TRANSMITTER)
         .register();
@@ -535,7 +539,7 @@ public class ModBlocks {
         .block("glass_pipe_straight", properties -> new PipeStraightBlock(properties, true))
         .initialProperties(() -> Blocks.IRON_BLOCK)
         .lang("Glass Pipe Straight")
-        .properties(properties -> properties.noOcclusion().sound(SoundType.METAL))
+        .properties(properties -> properties.noOcclusion().sound(BlockSoundSets.METAL))
         .blockstate(DataGenUtil::noExtraModelOrState)
         .loot((tables, block) -> tables.dropOther(block, ModItems.PIPE))
         .tag(BlockTags.MINEABLE_WITH_PICKAXE, BlockTags.ENCHANTMENT_POWER_TRANSMITTER)
@@ -545,7 +549,7 @@ public class ModBlocks {
         .block("glass_pipe_corner", properties -> new PipeCornerBlock(properties, true))
         .initialProperties(() -> Blocks.IRON_BLOCK)
         .lang("Glass Pipe Corner")
-        .properties(properties -> properties.noOcclusion().sound(SoundType.METAL))
+        .properties(properties -> properties.noOcclusion().sound(BlockSoundSets.METAL))
         .blockstate(DataGenUtil::noExtraModelOrState)
         .loot((tables, block) -> tables.dropOther(block, ModItems.PIPE))
         .tag(BlockTags.MINEABLE_WITH_PICKAXE, BlockTags.ENCHANTMENT_POWER_TRANSMITTER)
@@ -555,7 +559,7 @@ public class ModBlocks {
         .block("glass_pipe_node", properties -> new PipeNodeBlock(properties, true))
         .initialProperties(() -> Blocks.IRON_BLOCK)
         .lang("Glass Pipe Node")
-        .properties(properties -> properties.noOcclusion().sound(SoundType.METAL))
+        .properties(properties -> properties.noOcclusion().sound(BlockSoundSets.METAL))
         .blockstate(DataGenUtil::noExtraModelOrState)
         .loot((tables, block) -> tables.dropOther(block, ModItems.PIPE))
         .tag(BlockTags.MINEABLE_WITH_PICKAXE, BlockTags.ENCHANTMENT_POWER_TRANSMITTER)
@@ -564,7 +568,7 @@ public class ModBlocks {
     public static final BlockEntry<PumpBlock> PUMP = REGISTRUM
         .block("pump", PumpBlock::new)
         .initialProperties(() -> Blocks.IRON_BLOCK)
-        .properties(p -> p.noOcclusion().sound(SoundType.METAL))
+        .properties(p -> p.noOcclusion().sound(BlockSoundSets.METAL))
         .blockstate(DataGenUtil::noExtraModelOrState)
         .item().transform(PropertiesProviderUtil::blockItem).build()
         .recipe(RegistrumBlockRecipeLoader::pump)
@@ -574,7 +578,7 @@ public class ModBlocks {
     public static final BlockEntry<ControlValveBlock> CONTROL_VALVE = REGISTRUM
         .block("control_valve", ControlValveBlock::new)
         .initialProperties(() -> Blocks.IRON_BLOCK)
-        .properties(p -> p.noOcclusion().sound(SoundType.METAL))
+        .properties(p -> p.noOcclusion().sound(BlockSoundSets.METAL))
         .blockstate(DataGenUtil::noExtraModelOrState)
         .item()
         .transform(PropertiesProviderUtil::blockItem)
@@ -586,7 +590,7 @@ public class ModBlocks {
     public static final BlockEntry<DrainBlock> DRAIN = REGISTRUM
         .block("drain", DrainBlock::new)
         .initialProperties(() -> Blocks.IRON_BLOCK)
-        .properties(p -> p.noOcclusion().sound(SoundType.METAL))
+        .properties(p -> p.noOcclusion().sound(BlockSoundSets.METAL))
         .blockstate(DataGenUtil::noExtraModelOrState)
         .item().transform(PropertiesProviderUtil::blockItem).build()
         .tag(BlockTags.MINEABLE_WITH_PICKAXE)
@@ -861,7 +865,7 @@ public class ModBlocks {
             .noOcclusion()
             .isValidSpawn(Blocks::never)
             .strength(4.0F)
-            .sound(GiantAnvilBlock.SOUND_TYPE)
+            .sound(ModBlockSoundSets.GIANT_ANVIL)
             .explosionResistance(1200)
             .isViewBlocking(ModBlocks::never))
         .loot(SimpleMultiPartBlock::loot)
@@ -902,7 +906,7 @@ public class ModBlocks {
             .isValidSpawn(Blocks::never)
             .requiresCorrectToolForDrops()
             .strength(5.0F, 1200.0F)
-            .sound(SoundType.ANVIL))
+            .sound(BlockSoundSets.ANVIL))
         .blockstate(DataGenUtil::noExtraModelOrState)
         .item()
         .transform(PropertiesProviderUtil::blockItem)
@@ -1929,7 +1933,10 @@ public class ModBlocks {
             "transparent_crafting_table",
             TransparentCraftingTableBlock::new
         )
-        .properties(properties -> properties.mapColor(MapColor.COLOR_PURPLE).strength(1.5F, 3).sound(SoundType.AMETHYST).noOcclusion())
+        .properties(properties -> properties.mapColor(MapColor.COLOR_PURPLE)
+            .strength(1.5F, 3)
+            .sound(BlockSoundSets.AMETHYST_BLOCK)
+            .noOcclusion())
         .blockstate(DataGenUtil::noExtraModelOrState)
         .item().transform(PropertiesProviderUtil::blockItem).build()
         .tag(BlockTags.MINEABLE_WITH_PICKAXE, Tags.Blocks.PLAYER_WORKSTATIONS_CRAFTING_TABLES)
@@ -1938,7 +1945,7 @@ public class ModBlocks {
 
     public static final BlockEntry<CrabTrapBlock> CRAB_TRAP = REGISTRUM.block("crab_trap", CrabTrapBlock::new)
         .properties(p -> p.mapColor(MapColor.WOOD))
-        .properties(p -> p.sound(SoundType.SCAFFOLDING).strength(2))
+        .properties(p -> p.sound(BlockSoundSets.SCAFFOLDING).strength(2))
         .blockstate(DataGenUtil::noExtraModelOrState)
         .properties(BlockBehaviour.Properties::noOcclusion)
         .item(PlaceInWaterBlockItem::new)
@@ -2031,7 +2038,7 @@ public class ModBlocks {
             SpaceOvercompressorBlock::new
         )
         .initialProperties(() -> Blocks.SHULKER_BOX)
-        .properties(properties -> properties.isValidSpawn(Blocks::never).noOcclusion().pushReaction(PushReaction.NORMAL))
+        .properties(properties -> properties.isValidSpawn(Blocks::never).noOcclusion().pushReaction(PushReaction.PUSH_PULL))
         .blockstate(DataGenUtil::noExtraModelOrState)
         .tag(BlockTags.MINEABLE_WITH_PICKAXE)
         .item()
@@ -2208,7 +2215,7 @@ public class ModBlocks {
             .noOcclusion()
             .isValidSpawn(Blocks::never)
             .explosionResistance(1200)
-            .pushReaction(PushReaction.BLOCK)
+            .pushReaction(PushReaction.IMMOVEABLE)
             .emissiveRendering(ModBlocks::always))
         .item(CelestialForgingAnvilAmplifierBlockItem::new)
         .transform(PropertiesProviderUtil::blockItem)
@@ -2338,7 +2345,7 @@ public class ModBlocks {
             .isViewBlocking(ModBlocks::never)
             .isValidSpawn(Blocks::never)
             .strength(-1.0F, 3600000.0F)
-            .pushReaction(PushReaction.BLOCK)
+            .pushReaction(PushReaction.IMMOVEABLE)
             .emissiveRendering(ModBlocks::always)
             .noLootTable())
         .blockstate(DataGenUtil::noExtraModelOrState)
@@ -2383,7 +2390,7 @@ public class ModBlocks {
             "magnetoelectric_core",
             MagnetoElectricCoreBlock::new
         )
-        .initialProperties(() -> Blocks.COPPER_BLOCK)
+        .initialProperties(() -> Blocks.COPPER_BLOCK.weathering().unaffected())
         .properties(properties -> properties.lightLevel((blockState) -> 6).noOcclusion().isValidSpawn(Blocks::never))
         .blockstate(DataGenUtil::noExtraModelOrState)
         .item().transform(PropertiesProviderUtil::blockItem).build()
@@ -2416,7 +2423,7 @@ public class ModBlocks {
                 block,
                 LootTable.lootTable()
                     .withPool(LootPool.lootPool()
-                        .setRolls(ConstantValue.exactly(1.0F))
+                        .setRolls(ContextIntProviders.exactly(1))
                         .add(LootItem.lootTableItem(ModBlocks.PROPEL_PISTON))
                         .apply(CopyComponentsFunction.copyComponentsFromBlockEntity(LootContextParams.BLOCK_ENTITY)
                             .include(ModComponents.STORED_ENERGY)))
@@ -2543,7 +2550,7 @@ public class ModBlocks {
         ))
         .item()
         .transform(PropertiesProviderUtil::blockItem)
-        .tag(ItemTags.SLABS)
+        .tag(BlockItemTags.SLABS.item())
         .build()
         .loot((tables, block) -> tables.add(block, tables.createSlabItemTable(block)))
         .recipe(RegistrumBlockRecipeLoader::cutRoyalSteelSlab)
@@ -2566,7 +2573,7 @@ public class ModBlocks {
         .blockstate(() -> DataGenUtil.stairsBlock(AnvilCraft.of("block/cut_royal_steel_block")))
         .item()
         .transform(PropertiesProviderUtil::blockItem)
-        .tag(ItemTags.STAIRS)
+        .tag(BlockItemTags.STAIRS.item())
         .build()
         .recipe(RegistrumBlockRecipeLoader::cutRoyalSteelStairs)
         .register();
@@ -2678,7 +2685,7 @@ public class ModBlocks {
         .blockstate(DataGenUtil::noExtraModelOrState)
         .item()
         .transform(PropertiesProviderUtil::blockItem)
-        .tag(ItemTags.SLABS, ModItemTags.EXPLOSION_PROOF)
+        .tag(BlockItemTags.SLABS.item(), ModItemTags.EXPLOSION_PROOF)
         .build()
         .recipe(RegistrumBlockRecipeLoader::cutFrostMetalSlab)
         .loot((tables, block) -> tables.add(block, tables.createSlabItemTable(block)))
@@ -2706,7 +2713,7 @@ public class ModBlocks {
         .blockstate(DataGenUtil::noExtraModelOrState)
         .item()
         .transform(PropertiesProviderUtil::blockItem)
-        .tag(ItemTags.STAIRS, ModItemTags.EXPLOSION_PROOF)
+        .tag(BlockItemTags.STAIRS.item(), ModItemTags.EXPLOSION_PROOF)
         .build()
         .recipe(RegistrumBlockRecipeLoader::cutFrostMetalStairs)
         .register();
@@ -2807,7 +2814,7 @@ public class ModBlocks {
         .item()
         .transform(PropertiesProviderUtil::blockItem)
         .initialProperties(() -> new Item.Properties().fireResistant())
-        .tag(ItemTags.SLABS)
+        .tag(BlockItemTags.SLABS.item())
         .build()
         .loot((tables, block) -> tables.add(block, tables.createSlabItemTable(block)))
         .recipe(RegistrumBlockRecipeLoader::cutEmberMetalSlab)
@@ -2831,7 +2838,7 @@ public class ModBlocks {
         .item()
         .transform(PropertiesProviderUtil::blockItem)
         .initialProperties(() -> new Item.Properties().fireResistant())
-        .tag(ItemTags.STAIRS)
+        .tag(BlockItemTags.STAIRS.item())
         .build()
         .recipe(RegistrumBlockRecipeLoader::cutEmberMetalStairs)
         .register();
@@ -2931,7 +2938,7 @@ public class ModBlocks {
         ))
         .item()
         .transform(PropertiesProviderUtil::blockItem)
-        .tag(ItemTags.SLABS)
+        .tag(BlockItemTags.SLABS.item())
         .build()
         .loot((tables, block) -> tables.add(block, tables.createSlabItemTable(block)))
         .tag(BlockTags.MINEABLE_WITH_PICKAXE, BlockTags.NEEDS_IRON_TOOL, BlockTags.SLABS)
@@ -2948,7 +2955,7 @@ public class ModBlocks {
         .blockstate(() -> DataGenUtil.stairsBlock(AnvilCraft.of("block/polished_heavy_iron_block")))
         .item()
         .transform(PropertiesProviderUtil::blockItem)
-        .tag(ItemTags.STAIRS)
+        .tag(BlockItemTags.STAIRS.item())
         .build()
         .tag(BlockTags.MINEABLE_WITH_PICKAXE, BlockTags.NEEDS_IRON_TOOL, BlockTags.STAIRS)
         .recipe(RegistrumBlockRecipeLoader::polishedHeavyIronStairs)
@@ -2975,7 +2982,7 @@ public class ModBlocks {
         ))
         .item()
         .transform(PropertiesProviderUtil::blockItem)
-        .tag(ItemTags.SLABS)
+        .tag(BlockItemTags.SLABS.item())
         .build()
         .loot((tables, block) -> tables.add(block, tables.createSlabItemTable(block)))
         .tag(BlockTags.MINEABLE_WITH_PICKAXE, BlockTags.NEEDS_IRON_TOOL, BlockTags.SLABS)
@@ -2992,7 +2999,7 @@ public class ModBlocks {
         .blockstate(() -> DataGenUtil.stairsBlock(AnvilCraft.of("block/cut_heavy_iron_block")))
         .item()
         .transform(PropertiesProviderUtil::blockItem)
-        .tag(ItemTags.STAIRS)
+        .tag(BlockItemTags.STAIRS.item())
         .build()
         .tag(BlockTags.MINEABLE_WITH_PICKAXE, BlockTags.NEEDS_IRON_TOOL, BlockTags.STAIRS)
         .recipe(RegistrumBlockRecipeLoader::cutHeavyIronStairs)
@@ -3063,7 +3070,7 @@ public class ModBlocks {
         .recipe(RegistrumBlockRecipeLoader::heavyIronDoor)
         .item()
         .transform(PropertiesProviderUtil::blockItem)
-        .tag(ItemTags.DOORS)
+        .tag(BlockItemTags.DOORS.item())
         .model(DataGenUtil::flatItem)
         .build()
         .register();
@@ -3081,7 +3088,7 @@ public class ModBlocks {
         .recipe(RegistrumBlockRecipeLoader::heavyIronTrapdoor)
         .item()
         .transform(PropertiesProviderUtil::blockItem)
-        .tag(ItemTags.TRAPDOORS)
+        .tag(BlockItemTags.TRAPDOORS.item())
         .model(() -> DataGenUtil.blockItem("_bottom"))
         .build()
         .register();
@@ -3229,7 +3236,7 @@ public class ModBlocks {
 
     public static final BlockEntry<? extends Block> BRONZE_BLOCK = REGISTRUM.block("bronze_block", Block::new)
         .lang("Block of Bronze")
-        .initialProperties(() -> Blocks.COPPER_BLOCK)
+        .initialProperties(() -> Blocks.COPPER_BLOCK.weathering().unaffected())
         .properties(p -> p.mapColor(MapColor.TERRACOTTA_LIGHT_GRAY))
         .tag(BlockTags.MINEABLE_WITH_PICKAXE, BlockTags.BEACON_BASE_BLOCKS, Tags.Blocks.STORAGE_BLOCKS, ModBlockTags.STORAGE_BLOCKS_BRONZE)
         .item()
@@ -3279,7 +3286,7 @@ public class ModBlocks {
 
     public static final BlockEntry<? extends Block> BRASS_BLOCK = REGISTRUM.block("brass_block", Block::new)
         .lang("Block of Brass")
-        .initialProperties(() -> Blocks.COPPER_BLOCK)
+        .initialProperties(() -> Blocks.COPPER_BLOCK.weathering().unaffected())
         .properties(p -> p.mapColor(MapColor.RAW_IRON))
         .tag(BlockTags.MINEABLE_WITH_PICKAXE, BlockTags.BEACON_BASE_BLOCKS, Tags.Blocks.STORAGE_BLOCKS, ModBlockTags.STORAGE_BLOCKS_BRASS)
         .item()
@@ -3411,7 +3418,7 @@ public class ModBlocks {
         .initialProperties(() -> Blocks.SLIME_BLOCK)
         .properties(p -> p.mapColor(MapColor.SAND))
         .blockstate(DataGenUtil::noExtraModelOrState)
-        .properties(properties -> properties.sound(SoundType.HONEY_BLOCK))
+        .properties(properties -> properties.sound(BlockSoundSets.HONEY_BLOCK))
         .item(ResinBlockItem::new)
         .transform(PropertiesProviderUtil::blockItem)
         .model(() -> new NonNullBiConsumer<>() {
@@ -3432,7 +3439,7 @@ public class ModBlocks {
         .initialProperties(() -> Blocks.EMERALD_BLOCK)
         .properties(p -> p.mapColor(MapColor.COLOR_ORANGE))
         .blockstate(DataGenUtil::noExtraModelOrState)
-        .properties(properties -> properties.noOcclusion().pushReaction(PushReaction.DESTROY))
+        .properties(properties -> properties.noOcclusion().pushReaction(PushReaction.POPPED))
         .item()
         .transform(PropertiesProviderUtil::blockItem)
         .tag(Tags.Items.STORAGE_BLOCKS, ModItemTags.STORAGE_BLOCKS_AMBER)
@@ -3455,14 +3462,14 @@ public class ModBlocks {
         })
         .properties(properties -> properties.component(
             ModComponents.SAVED_ENTITY,
-            new SavedEntity(EntityType.MOOSHROOM, new CompoundTag(), false)
+            new SavedEntity(EntityTypes.MOOSHROOM, new CompoundTag(), false)
         ))
         .build()
         .initialProperties(ModBlocks.AMBER_BLOCK)
         .loot((ctx, prov) -> {
             LootTable.Builder builder = LootTable.lootTable()
                 .withPool(LootPool.lootPool()
-                    .setRolls(ConstantValue.exactly(1.0F))
+                    .setRolls(ContextIntProviders.exactly(1))
                     .add(LootItem.lootTableItem(ModBlocks.MOB_AMBER_BLOCK))
                     .apply(CopyComponentsFunction.copyComponentsFromBlockEntity(LootContextParams.BLOCK_ENTITY)
                         .include(ModComponents.SAVED_ENTITY)));
@@ -3488,14 +3495,14 @@ public class ModBlocks {
         })
         .properties(properties -> properties.component(
             ModComponents.SAVED_ENTITY,
-            new SavedEntity(EntityType.ZOMBIE, new CompoundTag(), true)
+            new SavedEntity(EntityTypes.ZOMBIE, new CompoundTag(), true)
         ))
         .build()
         .initialProperties(ModBlocks.AMBER_BLOCK)
         .loot((ctx, prov) -> {
             LootTable.Builder builder = LootTable.lootTable()
                 .withPool(LootPool.lootPool()
-                    .setRolls(ConstantValue.exactly(1.0F))
+                    .setRolls(ContextIntProviders.exactly(1))
                     .add(LootItem.lootTableItem(ModBlocks.RESENTFUL_AMBER_BLOCK))
                     .apply(CopyComponentsFunction.copyComponentsFromBlockEntity(LootContextParams.BLOCK_ENTITY)
                         .include(ModComponents.SAVED_ENTITY)));
@@ -3605,7 +3612,7 @@ public class ModBlocks {
             b -> new ColoredFallingBlock(new ColorRGBA(0x8B0000), b)
         )
         .item().transform(PropertiesProviderUtil::blockItem).build()
-        .initialProperties(() -> Blocks.BLACK_CONCRETE_POWDER)
+        .initialProperties(() -> Blocks.CONCRETE_POWDER.pick(DyeColor.BLACK))
         .tag(BlockTags.MINEABLE_WITH_SHOVEL)
         .register();
 
@@ -3614,7 +3621,7 @@ public class ModBlocks {
         .item(EndDustBlockItem::new)
         .transform(PropertiesProviderUtil::blockItem)
         .build()
-        .initialProperties(() -> Blocks.BLACK_CONCRETE_POWDER)
+        .initialProperties(() -> Blocks.CONCRETE_POWDER.pick(DyeColor.BLACK))
         .tag(BlockTags.MINEABLE_WITH_SHOVEL, ModBlockTags.VOID_DECAY_PRODUCTS)
         .register();
 
@@ -3820,7 +3827,7 @@ public class ModBlocks {
             .mapColor(MapColor.DIRT)
             .instrument(NoteBlockInstrument.BASEDRUM)
             .strength(0.4F)
-            .sound(SoundType.NETHERRACK))
+            .sound(BlockSoundSets.NETHERRACK))
         .item()
         .transform(PropertiesProviderUtil::blockItem)
         .build()
@@ -3836,7 +3843,7 @@ public class ModBlocks {
             .mapColor(MapColor.DIRT)
             .instrument(NoteBlockInstrument.BASEDRUM)
             .strength(0.4F)
-            .sound(SoundType.NETHERRACK))
+            .sound(BlockSoundSets.NETHERRACK))
         .blockstate(DataGenUtil::noExtraModelOrState)
         .item()
         .transform(PropertiesProviderUtil::blockItem)
@@ -3913,7 +3920,7 @@ public class ModBlocks {
         .properties(p -> p.mapColor(MapColor.COLOR_BROWN))
         .item()
         .transform(PropertiesProviderUtil::blockItem)
-        .tag(ItemTags.SLABS)
+        .tag(BlockItemTags.SLABS.item())
         .build()
         .tag(BlockTags.MINEABLE_WITH_PICKAXE, BlockTags.SLABS)
         .blockstate(() -> DataGenUtil.slabBlock(AnvilCraft.of("block/chocolate_block")))
@@ -3928,7 +3935,7 @@ public class ModBlocks {
         .properties(p -> p.mapColor(MapColor.TERRACOTTA_BLACK))
         .item()
         .transform(PropertiesProviderUtil::blockItem)
-        .tag(ItemTags.SLABS)
+        .tag(BlockItemTags.SLABS.item())
         .build()
         .tag(BlockTags.MINEABLE_WITH_PICKAXE, BlockTags.SLABS)
         .blockstate(() -> DataGenUtil.slabBlock(AnvilCraft.of("block/black_chocolate_block")))
@@ -3943,7 +3950,7 @@ public class ModBlocks {
         .properties(p -> p.mapColor(MapColor.QUARTZ))
         .item()
         .transform(PropertiesProviderUtil::blockItem)
-        .tag(ItemTags.SLABS)
+        .tag(BlockItemTags.SLABS.item())
         .build()
         .tag(BlockTags.MINEABLE_WITH_PICKAXE, BlockTags.SLABS)
         .blockstate(() -> DataGenUtil.slabBlock(AnvilCraft.of("block/white_chocolate_block")))
@@ -3958,7 +3965,7 @@ public class ModBlocks {
         .properties(p -> p.mapColor(MapColor.COLOR_BROWN))
         .item()
         .transform(PropertiesProviderUtil::blockItem)
-        .tag(ItemTags.STAIRS)
+        .tag(BlockItemTags.STAIRS.item())
         .build()
         .tag(BlockTags.MINEABLE_WITH_PICKAXE, BlockTags.STAIRS)
         .blockstate(() -> DataGenUtil.stairsBlock(AnvilCraft.of("block/chocolate_block")))
@@ -3973,7 +3980,7 @@ public class ModBlocks {
         .properties(p -> p.mapColor(MapColor.TERRACOTTA_BLACK))
         .item()
         .transform(PropertiesProviderUtil::blockItem)
-        .tag(ItemTags.STAIRS)
+        .tag(BlockItemTags.STAIRS.item())
         .build()
         .tag(BlockTags.MINEABLE_WITH_PICKAXE, BlockTags.STAIRS)
         .blockstate(() -> DataGenUtil.stairsBlock(AnvilCraft.of("block/black_chocolate_block")))
@@ -3988,7 +3995,7 @@ public class ModBlocks {
         .properties(p -> p.mapColor(MapColor.QUARTZ))
         .item()
         .transform(PropertiesProviderUtil::blockItem)
-        .tag(ItemTags.STAIRS)
+        .tag(BlockItemTags.STAIRS.item())
         .build()
         .tag(BlockTags.MINEABLE_WITH_PICKAXE, BlockTags.STAIRS)
         .blockstate(() -> DataGenUtil.stairsBlock(AnvilCraft.of("block/white_chocolate_block")))
@@ -4030,7 +4037,7 @@ public class ModBlocks {
             .initialProperties(() -> Blocks.TERRACOTTA)
             .aliasFrom(AnvilCraft.of("reinforced_concrete_" + color))
             .properties(properties -> properties
-                .mapColor(color.color())
+                .mapColor(MapColor.DYE_TO_DEFAULT_COLOR.pick(color.color()))
                 .destroyTime(2.0F).explosionResistance(15.0F))
             .item()
             .transform(PropertiesProviderUtil::blockItem)
@@ -4083,11 +4090,11 @@ public class ModBlocks {
             .initialProperties(() -> Blocks.TERRACOTTA)
             .aliasFrom(AnvilCraft.of("reinforced_concrete_" + color + "_slab"))
             .properties(properties -> properties
-                .mapColor(color.color())
+                .mapColor(MapColor.DYE_TO_DEFAULT_COLOR.pick(color.color()))
                 .destroyTime(2.0F).explosionResistance(15.0F))
             .item()
             .transform(PropertiesProviderUtil::blockItem)
-            .tag(ModItemTags.REINFORCED_CONCRETE, ItemTags.SLABS, Tags.Items.DYED, ModItemTags.DYED_COLORS.get(color))
+            .tag(ModItemTags.REINFORCED_CONCRETE, BlockItemTags.SLABS.item(), Tags.Items.DYED, ModItemTags.DYED_COLORS.get(color))
             .build()
             .blockstate(() -> DataGenUtil.slabBlock(AnvilCraft.of("block/%s_reinforced_concrete".formatted(color))))
             .loot((tables, block) -> tables.add(block, tables.createSlabItemTable(block)))
@@ -4104,11 +4111,11 @@ public class ModBlocks {
             .initialProperties(() -> Blocks.TERRACOTTA)
             .aliasFrom(AnvilCraft.of("reinforced_concrete_" + color + "_stair"))
             .properties(properties -> properties
-                .mapColor(color.color())
+                .mapColor(MapColor.DYE_TO_DEFAULT_COLOR.pick(color.color()))
                 .destroyTime(2.0F).explosionResistance(15.0F))
             .item()
             .transform(PropertiesProviderUtil::blockItem)
-            .tag(ModItemTags.REINFORCED_CONCRETE, ItemTags.STAIRS, Tags.Items.DYED, ModItemTags.DYED_COLORS.get(color))
+            .tag(ModItemTags.REINFORCED_CONCRETE, BlockItemTags.STAIRS.item(), Tags.Items.DYED, ModItemTags.DYED_COLORS.get(color))
             .build()
             .blockstate(() -> DataGenUtil.stairsBlock(AnvilCraft.of("block/%s_reinforced_concrete".formatted(color))))
             .tag(BlockTags.MINEABLE_WITH_PICKAXE, BlockTags.STAIRS, Tags.Blocks.DYED, ModBlockTags.DYED_COLORS.get(color))
@@ -4121,7 +4128,7 @@ public class ModBlocks {
             .initialProperties(() -> Blocks.TERRACOTTA)
             .aliasFrom(AnvilCraft.of("reinforced_concrete_" + color + "_wall"))
             .properties(properties -> properties
-                .mapColor(color.color())
+                .mapColor(MapColor.DYE_TO_DEFAULT_COLOR.pick(color.color()))
                 .destroyTime(2.0F).explosionResistance(15.0F))
             .blockstate(() -> DataGenUtil.wallBlock(AnvilCraft.of("block/%s_reinforced_concrete_wall".formatted(color))))
             .tag(BlockTags.MINEABLE_WITH_PICKAXE, BlockTags.WALLS, Tags.Blocks.DYED, ModBlockTags.DYED_COLORS.get(color))
@@ -4509,7 +4516,7 @@ public class ModBlocks {
 
     public static final BlockEntry<Block> STURDY_DEEPSLATE = REGISTRUM.block("sturdy_deepslate", Block::new)
         .initialProperties(() -> Blocks.REINFORCED_DEEPSLATE)
-        .properties(properties -> properties.noLootTable().pushReaction(PushReaction.BLOCK))
+        .properties(properties -> properties.noLootTable().pushReaction(PushReaction.IMMOVEABLE))
         .item().transform(PropertiesProviderUtil::blockItem).build()
         .loot((tables, block) -> {
         })
@@ -4654,7 +4661,7 @@ public class ModBlocks {
     public static final BlockEntry<ObsidianCauldronBlock> OBSIDIAN_CAULDRON = REGISTRUM
         .block("obsidian_cauldron", ObsidianCauldronBlock::new)
         .initialProperties(() -> Blocks.OBSIDIAN)
-        .properties(it -> it.pushReaction(PushReaction.BLOCK))
+        .properties(it -> it.pushReaction(PushReaction.IMMOVEABLE))
         .blockstate(DataGenUtil::noExtraModelOrState)
         .loot((tables, block) -> tables.dropOther(block, Items.CAULDRON))
         .tag(BlockTags.MINEABLE_WITH_PICKAXE, BlockTags.CAULDRONS)
@@ -4704,7 +4711,7 @@ public class ModBlocks {
     private static BlockEntry<CementCauldronBlock> registerCementCauldron(Color color) {
         return REGISTRUM.block(color + "_cement_cauldron", p -> new CementCauldronBlock(p, color))
             .initialProperties(() -> Blocks.CAULDRON)
-            .properties(p -> p.mapColor(color.color()))
+            .properties(p -> p.mapColor(MapColor.DYE_TO_DEFAULT_COLOR.pick(color.color())))
             .blockstate(() -> new NonNullBiConsumer<>() {
                 @Override
                 public void accept(
@@ -4744,7 +4751,7 @@ public class ModBlocks {
                 .instrument(NoteBlockInstrument.BASS)
                 .noCollision()
                 .strength(0.5F)
-                .pushReaction(PushReaction.DESTROY))
+                .pushReaction(PushReaction.POPPED))
             .blockstate(() -> DataGenUtil.pressurePlateBlock(location.withPrefix("block/")))
             .item()
             .transform(PropertiesProviderUtil::blockItem)
@@ -4774,7 +4781,7 @@ public class ModBlocks {
                 .instrument(NoteBlockInstrument.BASS)
                 .noCollision()
                 .strength(0.5F)
-                .pushReaction(PushReaction.DESTROY))
+                .pushReaction(PushReaction.POPPED))
             .blockstate(() -> DataGenUtil.leveledPressurePlateBlock(location))
             .item()
             .transform(PropertiesProviderUtil::blockItem)
@@ -4805,7 +4812,7 @@ public class ModBlocks {
                 .instrument(NoteBlockInstrument.BASS)
                 .noCollision()
                 .strength(0.5F)
-                .pushReaction(PushReaction.DESTROY))
+                .pushReaction(PushReaction.POPPED))
             .blockstate(() -> DataGenUtil.leveledPressurePlateBlock(location))
             .item()
             .transform(PropertiesProviderUtil::blockItem)
@@ -4824,10 +4831,10 @@ public class ModBlocks {
         .properties(it -> it.mapColor(MapColor.COLOR_GREEN)
             .replaceable()
             .noCollision()
-            .pushReaction(PushReaction.DESTROY)
+            .pushReaction(PushReaction.POPPED)
             .noLootTable()
             .liquid()
-            .sound(SoundType.EMPTY)
+            .noSound()
             .strength(100.0F))
         .register();
 
@@ -4836,10 +4843,10 @@ public class ModBlocks {
         .properties(it -> it.mapColor(MapColor.TERRACOTTA_BLACK)
             .replaceable()
             .noCollision()
-            .pushReaction(PushReaction.DESTROY)
+            .pushReaction(PushReaction.POPPED)
             .noLootTable()
             .liquid()
-            .sound(SoundType.EMPTY)
+            .noSound()
             .strength(100.0F))
         .blockstate(ModelProviderUtil::liquid)
         .register();
@@ -4857,13 +4864,13 @@ public class ModBlocks {
 
     private static BlockEntry<LiquidBlock> registerCementLiquidBlock(Color color) {
         return REGISTRUM.block("%s_cement".formatted(color), p -> new LiquidBlock(ModFluids.SOURCE_CEMENTS.get(color).get(), p))
-            .properties(it -> it.mapColor(DyeColor.byName(color.getSerializedName(), DyeColor.GRAY))
+            .properties(it -> it.mapColor(MapColor.DYE_TO_DEFAULT_COLOR.pick(DyeColor.byName(color.getSerializedName(), DyeColor.GRAY)))
                 .replaceable()
                 .noCollision()
-                .pushReaction(PushReaction.DESTROY)
+                .pushReaction(PushReaction.POPPED)
                 .noLootTable()
                 .liquid()
-                .sound(SoundType.EMPTY)
+                .noSound()
                 .strength(100.0F))
             .blockstate(ModelProviderUtil::liquid)
             .register();
@@ -4875,10 +4882,10 @@ public class ModBlocks {
             .lightLevel(s -> 15)
             .replaceable()
             .noCollision()
-            .pushReaction(PushReaction.DESTROY)
+            .pushReaction(PushReaction.POPPED)
             .noLootTable()
             .liquid()
-            .sound(SoundType.EMPTY)
+            .noSound()
             .strength(100.0F))
         .blockstate(ModelProviderUtil::liquid)
         .register();
@@ -4974,11 +4981,11 @@ public class ModBlocks {
             ConfinementChamberBlock::new
         )
         .tag(BlockTags.MINEABLE_WITH_PICKAXE, BlockTags.DRAGON_IMMUNE, BlockTags.WITHER_IMMUNE, ModBlockTags.COLLISION_IMMUNE)
-        .properties(properties -> PropertiesProviderUtil.confinedAnvilon(properties).pushReaction(PushReaction.DESTROY))
+        .properties(properties -> PropertiesProviderUtil.confinedAnvilon(properties).pushReaction(PushReaction.POPPED))
         .blockstate(DataGenUtil::onlyState)
         .loot((tables, block) -> tables.add(block, LootTable.lootTable()
             .withPool(tables.applyExplosionCondition(block, LootPool.lootPool()
-                .setRolls(ConstantValue.exactly(1.0F))
+                .setRolls(ContextIntProviders.exactly(1))
                 .add(LootItem.lootTableItem(block)
                     .apply(CopyComponentsFunction.copyComponentsFromBlockEntity(LootContextParams.BLOCK_ENTITY)
                         .include(DataComponents.CONTAINER)))))))
@@ -4994,7 +5001,7 @@ public class ModBlocks {
         .block("singularity_crystal", SingularityCrystalBlock::new)
         .initialProperties(() -> ModBlocks.CONFINEMENT_CHAMBER.get())
         .blockstate(DataGenUtil::onlyState)
-        .properties(properties -> properties.pushReaction(PushReaction.BLOCK)
+        .properties(properties -> properties.pushReaction(PushReaction.IMMOVEABLE)
             .lightLevel(state -> 15)
             .noOcclusion()
             .strength(50F, 1200.0F)
@@ -5120,7 +5127,7 @@ public class ModBlocks {
         .tag(BlockTags.MINEABLE_WITH_PICKAXE, BlockTags.SLABS)
         .item()
         .transform(PropertiesProviderUtil::blockItem)
-        .tag(ItemTags.SLABS)
+        .tag(BlockItemTags.SLABS.item())
         .build()
         .recipe(RegistrumBlockRecipeLoader::cutFlintSlabBlock)
         .register();
@@ -5134,7 +5141,7 @@ public class ModBlocks {
         .tag(BlockTags.MINEABLE_WITH_PICKAXE, BlockTags.STAIRS)
         .item()
         .transform(PropertiesProviderUtil::blockItem)
-        .tag(ItemTags.STAIRS)
+        .tag(BlockItemTags.STAIRS.item())
         .build()
         .recipe(RegistrumBlockRecipeLoader::cutFlintStairsBlock)
         .register();
@@ -5286,7 +5293,7 @@ public class ModBlocks {
 
     public static final BlockEntry<RedstoneDiceBlock> REDSTONE_DICE = REGISTRUM.block("redstone_dice", RedstoneDiceBlock::new)
         .properties(p -> p.mapColor(MapColor.COLOR_LIGHT_GRAY))
-        .properties(properties -> properties.strength(0.5f).sound(SoundType.METAL).noOcclusion())
+        .properties(properties -> properties.strength(0.5f).sound(BlockSoundSets.METAL).noOcclusion())
         .blockstate(DataGenUtil::noExtraModelOrState)
         .tag(BlockTags.MINEABLE_WITH_PICKAXE)
         .item().transform(PropertiesProviderUtil::blockItem).build()
@@ -5295,7 +5302,7 @@ public class ModBlocks {
 
     public static final BlockEntry<BigRedButtonBlock> BIG_RED_BUTTON = REGISTRUM.block("big_red_button", BigRedButtonBlock::new)
         .properties(p -> p.mapColor(MapColor.COLOR_RED))
-        .properties(properties -> properties.strength(0.5f).sound(SoundType.METAL).noOcclusion())
+        .properties(properties -> properties.strength(0.5f).sound(BlockSoundSets.METAL).noOcclusion())
         .blockstate(DataGenUtil::noExtraModelOrState)
         .tag(BlockTags.MINEABLE_WITH_PICKAXE, ModBlockTags.ANVIL_HAMMER_BLACKLIST)
         .item().transform(PropertiesProviderUtil::blockItem).build()
@@ -5303,7 +5310,7 @@ public class ModBlocks {
         .register();
 
     public static final BlockEntry<PulseGeneratorBlock> PULSE_GENERATOR = REGISTRUM.block("pulse_generator", PulseGeneratorBlock::new)
-        .properties(properties -> properties.strength(3.0F, 3.5F).sound(SoundType.STONE).noOcclusion())
+        .properties(properties -> properties.strength(3.0F, 3.5F).sound(BlockSoundSets.STONE).noOcclusion())
         .blockstate(DataGenUtil::mountedPoweredBlock)
         .tag(BlockTags.MINEABLE_WITH_PICKAXE)
         .item().transform(PropertiesProviderUtil::blockItem).build()
@@ -5314,7 +5321,7 @@ public class ModBlocks {
             "advanced_comparator",
             AdvancedComparatorBlock::new
         )
-        .properties(properties -> properties.strength(3.0F, 3.5F).sound(SoundType.STONE).noOcclusion())
+        .properties(properties -> properties.strength(3.0F, 3.5F).sound(BlockSoundSets.STONE).noOcclusion())
         .blockstate(() -> (ctx, generator) -> generator.blockStateOutput.accept(MultiVariantGenerator.dispatch(ctx.get())
             .with(PropertyDispatch.initial(AdvancedComparatorBlock.MODE, AdvancedComparatorBlock.INPUT, AdvancedComparatorBlock.POWERED)
                 .generate((mode, input, powered) -> BlockModelGenerators.plainVariant(ctx.getId().withPath(
@@ -5344,53 +5351,53 @@ public class ModBlocks {
             tables.add(
                 block, LootTable.lootTable()
                     .withPool(LootPool.lootPool()
-                        .setRolls(ConstantValue.exactly(1.0F))
+                        .setRolls(ContextIntProviders.exactly(1))
                         .add(LootItem.lootTableItem(block))
                         .when(silkTouch))
                     .withPool(LootPool.lootPool()
-                        .setRolls(ConstantValue.exactly(1.0F))
+                        .setRolls(ContextIntProviders.exactly(1))
                         .add(LootItem.lootTableItem(Items.HEART_OF_THE_SEA))
-                        .when(silkTouch.invert()))
+                        .when(InvertedLootItemCondition.invert(silkTouch)))
                     .withPool(LootPool.lootPool()
-                        .setRolls(ConstantValue.exactly(1.0F))
+                        .setRolls(ContextIntProviders.exactly(1))
                         .add(LootItem.lootTableItem(Items.PRISMARINE_SHARD)
-                            .apply(SetItemCountFunction.setCount(ConstantValue.exactly(4.0F))))
-                        .when(silkTouch.invert()))
+                            .apply(SetItemCountFunction.setCount(ContextIntProviders.exactly(4))))
+                        .when(InvertedLootItemCondition.invert(silkTouch)))
                     .withPool(LootPool.lootPool()
-                        .setRolls(ConstantValue.exactly(1.0F))
+                        .setRolls(ContextIntProviders.exactly(1))
                         .add(LootItem.lootTableItem(Items.PRISMARINE_CRYSTALS)
-                            .apply(SetItemCountFunction.setCount(ConstantValue.exactly(4.0F))))
-                        .when(silkTouch.invert()))
+                            .apply(SetItemCountFunction.setCount(ContextIntProviders.exactly(4))))
+                        .when(InvertedLootItemCondition.invert(silkTouch)))
                     .withPool(LootPool.lootPool()
-                        .setRolls(ConstantValue.exactly(1.0F))
+                        .setRolls(ContextIntProviders.exactly(1))
                         .add(LootItem.lootTableItem(Items.TUBE_CORAL))
-                        .when(silkTouch.invert()))
+                        .when(InvertedLootItemCondition.invert(silkTouch)))
                     .withPool(LootPool.lootPool()
-                        .setRolls(ConstantValue.exactly(1.0F))
+                        .setRolls(ContextIntProviders.exactly(1))
                         .add(LootItem.lootTableItem(Items.BRAIN_CORAL))
-                        .when(silkTouch.invert()))
+                        .when(InvertedLootItemCondition.invert(silkTouch)))
                     .withPool(LootPool.lootPool()
-                        .setRolls(ConstantValue.exactly(1.0F))
+                        .setRolls(ContextIntProviders.exactly(1))
                         .add(LootItem.lootTableItem(Items.BUBBLE_CORAL))
-                        .when(silkTouch.invert()))
+                        .when(InvertedLootItemCondition.invert(silkTouch)))
                     .withPool(LootPool.lootPool()
-                        .setRolls(ConstantValue.exactly(1.0F))
+                        .setRolls(ContextIntProviders.exactly(1))
                         .add(LootItem.lootTableItem(Items.FIRE_CORAL))
-                        .when(silkTouch.invert()))
+                        .when(InvertedLootItemCondition.invert(silkTouch)))
                     .withPool(LootPool.lootPool()
-                        .setRolls(ConstantValue.exactly(1.0F))
+                        .setRolls(ContextIntProviders.exactly(1))
                         .add(LootItem.lootTableItem(Items.HORN_CORAL))
-                        .when(silkTouch.invert()))
+                        .when(InvertedLootItemCondition.invert(silkTouch)))
                     .withPool(LootPool.lootPool()
-                        .setRolls(ConstantValue.exactly(1.0F))
+                        .setRolls(ContextIntProviders.exactly(1))
                         .add(LootItem.lootTableItem(Items.HEART_OF_THE_SEA)
                             .when(BonusLevelTableCondition.bonusLevelFlatChance(
                                 tables.getRegistries()
-                                    .lookupOrThrow(Registries.ENCHANTMENT)
+                                    .lookup(Registries.ENCHANTMENT)
                                     .getOrThrow(Enchantments.FORTUNE),
                                 0.1F, 0.2F, 0.3F, 0.4F, 0.5F, 0.6F, 0.7F, 0.8F, 0.9F, 1.0F
                             )))
-                        .when(silkTouch.invert()))
+                        .when(InvertedLootItemCondition.invert(silkTouch)))
             );
         })
         .register();
@@ -5415,12 +5422,12 @@ public class ModBlocks {
             properties -> new TimeCountedPressurePlateBlock(BlockSetType.IRON, properties, 10)
         )
         .tag(BlockTags.MINEABLE_WITH_PICKAXE, BlockTags.PRESSURE_PLATES)
-        .initialProperties(() -> Blocks.COPPER_BLOCK)
+        .initialProperties(() -> Blocks.COPPER_BLOCK.weathering().unaffected())
         .properties(properties -> properties.forceSolidOn()
             .instrument(NoteBlockInstrument.BASS)
             .noCollision()
             .strength(0.5F)
-            .pushReaction(PushReaction.DESTROY))
+            .pushReaction(PushReaction.POPPED))
         .blockstate(() -> DataGenUtil.pressurePlateBlock(Identifier.withDefaultNamespace("block/copper_block")))
         .item()
         .transform(PropertiesProviderUtil::blockItem)
@@ -5430,11 +5437,11 @@ public class ModBlocks {
         .register();
 
     public static final BlockEntry<? extends TimeCountedPressurePlateBlock> EXPOSED_COPPER_PRESSURE_PLATE =
-        ModBlocks.registerOtherCopperPressurePlate("exposed_", Blocks.EXPOSED_COPPER, 20);
+        ModBlocks.registerOtherCopperPressurePlate("exposed_", Blocks.COPPER_BLOCK.weathering().exposed(), 20);
     public static final BlockEntry<? extends TimeCountedPressurePlateBlock> WEATHERED_COPPER_PRESSURE_PLATE =
-        ModBlocks.registerOtherCopperPressurePlate("weathered_", Blocks.WEATHERED_COPPER, 40);
+        ModBlocks.registerOtherCopperPressurePlate("weathered_", Blocks.COPPER_BLOCK.weathering().weathered(), 40);
     public static final BlockEntry<? extends TimeCountedPressurePlateBlock> OXIDIZED_COPPER_PRESSURE_PLATE =
-        ModBlocks.registerOtherCopperPressurePlate("oxidized_", Blocks.OXIDIZED_COPPER, 80);
+        ModBlocks.registerOtherCopperPressurePlate("oxidized_", Blocks.COPPER_BLOCK.weathering().oxidized(), 80);
     public static final BlockEntry<? extends PowerLevelPressurePlateBlock> TUNGSTEN_PRESSURE_PLATE = ModBlocks.registerPressurePlate(
         "tungsten",
         ModBlocks.TUNGSTEN_BLOCK,
@@ -5524,7 +5531,7 @@ public class ModBlocks {
     public static final BlockEntry<? extends Block> MONOLITH = REGISTRUM.block("monolith", MonolithBlock::new)
         .initialProperties(() -> Blocks.REINFORCED_DEEPSLATE)
         .properties(p -> p.mapColor(MapColor.COLOR_BLACK))
-        .properties(properties -> properties.pushReaction(PushReaction.BLOCK))
+        .properties(properties -> properties.pushReaction(PushReaction.IMMOVEABLE))
         .tag(BlockTags.WITHER_IMMUNE, BlockTags.DRAGON_IMMUNE)
         .properties(properties -> properties.overrideLootTable(Optional.of(ResourceKey.create(
             Registries.LOOT_TABLE, AnvilCraft.of("blocks/monolith")))))
@@ -5532,10 +5539,10 @@ public class ModBlocks {
         .blockstate(DataGenUtil::noExtraModelOrState)
         .loot((tables, block) -> tables.add(block, LootTable.lootTable()
             .withPool(tables.applyExplosionCondition(block, LootPool.lootPool()
-                .setRolls(ConstantValue.exactly(1.0F))
+                .setRolls(ContextIntProviders.exactly(1))
                 .add(LootItem.lootTableItem(block))))
             .withPool(LootPool.lootPool()
-                .setRolls(ConstantValue.exactly(1.0F))
+                .setRolls(ContextIntProviders.exactly(1))
                 .add(LootItem.lootTableItem(ModItems.LEGACY_ESSENCE.get())
                     .when(LootItemRandomChanceCondition.randomChance(0.05F))))))
         .item()
@@ -5548,7 +5555,7 @@ public class ModBlocks {
     public static final BlockEntry<MonolithCoreBlock> MONOLITH_CORE = REGISTRUM.block("monolith_core", MonolithCoreBlock::new)
         .initialProperties(() -> Blocks.REINFORCED_DEEPSLATE)
         .properties(p -> p.mapColor(MapColor.SNOW))
-        .properties(properties -> properties.pushReaction(PushReaction.BLOCK))
+        .properties(properties -> properties.pushReaction(PushReaction.IMMOVEABLE))
         .tag(BlockTags.WITHER_IMMUNE, BlockTags.DRAGON_IMMUNE)
         .properties(properties -> properties.lightLevel(state -> 10).noOcclusion())
         .properties(properties -> properties.overrideLootTable(Optional.of(ResourceKey.create(
@@ -5576,7 +5583,7 @@ public class ModBlocks {
     public static final BlockEntry<MonolithLineBlock> MONOLITH_LINE = REGISTRUM.block("monolith_line", MonolithLineBlock::new)
         .initialProperties(() -> Blocks.REINFORCED_DEEPSLATE)
         .properties(p -> p.mapColor(MapColor.COLOR_BLACK))
-        .properties(properties -> properties.pushReaction(PushReaction.BLOCK))
+        .properties(properties -> properties.pushReaction(PushReaction.IMMOVEABLE))
         .tag(BlockTags.WITHER_IMMUNE, BlockTags.DRAGON_IMMUNE)
         .properties(properties -> properties.lightLevel(state -> 10).noOcclusion())
         .properties(properties -> properties.overrideLootTable(Optional.of(ResourceKey.create(
@@ -5607,7 +5614,7 @@ public class ModBlocks {
         )
         .initialProperties(() -> Blocks.REINFORCED_DEEPSLATE)
         .properties(properties -> properties
-            .pushReaction(PushReaction.BLOCK)
+            .pushReaction(PushReaction.IMMOVEABLE)
             .lightLevel(state -> 10)
             .noOcclusion()
             .noCollision()
@@ -5643,7 +5650,7 @@ public class ModBlocks {
         .initialProperties(() -> Blocks.REINFORCED_DEEPSLATE)
         .properties(p -> p.mapColor(MapColor.COLOR_BLACK))
         .properties(properties -> properties
-            .pushReaction(PushReaction.BLOCK)
+            .pushReaction(PushReaction.IMMOVEABLE)
             .lightLevel(state -> 10)
             .noOcclusion()
             .noCollision()
@@ -5679,7 +5686,19 @@ public class ModBlocks {
         return false;
     }
 
+    public static boolean never(BlockState state, BlockGetter blockGetter, BlockPos pos, AABB aabb) {
+        return false;
+    }
+
+    public static boolean never(BlockState state) {
+        return false;
+    }
+
     public static boolean always(BlockState state, BlockGetter blockGetter, BlockPos pos) {
+        return true;
+    }
+
+    public static boolean always(BlockState state) {
         return true;
     }
 }

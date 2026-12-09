@@ -23,7 +23,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:drain"
+        "recipes": "anvilcraft:drain"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

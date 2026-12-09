@@ -3,7 +3,7 @@
   "criteria": {
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:planet_resource/fluid_lava"
+        "recipes": "anvilcraft:planet_resource/fluid_lava"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

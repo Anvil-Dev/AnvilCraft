@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:redstone_dice"
+        "recipes": "anvilcraft:redstone_dice"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

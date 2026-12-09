@@ -43,7 +43,7 @@ public final class BlueprintFluids {
                 BlockPos next = pos.relative(direction);
                 BlockState target = blocks.get(next);
                 if (target == null || reached.contains(next) || target.getFluidState().isEmpty()
-                    || !state.getFluidState().getType().isSame(target.getFluidState().getType())) continue;
+                    || !target.getFluidState().is(state.getFluidState().getType())) continue;
                 if (Shapes.mergedFaceOccludes(state.getCollisionShape(view, pos), target.getCollisionShape(view, next), direction)) {
                     continue;
                 }

@@ -33,7 +33,7 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Portal;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.Property;
-import net.minecraft.world.level.storage.loot.providers.number.NumberProvider;
+import net.minecraft.world.level.storage.loot.providers.number.floats.ContextFloatProvider;
 import org.jspecify.annotations.Nullable;
 
 import java.util.Collection;
@@ -221,7 +221,7 @@ public class PortalConversionRecipe implements Recipe<PortalConversionRecipe.Inp
             return this;
         }
 
-        public Builder result(NumberProvider weight, ChanceBlockState state) {
+        public Builder result(ContextFloatProvider weight, ChanceBlockState state) {
             this.results.add(weight, state);
             return this;
         }
@@ -236,22 +236,22 @@ public class PortalConversionRecipe implements Recipe<PortalConversionRecipe.Inp
             return this;
         }
 
-        public Builder result(NumberProvider weight, BlockState state, CompoundTag nbt, NumberProvider chance) {
+        public Builder result(ContextFloatProvider weight, BlockState state, CompoundTag nbt, ContextFloatProvider chance) {
             this.results.add(weight, state, nbt, chance);
             return this;
         }
 
-        public Builder result(float weight, BlockState state, CompoundTag nbt, NumberProvider chance) {
+        public Builder result(float weight, BlockState state, CompoundTag nbt, ContextFloatProvider chance) {
             this.results.add(weight, state, nbt, chance);
             return this;
         }
 
-        public Builder result(BlockState state, CompoundTag nbt, NumberProvider chance) {
+        public Builder result(BlockState state, CompoundTag nbt, ContextFloatProvider chance) {
             this.results.add(state, nbt, chance);
             return this;
         }
 
-        public Builder result(NumberProvider weight, BlockState state, CompoundTag nbt, float chance) {
+        public Builder result(ContextFloatProvider weight, BlockState state, CompoundTag nbt, float chance) {
             this.results.add(weight, state, nbt, chance);
             return this;
         }
@@ -266,7 +266,7 @@ public class PortalConversionRecipe implements Recipe<PortalConversionRecipe.Inp
             return this;
         }
 
-        public Builder result(NumberProvider weight, BlockState state, float chance) {
+        public Builder result(ContextFloatProvider weight, BlockState state, float chance) {
             this.results.add(weight, state, chance);
             return this;
         }
@@ -281,7 +281,7 @@ public class PortalConversionRecipe implements Recipe<PortalConversionRecipe.Inp
             return this;
         }
 
-        public Builder result(NumberProvider weight, BlockState state) {
+        public Builder result(ContextFloatProvider weight, BlockState state) {
             this.results.add(weight, state);
             return this;
         }
@@ -296,22 +296,22 @@ public class PortalConversionRecipe implements Recipe<PortalConversionRecipe.Inp
             return this;
         }
 
-        public Builder result(NumberProvider weight, Block block, CompoundTag nbt, NumberProvider chance) {
+        public Builder result(ContextFloatProvider weight, Block block, CompoundTag nbt, ContextFloatProvider chance) {
             this.results.add(weight, block, nbt, chance);
             return this;
         }
 
-        public Builder result(float weight, Block block, CompoundTag nbt, NumberProvider chance) {
+        public Builder result(float weight, Block block, CompoundTag nbt, ContextFloatProvider chance) {
             this.results.add(weight, block, nbt, chance);
             return this;
         }
 
-        public Builder result(Block block, CompoundTag nbt, NumberProvider chance) {
+        public Builder result(Block block, CompoundTag nbt, ContextFloatProvider chance) {
             this.results.add(block, nbt, chance);
             return this;
         }
 
-        public Builder result(NumberProvider weight, Block block, CompoundTag nbt, float chance) {
+        public Builder result(ContextFloatProvider weight, Block block, CompoundTag nbt, float chance) {
             this.results.add(weight, block, nbt, chance);
             return this;
         }
@@ -326,7 +326,7 @@ public class PortalConversionRecipe implements Recipe<PortalConversionRecipe.Inp
             return this;
         }
 
-        public Builder result(NumberProvider weight, Block block, float chance) {
+        public Builder result(ContextFloatProvider weight, Block block, float chance) {
             this.results.add(weight, block, chance);
             return this;
         }
@@ -341,7 +341,7 @@ public class PortalConversionRecipe implements Recipe<PortalConversionRecipe.Inp
             return this;
         }
 
-        public Builder result(NumberProvider weight, Block block) {
+        public Builder result(ContextFloatProvider weight, Block block) {
             this.results.add(weight, block);
             return this;
         }
@@ -356,22 +356,22 @@ public class PortalConversionRecipe implements Recipe<PortalConversionRecipe.Inp
             return this;
         }
 
-        public Builder result(NumberProvider weight, Supplier<? extends Block> block, CompoundTag nbt, NumberProvider chance) {
+        public Builder result(ContextFloatProvider weight, Supplier<? extends Block> block, CompoundTag nbt, ContextFloatProvider chance) {
             this.results.add(weight, block, nbt, chance);
             return this;
         }
 
-        public Builder result(float weight, Supplier<? extends Block> block, CompoundTag nbt, NumberProvider chance) {
+        public Builder result(float weight, Supplier<? extends Block> block, CompoundTag nbt, ContextFloatProvider chance) {
             this.results.add(weight, block, nbt, chance);
             return this;
         }
 
-        public Builder result(Supplier<? extends Block> block, CompoundTag nbt, NumberProvider chance) {
+        public Builder result(Supplier<? extends Block> block, CompoundTag nbt, ContextFloatProvider chance) {
             this.results.add(block, nbt, chance);
             return this;
         }
 
-        public Builder result(NumberProvider weight, Supplier<? extends Block> block, CompoundTag nbt, float chance) {
+        public Builder result(ContextFloatProvider weight, Supplier<? extends Block> block, CompoundTag nbt, float chance) {
             this.results.add(weight, block, nbt, chance);
             return this;
         }
@@ -386,7 +386,7 @@ public class PortalConversionRecipe implements Recipe<PortalConversionRecipe.Inp
             return this;
         }
 
-        public Builder result(NumberProvider weight, Supplier<? extends Block> block, float chance) {
+        public Builder result(ContextFloatProvider weight, Supplier<? extends Block> block, float chance) {
             this.results.add(weight, block, chance);
             return this;
         }
@@ -401,7 +401,7 @@ public class PortalConversionRecipe implements Recipe<PortalConversionRecipe.Inp
             return this;
         }
 
-        public Builder result(NumberProvider weight, Supplier<? extends Block> block) {
+        public Builder result(ContextFloatProvider weight, Supplier<? extends Block> block) {
             this.results.add(weight, block);
             return this;
         }

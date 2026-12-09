@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:copper_pressure_plate_from_copper_ingot"
+        "recipes": "anvilcraft:copper_pressure_plate_from_copper_ingot"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

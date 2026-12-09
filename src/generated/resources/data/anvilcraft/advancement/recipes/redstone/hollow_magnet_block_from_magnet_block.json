@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:hollow_magnet_block_from_magnet_block"
+        "recipes": "anvilcraft:hollow_magnet_block_from_magnet_block"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

@@ -5,7 +5,7 @@ import dev.dubhe.anvilcraft.api.itemhandler.IItemResourceHandlerHolder;
 import dev.dubhe.anvilcraft.init.item.ModComponents;
 import dev.dubhe.anvilcraft.item.property.component.StoredItem;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.HolderLookup;
+import net.minecraft.core.HolderGetter;
 import net.minecraft.core.component.DataComponentGetter;
 import net.minecraft.core.component.DataComponentMap;
 import net.minecraft.nbt.CompoundTag;
@@ -15,6 +15,7 @@ import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientGamePacketListener;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
 import net.minecraft.resources.RegistryOps;
+import net.minecraft.util.Prediction;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Block;
@@ -79,7 +80,7 @@ public class CreativeCrateBlockEntity extends BlockEntity implements IItemResour
     }
 
     @Override
-    public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
+    public CompoundTag getUpdateTag(HolderGetter.Provider registries) {
         CompoundTag tag = super.getUpdateTag(registries);
         RegistryOps<Tag> ops = registries.createSerializationContext(NbtOps.INSTANCE);
         if (!this.itemHandler.isEmpty()) {
@@ -130,7 +131,7 @@ public class CreativeCrateBlockEntity extends BlockEntity implements IItemResour
         if (!player.isCreative()) return true;
         if (!held.isEmpty()) return true;
         if (!this.level.isClientSide()) {
-            player.getInventory().placeItemBackInInventory(this.itemHandler.getStack());
+            player.getInventory().placeItemBackInInventory(this.itemHandler.getStack(), Prediction.SERVER_ONLY);
             this.itemHandler.setStack(ItemStack.EMPTY);
             this.setChanged();
             this.sendUpdate();

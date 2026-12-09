@@ -24,7 +24,7 @@ public class JewelInputSlot extends Slot {
     private int hintCount;
 
     public JewelInputSlot(JewelSourceContainer sourceContainer, Container container, int slot, int x, int y) {
-        super(container, slot, x, y);
+        super(container, slot, x, y, Slot.Section.INPUT);
         this.sourceContainer = sourceContainer;
 
         this.updateIngredient();

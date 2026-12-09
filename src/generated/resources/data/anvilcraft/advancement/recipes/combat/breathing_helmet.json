@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:breathing_helmet"
+        "recipes": "anvilcraft:breathing_helmet"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

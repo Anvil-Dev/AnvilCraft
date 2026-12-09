@@ -19,7 +19,6 @@ import java.util.UUID;
 public class TickSprintVoteCommand {
     public static void registerCommand(LiteralArgumentBuilder<CommandSourceStack> parent) {
         parent.then(Commands.literal("tick_sprint_vote")
-            .requires(CommandSourceStack::isPlayer)
             .then(Commands.argument("dimension", DimensionArgument.dimension())
                 .then(Commands.argument("pos", BlockPosArgument.blockPos())
                     .then(Commands.argument("voteId", UuidArgument.uuid())

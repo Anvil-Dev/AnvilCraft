@@ -1,31 +1,23 @@
 package dev.dubhe.anvilcraft.client.support;
 
-import com.mojang.blaze3d.pipeline.DepthStencilState;
-import com.mojang.blaze3d.pipeline.RenderPipeline;
 import com.mojang.blaze3d.platform.Lighting;
-import com.mojang.blaze3d.vertex.ByteBufferBuilder;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
-import com.mojang.blaze3d.vertex.VertexFormat;
 import com.mojang.math.Axis;
-import dev.dubhe.anvilcraft.AnvilCraft;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.navigation.ScreenRectangle;
 import net.minecraft.client.gui.render.pip.PictureInPictureRenderer;
-import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.renderer.SubmitNodeCollector;
-import net.minecraft.client.renderer.SubmitNodeStorage;
 import net.minecraft.client.renderer.block.BlockAndTintGetter;
 import net.minecraft.client.renderer.block.BlockModelRenderState;
 import net.minecraft.client.renderer.entity.state.ItemClusterRenderState;
 import net.minecraft.client.renderer.feature.FeatureRenderDispatcher;
 import net.minecraft.client.renderer.item.ItemStackRenderState;
-import net.minecraft.client.renderer.rendertype.RenderSetup;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
+import net.minecraft.client.renderer.state.gui.GuiRenderState;
 import net.minecraft.client.renderer.state.gui.pip.PictureInPictureRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.core.BlockPos;
@@ -37,6 +29,7 @@ import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Blocks;
+import net.neoforged.neoforge.client.NeoForgeRenderTypes;
 import org.joml.Matrix3x2f;
 import org.joml.Matrix4f;
 import org.joml.Vector3f;
@@ -52,15 +45,35 @@ import java.util.function.BiConsumer;
 public final class ProcessOverlayRenderer extends PictureInPictureRenderer<ProcessOverlayRenderer.State> {
     private static final RenderType SHADOW = RenderTypes.entityShadow(Identifier.withDefaultNamespace("textures/misc/shadow.png"));
     private static final float ITEM_SCALE = 1.5F;
-    private final SubmitNodeStorage nodes = new SubmitNodeStorage();
-    private final PreviewBuffers buffers = new PreviewBuffers();
-    private final FeatureRenderDispatcher features;
+    private final Map<RenderType, RenderType> fullBrightItemTypes = new LinkedHashMap<>();
+    private final FeatureBufferInterceptor.Handler interceptor = new FeatureBufferInterceptor.Handler() {
+        @Override
+        public RenderType remapRenderType(RenderType original) {
+            if (!FeatureBufferInterceptor.isItemFeature()
+                || (original.format() != DefaultVertexFormat.ENTITY && original.format() != DefaultVertexFormat.ENTITY_GLINT_SPECIAL)) {
+                return original;
+            }
+            var texture = original.state.textures.get("Sampler0");
+            if (texture == null) {
+                return original;
+            }
+            if (ProcessOverlayRenderer.this.fullBrightItemTypes.size() >= 128) {
+                ProcessOverlayRenderer.this.fullBrightItemTypes.clear();
+            }
+            return ProcessOverlayRenderer.this.fullBrightItemTypes.computeIfAbsent(original, type -> {
+                if (type.format() == DefaultVertexFormat.ENTITY_GLINT_SPECIAL) {
+                    return NeoForgeRenderTypes.getItemGlintSpecialTranslucentUnlit(texture.location());
+                }
+                if (FeatureBufferInterceptor.hasSampler(type.nonOitPipeline, "GlintSampler")) {
+                    return NeoForgeRenderTypes.getItemGlintTranslucentUnlit(texture.location());
+                }
+                return NeoForgeRenderTypes.getItemTranslucentUnlit(texture.location());
+            });
+        }
+    };
 
-    public ProcessOverlayRenderer(MultiBufferSource.BufferSource buffer) {
-        super(buffer);
-        Minecraft client = Minecraft.getInstance();
-        this.features = new FeatureRenderDispatcher(this.nodes, client.getModelManager(), this.buffers, client.getAtlasManager(),
-            client.renderBuffers().outlineBufferSource(), this.buffers, client.font, client.gameRenderer.getGameRenderState());
+    public ProcessOverlayRenderer() {
+        super();
     }
 
     public static void extract(
@@ -127,56 +140,56 @@ public final class ProcessOverlayRenderer extends PictureInPictureRenderer<Proce
     }
 
     @Override
-    protected void renderToTexture(State state, PoseStack pose) {
+    public void prepare(
+        State renderState,
+        GuiRenderState guiRenderState,
+        FeatureRenderDispatcher featureRenderDispatcher,
+        int guiScale
+    ) {
+        try (var ignored = FeatureBufferInterceptor.scoped(this.interceptor)) {
+            super.prepare(renderState, guiRenderState, featureRenderDispatcher, guiScale);
+        }
+    }
+
+    @Override
+    protected void renderToTexture(State state, PoseStack pose, SubmitNodeCollector collector) {
         Minecraft client = Minecraft.getInstance();
-        int guiScale = client.gameRenderer.getGameRenderState().windowRenderState.guiScale;
+        int guiScale = client.gameRenderer.gameRenderState().windowRenderState.guiScale;
         pose.setIdentity();
         pose.translate((state.x1() - state.x0()) * guiScale / 2F, (state.y1() - state.y0()) * guiScale / 2F, 0);
         pose.scale(state.scale() * guiScale, -state.scale() * guiScale, state.scale() * guiScale);
         pose.mulPose(RenderSupport.previewPose().last().pose());
         pose.translate(-0.5, -0.5, -0.5);
-        client.gameRenderer.getLighting().setupFor(Lighting.Entry.ITEMS_3D);
+        client.gameRenderer.lighting().setupFor(Lighting.Entry.ITEMS_3D);
         for (PreviewBlock block : state.blocks()) {
             pose.pushPose();
             pose.translate(0, block.y(), 0);
-            block.draw().accept(this.nodes, pose);
+            block.draw().accept(collector, pose);
             pose.popPose();
         }
-        this.flush(false);
         pose.translate(0, 1, 0);
         if (!state.offsets().isEmpty()) {
             float radius = 0.15F * ITEM_SCALE;
-            VertexConsumer shadow = this.buffers.getBuffer(SHADOW);
-            shadowVertex(shadow, pose.last(), 0.5F - radius, 0.5F - radius, 0, 0);
-            shadowVertex(shadow, pose.last(), 0.5F - radius, 0.5F + radius, 0, 1);
-            shadowVertex(shadow, pose.last(), 0.5F + radius, 0.5F + radius, 1, 1);
-            shadowVertex(shadow, pose.last(), 0.5F + radius, 0.5F - radius, 1, 0);
-            this.buffers.endBatch();
+            collector.submitCustomGeometry(pose, SHADOW, (matrix, vertices) -> {
+                shadowVertex(vertices, matrix, 0.5F - radius, 0.5F - radius, 0, 0);
+                shadowVertex(vertices, matrix, 0.5F - radius, 0.5F + radius, 0, 1);
+                shadowVertex(vertices, matrix, 0.5F + radius, 0.5F + radius, 1, 1);
+                shadowVertex(vertices, matrix, 0.5F + radius, 0.5F - radius, 1, 0);
+            });
             pose.pushPose();
             pose.translate(0.5F, 0.012F - state.bottom() * ITEM_SCALE, 0.5F);
             pose.scale(ITEM_SCALE, ITEM_SCALE, ITEM_SCALE);
-            pose.mulPose(Axis.YP.rotationDegrees(state.rotation()));
+            pose.rotateDegrees(Axis.YP, state.rotation());
             for (Vector3f offset : state.offsets()) {
                 pose.pushPose();
                 pose.translate(offset.x, offset.y, offset.z);
-                state.item().submit(pose, this.nodes, LightCoordsUtil.FULL_BRIGHT, OverlayTexture.NO_OVERLAY, 0);
+                state.item().submit(pose, collector, LightCoordsUtil.FULL_BRIGHT, OverlayTexture.NO_OVERLAY, 0);
                 pose.popPose();
             }
             pose.popPose();
-            this.flush(true);
         }
         pose.translate(0, state.anvilLift(), 0);
-        state.anvil().submitMultiLayer(pose, this.nodes, LightCoordsUtil.FULL_BRIGHT, OverlayTexture.NO_OVERLAY, 0);
-        this.flush(false);
-    }
-
-    private void flush(boolean fullBright) {
-        this.buffers.fullBright = fullBright;
-        this.features.renderAllFeatures();
-        this.buffers.endBatch();
-        this.features.endFrame();
-        this.nodes.endFrame();
-        this.buffers.fullBright = false;
+        state.anvil().submitMultiLayer(pose, collector, LightCoordsUtil.FULL_BRIGHT, OverlayTexture.NO_OVERLAY, 0);
     }
 
     private static void shadowVertex(VertexConsumer vertices, PoseStack.Pose pose, float x, float z, float u, float v) {
@@ -196,50 +209,8 @@ public final class ProcessOverlayRenderer extends PictureInPictureRenderer<Proce
 
     @Override
     public void close() {
-        this.features.close();
-        this.buffers.close();
+        this.fullBrightItemTypes.clear();
         super.close();
-    }
-
-    private static final class PreviewBuffers extends MultiBufferSource.BufferSource implements AutoCloseable {
-        private final Map<RenderType, RenderType> types = new LinkedHashMap<>();
-        private boolean fullBright;
-        private int serial;
-
-        private PreviewBuffers() {
-            super(new ByteBufferBuilder(262144), new LinkedHashMap<>());
-            for (RenderType type : List.of(RenderTypes.armorEntityGlint(), RenderTypes.glint(),
-                RenderTypes.glintTranslucent(), RenderTypes.entityGlint())) {
-                this.fixedBuffers.put(type, new ByteBufferBuilder(type.bufferSize()));
-            }
-        }
-
-        @Override
-        public VertexConsumer getBuffer(RenderType type) {
-            if (!this.fullBright || type.format() != RenderPipelines.ENTITY_TRANSLUCENT_CULL.getVertexFormat()
-                || !type.state.textures.containsKey("Sampler0")) {
-                return super.getBuffer(type);
-            }
-            if (this.types.size() >= 128) this.types.clear();
-            return super.getBuffer(this.types.computeIfAbsent(type, original -> {
-                var texture = original.state.textures.get("Sampler0");
-                RenderPipeline pipeline = RenderPipeline.builder(RenderPipelines.MATRICES_PROJECTION_SNIPPET)
-                    .withLocation(AnvilCraft.of("pipeline/process_item_" + this.serial++))
-                    .withVertexShader("core/position_tex_color").withFragmentShader("core/position_tex_color")
-                    .withSampler("Sampler0").withVertexFormat(DefaultVertexFormat.POSITION_TEX_COLOR, VertexFormat.Mode.QUADS)
-                    .withColorTargetState(original.pipeline().getColorTargetState())
-                    .withDepthStencilState(DepthStencilState.DEFAULT).build();
-                return RenderType.create("anvilcraft_process_item", RenderSetup.builder(pipeline).sortOnUpload().bufferSize(1536)
-                    .withTexture("Sampler0", texture.location(), texture.sampler()).createRenderSetup());
-            }));
-        }
-
-        @Override
-        public void close() {
-            this.fixedBuffers.values().forEach(ByteBufferBuilder::close);
-            this.sharedBuffer.close();
-            this.types.clear();
-        }
     }
 
     public record PreviewBlock(float y, BiConsumer<SubmitNodeCollector, PoseStack> draw) {

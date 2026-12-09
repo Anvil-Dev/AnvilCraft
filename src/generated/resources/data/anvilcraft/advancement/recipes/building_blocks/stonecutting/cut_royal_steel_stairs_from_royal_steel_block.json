@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:stonecutting/cut_royal_steel_stairs_from_royal_steel_block"
+        "recipes": "anvilcraft:stonecutting/cut_royal_steel_stairs_from_royal_steel_block"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

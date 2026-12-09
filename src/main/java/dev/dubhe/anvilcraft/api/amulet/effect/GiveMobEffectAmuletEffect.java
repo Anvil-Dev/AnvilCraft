@@ -1,5 +1,6 @@
 package dev.dubhe.anvilcraft.api.amulet.effect;
 
+import com.mojang.serialization.Codec;
 import dev.anvilcraft.lib.v2.math.expression.Arguments;
 import dev.anvilcraft.lib.v2.math.expression.IExpression;
 import dev.anvilcraft.lib.v2.math.init.LibBuiltInFunctions;
@@ -9,10 +10,10 @@ import dev.dubhe.anvilcraft.init.item.ModAmuletEffectContextKeys;
 import dev.dubhe.anvilcraft.predicate.InWaterOrBreathingPredicate;
 import dev.dubhe.anvilcraft.predicate.NotInLavaPredicate;
 import dev.dubhe.anvilcraft.predicate.NotInWaterPredicate;
-import net.minecraft.advancements.criterion.EntityFlagsPredicate;
-import net.minecraft.advancements.criterion.EntityPredicate;
-import net.minecraft.advancements.criterion.EntitySubPredicate;
-import net.minecraft.advancements.criterion.MinMaxBounds;
+import net.minecraft.advancements.predicates.MinMaxBounds;
+import net.minecraft.advancements.predicates.entity.EntityFlagsPredicate;
+import net.minecraft.advancements.predicates.entity.EntityPredicate;
+import net.minecraft.advancements.predicates.entity.EntitySubPredicate;
 import net.minecraft.core.Holder;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.effect.MobEffect;
@@ -46,7 +47,7 @@ public record GiveMobEffectAmuletEffect(
     /// 佩戴者不在水里时给予，时长按上下界累加
     public static GiveMobEffectAmuletEffect notInWater(MobEffectInstance effect, MinMaxBounds.Ints bounds) {
         return new GiveMobEffectAmuletEffect(
-            Optional.of(GiveMobEffectAmuletEffect.subPredicate(new NotInWaterPredicate())),
+            Optional.of(GiveMobEffectAmuletEffect.subPredicate(NotInWaterPredicate.CODEC, new NotInWaterPredicate())),
             List.of(Entry.of(effect, bounds))
         );
     }
@@ -54,7 +55,7 @@ public record GiveMobEffectAmuletEffect(
     /// 佩戴者不在岩浆里时给予，时长按上下界累加
     public static GiveMobEffectAmuletEffect notInLava(MobEffectInstance effect, MinMaxBounds.Ints bounds) {
         return new GiveMobEffectAmuletEffect(
-            Optional.of(GiveMobEffectAmuletEffect.subPredicate(new NotInLavaPredicate())),
+            Optional.of(GiveMobEffectAmuletEffect.subPredicate(NotInLavaPredicate.CODEC, new NotInLavaPredicate())),
             List.of(Entry.of(effect, bounds))
         );
     }
@@ -106,7 +107,7 @@ public record GiveMobEffectAmuletEffect(
     /// 佩戴者在水里或戴着能呼吸的头盔时持续刷新该效果
     public static GiveMobEffectAmuletEffect inWaterOrBreathing(Holder<MobEffect> effect, int amplifier) {
         return GiveMobEffectAmuletEffect.refresh(
-            GiveMobEffectAmuletEffect.subPredicate(new InWaterOrBreathingPredicate()),
+            GiveMobEffectAmuletEffect.subPredicate(InWaterOrBreathingPredicate.CODEC, new InWaterOrBreathingPredicate()),
             effect,
             amplifier
         );
@@ -137,8 +138,8 @@ public record GiveMobEffectAmuletEffect(
         return EntityPredicate.Builder.entity().flags(flags).build();
     }
 
-    private static EntityPredicate subPredicate(EntitySubPredicate subPredicate) {
-        return EntityPredicate.Builder.entity().subPredicate(subPredicate).build();
+    private static <T extends EntitySubPredicate> EntityPredicate subPredicate(Codec<T> codec, T subPredicate) {
+        return EntityPredicate.Builder.entity().put(codec, subPredicate).build();
     }
 
     @Override

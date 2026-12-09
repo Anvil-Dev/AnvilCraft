@@ -23,7 +23,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:monolith_core"
+        "recipes": "anvilcraft:monolith_core"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

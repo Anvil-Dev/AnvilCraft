@@ -6,7 +6,6 @@ import dev.dubhe.anvilcraft.init.block.ModBlocks;
 import lombok.Getter;
 import lombok.Setter;
 import net.minecraft.network.FriendlyByteBuf;
-import net.minecraft.util.Mth;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
@@ -94,12 +93,12 @@ public class AdvancedComparatorMenu extends AbstractContainerMenu {
 
     public void setHighOutput(int strength) {
         int minimum = this.compareMode == AdvancedComparatorBlockEntity.Mode.HYSTERESIS ? this.lowOutput : 0;
-        this.highOutput = Mth.clamp(strength, minimum, 15);
+        this.highOutput = Math.clamp(strength, minimum, 15);
         this.lowOutput = Math.min(this.lowOutput, this.highOutput);
     }
 
     public void setLowOutput(int strength) {
-        this.lowOutput = Mth.clamp(strength, 0, this.highOutput);
+        this.lowOutput = Math.clamp(strength, 0, this.highOutput);
     }
 
     public void setRedstoneControl(boolean redstoneControl) {

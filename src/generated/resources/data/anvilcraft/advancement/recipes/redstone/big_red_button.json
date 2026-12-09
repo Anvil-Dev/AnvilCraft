@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:big_red_button"
+        "recipes": "anvilcraft:big_red_button"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

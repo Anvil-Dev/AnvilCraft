@@ -3,7 +3,7 @@
   "criteria": {
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:item_crush/flower/blue_dye_from_cornflower"
+        "recipes": "anvilcraft:item_crush/flower/blue_dye_from_cornflower"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

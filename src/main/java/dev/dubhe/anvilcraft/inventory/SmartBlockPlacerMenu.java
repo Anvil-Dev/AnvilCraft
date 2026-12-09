@@ -69,7 +69,8 @@ public class SmartBlockPlacerMenu extends AbstractContainerMenu {
             this.blockEntity.getBlueprintItemHandler(), this.blockEntity.getBlueprintItemHandler()::set,
             0,
             diskSlotX,
-            diskSlotY
+            diskSlotY,
+            Slot.Section.CONTAINER
         ) {
             @Override
             public boolean mayPickup(Player player) {
@@ -109,13 +110,13 @@ public class SmartBlockPlacerMenu extends AbstractContainerMenu {
         // 添加玩家物品栏（主物品栏3行9列）
         for (int row = 0; row < 3; ++row) {
             for (int col = 0; col < 9; ++col) {
-                this.addSlot(new Slot(inventory, col + row * 9 + 9, 48 + col * 18, 119 + row * 18));
+                this.addSlot(new Slot(inventory, col + row * 9 + 9, 48 + col * 18, 119 + row * 18, Slot.Section.INVENTORY));
             }
         }
 
         // 添加快捷栏（1行9列）
         for (int col = 0; col < 9; ++col) {
-            this.addSlot(new Slot(inventory, col, 48 + col * 18, 177));
+            this.addSlot(new Slot(inventory, col, 48 + col * 18, 177, Slot.Section.HOTBAR));
         }
     }
 

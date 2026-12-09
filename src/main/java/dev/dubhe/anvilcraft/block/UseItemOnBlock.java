@@ -5,6 +5,7 @@ import dev.dubhe.anvilcraft.init.block.ModBlocks;
 import dev.dubhe.anvilcraft.item.tool.AnvilHammerItem;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.util.Prediction;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
@@ -68,7 +69,7 @@ public final class UseItemOnBlock {
         if (!level.isClientSide()) {
             ItemStack material = materialFor(state);
             if (!material.isEmpty()) {
-                player.getInventory().placeItemBackInInventory(material);
+                player.getInventory().placeItemBackInInventory(material, Prediction.SERVER_ONLY);
             }
             stack.shrink(1);
             BlockState newState = target.defaultBlockState().setValue(
@@ -94,7 +95,7 @@ public final class UseItemOnBlock {
             );
             ItemStack material = materialFor(state);
             if (!material.isEmpty()) {
-                player.getInventory().placeItemBackInInventory(material);
+                player.getInventory().placeItemBackInInventory(material, Prediction.SERVER_ONLY);
             }
             level.setBlock(pos, stamping, Block.UPDATE_ALL);
         }

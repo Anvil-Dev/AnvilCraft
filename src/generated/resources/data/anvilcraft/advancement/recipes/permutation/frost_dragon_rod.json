@@ -3,7 +3,7 @@
   "criteria": {
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:permutation/frost_dragon_rod"
+        "recipes": "anvilcraft:permutation/frost_dragon_rod"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

@@ -74,7 +74,7 @@ public class SlidingBlockStructureResolver {
         this.toDestroy.clear();
         BlockState blockstate = this.level.getBlockState(this.startPos);
         if (!PistonBaseBlock.isPushable(blockstate, this.level, this.startPos, this.pushDirection, false, this.pistonDirection)) {
-            if (!this.extending || this.pushReactionAt(this.startPos, blockstate) != PushReaction.DESTROY) return false;
+            if (!this.extending || this.pushReactionAt(this.startPos, blockstate) != PushReaction.POPPED) return false;
             this.toDestroy.add(this.startPos);
             return SlidingStructureHooks.expand(this);
         } else if (!this.addBlockLine(this.startPos, this.pushDirection)) {
@@ -162,7 +162,7 @@ public class SlidingBlockStructureResolver {
                 return false;
             }
 
-            if (this.pushReactionAt(addingPos, nowState) == PushReaction.DESTROY) {
+            if (this.pushReactionAt(addingPos, nowState) == PushReaction.POPPED) {
                 this.toDestroy.add(addingPos);
                 return true;
             }

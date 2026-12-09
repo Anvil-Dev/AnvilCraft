@@ -2,7 +2,6 @@ package dev.dubhe.anvilcraft.client.hud;
 
 import dev.dubhe.anvilcraft.AnvilCraft;
 import dev.dubhe.anvilcraft.network.WeaponChargeProgressPacket;
-import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.player.LocalPlayer;
@@ -36,7 +35,7 @@ public final class EnergyWeaponUseHUD {
         sample = null;
     }
 
-    public static void render(GuiGraphicsExtractor graphics, DeltaTracker deltaTracker) {
+    public static void render(GuiGraphicsExtractor graphics) {
         Minecraft minecraft = Minecraft.getInstance();
         LocalPlayer player = minecraft.player;
         if (player == null || !player.isUsingItem()) {
@@ -53,7 +52,7 @@ public final class EnergyWeaponUseHUD {
             receivedAt = now - (long) pausedElapsed;
             paused = false;
         }
-        if (minecraft.options.hideGui || minecraft.screen != null) return;
+        if (minecraft.gui.hud.isHidden() || minecraft.gui.screen() != null) return;
         float progress = sample.progressAfter(paused ? pausedElapsed : now - receivedAt);
         if (sample.retainedCharge() > 0) {
             AttackIndicatorProgressHUD.render(graphics, sample.retainedCharge());

@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:flint_from_flint_block"
+        "recipes": "anvilcraft:flint_from_flint_block"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

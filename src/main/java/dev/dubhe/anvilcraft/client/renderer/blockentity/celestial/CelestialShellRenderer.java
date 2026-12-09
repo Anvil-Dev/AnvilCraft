@@ -1,7 +1,7 @@
 package dev.dubhe.anvilcraft.client.renderer.blockentity.celestial;
 
 import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.blaze3d.textures.FilterMode;
+import com.mojang.renderpearl.api.textures.FilterMode;
 import com.mojang.blaze3d.vertex.PoseStack;
 import dev.dubhe.anvilcraft.api.rendering.BlockStateModelRenderer;
 import dev.dubhe.anvilcraft.client.init.ModRenderPipelines;
@@ -32,7 +32,8 @@ public final class CelestialShellRenderer {
     }
 
     public static void atmosphere(PoseStack pose, OrderedSubmitNodeCollector collector, float[] color, Vector3f view) {
-        var model = Minecraft.getInstance().getModelManager().getBlockStateModelSet().get(Blocks.WHITE_CONCRETE.defaultBlockState());
+        var model = Minecraft.getInstance().getModelManager().getBlockStateModelSet()
+            .get(Blocks.CONCRETE.white().defaultBlockState());
         collector.submitCustomGeometry(pose, Layers.TRANSLUCENT, (matrix, vertices) ->
             BlockStateModelRenderer.INSTANCE.getTessellatorNoLighting().tesselateBlock((x, y, z, quad, instance) -> {
                 var direction = quad.direction();
@@ -46,17 +47,18 @@ public final class CelestialShellRenderer {
     }
 
     private static void cube(PoseStack pose, OrderedSubmitNodeCollector collector, RenderType type, float[] color, float alpha) {
-        var model = Minecraft.getInstance().getModelManager().getBlockStateModelSet().get(Blocks.WHITE_CONCRETE.defaultBlockState());
+        var model = Minecraft.getInstance().getModelManager().getBlockStateModelSet()
+            .get(Blocks.CONCRETE.white().defaultBlockState());
         StellarEmissionRenderer.drawModel(model, pose, collector, type, ARGB.colorFromFloat(alpha, color[0], color[1], color[2]));
     }
 
     private static final class Layers {
         private static final RenderType MULTIPLY = RenderType.create("anvilcraft:celestial_color_shell",
-            RenderSetup.builder(ModRenderPipelines.CELESTIAL_COLOR_SHELL).withTexture("Sampler0", Sheets.BLOCKS_MAPPER.sheet(),
+            RenderSetup.nonOitBuilder(ModRenderPipelines.CELESTIAL_COLOR_SHELL).withTexture("Sampler0", Sheets.BLOCKS_MAPPER.sheet(),
                 () -> RenderSystem.getSamplerCache().getClampToEdge(FilterMode.NEAREST, true))
                 .useLightmap().sortOnUpload().createRenderSetup());
         private static final RenderType TRANSLUCENT = RenderType.create("anvilcraft:celestial_translucent_shell",
-            RenderSetup.builder(ModRenderPipelines.STELLAR_ENVELOPE).withTexture("Sampler0", Sheets.BLOCKS_MAPPER.sheet(),
+            RenderSetup.nonOitBuilder(ModRenderPipelines.STELLAR_ENVELOPE).withTexture("Sampler0", Sheets.BLOCKS_MAPPER.sheet(),
                 () -> RenderSystem.getSamplerCache().getClampToEdge(FilterMode.NEAREST, true))
                 .useLightmap().sortOnUpload().createRenderSetup());
     }

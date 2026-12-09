@@ -11,7 +11,5 @@
   },
   "laser_strength": 16,
   "priority": -50,
-  "result_block": {
-    "Name": "anvilcraft:glowing_tungsten_block"
-  }
+  "result_block": "anvilcraft:glowing_tungsten_block"
 }

@@ -8,12 +8,12 @@ import dev.dubhe.anvilcraft.constant.SharedTextures;
 import dev.dubhe.anvilcraft.saved.setting.PlayerSetting;
 import dev.dubhe.anvilcraft.saved.storage.category.store.CategoryEntry;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.AbstractContainerWidget;
 import net.minecraft.client.gui.components.AbstractScrollArea;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 
@@ -137,7 +137,7 @@ public class CategoryList extends AbstractContainerWidget {
     }
 
     @Override
-    protected void extractWidgetRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
+    protected void extractWidgetRenderState(GuiGraphicsExtractor graphics) {
         int areaSize = this.scrollable.column() * this.scrollable.row();
         int end = this.head + Math.min(this.scrollable.size() - this.head, areaSize);
         for (int i = this.head; i < end; i++) {
@@ -145,18 +145,18 @@ public class CategoryList extends AbstractContainerWidget {
             if (button == null) continue;
             button.active = true;
             this.positionButton(button, i - this.head);
-            button.extractRenderState(graphics, mouseX, mouseY, a);
+            button.extractRenderState(graphics);
         }
-        this.extractScrollbar(graphics, mouseX, mouseY);
+        this.extractScrollbar(graphics);
     }
 
     @Override
-    protected void extractScrollbar(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
+    protected void extractScrollbar(GuiGraphicsExtractor graphics) {
         if (this.scrollable.canScroll()) {
             int top = this.getY();
             int bottom = top + this.getHeight();
             graphics.blit(
-                RenderPipelines.GUI_TEXTURED,
+                GuiPipeline.TEXTURED,
                 CategoryList.SMALL_SLIDER,
                 this.getX() + 88,
                 top + (int) ((float) (bottom - top - 10) * this.scrollable.getScrollOffs()),

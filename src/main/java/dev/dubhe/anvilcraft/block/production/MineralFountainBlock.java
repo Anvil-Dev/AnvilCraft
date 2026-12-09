@@ -1,6 +1,5 @@
 package dev.dubhe.anvilcraft.block.production;
 
-import com.mojang.serialization.MapCodec;
 import dev.dubhe.anvilcraft.block.entity.MineralFountainBlockEntity;
 import dev.dubhe.anvilcraft.init.block.ModBlockEntities;
 import dev.dubhe.anvilcraft.util.TriggerUtil;
@@ -16,18 +15,12 @@ import net.minecraft.world.level.block.RenderShape;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityTicker;
 import net.minecraft.world.level.block.entity.BlockEntityType;
-import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import org.jspecify.annotations.Nullable;
 
 public class MineralFountainBlock extends BaseEntityBlock {
     public MineralFountainBlock(Properties properties) {
         super(properties);
-    }
-
-    @Override
-    protected MapCodec<? extends BaseEntityBlock> codec() {
-        return BlockBehaviour.simpleCodec(MineralFountainBlock::new);
     }
 
     @Nullable

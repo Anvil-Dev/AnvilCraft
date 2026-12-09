@@ -3,7 +3,7 @@
   "criteria": {
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:item_crush/block_crush/nether_dust_from_netherrack"
+        "recipes": "anvilcraft:item_crush/block_crush/nether_dust_from_netherrack"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

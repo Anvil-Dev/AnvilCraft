@@ -3,7 +3,7 @@
   "criteria": {
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:unpack/tnt_minecart"
+        "recipes": "anvilcraft:unpack/tnt_minecart"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

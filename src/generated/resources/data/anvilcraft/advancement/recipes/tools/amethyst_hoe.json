@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:amethyst_hoe"
+        "recipes": "anvilcraft:amethyst_hoe"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

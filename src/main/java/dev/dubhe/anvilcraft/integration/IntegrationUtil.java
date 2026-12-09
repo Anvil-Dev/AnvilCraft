@@ -215,7 +215,7 @@ public class IntegrationUtil {
 
     public static void openIntegrationScreen() {
         Minecraft minecraft = Minecraft.getInstance();
-        if (minecraft.screen instanceof IntegrationScreen) return;
-        minecraft.setScreen(new IntegrationScreen(minecraft.screen));
+        if (minecraft.gui.screen() instanceof IntegrationScreen) return;
+        minecraft.gui.setScreen(new IntegrationScreen(minecraft.gui.screen()));
     }
 }

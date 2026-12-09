@@ -5,31 +5,42 @@ import dev.anvilcraft.lib.v2.util.predicate.BlockStatePredicate;
 import dev.dubhe.anvilcraft.init.block.ModBlocks;
 import dev.dubhe.anvilcraft.recipe.anvil.wrap.BlockSmearRecipe;
 import net.minecraft.core.Holder;
+import net.minecraft.core.HolderGetter;
+import net.minecraft.core.component.BlockTransformer;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.world.item.AxeItem;
-import net.minecraft.world.item.HoneycombItem;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.sounds.SoundEvent;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.world.item.component.BlockTransformers;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.GrindstoneBlock;
-import net.minecraft.world.level.block.WeatheringCopper;
-import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.AttachFace;
+import net.minecraft.world.level.levelgen.blockpredicates.MatchingBlocksPredicate;
+import net.minecraft.world.level.levelgen.feature.stateproviders.CopyPropertiesProvider;
+import net.minecraft.world.level.levelgen.feature.stateproviders.RuleBasedStateProvider;
+import net.minecraft.world.level.levelgen.feature.stateproviders.SimpleStateProvider;
 import net.neoforged.neoforge.common.Tags;
+
+import java.util.function.BiConsumer;
 
 public class BlockSmearRecipeLoader {
     public static void init(RegistrumRecipeProvider provider) {
         BlockSmearRecipe.builder()
             .input(Blocks.MOSS_BLOCK)
-            .input(provider.getRegistries().lookupOrThrow(Registries.BLOCK), Tags.Blocks.COBBLESTONES_NORMAL)
+            .input(provider.getRegistries().lookup(Registries.BLOCK), Tags.Blocks.COBBLESTONES_NORMAL)
             .result(Blocks.MOSSY_COBBLESTONE)
             .save(provider);
         blockSmear(provider, Blocks.MOSS_BLOCK, Blocks.STONE_BRICKS, Blocks.MOSSY_STONE_BRICKS);
 
-        for (Holder<Block> holder : provider.getRegistries().lookupOrThrow(Registries.BLOCK).listElements().toList()) {
-            HoneycombItem.getWaxed(holder.value().defaultBlockState())
-                .ifPresent(state -> blockSmear(provider, Blocks.HONEYCOMB_BLOCK, holder.value(), state.getBlock()));
-        }
+        var transformers = provider.getRegistries().lookup(Registries.BLOCK_TRANSFORMER);
+        forEachBlockTransform(
+            transformers,
+            BlockTransformers.HONEYCOMB,
+            SoundEvents.HONEYCOMB_WAX_ON,
+            (from, to) -> blockSmear(provider, Blocks.HONEYCOMB_BLOCK, from, to)
+        );
 
         /// 倒置的砂轮（挂在方块下方）可以打磨下方的铜类方块和原木：去蜡、去锈、去皮。
         BlockStatePredicate invertedGrindstone = BlockStatePredicate.builder()
@@ -43,17 +54,56 @@ public class BlockSmearRecipeLoader {
             .with(GrindstoneBlock.FACE, AttachFace.CEILING)
             .build();
 
-        for (Holder<Block> holder : provider.getRegistries().lookupOrThrow(Registries.BLOCK).listElements().toList()) {
-            Block block = holder.value();
-            Block waxedOff = HoneycombItem.WAX_OFF_BY_BLOCK.get().get(block);
-            if (waxedOff != null) {
-                blockSmear(provider, invertedGrindstone, block, waxedOff, "dewax");
+        forEachBlockTransform(
+            transformers,
+            BlockTransformers.AXE,
+            SoundEvents.AXE_WAX_OFF,
+            (from, to) -> blockSmear(provider, invertedGrindstone, from, to, "dewax")
+        );
+        forEachBlockTransform(
+            transformers,
+            BlockTransformers.AXE,
+            SoundEvents.AXE_SCRAPE,
+            (from, to) -> blockSmear(provider, invertedGrindstone, from, to, "deoxidize")
+        );
+        forEachBlockTransform(
+            transformers,
+            BlockTransformers.AXE,
+            SoundEvents.AXE_STRIP,
+            (from, to) -> blockSmear(provider, invertedGrindstone, from, to, "strip")
+        );
+    }
+
+    private static void forEachBlockTransform(
+        HolderGetter<BlockTransformer> transformers,
+        ResourceKey<BlockTransformer> transformerKey,
+        Holder<SoundEvent> targetSound,
+        BiConsumer<Block, Block> consumer
+    ) {
+        for (BlockTransformer.BlockTransformData data : transformers.getOrThrow(transformerKey).value().transforms()) {
+            if (data.sound().filter(sound -> sound.equals(targetSound)).isEmpty()) {
+                continue;
             }
-            WeatheringCopper.getPrevious(block.defaultBlockState())
-                .ifPresent(state -> blockSmear(provider, invertedGrindstone, block, state.getBlock(), "deoxidize"));
-            BlockState stripped = AxeItem.getAxeStrippingState(block.defaultBlockState());
-            if (stripped != null) {
-                blockSmear(provider, invertedGrindstone, block, stripped.getBlock(), "strip");
+            if (!(data.blockStateProvider().value() instanceof RuleBasedStateProvider ruleProvider)) {
+                continue;
+            }
+            for (RuleBasedStateProvider.Rule rule : ruleProvider.rules()) {
+                if (!(rule.ifTrue() instanceof MatchingBlocksPredicate matchingBlocks)) {
+                    continue;
+                }
+                Block targetBlock = switch (rule.then().value()) {
+                    case CopyPropertiesProvider copy when copy.source().value() instanceof SimpleStateProvider simple -> {
+                        yield simple.state().getBlock();
+                    }
+                    case SimpleStateProvider simple -> simple.state().getBlock();
+                    default -> null;
+                };
+                if (targetBlock == null) {
+                    continue;
+                }
+                for (Holder<Block> holder : matchingBlocks.blocks) {
+                    consumer.accept(holder.value(), targetBlock);
+                }
             }
         }
     }

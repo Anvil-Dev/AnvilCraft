@@ -3,7 +3,7 @@
   "criteria": {
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:time_warp/budding_amethyst"
+        "recipes": "anvilcraft:time_warp/budding_amethyst"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

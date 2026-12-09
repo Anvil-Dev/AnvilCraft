@@ -3,7 +3,7 @@
   "criteria": {
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:super_heating/diamond"
+        "recipes": "anvilcraft:super_heating/diamond"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

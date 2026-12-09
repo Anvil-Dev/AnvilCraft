@@ -3,7 +3,7 @@
   "criteria": {
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:special_celestial_body/overworld_like"
+        "recipes": "anvilcraft:special_celestial_body/overworld_like"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

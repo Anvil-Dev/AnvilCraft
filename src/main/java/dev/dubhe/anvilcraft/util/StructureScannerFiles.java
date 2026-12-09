@@ -198,7 +198,11 @@ public final class StructureScannerFiles {
         tag.putString("anvilcraft:edit_name", name);
         tag.putBoolean("anvilcraft:can_undo_replacement", undo != null);
         tag.store("anvilcraft:preview_offset", BlockPos.CODEC, previewOffset);
-        tag.store("anvilcraft:preview_size", BlockPos.CODEC, new BlockPos(previewSize));
+        tag.store(
+            "anvilcraft:preview_size",
+            BlockPos.CODEC,
+            new BlockPos(previewSize.getX(), previewSize.getY(), previewSize.getZ())
+        );
         final byte[] bytes = compress(tag);
         menu.setImportedStructure(name, snapshot, previewOffset, previewSize);
         menu.setReplacementUndo(undo);

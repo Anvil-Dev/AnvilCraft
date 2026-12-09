@@ -23,7 +23,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:storage_port"
+        "recipes": "anvilcraft:storage_port"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

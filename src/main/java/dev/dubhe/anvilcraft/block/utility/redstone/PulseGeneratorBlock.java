@@ -1,6 +1,5 @@
 package dev.dubhe.anvilcraft.block.utility.redstone;
 
-import com.mojang.serialization.MapCodec;
 import dev.anvilcraft.lib.v2.piston.IMoveableEntityBlock;
 import dev.dubhe.anvilcraft.api.hammer.IHammerRemovable;
 import dev.dubhe.anvilcraft.block.RedstoneWireBlock;
@@ -27,10 +26,8 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.HorizontalDirectionalBlock;
 import net.minecraft.world.level.block.Mirror;
-import net.minecraft.world.level.block.RedStoneWireBlock;
 import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.entity.BlockEntity;
-import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
@@ -55,7 +52,6 @@ public class PulseGeneratorBlock extends HorizontalDirectionalBlock implements M
     private static final int END_WAITING_EVENT = 1;
     public static final BooleanProperty POWERED = BlockStateProperties.POWERED;
     private static final Map<Direction, VoxelShape> SHAPES = Shapes.rotateAll(Block.box(0, 0, 0, 16, 16, 4));
-    public static final MapCodec<PulseGeneratorBlock> CODEC = BlockBehaviour.simpleCodec(PulseGeneratorBlock::new);
 
     public PulseGeneratorBlock(Properties properties) {
         super(properties);
@@ -65,11 +61,6 @@ public class PulseGeneratorBlock extends HorizontalDirectionalBlock implements M
                 .setValue(ATTACHMENT, Direction.DOWN)
                 .setValue(PulseGeneratorBlock.POWERED, Boolean.FALSE)
         );
-    }
-
-    @Override
-    protected MapCodec<? extends HorizontalDirectionalBlock> codec() {
-        return PulseGeneratorBlock.CODEC;
     }
 
     @Override
@@ -93,7 +84,7 @@ public class PulseGeneratorBlock extends HorizontalDirectionalBlock implements M
     }
 
     @Override
-    public boolean canConnectRedstone(BlockState state, BlockGetter level, BlockPos pos, @Nullable Direction direction) {
+    protected boolean shouldRedstoneWireConnectTo(BlockState state, BlockGetter level, BlockPos pos, @Nullable Direction direction) {
         if (direction == null) return false;
         if (!(state.getBlock() instanceof PulseGeneratorBlock)) return false;
         return MountedRedstone.inputDirection(state).getAxis() == direction.getAxis();
@@ -333,7 +324,12 @@ public class PulseGeneratorBlock extends HorizontalDirectionalBlock implements M
             return i;
         } else {
             BlockState blockstate = level.getBlockState(blockpos);
-            return Math.max(i, blockstate.is(Blocks.REDSTONE_WIRE) ? blockstate.getValue(RedStoneWireBlock.POWER) : 0);
+            return Math.max(
+                i,
+                blockstate.is(Blocks.REDSTONE_WIRE)
+                    ? blockstate.getValue(net.minecraft.world.level.block.RedstoneWireBlock.POWER)
+                    : 0
+            );
         }
     }
 

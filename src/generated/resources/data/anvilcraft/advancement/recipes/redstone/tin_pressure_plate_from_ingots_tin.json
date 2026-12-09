@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:tin_pressure_plate_from_ingots_tin"
+        "recipes": "anvilcraft:tin_pressure_plate_from_ingots_tin"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

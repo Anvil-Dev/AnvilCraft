@@ -97,7 +97,7 @@ public class HollowMagnetBlock extends MagnetBlock implements SimpleWaterloggedB
 
     @Override
     public FluidState getFluidState(BlockState blockState) {
-        return blockState.getValue(HollowMagnetBlock.WATERLOGGED) ? Fluids.WATER.getSource(false) : super.getFluidState(blockState);
+        return blockState.getValue(HollowMagnetBlock.WATERLOGGED) ? Fluids.WATER.getSource() : super.getFluidState(blockState);
     }
 
     @Override

@@ -3,7 +3,7 @@
   "criteria": {
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:stonecutting/power_converter_small_from_big"
+        "recipes": "anvilcraft:stonecutting/power_converter_small_from_big"
       },
       "trigger": "minecraft:recipe_unlocked"
     },

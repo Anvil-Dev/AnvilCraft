@@ -2,7 +2,7 @@ package dev.dubhe.anvilcraft.api.plasma;
 
 import dev.dubhe.anvilcraft.api.heat.HeaterInfo;
 import dev.dubhe.anvilcraft.block.entity.PlasmaJetsBlockEntity;
-import net.minecraft.core.HolderLookup;
+import net.minecraft.core.HolderGetter;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
@@ -53,9 +53,9 @@ public interface PlasmaJetBehavior {
     default void onRemoved(PlasmaJetsBlockEntity jet) {
     }
 
-    default void save(PlasmaJetsBlockEntity jet, CompoundTag tag, HolderLookup.Provider registries) {
+    default void save(PlasmaJetsBlockEntity jet, CompoundTag tag, HolderGetter.Provider registries) {
     }
 
-    default void load(PlasmaJetsBlockEntity jet, CompoundTag tag, HolderLookup.Provider registries) {
+    default void load(PlasmaJetsBlockEntity jet, CompoundTag tag, HolderGetter.Provider registries) {
     }
 }

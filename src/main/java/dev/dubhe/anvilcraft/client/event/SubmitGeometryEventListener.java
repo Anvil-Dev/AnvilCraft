@@ -67,7 +67,7 @@ public class SubmitGeometryEventListener {
 
         PowerGridSupport.submitEnhancedTransmitterLine(poseStack, nodeCollector, camera);
         PowerGridSupport.submitTransmitterLine(poseStack, nodeCollector, camera);
-        if (Minecraft.getInstance().options.hideGui) return;
+        if (Minecraft.getInstance().gui.hud.isHidden()) return;
         if (!(Minecraft.getInstance().getCameraEntity() instanceof Player player)) return;
 
         double camX = camera.x();

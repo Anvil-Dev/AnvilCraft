@@ -10,7 +10,6 @@ import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.LightLayer;
 import net.minecraft.world.level.biome.Biome;
-import net.minecraft.world.level.biome.BiomeManager;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
@@ -70,13 +69,8 @@ public class DevouringLevelReader implements LevelReader {
     }
 
     @Override
-    public BiomeManager getBiomeManager() {
-        return this.parentLevel.getBiomeManager();
-    }
-
-    @Override
-    public Holder<Biome> getUncachedNoiseBiome(int i, int i1, int i2) {
-        return this.parentLevel.getUncachedNoiseBiome(i, i1, i2);
+    public Holder<Biome> getUncachedBiome(int i, int i1, int i2) {
+        return this.parentLevel.getUncachedBiome(i, i1, i2);
     }
 
     @Override

@@ -3,7 +3,7 @@
   "criteria": {
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:stamping/zinc_pressure_plate"
+        "recipes": "anvilcraft:stamping/zinc_pressure_plate"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

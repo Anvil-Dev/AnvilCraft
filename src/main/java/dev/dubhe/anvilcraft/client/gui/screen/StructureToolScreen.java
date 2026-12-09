@@ -28,9 +28,9 @@ import lombok.Setter;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.multiplayer.ClientLevel;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
@@ -47,9 +47,12 @@ import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.level.block.state.properties.Property;
 import org.joml.Matrix3x2fStack;
 import org.jspecify.annotations.Nullable;
-import org.lwjgl.PointerBuffer;
+import org.lwjgl.sdl.SDLDialog;
+import org.lwjgl.sdl.SDLError;
+import org.lwjgl.sdl.SDL_DialogFileCallback;
+import org.lwjgl.sdl.SDL_DialogFileFilter;
 import org.lwjgl.system.MemoryStack;
-import org.lwjgl.util.tinyfd.TinyFileDialogs;
+import org.lwjgl.system.MemoryUtil;
 
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
@@ -61,10 +64,12 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.concurrent.atomic.AtomicReference;
 
 public class StructureToolScreen extends AbstractContainerScreen<StructureToolMenu> {
     private static final Identifier BACKGROUND = SharedTextures.bg("misc", "structure_tool");
     private static final Identifier BUTTON = SharedTextures.textureGui("misc/structure_tool/button");
+    private boolean savingFile = false;
 
     private static final Component REGULAR_RECIPE_TOOLTIP =
         Component.translatable("screen.anvilcraft.structure_tool.regular_recipe");
@@ -161,46 +166,14 @@ public class StructureToolScreen extends AbstractContainerScreen<StructureToolMe
                     case IDatagen datagenRecipe -> datagenRecipe.getSuggestedName();
                     default -> Integer.toHexString(recipe.hashCode());
                 };
-                String pathString = StructureToolScreen.getFilePath(defaultName, "*.json");
-                if (pathString == null) {
-                    this.minecraft.player.sendSystemMessage(
-                        Component.translatable("message.anvilcraft.no_file_selected")
-                            .withStyle(ChatFormatting.RED)
-                    );
-                    return;
-                }
-                Path path = Paths.get(pathString);
-                try {
-                    JsonElement json = Recipe.CODEC.encodeStart(
-                        this.minecraft.level.registryAccess().createSerializationContext(JsonOps.INSTANCE), recipe
-                    ).getOrThrow(IOException::new);
-                    String jsonString = AnvilCraft.GSON.toJson(json);
-                    Files.writeString(
-                        path,
-                        jsonString,
-                        StandardCharsets.UTF_8,
-                        StandardOpenOption.CREATE,
-                        StandardOpenOption.WRITE,
-                        StandardOpenOption.TRUNCATE_EXISTING
-                    );
-                    this.minecraft.player.sendSystemMessage(
-                        Component.translatable("message.anvilcraft.file_saved", pathString)
-                    );
-                } catch (IOException e) {
-                    AnvilCraft.LOGGER.error("Error occurred when saving file {}: {}", path, e);
-                    this.minecraft.player.sendSystemMessage(
-                        Component.translatable("message.anvilcraft.file_save_failed", pathString, e.getMessage())
-                            .withStyle(ChatFormatting.RED)
-                    );
-                }
-                this.minecraft.player.closeContainer();
+                this.openSaveRecipeDialog(recipe, defaultName);
             }
         ));
     }
 
     @Override
-    public void extractContents(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
-        super.extractContents(graphics, mouseX, mouseY, a);
+    public void extractContents(GuiGraphicsExtractor graphics) {
+        super.extractContents(graphics);
         Matrix3x2fStack pose = graphics.pose();
         ClientLevel level = Minecraft.getInstance().level;
         // structureData Text render
@@ -268,21 +241,23 @@ public class StructureToolScreen extends AbstractContainerScreen<StructureToolMe
         );
 
         pose.popMatrix();
-    }
 
-    @Override
-    protected void extractTooltip(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
-        if (this.hoveredSlot != null && this.hoveredSlot.index == StructureToolScreen.SLOT_ID_RESULT && !this.hoveredSlot.hasItem()) {
-            graphics.setComponentTooltipForNextFrame(this.font, StructureToolScreen.RESULT_SLOT_TOOLTIPS, mouseX, mouseY);
+        var hoveredSlot = this.getRawHoveredSlot();
+        if (hoveredSlot != null && hoveredSlot.index == StructureToolScreen.SLOT_ID_RESULT && !hoveredSlot.hasItem()) {
+            graphics.setComponentTooltipForNextFrame(
+                this.font,
+                StructureToolScreen.RESULT_SLOT_TOOLTIPS,
+                graphics.mouseX(),
+                graphics.mouseY()
+            );
         }
-        super.extractTooltip(graphics, mouseX, mouseY);
     }
 
     @Override
-    public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
-        super.extractBackground(graphics, mouseX, mouseY, a);
+    public void extractBackground(GuiGraphicsExtractor graphics) {
+        super.extractBackground(graphics);
         graphics.blit(
-            RenderPipelines.GUI_TEXTURED,
+            GuiPipeline.TEXTURED,
             StructureToolScreen.BACKGROUND,
             this.leftPos,
             this.topPos,
@@ -295,14 +270,91 @@ public class StructureToolScreen extends AbstractContainerScreen<StructureToolMe
         );
     }
 
-    @Nullable
-    @SuppressWarnings("SameParameterValue")
-    private static String getFilePath(String defaultName, String filter) {
+    private void openSaveRecipeDialog(Recipe<?> recipe, String defaultName) {
+        if (this.savingFile) {
+            return;
+        }
+        this.savingFile = true;
+        Minecraft minecraft = this.minecraft;
+        AtomicReference<@Nullable SDL_DialogFileCallback> callbackRef = new AtomicReference<>();
+        SDL_DialogFileCallback callback = SDL_DialogFileCallback.create((userdata, filelist, filter) -> {
+            String selectedPath = null;
+            String sdlError = null;
+            if (filelist == 0L) {
+                sdlError = SDLError.SDL_GetError();
+            } else {
+                long firstPtr = MemoryUtil.memGetAddress(filelist);
+                if (firstPtr != 0L) {
+                    selectedPath = MemoryUtil.memUTF8Safe(firstPtr);
+                }
+            }
+            String finalPath = selectedPath;
+            String finalError = sdlError;
+            minecraft.execute(() -> {
+                SDL_DialogFileCallback self = callbackRef.getAndSet(null);
+                if (self != null) {
+                    self.free();
+                }
+                this.savingFile = false;
+                if (minecraft.player == null || minecraft.level == null) {
+                    return;
+                }
+                if (finalError != null || finalPath == null) {
+                    if (finalError != null) {
+                        AnvilCraft.LOGGER.warn("Failed to open save file dialog: {}", finalError);
+                    }
+                    minecraft.player.sendSystemMessage(
+                        Component.translatable("message.anvilcraft.no_file_selected")
+                            .withStyle(ChatFormatting.RED)
+                    );
+                    return;
+                }
+                Path path = Paths.get(finalPath);
+                try {
+                    JsonElement json = Recipe.DIRECT_CODEC.encodeStart(
+                        minecraft.level.registryAccess().createSerializationContext(JsonOps.INSTANCE), recipe
+                    ).getOrThrow(IOException::new);
+                    String jsonString = AnvilCraft.GSON.toJson(json);
+                    Files.writeString(
+                        path,
+                        jsonString,
+                        StandardCharsets.UTF_8,
+                        StandardOpenOption.CREATE,
+                        StandardOpenOption.WRITE,
+                        StandardOpenOption.TRUNCATE_EXISTING
+                    );
+                    minecraft.player.sendSystemMessage(
+                        Component.translatable("message.anvilcraft.file_saved", finalPath)
+                    );
+                } catch (IOException e) {
+                    AnvilCraft.LOGGER.error("Error occurred when saving file {}: {}", path, e);
+                    minecraft.player.sendSystemMessage(
+                        Component.translatable("message.anvilcraft.file_save_failed", finalPath, e.getMessage())
+                            .withStyle(ChatFormatting.RED)
+                    );
+                }
+                minecraft.player.closeContainer();
+            });
+        });
+        callbackRef.set(callback);
+        String defaultLocation = minecraft.gameDirectory.toPath().resolve(defaultName + ".json").toString();
         try (MemoryStack stack = MemoryStack.stackPush()) {
-            PointerBuffer filterBuffer = stack.mallocPointer(1);
-            filterBuffer.put(stack.UTF8(filter));
-            filterBuffer.flip();
-            return TinyFileDialogs.tinyfd_saveFileDialog("Save", defaultName, filterBuffer, null);
+            SDL_DialogFileFilter.Buffer filters = SDL_DialogFileFilter.calloc(1, stack);
+            filters.get(0).name(stack.UTF8("JSON")).pattern(stack.UTF8("json"));
+            SDLDialog.SDL_ShowSaveFileDialog(
+                callback,
+                0L,
+                minecraft.getWindow().handle(),
+                filters,
+                defaultLocation
+            );
+        } catch (Throwable throwable) {
+            SDL_DialogFileCallback self = callbackRef.getAndSet(null);
+            if (self != null) {
+                self.free();
+            }
+            this.savingFile = false;
+            throw throwable;
         }
     }
 

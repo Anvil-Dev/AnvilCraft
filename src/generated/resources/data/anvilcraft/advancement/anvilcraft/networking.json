@@ -3,18 +3,16 @@
   "criteria": {
     "craft_transmission_pole": {
       "conditions": {
-        "recipe_id": "anvilcraft:transmission_pole"
+        "recipes": "anvilcraft:transmission_pole"
       },
       "trigger": "minecraft:recipe_crafted"
     },
     "place_transmission_pole": {
       "conditions": {
-        "location": [
-          {
-            "block": "anvilcraft:transmission_pole",
-            "condition": "minecraft:block_state_property"
-          }
-        ]
+        "location": {
+          "type": "minecraft:match_block",
+          "blocks": "anvilcraft:transmission_pole"
+        }
       },
       "trigger": "minecraft:placed_block"
     }

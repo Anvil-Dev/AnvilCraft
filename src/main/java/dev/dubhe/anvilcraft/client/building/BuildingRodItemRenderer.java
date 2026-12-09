@@ -32,7 +32,6 @@ import org.joml.Matrix4f;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
 import org.jspecify.annotations.Nullable;
-import org.lwjgl.glfw.GLFW;
 
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -145,17 +144,17 @@ public final class BuildingRodItemRenderer {
             attackTarget = null;
             attackUntil = 0;
             motion.stopKnock();
-        } else if (mc.screen == null && mc.isWindowActive() && mc.options.keyAttack.isDown()
+        } else if (mc.gui.screen() == null && mc.isWindowActive() && mc.options.keyAttack.isDown()
             && !BuildingRodClient.locked && BuildingRodClient.first == null) {
             if (mc.hitResult != null && mc.hitResult.getType() == HitResult.Type.BLOCK) attack();
-        } else if (mc.screen != null || !mc.isWindowActive()) {
+        } else if (mc.gui.screen() != null || !mc.isWindowActive()) {
             attackUntil = 0;
         }
     }
 
     @SubscribeEvent
     public static void mouseReleased(InputEvent.MouseButton.Post event) {
-        if (event.getAction() == GLFW.GLFW_RELEASE
+        if (event.getAction() == InputConstants.RELEASE
             && Minecraft.getInstance().options.keyAttack.getKey().equals(
                 InputConstants.Type.MOUSE.getOrCreate(event.getButton()))) {
             attackCanceled = false;
@@ -164,7 +163,7 @@ public final class BuildingRodItemRenderer {
 
     @SubscribeEvent
     public static void keyReleased(InputEvent.Key event) {
-        if (event.getAction() == GLFW.GLFW_RELEASE
+        if (event.getAction() == InputConstants.RELEASE
             && Minecraft.getInstance().options.keyAttack.matches(event.getKeyEvent())) attackCanceled = false;
     }
 
@@ -268,13 +267,13 @@ public final class BuildingRodItemRenderer {
         state.left = left;
         state.powered = stack.getOrDefault(ModComponents.STORED_ENERGY, StoredEnergy.EMPTY).value() > 0;
         state.attacking = localRod && mc.player != null && mc.player.isCreative()
-            && attackTarget != null && time() < attackUntil && mc.screen == null;
-        boolean charging = localRod && mc.screen == null && mc.options.keyUse.isDown() && BuildingRodClient.first != null;
+            && attackTarget != null && time() < attackUntil && mc.gui.screen() == null;
+        boolean charging = localRod && mc.gui.screen() == null && mc.options.keyUse.isDown() && BuildingRodClient.first != null;
         state.visual = localRod ? motion.sample(time(), state.powered, charging, state.attacking)
             : new BuildingRodMotion.Pose(state.powered ? (float) (time() * 90 % 360) : 0, 0, 0, 0);
         if (resolveModel) mc.getItemModelResolver().updateForTopItem(state.model, stack, context, entity.level(), entity, entity.getId());
         state.target = localRod && mc.player != null && mc.player.isCreative() && attackTarget != null
-            ? attackTarget.subtract(mc.gameRenderer.getMainCamera().position()) : null;
+            ? attackTarget.subtract(mc.gameRenderer.mainCamera().position()) : null;
         state.green = localRod && BuildingRodClient.locked && BuildingRodClient.hasMatchingDisk();
         ItemStack held = hand != rodHand(entity) ? ItemStack.EMPTY
             : localRod && time() < pushedUntil && !pushedPayload.isEmpty() ? pushedPayload : payload(entity, hand);
@@ -297,13 +296,13 @@ public final class BuildingRodItemRenderer {
         if (state.context.firstPerson()) {
             pose.translate((state.left ? 0.08 : -0.08) * visual.aim(), 0.06 * visual.aim(), -0.3 * visual.aim());
             pose.translate((state.left ? 0.18 : -0.18) * visual.knock(), -0.1 * visual.knock(), -0.2 * visual.knock());
-            pose.mulPose(Axis.YP.rotationDegrees((state.left ? -18 : 18) * visual.knock()));
-            pose.mulPose(Axis.XP.rotationDegrees(-65 * visual.knock()));
+            pose.rotateDegrees(Axis.YP, (state.left ? -18 : 18) * visual.knock());
+            pose.rotateDegrees(Axis.XP, -65 * visual.knock());
         }
         state.model.applyTransform(pose);
         if (!state.context.firstPerson() && visual.knock() != 0) {
             pose.translate(0.5, 2.0 / 16, 0.5);
-            pose.mulPose(Axis.XP.rotationDegrees(-65 * visual.knock()));
+            pose.rotateDegrees(Axis.XP, -65 * visual.knock());
             pose.translate(-0.5, -2.0 / 16, -0.5);
         }
         if (state.target != null && visual.aim() > 0.001f) {
@@ -311,7 +310,7 @@ public final class BuildingRodItemRenderer {
             Vector3f direction = new Vector3f(laserTarget).sub(0.5f, 2f / 16, 0.5f).normalize();
             Quaternionf rotation = new Quaternionf().rotationTo(new Vector3f(0, 1, 0), direction);
             pose.translate(0.5, 2.0 / 16, 0.5);
-            pose.mulPose(new Quaternionf().slerp(rotation, visual.aim()));
+            pose.rotate(new Quaternionf().slerp(rotation, visual.aim()));
             pose.translate(-0.5, -2.0 / 16, -0.5);
         }
         BuildingRodModelParts.render(state.model, state.stack, state.context, pose, collector, light, overlay, outline,
@@ -319,7 +318,7 @@ public final class BuildingRodItemRenderer {
         if (state.hasPayload) {
             pose.pushPose();
             pose.translate(0.5, 18.0 / 16 + visual.kick() * 0.18, 0.5);
-            if (state.payloadDisk) pose.mulPose(Axis.XP.rotationDegrees(-90));
+            if (state.payloadDisk) pose.rotateDegrees(Axis.XP, -90);
             PayloadPose fitted = state.payloadPose;
             pose.scale(fitted.scale(), fitted.heightScale(), fitted.scale());
             pose.translate(-fitted.center().x, -fitted.center().y, -fitted.center().z);

@@ -11,12 +11,12 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.tags.ItemTags;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.item.ShovelItem;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.LevelEvent;
 import net.minecraft.world.level.block.state.BlockState;
@@ -60,7 +60,7 @@ public final class CauldronIgnition {
 
     /** 手持锹（含可执行锹动作的工具）。 */
     public static boolean isShovel(ItemStack stack) {
-        return stack.getItem() instanceof ShovelItem
+        return stack.is(ItemTags.SHOVELS)
                || stack.getItem().canPerformAction(stack, ItemAbilities.SHOVEL_DOUSE);
     }
 

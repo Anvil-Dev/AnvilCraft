@@ -3,7 +3,7 @@
   "criteria": {
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:item_crush/geode_gems"
+        "recipes": "anvilcraft:item_crush/geode_gems"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

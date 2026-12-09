@@ -16,14 +16,15 @@ import net.minecraft.advancements.AdvancementHolder;
 import net.minecraft.advancements.AdvancementRequirements;
 import net.minecraft.advancements.AdvancementRewards;
 import net.minecraft.advancements.AdvancementType;
-import net.minecraft.advancements.CriteriaTriggers;
-import net.minecraft.advancements.criterion.ImpossibleTrigger;
-import net.minecraft.advancements.criterion.MinMaxBounds;
+import net.minecraft.advancements.predicates.MinMaxBounds;
+import net.minecraft.advancements.triggers.CriteriaTriggers;
+import net.minecraft.advancements.triggers.ImpossibleTrigger;
 import net.minecraft.core.HolderGetter;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Block;
@@ -39,7 +40,7 @@ public class ModAdvancementsHandler {
         HolderGetter<Item> itemLookup = registries.lookupOrThrow(Registries.ITEM);
         HolderGetter<Block> blockLookup = registries.lookupOrThrow(Registries.BLOCK);
         HolderGetter<EntityType<?>> entityTypeLookup = registries.lookupOrThrow(Registries.ENTITY_TYPE);
-        AdvancementLineHelper mainLine = new AdvancementLineHelper(AnvilCraft.MOD_ID);
+        AdvancementLineHelper mainLine = new AdvancementLineHelper(AnvilCraft.MOD_ID, registries);
         AdvancementHolder root = mainLine.next()
             .display(
                 ModBlocks.ROYAL_ANVIL.asItem(),
@@ -221,7 +222,7 @@ public class ModAdvancementsHandler {
                 Component.translatable("advancements.anvilcraft.iron_meter_reversal.description"),
                 AdvancementType.GOAL
             )
-            .anvilLooting("anvil_looting_iron_golem", entityTypeLookup, EntityType.IRON_GOLEM)
+            .anvilLooting("anvil_looting_iron_golem", entityTypeLookup, EntityTypes.IRON_GOLEM)
             .repairIronGolem("repair_iron_golem")
             .save(provider, "iron_meter_reversal");
 
@@ -405,7 +406,7 @@ public class ModAdvancementsHandler {
             .recipeAnc("anvil_hammer", "anvil_hammer")
             .recipeAnc("royal_anvil_hammer", "smithing/royal_anvil_hammer")
             .recipeAnc("ember_anvil_hammer", "smithing/ember_anvil_hammer")
-            .recipeAnc("transcendence_anvil_hammer", "smithing/transcendence_anvil_hammer")
+            .recipeAnc("transcendence_anvil_hammer", "two_to_one_smithing/transcendence_anvil_hammer")
             .hammerLeftClick("left_click")
             .hammerRightClick("right_click")
             .hammerShiftRightClick("shift_right_click")
@@ -438,14 +439,14 @@ public class ModAdvancementsHandler {
                 Component.translatable("advancements.anvilcraft.hammer.description"),
                 AdvancementType.CHALLENGE
             )
-            .hammerKill("kill_zombie", entityTypeLookup, EntityType.ZOMBIE)
-            .hammerKill("kill_skeleton", entityTypeLookup, EntityType.SKELETON)
-            .hammerKill("kill_creeper", entityTypeLookup, EntityType.CREEPER)
-            .hammerKill("kill_spider", entityTypeLookup, EntityType.SPIDER)
-            .hammerKill("kill_pig", entityTypeLookup, EntityType.PIG)
-            .hammerKill("kill_cow", entityTypeLookup, EntityType.COW)
-            .hammerKill("kill_sheep", entityTypeLookup, EntityType.SHEEP)
-            .hammerKill("kill_chicken", entityTypeLookup, EntityType.CHICKEN)
+            .hammerKill("kill_zombie", entityTypeLookup, EntityTypes.ZOMBIE)
+            .hammerKill("kill_skeleton", entityTypeLookup, EntityTypes.SKELETON)
+            .hammerKill("kill_creeper", entityTypeLookup, EntityTypes.CREEPER)
+            .hammerKill("kill_spider", entityTypeLookup, EntityTypes.SPIDER)
+            .hammerKill("kill_pig", entityTypeLookup, EntityTypes.PIG)
+            .hammerKill("kill_cow", entityTypeLookup, EntityTypes.COW)
+            .hammerKill("kill_sheep", entityTypeLookup, EntityTypes.SHEEP)
+            .hammerKill("kill_chicken", entityTypeLookup, EntityTypes.CHICKEN)
             .save(provider, "hammer");
         AdvancementHolder superKill = killingLine.next()
             .display(

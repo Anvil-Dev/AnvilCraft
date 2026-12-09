@@ -3,7 +3,7 @@
   "criteria": {
     "craft_magnetoelectric_core": {
       "conditions": {
-        "recipe_id": "anvilcraft:magnetoelectric_core"
+        "recipes": "anvilcraft:magnetoelectric_core"
       },
       "trigger": "minecraft:recipe_crafted"
     }

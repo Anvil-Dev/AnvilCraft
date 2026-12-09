@@ -16,6 +16,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
+import net.neoforged.neoforge.common.Tags;
 import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.transfer.ResourceHandler;
 import net.neoforged.neoforge.transfer.fluid.FluidResource;
@@ -322,7 +323,7 @@ public class FluidPipeNetwork {
                 continue;
             }
             for (FluidStack stored : distinctFluidTypes(ep.handler())) {
-                if (!stored.isEmpty() && stored.getFluid().getFluidType().isLighterThanAir()) {
+                if (!stored.isEmpty() && stored.is(Tags.Fluids.LIGHTER_THAN_AIR)) {
                     boolean present = gasTypes.stream().anyMatch(gas -> FluidStack.isSameFluidSameComponents(gas, stored));
                     if (!present) gasTypes.add(stored.copyWithAmount(1));
                 }
@@ -685,7 +686,7 @@ public class FluidPipeNetwork {
                 continue;
             }
             // 气体不走重力/扬程分配，交给均衡（equilibrateGases）按压强处理
-            if (stored.getFluid().getFluidType().isLighterThanAir()) {
+            if (stored.is(Tags.Fluids.LIGHTER_THAN_AIR)) {
                 continue;
             }
             // 从源出发做方向感知可达 BFS：二极管（泵）只能正向穿过、阀门按过滤放行、面止逆阀只能沿允许方向穿过；得到 可达接管口 → 路径上的阀门列表。

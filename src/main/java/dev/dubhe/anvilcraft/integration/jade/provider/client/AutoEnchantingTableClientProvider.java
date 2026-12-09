@@ -62,6 +62,11 @@ public enum AutoEnchantingTableClientProvider implements IBlockComponentProvider
         }
 
         @Override
+        public void extractRenderState(GuiGraphicsExtractor graphics) {
+            this.extractRenderState(graphics, graphics.mouseX(), graphics.mouseY(), graphics.partialTicks());
+        }
+
+        @Override
         public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
             int x = this.getX();
             int y = this.getY();

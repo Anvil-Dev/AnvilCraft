@@ -196,7 +196,7 @@ public class AccelerateManager {
         if (!Double.isFinite(waterloggedProgress)) return false;
         BlockPos deflectionRing = DeflectionRingBlockEntity.findFirstRing(entity, start, movement);
         if (deflectionRing == null) return true;
-        double deflectionProgress = deflectionRing.getCenter().subtract(start).dot(movement) / movementSqr;
+        double deflectionProgress = Vec3.atCenterOf(deflectionRing).subtract(start).dot(movement) / movementSqr;
         return waterloggedProgress <= deflectionProgress;
     }
 
@@ -266,8 +266,7 @@ public class AccelerateManager {
     }
 
     private static void applyAcceleration(Entity entity, BlockPos ringPos, Direction direction) {
-        Vec3 fixMovement = ringPos
-            .getCenter()
+        Vec3 fixMovement = Vec3.atCenterOf(ringPos)
             .subtract(AccelerateManager.getMovementCenter(entity));
         Vec3 deltaMovement = entity.getDeltaMovement();
         fixMovement = switch (direction.getAxis()) {

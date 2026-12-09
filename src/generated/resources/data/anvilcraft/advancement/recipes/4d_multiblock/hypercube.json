@@ -3,7 +3,7 @@
   "criteria": {
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:4d_multiblock/hypercube"
+        "recipes": "anvilcraft:4d_multiblock/hypercube"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

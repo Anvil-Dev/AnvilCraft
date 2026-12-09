@@ -11,6 +11,7 @@ import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.phys.Vec3;
 
 /**
  * 客户端左键仓储端口或创造板条箱时发送，取出由服务端执行
@@ -39,7 +40,7 @@ public record StoragePortTakeOutPacket(BlockPos pos) implements IServerboundPack
         if (player.getMainHandItem().getItem() instanceof AnvilHammerItem) {
             return;
         }
-        if (player.distanceToSqr(this.pos.getCenter()) > 64.0) {
+        if (player.distanceToSqr(Vec3.atCenterOf(this.pos)) > 64.0) {
             return;
         }
         if (player.isSpectator()) {

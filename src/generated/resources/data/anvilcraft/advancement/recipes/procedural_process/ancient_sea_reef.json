@@ -3,7 +3,7 @@
   "criteria": {
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:procedural_process/ancient_sea_reef"
+        "recipes": "anvilcraft:procedural_process/ancient_sea_reef"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

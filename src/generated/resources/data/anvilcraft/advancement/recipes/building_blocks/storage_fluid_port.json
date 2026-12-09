@@ -43,7 +43,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:storage_fluid_port"
+        "recipes": "anvilcraft:storage_fluid_port"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

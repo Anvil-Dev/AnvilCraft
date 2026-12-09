@@ -7,6 +7,7 @@ import dev.dubhe.anvilcraft.client.support.FluidRenderHelper;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.neoforged.neoforge.common.Tags;
 import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.transfer.fluid.FluidResource;
 
@@ -51,7 +52,7 @@ public final class LargeFluidTankRenderUtil {
     ) {
         FluidResource resource = layer.resource();
         float height = 3 - 2 * INSET;
-        boolean gas = expandGas && resource.getFluidType().isLighterThanAir();
+        boolean gas = expandGas && resource.is(Tags.Fluids.LIGHTER_THAN_AIR);
         float minY = gas ? INSET - 1 : (float) (INSET - 1 + layer.bottom() * height);
         float maxY = gas ? 2 - INSET : (float) (INSET - 1 + layer.top() * height);
         float opacity = gas ? (float) (layer.top() - layer.bottom()) : 1;

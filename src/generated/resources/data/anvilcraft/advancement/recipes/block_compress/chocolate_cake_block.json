@@ -3,7 +3,7 @@
   "criteria": {
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:block_compress/chocolate_cake_block"
+        "recipes": "anvilcraft:block_compress/chocolate_cake_block"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

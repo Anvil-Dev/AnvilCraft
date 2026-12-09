@@ -5,7 +5,7 @@ import dev.dubhe.anvilcraft.init.item.ModComponents;
 import dev.dubhe.anvilcraft.item.property.component.FilterContent;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.world.item.ItemStack;
 import org.jspecify.annotations.Nullable;
 
@@ -41,7 +41,7 @@ public class FilterSelectorSupport {
         int top = y - FilterSelectorSupport.BG_HEIGHT - 3;
 
         graphics.blit(
-            RenderPipelines.GUI_TEXTURED,
+            GuiPipeline.TEXTURED,
             SharedTextures.bg("misc", "filter"),
             left, top,
             FilterSelectorSupport.CROP_U, FilterSelectorSupport.CROP_V,

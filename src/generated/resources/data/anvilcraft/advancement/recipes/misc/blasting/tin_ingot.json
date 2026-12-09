@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:blasting/tin_ingot"
+        "recipes": "anvilcraft:blasting/tin_ingot"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

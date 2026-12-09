@@ -18,7 +18,7 @@ import it.unimi.dsi.fastutil.ints.Int2IntMap;
 import lombok.Getter;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.HolderLookup;
+import net.minecraft.core.HolderGetter;
 import net.minecraft.core.UUIDUtil;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
@@ -30,9 +30,12 @@ import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Mth;
+import net.minecraft.util.Prediction;
 import net.minecraft.util.ProblemReporter;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.MenuProvider;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.npc.villager.Villager;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
@@ -47,6 +50,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.TagValueOutput;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
+import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.transfer.ResourceHandler;
 import net.neoforged.neoforge.transfer.item.ItemResource;
 import net.neoforged.neoforge.transfer.transaction.Transaction;
@@ -185,7 +189,7 @@ public class TradingStationBlockEntity extends BlockEntity
     }
 
     @Override
-    public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
+    public CompoundTag getUpdateTag(HolderGetter.Provider registries) {
         TagValueOutput output = TagValueOutput.createWithContext(
             new ProblemReporter.Collector(this.problemPath()),
             registries
@@ -291,7 +295,7 @@ public class TradingStationBlockEntity extends BlockEntity
         if (sp.hasInfiniteMaterials()) {
             ItemStack give = providing.copy();
             // Try to add to inventory, otherwise drop on ground
-            if (!sp.getInventory().add(give)) sp.drop(give, false);
+            if (!sp.getInventory().add(give)) sp.drop(give, false, Prediction.SERVER_ONLY);
             return true;
         }
 
@@ -355,7 +359,7 @@ public class TradingStationBlockEntity extends BlockEntity
         sp.setItemInHand(hand, newInHand.isEmpty() ? ItemStack.EMPTY : newInHand);
 
         ItemStack give = providing.copy();
-        if (!sp.getInventory().add(give)) sp.drop(give, false);
+        if (!sp.getInventory().add(give)) sp.drop(give, false, Prediction.SERVER_ONLY);
 
         // Notify clients of change
         TradingStationBlockEntity.updateAndSend(this);
@@ -380,9 +384,9 @@ public class TradingStationBlockEntity extends BlockEntity
         offer.increaseUses();
         villager.setVillagerXp(villager.getVillagerXp() + offer.getXp());
         VillagerAccessor accessor = (VillagerAccessor) villager;
-        if (accessor.invokeShouldIncreaseLevel()) {
-            accessor.setUpdateMerchantTimer(40);
-            accessor.setIncreaseProfessionLevelOnUpdate(true);
+        if (accessor.invokeShouldIncreaseLevel() && this.level instanceof ServerLevel serverLevel) {
+            accessor.invokeIncreaseMerchantCareer(serverLevel);
+            villager.addEffect(new MobEffectInstance(MobEffects.REGENERATION, 200, 0));
         }
         this.spawnVillagerTradeParticles();
         TradingStationBlockEntity.updateAndSend(this);
@@ -537,7 +541,7 @@ public class TradingStationBlockEntity extends BlockEntity
     public void preRemoveSideEffects(BlockPos pos, BlockState state) {
         super.preRemoveSideEffects(pos, state);
         if (!(this.level instanceof ServerLevel serverLevel)) return;
-        ItemHandlerUtil.dropAllToPos(this.handler, serverLevel, pos.getCenter());
+        ItemHandlerUtil.dropAllToPos(this.handler, serverLevel, Vec3.atCenterOf(pos));
         TradingStationMessageManager.get().onNonPlayerBreak(serverLevel, pos);
     }
 

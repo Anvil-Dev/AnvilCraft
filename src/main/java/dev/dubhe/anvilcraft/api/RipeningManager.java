@@ -7,6 +7,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.BonemealSource;
 import net.minecraft.world.level.block.BonemealableBlock;
 import net.minecraft.world.level.block.GrassBlock;
 import net.minecraft.world.level.block.NetherWartBlock;
@@ -47,9 +48,15 @@ public class RipeningManager {
                 block instanceof BonemealableBlock growable
                 && !(growable instanceof GrassBlock)
                 && !(growable instanceof NyliumBlock)
-                && growable.isValidBonemealTarget(this.level, plantPos, state)
+                && growable.isValidBonemealTarget(this.level, plantPos, state, BonemealSource.INTERACTION)
             ) {
-                growable.performBonemeal((ServerLevel) this.level, this.level.getRandom(), plantPos, state);
+                growable.performBonemeal(
+                    (ServerLevel) this.level,
+                    this.level.getRandom(),
+                    plantPos,
+                    state,
+                    BonemealSource.INTERACTION
+                );
                 this.level.addParticle(
                     ParticleTypes.HAPPY_VILLAGER,
                     plantPos.getX() + 0.5,

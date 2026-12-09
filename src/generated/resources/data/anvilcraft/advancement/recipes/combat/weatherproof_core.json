@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:weatherproof_core"
+        "recipes": "anvilcraft:weatherproof_core"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

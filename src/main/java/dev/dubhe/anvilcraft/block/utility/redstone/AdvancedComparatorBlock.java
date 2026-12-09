@@ -1,6 +1,5 @@
 package dev.dubhe.anvilcraft.block.utility.redstone;
 
-import com.mojang.serialization.MapCodec;
 import dev.anvilcraft.lib.v2.piston.IMoveableEntityBlock;
 import dev.dubhe.anvilcraft.api.hammer.IHammerRemovable;
 import dev.dubhe.anvilcraft.block.entity.AdvancedComparatorBlockEntity;
@@ -12,7 +11,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -32,7 +30,6 @@ import net.minecraft.world.level.block.HorizontalDirectionalBlock;
 import net.minecraft.world.level.block.Mirror;
 import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.entity.BlockEntity;
-import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
@@ -56,7 +53,6 @@ import java.util.Optional;
 
 public class AdvancedComparatorBlock extends HorizontalDirectionalBlock implements IMoveableEntityBlock, IHammerRemovable, MountedRedstone {
     private static final int UPDATE_OUTPUT_EVENT = 0;
-    public static final MapCodec<AdvancedComparatorBlock> CODEC = BlockBehaviour.simpleCodec(AdvancedComparatorBlock::new);
 
     public static final BooleanProperty POWERED = BlockStateProperties.POWERED;
     public static final BooleanProperty INPUT = BooleanProperty.create("input");
@@ -90,11 +86,6 @@ public class AdvancedComparatorBlock extends HorizontalDirectionalBlock implemen
     }
 
     @Override
-    protected MapCodec<? extends AdvancedComparatorBlock> codec() {
-        return AdvancedComparatorBlock.CODEC;
-    }
-
-    @Override
     protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
         return SHAPES.get(state.getValue(ATTACHMENT));
     }
@@ -115,7 +106,7 @@ public class AdvancedComparatorBlock extends HorizontalDirectionalBlock implemen
     }
 
     @Override
-    public boolean canConnectRedstone(BlockState state, BlockGetter level, BlockPos pos, @Nullable Direction direction) {
+    protected boolean shouldRedstoneWireConnectTo(BlockState state, BlockGetter level, BlockPos pos, @Nullable Direction direction) {
         return direction != null && direction.getAxis() != state.getValue(ATTACHMENT).getAxis();
     }
 
@@ -320,7 +311,7 @@ public class AdvancedComparatorBlock extends HorizontalDirectionalBlock implemen
         boolean strengthChanged = strength != blockEntity.getPublishedOutput();
         blockEntity.setPublishedOutput(strength);
         Mode mode = blockEntity.getCompareMode();
-        int inputtingSignal = Mth.clamp(blockEntity.getInputtingSignal(), 0, 15);
+        int inputtingSignal = Math.clamp(blockEntity.getInputtingSignal(), 0, 15);
         boolean changed = state.getValue(AdvancedComparatorBlock.POWERED) != shouldPower
             || state.getValue(AdvancedComparatorBlock.INPUT) != (inputtingSignal > 0)
             || state.getValue(AdvancedComparatorBlock.POWER) != inputtingSignal

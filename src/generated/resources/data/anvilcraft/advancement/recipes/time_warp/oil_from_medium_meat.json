@@ -3,7 +3,7 @@
   "criteria": {
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:time_warp/oil_from_medium_meat"
+        "recipes": "anvilcraft:time_warp/oil_from_medium_meat"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

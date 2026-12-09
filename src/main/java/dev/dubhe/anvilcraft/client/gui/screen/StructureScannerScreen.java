@@ -37,17 +37,19 @@ import dev.dubhe.anvilcraft.util.WatchableCyclingValue;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.components.Tooltip;
+import net.minecraft.client.gui.components.inventory.SlotWidget;
+import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.input.InputWithModifiers;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.Rect2i;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.client.sounds.SoundManager;
 import net.minecraft.core.BlockPos;
@@ -343,7 +345,7 @@ public class StructureScannerScreen extends AbstractContainerScreen<StructureSca
 
         @Override
         public boolean mouseScrolled(double mouseX, double mouseY, double scrollX, double scrollY) {
-            if (!this.active || !this.visible || !this.isMouseOver(mouseX, mouseY) || scrollY == 0) return false;
+            if (!this.active || !this.isVisible() || !this.isMouseOver(mouseX, mouseY) || scrollY == 0) return false;
             StructureScannerScreen.this.stepRange(this.range, (int) Math.signum(scrollY));
             return true;
         }
@@ -398,14 +400,14 @@ public class StructureScannerScreen extends AbstractContainerScreen<StructureSca
         }
 
         @Override
-        protected void extractContents(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
-            if (!this.active || !this.visible) this.pressState.cancel();
+        protected void extractContents(GuiGraphicsExtractor graphics) {
+            if (!this.active || !this.isVisible()) this.pressState.cancel();
             if (this == StructureScannerScreen.this.modeToggleButton && StructureScannerScreen.this.renderRedoHighlight(graphics)) return;
             int frame = this.pressState.frame(this.active, this.isHovered(), this.selected.getAsBoolean());
             int color = this.active ? -1 : 0xFF727272;
 
             int frameHeight = this.textureHeight / this.frames;
-            graphics.blit(RenderPipelines.GUI_TEXTURED, this.texture, this.getX(), this.getY(), 0, frame * frameHeight,
+            graphics.blit(GuiPipeline.TEXTURED, this.texture, this.getX(), this.getY(), 0, frame * frameHeight,
                 this.width, this.height, this.textureWidth, frameHeight, this.textureWidth, this.textureHeight, color);
 
         }
@@ -413,7 +415,7 @@ public class StructureScannerScreen extends AbstractContainerScreen<StructureSca
         @Override
         public void onClick(MouseButtonEvent event, boolean doubleClick) {
             StructureScannerScreen.this.cancelButtonPress();
-            if (this.pressState.press(0, this.active && this.visible)) StructureScannerScreen.this.pressedButton = this;
+            if (this.pressState.press(0, this.active && this.isVisible())) StructureScannerScreen.this.pressedButton = this;
         }
 
         @Override
@@ -430,18 +432,15 @@ public class StructureScannerScreen extends AbstractContainerScreen<StructureSca
         public boolean mouseReleased(MouseButtonEvent event) {
             double mouseX = event.x();
             double mouseY = event.y();
-            int button = event.button();
-            if (button != 0 || !this.pressState.pressedBy(0)) return false;
-            if (this.pressState.release(0, this.active && this.visible, this.isMouseOver(mouseX, mouseY))) this.activate(event);
+            if (!event.isLeftMouse() || !this.pressState.pressedBy(0)) return false;
+            if (this.pressState.release(0, this.active && this.isVisible(), this.isMouseOver(mouseX, mouseY))) this.activate(event);
             return true;
         }
 
         @Override
         public boolean keyPressed(KeyEvent event) {
             int keyCode = event.key();
-            int scanCode = event.scancode();
-            int modifiers = event.modifiers();
-            if (!this.active || !this.visible || !event.isSelection()) return false;
+            if (!this.active || !this.isVisible() || !event.isSelection()) return false;
             this.pressState.press(keyCode, true);
             return true;
         }
@@ -450,7 +449,7 @@ public class StructureScannerScreen extends AbstractContainerScreen<StructureSca
         public boolean keyReleased(KeyEvent event) {
             int keyCode = event.key();
             if (!event.isSelection() || !this.pressState.pressedBy(keyCode)) return false;
-            if (this.pressState.release(keyCode, this.active && this.visible, this.isFocused())) this.activate(event);
+            if (this.pressState.release(keyCode, this.active && this.isVisible(), this.isFocused())) this.activate(event);
             return true;
         }
 
@@ -472,13 +471,13 @@ public class StructureScannerScreen extends AbstractContainerScreen<StructureSca
         }
 
         @Override
-        protected void extractContents(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
+        protected void extractContents(GuiGraphicsExtractor graphics) {
             if (!this.active) {
                 return;
             }
             boolean pressed = StructureScannerScreen.this.pressedButton == this;
             int color = pressed ? 0xFFAAAAAA : this.isHovered() ? 0xFFFFFFBB : -1;
-            graphics.blit(RenderPipelines.GUI_TEXTURED, OVERLAY_TEXTURE, this.getX(), this.getY(), 51, this.sourceY,
+            graphics.blit(GuiPipeline.TEXTURED, OVERLAY_TEXTURE, this.getX(), this.getY(), 51, this.sourceY,
                 this.width, this.height, this.width, this.height, 65, 40, color);
         }
     }
@@ -496,7 +495,7 @@ public class StructureScannerScreen extends AbstractContainerScreen<StructureSca
             this.redoHighlightFinished = true;
             return false;
         }
-        graphics.blit(RenderPipelines.GUI_TEXTURED, REDO_HIGHLIGHT_TEXTURE, this.modeToggleButton.getX(), this.modeToggleButton.getY(),
+        graphics.blit(GuiPipeline.TEXTURED, REDO_HIGHLIGHT_TEXTURE, this.modeToggleButton.getX(), this.modeToggleButton.getY(),
             0, (int) frame * 26, 26, 26, 26, 26 * REDO_HIGHLIGHT_FRAMES);
         return true;
     }
@@ -570,14 +569,14 @@ public class StructureScannerScreen extends AbstractContainerScreen<StructureSca
         }
 
         @Override
-        public void extractWidgetRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
+        public void extractWidgetRenderState(GuiGraphicsExtractor graphics) {
             String value = this.getValue();
             Font font = StructureScannerScreen.this.font;
             if (!this.isFocused() && Util.getMillis() >= this.manualScrollUntil && font.width(value) > this.getInnerWidth()) {
                 graphics.textRenderer().acceptScrollingWithDefaultCenter(Component.literal(value),
                     this.getX(), this.getX() + this.getInnerWidth(), this.getY() - 1, this.getY() + 10);
             } else {
-                super.extractWidgetRenderState(graphics, mouseX, mouseY, partialTick);
+                super.extractWidgetRenderState(graphics);
             }
         }
     }
@@ -613,7 +612,23 @@ public class StructureScannerScreen extends AbstractContainerScreen<StructureSca
     }
 
     @Override
-    protected void extractLabels(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY) {
+    protected void updateSlotWidgets() {
+        SlotWidget.TooltipProvider tooltipProvider = SlotWidget.defaultTooltip(this.minecraft);
+        List<SlotWidget> widgets = new ArrayList<>();
+        for (Slot slot : this.menu.slots) {
+            widgets.add(new SlotWidget(slot, this.minecraft, this.getImageWidth(), this.leftPos, this.topPos, tooltipProvider) {
+                @Override
+                protected void extractTooltipForNextRenderPass(GuiGraphicsExtractor graphics) {
+                    if (StructureScannerScreen.this.structureGuiPreview.contains(graphics.mouseX(), graphics.mouseY())) return;
+                    super.extractTooltipForNextRenderPass(graphics);
+                }
+            });
+        }
+        this.setSlotWidgets(widgets);
+    }
+
+    @Override
+    protected void extractLabels(GuiGraphicsExtractor guiGraphics) {
         if (this.statusTitle != null && Util.getMillis() < this.statusTitleUntil) {
             int available = this.getImageWidth() - 12;
             if (this.font.width(this.statusTitle) <= available) {
@@ -640,18 +655,18 @@ public class StructureScannerScreen extends AbstractContainerScreen<StructureSca
     private void renderMaskedItem(GuiGraphicsExtractor g, ItemStack stack, int x, int y) {
         final int maskColor = 0x99777777;  // 调整透明度，数值越大越透明
         g.item(stack, x, y, 0);
-        g.fill(RenderPipelines.GUI, x, y, x + 16, y + 16, maskColor);
+        g.fill(GuiPipeline.DEFAULT, x, y, x + 16, y + 16, maskColor);
     }
 
     @Override
-    public void extractBackground(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTick) {
-        super.extractBackground(guiGraphics, mouseX, mouseY, partialTick);
+    public void extractBackground(GuiGraphicsExtractor guiGraphics) {
+        super.extractBackground(guiGraphics);
         int i = (this.width - this.getImageWidth()) / 2;
         int j = (this.height - this.getImageHeight()) / 2;
-        guiGraphics.blit(RenderPipelines.GUI_TEXTURED, BACKGROUND, i, j, 0, 0, this.getImageWidth(), this.getImageHeight(), 256, 256);
+        guiGraphics.blit(GuiPipeline.TEXTURED, BACKGROUND, i, j, 0, 0, this.getImageWidth(), this.getImageHeight(), 256, 256);
 
         if (this.blueprintVisible) {
-            guiGraphics.blit(RenderPipelines.GUI_TEXTURED, BLUEPRINT_TEXTURE, i + 4, j + 63, 0, 0, 128, 128, 128, 128);
+            guiGraphics.blit(GuiPipeline.TEXTURED, BLUEPRINT_TEXTURE, i + 4, j + 63, 0, 0, 128, 128, 128, 128);
             if (!this.marker.isEmpty()) guiGraphics.item(this.marker, i + 112, j + 85);
         }
 
@@ -671,13 +686,9 @@ public class StructureScannerScreen extends AbstractContainerScreen<StructureSca
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
+    public void extractRenderState(GuiGraphicsExtractor graphics) {
         this.structureGuiPreview.beginFrame();
-        if (this.structureGuiPreview.contains(mouseX, mouseY)) {
-            mouseX = -100000;
-            mouseY = -100000;
-        }
-        super.extractRenderState(graphics, mouseX, mouseY, partialTick);
+        super.extractRenderState(graphics);
         BlockPos anchor = this.structureGuiPreview.blockFor(this);
         if (anchor != null) {
             var point = this.previewBlockCenter(anchor);
@@ -687,7 +698,7 @@ public class StructureScannerScreen extends AbstractContainerScreen<StructureSca
     }
 
     @Override
-    public void extractContents(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTick) {
+    public void extractContents(GuiGraphicsExtractor guiGraphics) {
         // 更新缓存数据
         this.updateCache();
 
@@ -696,15 +707,18 @@ public class StructureScannerScreen extends AbstractContainerScreen<StructureSca
 
         // 根据磁盘状态更新文本框可编辑状态
         this.updateNameInputEditable();
-        if (this.pressedButton != null && (!this.pressedButton.active || !this.pressedButton.visible)) {
+        if (this.pressedButton != null && (!this.pressedButton.active || !this.pressedButton.isVisible())) {
             this.cancelButtonPress();
         }
-        super.extractContents(guiGraphics, mouseX, mouseY, partialTick);
+        super.extractContents(guiGraphics);
 
         // 渲染信息栏（不渲染tooltip）
         this.renderInfoPanelWithoutTooltip(guiGraphics);
 
-        if (!this.importDropdown && this.isReplacementVisible()) {
+        int mouseX = guiGraphics.mouseX();
+        int mouseY = guiGraphics.mouseY();
+        boolean insidePreview = this.structureGuiPreview.contains(mouseX, mouseY);
+        if (!insidePreview && !this.importDropdown && this.isReplacementVisible()) {
             if (this.selectedPreview != null && this.isHovering(11, 78, 16, 16, mouseX, mouseY)) {
                 guiGraphics.setTooltipForNextFrame(this.font,
                     this.selectedPreview.getBlockState(BlockPos.ZERO).getBlock().getName(), mouseX, mouseY);
@@ -713,7 +727,7 @@ public class StructureScannerScreen extends AbstractContainerScreen<StructureSca
                     guiGraphics.setTooltipForNextFrame(this.font,
                         Component.translatable("screen.anvilcraft.structure_scanner.replacement"), mouseX, mouseY);
                 } else {
-                    var lines = new ArrayList<>(this.getTooltipFromContainerItem(this.replacement));
+                    var lines = new ArrayList<>(Screen.getTooltipFromItem(this.minecraft, this.replacement));
                     if (this.replacementPreviewState != null) {
                         var property = this.replacementPreviewState.getBlock().getStateDefinition().getProperty("facing");
                         if (property != null && this.replacementPreviewState.getValue(property) instanceof Direction direction) {
@@ -726,7 +740,7 @@ public class StructureScannerScreen extends AbstractContainerScreen<StructureSca
             }
         }
         this.renderFileDropdown(guiGraphics, mouseX, mouseY);
-        if (this.blueprintVisible && this.isHovering(112, 85, 16, 16, mouseX, mouseY)) {
+        if (!insidePreview && this.blueprintVisible && this.isHovering(112, 85, 16, 16, mouseX, mouseY)) {
             if (this.marker.isEmpty()) {
                 guiGraphics.setTooltipForNextFrame(this.font,
                     Component.translatable("screen.anvilcraft.structure_scanner.marker"), mouseX, mouseY);
@@ -735,39 +749,18 @@ public class StructureScannerScreen extends AbstractContainerScreen<StructureSca
             }
         }
 
-        // 最后统一渲染所有tooltip，确保在所有元素上方
-        List<TooltipRenderInfo> tooltipsToRender = new ArrayList<>();
-
-        // 收集默认slot tooltip
-        if (this.hoveredSlot != null && this.hoveredSlot.hasItem()) {
-            tooltipsToRender.add(new TooltipRenderInfo(
-                this.font,
-                this.getTooltipFromContainerItem(this.hoveredSlot.getItem()),
-                mouseX,
-                mouseY
-            ));
+        if (!insidePreview) {
+            TooltipRenderInfo infoPanelTooltip = this.collectInfoPanelTooltip(mouseX, mouseY);
+            if (infoPanelTooltip != null) {
+                guiGraphics.setTooltipForNextFrame(
+                    infoPanelTooltip.font,
+                    infoPanelTooltip.tooltip,
+                    Optional.empty(),
+                    infoPanelTooltip.x,
+                    infoPanelTooltip.y
+                );
+            }
         }
-
-        // 收集信息栏叹号tooltip
-        TooltipRenderInfo infoPanelTooltip = this.collectInfoPanelTooltip(mouseX, mouseY);
-        if (infoPanelTooltip != null) {
-            tooltipsToRender.add(infoPanelTooltip);
-        }
-
-        // 统一渲染所有tooltip，使用高Z轴确保在最上层
-        for (TooltipRenderInfo tooltipInfo : tooltipsToRender) {
-            guiGraphics.pose().pushMatrix();
-            guiGraphics.setTooltipForNextFrame(tooltipInfo.font, tooltipInfo.tooltip, Optional.empty(), tooltipInfo.x, tooltipInfo.y);
-            guiGraphics.pose().popMatrix();
-        }
-    }
-
-    @Override
-    protected void extractTooltip(GuiGraphicsExtractor guiGraphics, int x, int y) {
-        if (this.structureGuiPreview.contains(x, y)) {
-            return;
-        }
-        super.extractTooltip(guiGraphics, x, y);
     }
 
     /**
@@ -991,16 +984,16 @@ public class StructureScannerScreen extends AbstractContainerScreen<StructureSca
             this.marker = DiskDisplaySupport.getScannedDisplay(this.cachedBlockEntity).copy();
         }
         this.blueprintVisible = visible;
-        this.blueprintWidgets.forEach(widget -> widget.visible = visible);
+        this.blueprintWidgets.forEach(widget -> widget.setVisible(visible));
         this.scanWidgets.forEach(widget -> {
-            widget.visible = !visible;
+            widget.setVisible(!visible);
             widget.active = !visible && !BlueprintClientFiles.isBusy() && this.cachedBlockEntity != null
                 && !this.cachedBlockEntity.isScanning()
                 && (!(widget instanceof RangeButton button) || button.canStep());
         });
-        this.replaceButton.visible = this.isReplacementVisible();
-        this.replaceAllButton.visible = this.replaceButton.visible;
-        this.undoReplaceButton.visible = this.replaceButton.visible;
+        this.replaceButton.setVisible(this.isReplacementVisible());
+        this.replaceAllButton.setVisible(this.replaceButton.isVisible());
+        this.undoReplaceButton.setVisible(this.replaceButton.isVisible());
         this.undoReplaceButton.active = !visible && imported && this.canUndoReplacement && !BlueprintClientFiles.isBusy();
         this.replaceButton.active = !visible && this.selectedBlock != null && this.replacement.getItem() instanceof BlockItem
             && (imported || this.cachedIsScanComplete) && !BlueprintClientFiles.isBusy();
@@ -1096,12 +1089,12 @@ public class StructureScannerScreen extends AbstractContainerScreen<StructureSca
             return true;
         }
         if (this.importDropdown && this.isHovering(6, 35, 106, FILE_ROWS * FILE_ROW_HEIGHT, mouseX, mouseY)) {
-            this.fileOffset = Mth.clamp(this.fileOffset - (int) Math.signum(scrollY), 0,
+            this.fileOffset = Math.clamp(this.fileOffset - (int) Math.signum(scrollY), 0,
                 Math.max(0, this.filteredFiles.size() - FILE_ROWS));
             return true;
         }
         if (this.isMouseInPreviewWindow(mouseX, mouseY) && scrollY != 0) {
-            this.previewZoom = Mth.clamp(this.previewZoom * (float) Math.pow(1.15, scrollY), 0.25f, 8);
+            this.previewZoom = Math.clamp(this.previewZoom * (float) Math.pow(1.15, scrollY), 0.25f, 8f);
             return true;
         }
         EditBox input = this.inputAt(mouseX, mouseY);
@@ -1195,7 +1188,7 @@ public class StructureScannerScreen extends AbstractContainerScreen<StructureSca
             .filter(entry -> this.previewPlacement.worldOf(entry.pos()).equals(previewPos))
             .map(StructureSnapshot.BlockEntry::pos).findFirst().orElse(null);
         if (this.selectedBlock != null) {
-            this.minecraft.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1));
+            this.minecraft.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK));
             var entry = this.previewSnapshot.blocks().stream().filter(block -> block.pos().equals(this.selectedBlock))
                 .findFirst().orElseThrow();
             var state = this.currentPreview.getBlockState(this.previewPlacement.worldOf(this.selectedBlock));
@@ -1216,7 +1209,7 @@ public class StructureScannerScreen extends AbstractContainerScreen<StructureSca
         }
         int x = this.leftPos;
         int y = this.topPos;
-        graphics.blit(RenderPipelines.GUI_TEXTURED, OVERLAY_TEXTURE, x + 4, y + 67, 0, 0, 65, 40, 65, 40);
+        graphics.blit(GuiPipeline.TEXTURED, OVERLAY_TEXTURE, x + 4, y + 67, 0, 0, 65, 40, 65, 40);
         if (this.replacement.getItem() instanceof BlockItem blockItem && this.minecraft != null && this.minecraft.level != null) {
             BlockState state = this.replacement.getOrDefault(DataComponents.BLOCK_STATE, BlockItemStateProperties.EMPTY)
                 .apply(blockItem.getBlock().defaultBlockState());
@@ -1227,7 +1220,7 @@ public class StructureScannerScreen extends AbstractContainerScreen<StructureSca
             }
             PoseStack replacementPose = new PoseStack();
             replacementPose.scale(-1, 1, -1);
-            replacementPose.mulPose(Axis.XP.rotationDegrees(-30).mul(Axis.YP.rotationDegrees(45)));
+            replacementPose.rotate(Axis.XP.rotationDegrees(-30).mul(Axis.YP.rotationDegrees(45)));
             StructurePreviewScene.of(this.replacementPreview).submit(graphics,
                 new Matrix4f(replacementPose.last().pose()).translate(-0.5f, -0.5f, -0.5f),
                 x + 36, y + 78, x + 52, y + 94, 10, Shapes.empty(), 0);
@@ -1237,7 +1230,7 @@ public class StructureScannerScreen extends AbstractContainerScreen<StructureSca
         }
         PoseStack pose = new PoseStack();
         pose.scale(-1, 1, -1);
-        pose.mulPose(Axis.XP.rotationDegrees(-30).mul(Axis.YP.rotationDegrees(45)));
+        pose.rotate(Axis.XP.rotationDegrees(-30).mul(Axis.YP.rotationDegrees(45)));
         StructurePreviewScene.of(this.selectedPreview).submit(graphics,
             new Matrix4f(pose.last().pose()).translate(-0.5f, -0.5f, -0.5f),
             x + 11, y + 78, x + 27, y + 94, 10, Shapes.empty(), 0);
@@ -1341,7 +1334,7 @@ public class StructureScannerScreen extends AbstractContainerScreen<StructureSca
         if (pos == null) {
             return;
         }
-        Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1));
+        Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK));
         var anchor = this.previewBlockCenter(pos);
         if (!this.structureGuiPreview.open(this, this.previewTemplate, pos, anchor.x, anchor.y)) {
             this.showStatus(Component.translatable("tooltip.anvillib_rendering.structure_preview.no_gui"));
@@ -1506,7 +1499,7 @@ public class StructureScannerScreen extends AbstractContainerScreen<StructureSca
             this.setFocused(input);
             input.setFocused(true);
             input.mouseClicked(new MouseButtonEvent(mouseX,
-                Mth.clamp(mouseY, input.getY(), input.getY() + input.getHeight() - 1), event.buttonInfo()), handled);
+                Math.clamp(mouseY, input.getY(), input.getY() + input.getHeight() - 1), event.buttonInfo()), handled);
             if (input == this.importInput) {
                 this.refreshFiles();
                 this.importDropdown = true;
@@ -1523,7 +1516,7 @@ public class StructureScannerScreen extends AbstractContainerScreen<StructureSca
             } else if (button == 0 && this.menu.getCarried().getItem() instanceof BlockItem) {
                 this.replacement = this.menu.getCarried().copyWithCount(1);
             } else if (button == 0 && StructureBlueprintEdit.cycleFacing(this.replacement)) {
-                Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1));
+                Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK));
             }
             return true;
         }
@@ -1543,7 +1536,7 @@ public class StructureScannerScreen extends AbstractContainerScreen<StructureSca
     private EditBox inputAt(double mouseX, double mouseY) {
         for (EditBox input : List.of(this.nameInput, this.importInput, this.exportInput)) {
             int padding = input == this.nameInput ? 3 : 4;
-            if (input.visible && this.isHovering(input.getX() - this.leftPos - 1,
+            if (input.isVisible() && this.isHovering(input.getX() - this.leftPos - 1,
                 input.getY() - this.topPos - padding, input.getWidth() + 2, 16, mouseX, mouseY)) {
                 return input;
             }
@@ -1636,7 +1629,7 @@ public class StructureScannerScreen extends AbstractContainerScreen<StructureSca
             } else {
                 this.previewCamera.setRotationY(this.previewCamera.getRotationY()
                     + deltaX * AnvilCraft.CLIENT_CONFIG.controls.previewRotationSensitivity);
-                this.previewCamera.setRotationX(Mth.clamp(this.previewCamera.getRotationX()
+                this.previewCamera.setRotationX(Math.clamp(this.previewCamera.getRotationX()
                     + deltaY * AnvilCraft.CLIENT_CONFIG.controls.previewRotationSensitivity, -89.9f, 89.9f));
             }
 
@@ -1731,15 +1724,12 @@ public class StructureScannerScreen extends AbstractContainerScreen<StructureSca
 
     @Override
     public boolean keyPressed(KeyEvent event) {
-        int keyCode = event.key();
-        int scanCode = event.scancode();
-        int modifiers = event.modifiers();
-        if (keyCode == 256 && this.importDropdown) {
+        if (event.isEscape() && this.importDropdown) {
             this.importDropdown = false;
             return true;
         }
         for (EditBox input : List.of(this.nameInput, this.importInput, this.exportInput)) {
-            if (input.isFocused() && keyCode != 256) {
+            if (input.isFocused() && !event.isEscape()) {
                 input.keyPressed(event);
                 return true;
             }

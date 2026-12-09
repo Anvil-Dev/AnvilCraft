@@ -31,6 +31,7 @@ import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.level.redstone.Orientation;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
 import java.util.List;
@@ -39,9 +40,9 @@ import java.util.Map;
 public class MagnetBlock extends Block implements IHammerRemovable {
     public static final BooleanProperty LIT = BlockStateProperties.LIT;
     private static final Map<Block, Double> CHARGE_NUMS = Map.of(
-        Blocks.COPPER_BLOCK, 1d / 4,
-        Blocks.EXPOSED_COPPER, 1d / 8,
-        Blocks.WEATHERED_COPPER, 1d / 16
+        Blocks.COPPER_BLOCK.weathering().unaffected(), 1d / 4,
+        Blocks.COPPER_BLOCK.weathering().exposed(), 1d / 8,
+        Blocks.COPPER_BLOCK.weathering().weathered(), 1d / 16
     );
 
     public MagnetBlock(Properties properties) {
@@ -127,7 +128,7 @@ public class MagnetBlock extends Block implements IHammerRemovable {
                 level.setBlockAndUpdate(magnetPos.below(), state1);
                 level.setBlockAndUpdate(currentPos, Blocks.AIR.defaultBlockState());
 
-                MagnetUtil.animateAnvilFromMagnet(level, currentPos.getBottomCenter(), state1, magnetPos);
+                MagnetUtil.animateAnvilFromMagnet(level, Vec3.atBottomCenterOf(currentPos), state1, magnetPos);
                 TriggerUtil.liftingAnvil(level, currentPos);
                 break;
             }

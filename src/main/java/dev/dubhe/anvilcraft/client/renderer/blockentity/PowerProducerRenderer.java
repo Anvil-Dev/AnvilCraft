@@ -59,8 +59,8 @@ public abstract class PowerProducerRenderer<T extends BlockEntity & IPowerProduc
 
     private static void applyHeadPose(PoseStack pose, float elevation, float rotation) {
         pose.translate(0.5F, elevation, 0.5F);
-        pose.mulPose(Axis.YP.rotationDegrees(rotation));
-        pose.mulPose(Axis.ZP.rotationDegrees(rotation));
+        pose.rotateDegrees(Axis.YP, rotation);
+        pose.rotateDegrees(Axis.ZP, rotation);
     }
 
     protected float rotation(T blockEntity, float partialTick) {

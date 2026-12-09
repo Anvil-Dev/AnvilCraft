@@ -3,9 +3,8 @@ package dev.dubhe.anvilcraft.mixin.poachfixers;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import net.minecraft.server.commands.GiveCommand;
-import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.entity.item.ItemEntity;
-import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.level.Level;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 
@@ -15,15 +14,13 @@ public class GiveCommandMixin {
         method = "giveItem",
         at = @At(
             value = "INVOKE",
-            target = "Lnet/minecraft/server/level/ServerPlayer;"
-                     + "drop(Lnet/minecraft/world/item/ItemStack;Z)"
-                     + "Lnet/minecraft/world/entity/item/ItemEntity;",
+            target = "Lnet/minecraft/world/level/Level;addFreshEntity(Lnet/minecraft/world/entity/Entity;)Z",
             ordinal = 0
         )
     )
-    private static ItemEntity shouldNotPoachPreVeNTDUpLICatioN(
-        ServerPlayer instance, ItemStack stack, boolean b, Operation<ItemEntity> original
+    private static boolean shouldNotPoachPreVeNTDUpLICatioN(
+        Level instance, Entity entity, Operation<Boolean> original
     ) {
-        return original.call(instance, stack, b);
+        return original.call(instance, entity);
     }
 }

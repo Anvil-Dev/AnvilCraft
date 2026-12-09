@@ -10,7 +10,7 @@ import dev.dubhe.anvilcraft.init.item.ModItems;
 import dev.dubhe.anvilcraft.init.recipe.ModRecipeTriggers;
 import dev.dubhe.anvilcraft.recipe.anvil.builder.ExtendInWorldRecipeBuilder;
 import dev.dubhe.anvilcraft.recipe.anvil.wrap.ItemCrushRecipe;
-import net.minecraft.advancements.criterion.DataComponentMatchers;
+import net.minecraft.advancements.predicates.DataComponentMatchers;
 import net.minecraft.core.HolderGetter;
 import net.minecraft.core.component.DataComponentExactPredicate;
 import net.minecraft.core.component.DataComponents;
@@ -20,7 +20,7 @@ import net.minecraft.world.item.ItemStackTemplate;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.component.ItemContainerContents;
 import net.minecraft.world.level.ItemLike;
-import net.minecraft.world.level.storage.loot.providers.number.UniformGenerator;
+import net.minecraft.world.level.storage.loot.providers.number.ints.ContextIntProviders;
 import net.neoforged.neoforge.common.Tags;
 
 public class ItemCrushRecipeLoader {
@@ -34,7 +34,7 @@ public class ItemCrushRecipeLoader {
         ItemCrushRecipe.builder().requires(items, ItemTags.LOGS).result(ModItems.WOOD_FIBER).result(ModItems.RESIN).save(provider);
         ItemCrushRecipe.builder()
             .requires(items, Tags.Items.CROPS_BEETROOT)
-            .result(Items.RED_DYE)
+            .result(Items.DYE.red())
             .result(Items.SUGAR)
             .save(provider, AnvilCraft.of("item_crush/red_dye_from_beetroot"));
         ItemCrushRecipe.builder().requires(items, ItemTags.WOOL).result(Items.STRING, 4).save(provider);
@@ -192,35 +192,35 @@ public class ItemCrushRecipeLoader {
             .result(ModBlocks.END_DUST.get(), 0.8F)
             .save(provider, "block_crush/end_dust_from_end_stone");
 
-        ItemCrushRecipeLoader.flower(provider, Items.LILY_OF_THE_VALLEY, Items.WHITE_DYE);
-        ItemCrushRecipeLoader.flower(provider, Items.AZURE_BLUET, Items.LIGHT_GRAY_DYE);
-        ItemCrushRecipeLoader.flower(provider, Items.OXEYE_DAISY, Items.LIGHT_GRAY_DYE);
-        ItemCrushRecipeLoader.flower(provider, Items.WHITE_TULIP, Items.LIGHT_GRAY_DYE);
-        ItemCrushRecipeLoader.flower(provider, Items.WITHER_ROSE, Items.BLACK_DYE);
-        ItemCrushRecipeLoader.flower(provider, Items.POPPY, Items.RED_DYE);
-        ItemCrushRecipeLoader.flower(provider, Items.ROSE_BUSH, Items.RED_DYE, 4);
-        ItemCrushRecipeLoader.flower(provider, Items.RED_TULIP, Items.RED_DYE);
-        ItemCrushRecipeLoader.flower(provider, Items.ORANGE_TULIP, Items.ORANGE_DYE);
-        ItemCrushRecipeLoader.flower(provider, Items.TORCHFLOWER, Items.ORANGE_DYE);
-        ItemCrushRecipeLoader.flower(provider, Items.DANDELION, Items.YELLOW_DYE);
-        ItemCrushRecipeLoader.flower(provider, Items.SUNFLOWER, Items.YELLOW_DYE, 4);
-        ItemCrushRecipeLoader.flower(provider, Items.PITCHER_PLANT, Items.CYAN_DYE, 4);
-        ItemCrushRecipeLoader.flower(provider, Items.BLUE_ORCHID, Items.LIGHT_BLUE_DYE);
-        ItemCrushRecipeLoader.flower(provider, Items.CORNFLOWER, Items.BLUE_DYE);
-        ItemCrushRecipeLoader.flower(provider, Items.ALLIUM, Items.MAGENTA_DYE);
-        ItemCrushRecipeLoader.flower(provider, Items.LILAC, Items.MAGENTA_DYE, 4);
-        ItemCrushRecipeLoader.flower(provider, Items.PEONY, Items.PINK_DYE, 4);
-        ItemCrushRecipeLoader.flower(provider, Items.PINK_PETALS, Items.PINK_DYE);
-        ItemCrushRecipeLoader.flower(provider, Items.PINK_TULIP, Items.PINK_DYE);
-        ItemCrushRecipeLoader.flower(provider, Items.BONE_MEAL, Items.WHITE_DYE);
-        ItemCrushRecipeLoader.flower(provider, Items.INK_SAC, Items.BLACK_DYE);
+        ItemCrushRecipeLoader.flower(provider, Items.LILY_OF_THE_VALLEY, Items.DYE.white());
+        ItemCrushRecipeLoader.flower(provider, Items.AZURE_BLUET, Items.DYE.lightGray());
+        ItemCrushRecipeLoader.flower(provider, Items.OXEYE_DAISY, Items.DYE.lightGray());
+        ItemCrushRecipeLoader.flower(provider, Items.WHITE_TULIP, Items.DYE.lightGray());
+        ItemCrushRecipeLoader.flower(provider, Items.WITHER_ROSE, Items.DYE.black());
+        ItemCrushRecipeLoader.flower(provider, Items.POPPY, Items.DYE.red());
+        ItemCrushRecipeLoader.flower(provider, Items.ROSE_BUSH, Items.DYE.red(), 4);
+        ItemCrushRecipeLoader.flower(provider, Items.RED_TULIP, Items.DYE.red());
+        ItemCrushRecipeLoader.flower(provider, Items.ORANGE_TULIP, Items.DYE.orange());
+        ItemCrushRecipeLoader.flower(provider, Items.TORCHFLOWER, Items.DYE.orange());
+        ItemCrushRecipeLoader.flower(provider, Items.DANDELION, Items.DYE.yellow());
+        ItemCrushRecipeLoader.flower(provider, Items.SUNFLOWER, Items.DYE.yellow(), 4);
+        ItemCrushRecipeLoader.flower(provider, Items.PITCHER_PLANT, Items.DYE.cyan(), 4);
+        ItemCrushRecipeLoader.flower(provider, Items.BLUE_ORCHID, Items.DYE.lightBlue());
+        ItemCrushRecipeLoader.flower(provider, Items.CORNFLOWER, Items.DYE.blue());
+        ItemCrushRecipeLoader.flower(provider, Items.ALLIUM, Items.DYE.magenta());
+        ItemCrushRecipeLoader.flower(provider, Items.LILAC, Items.DYE.magenta(), 4);
+        ItemCrushRecipeLoader.flower(provider, Items.PEONY, Items.DYE.pink(), 4);
+        ItemCrushRecipeLoader.flower(provider, Items.PINK_PETALS, Items.DYE.pink());
+        ItemCrushRecipeLoader.flower(provider, Items.PINK_TULIP, Items.DYE.pink());
+        ItemCrushRecipeLoader.flower(provider, Items.BONE_MEAL, Items.DYE.white());
+        ItemCrushRecipeLoader.flower(provider, Items.INK_SAC, Items.DYE.black());
         ItemCrushRecipe.builder()
             .requires(items, Tags.Items.CROPS_COCOA_BEAN)
-            .result(Items.BROWN_DYE, 2)
+            .result(Items.DYE.brown(), 2)
             .save(provider, "flower/brown_dye_from_cocoa_beans");
         ItemCrushRecipe.builder()
             .requires(items, Tags.Items.GEMS_LAPIS)
-            .result(Items.BLUE_DYE, 2)
+            .result(Items.DYE.blue(), 2)
             .save(provider, "flower/blue_dye_from_lapis_lazuli");
         ItemCrushRecipe.builder()
             .requires(ModItems.SUPER_CAPACITOR)
@@ -259,7 +259,7 @@ public class ItemCrushRecipeLoader {
     }
 
     private static void armor(RegistrumRecipeProvider provider, ItemLike armor, ItemLike result) {
-        ItemCrushRecipe.builder().requires(armor).result(result, UniformGenerator.between(0.0F, 2.0F)).save(
+        ItemCrushRecipe.builder().requires(armor).result(result, ContextIntProviders.between(0, 2).value()).save(
             provider,
             "armor/%s_2_%s".formatted(RecipeLoaderUtil.getName(armor), RecipeLoaderUtil.getName(result))
         );

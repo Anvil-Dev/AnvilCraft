@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:question_mark"
+        "recipes": "anvilcraft:question_mark"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

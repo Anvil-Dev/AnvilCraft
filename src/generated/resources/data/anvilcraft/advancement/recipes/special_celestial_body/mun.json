@@ -3,7 +3,7 @@
   "criteria": {
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:special_celestial_body/mun"
+        "recipes": "anvilcraft:special_celestial_body/mun"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

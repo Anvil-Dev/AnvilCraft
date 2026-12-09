@@ -11,7 +11,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.block.BeehiveBlock;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
-import net.neoforged.neoforge.fluids.FluidType;
+import net.neoforged.neoforge.fluids.FluidInstance;
 import net.neoforged.neoforge.transfer.ResourceHandler;
 import net.neoforged.neoforge.transfer.fluid.FluidResource;
 import net.neoforged.neoforge.transfer.transaction.Transaction;
@@ -35,7 +35,7 @@ public class HitBeeNestBehavior implements IAnvilBehavior {
         if (blockEntity instanceof IFluidResourceHandlerHolder holder) {
             ResourceHandler<FluidResource> fluidHandler = holder.getFluidHandler();
             FluidResource honey = FluidResource.of(ModFluids.HONEY.get());
-            int amount = FluidType.BUCKET_VOLUME / 4;
+            int amount = FluidInstance.BUCKET_VOLUME / 4;
             try (Transaction transaction = Transaction.openRoot()) {
                 int filled = fluidHandler.insert(honey, amount, transaction);
                 if (filled < amount) return false;

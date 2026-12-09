@@ -15,7 +15,7 @@ public final class TerminalInsertionDecoration implements IItemDecorator {
     @Override
     public boolean render(GuiGraphicsExtractor graphics, Font font, ItemStack stack, int x, int y) {
         var client = Minecraft.getInstance();
-        if (client.player == null || !(client.screen instanceof AbstractContainerScreen<?> screen)
+        if (client.player == null || !(client.gui.screen() instanceof AbstractContainerScreen<?> screen)
             || screen instanceof StorageScreen || !(stack.getItem() instanceof TerminalItem terminal)) return false;
         ItemStack carried = screen.getMenu().getCarried();
         if (carried.isEmpty() || ItemStack.isSameItemSameComponents(stack, carried)) return false;

@@ -26,7 +26,8 @@ public final class PocketEffectLayout {
 
     public static boolean isHiddenByRecipeBook(AbstractContainerScreen<?> screen) {
         return screen instanceof InventoryScreen && screen instanceof PocketRecipeScreenAccessor book
-            && book.anvilcraft$isWidthTooNarrow() && book.anvilcraft$getRecipeBookComponent().isVisible();
+            && book.anvilcraft$getRecipeBookComponent().isWidthTooNarrow()
+            && book.anvilcraft$getRecipeBookComponent().isVisible();
     }
 
     public static List<MobEffectInstance> visibleEffects() {

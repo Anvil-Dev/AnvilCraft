@@ -1,6 +1,5 @@
 {
   "type": "minecraft:crafting_shaped",
-  "category": "misc",
   "key": {
     "A": "anvilcraft:cocoa_butter",
     "B": "#c:foods/cream",

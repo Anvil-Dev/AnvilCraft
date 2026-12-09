@@ -51,8 +51,8 @@ public abstract class ClientPacketListenerMixin extends ClientCommonPacketListen
                     1.0F,
                     false
                 );
-                if (entity == this.minecraft.player) {
-                    this.minecraft.gameRenderer.displayItemActivation(ModItems.TOTEM_OF_RECOVERY.asStack());
+                if (this.minecraft.player != null && entity == this.minecraft.player) {
+                    this.minecraft.player.displayItemActivation(ModItems.TOTEM_OF_RECOVERY.asStack());
                 }
                 break;
             case 37:
@@ -67,8 +67,8 @@ public abstract class ClientPacketListenerMixin extends ClientCommonPacketListen
                     1.0F,
                     false
                 );
-                if (entity == this.minecraft.player) {
-                    this.minecraft.gameRenderer.displayItemActivation(ModItems.TOTEM_OF_RAGE.asStack());
+                if (this.minecraft.player != null && entity == this.minecraft.player) {
+                    this.minecraft.player.displayItemActivation(ModItems.TOTEM_OF_RAGE.asStack());
                 }
                 break;
             default:

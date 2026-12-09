@@ -24,9 +24,9 @@ public class AnvilParticleManager {
     public static void redstoneEmp(ClientLevel level, BlockPos center, int radius, List<BlockPos> affectedTorches) {
         AnvilParticleManager.setLevel(level);
         for (BlockPos pos : affectedTorches) {
-            AnvilParticleManager.spawn(level, AnvilParticleManager.RED_DUST, pos.getCenter(), 6, new Vec3(0.25, 0.25, 0.25), 0.05);
+            AnvilParticleManager.spawn(level, AnvilParticleManager.RED_DUST, Vec3.atCenterOf(pos), 6, new Vec3(0.25, 0.25, 0.25), 0.05);
         }
-        AnvilParticleManager.spawn(level, AnvilParticleManager.RED_DUST, center.getCenter(), 30, new Vec3(0.4, 0.2, 0.4), 0.2);
+        AnvilParticleManager.spawn(level, AnvilParticleManager.RED_DUST, Vec3.atCenterOf(center), 30, new Vec3(0.4, 0.2, 0.4), 0.2);
         AnvilParticleManager.SHOCKWAVES.add(new RedstoneEMPShockwave(center, radius));
     }
 
@@ -106,7 +106,7 @@ public class AnvilParticleManager {
             DustParticleOptions particle = ring < this.radius * 0.4 ? AnvilParticleManager.RED_DUST : AnvilParticleManager.ORANGE_DUST;
             for (int i = 0; i < count; i += 2) {
                 double angle = 2 * Math.PI * i / count + angleOffset;
-                Vec3 pos = this.center.getCenter().add(
+                Vec3 pos = Vec3.atCenterOf(this.center).add(
                     ring * Math.cos(angle),
                     ring % 2 == 0 ? 0.3 : 0.6,
                     ring * Math.sin(angle)
@@ -141,7 +141,7 @@ public class AnvilParticleManager {
                     if (level.getBlockState(pos).isAir() || level.getRandom().nextFloat() >= chance) continue;
 
                     AnvilParticleManager.spawn(
-                        level, ParticleTypes.POOF, pos.getCenter().add(0, 0.8, 0), count,
+                        level, ParticleTypes.POOF, Vec3.atCenterOf(pos).add(0, 0.8, 0), count,
                         new Vec3(0.15, jumpHeight * 0.2, 0.15), 0.15 + jumpHeight * 0.2
                     );
                 }

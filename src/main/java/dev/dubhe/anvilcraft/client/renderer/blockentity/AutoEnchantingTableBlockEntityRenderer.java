@@ -26,6 +26,7 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.common.Tags;
 import net.neoforged.neoforge.transfer.fluid.FluidResource;
 import org.jspecify.annotations.Nullable;
 
@@ -66,7 +67,7 @@ public final class AutoEnchantingTableBlockEntityRenderer
         Minecraft.getInstance().getItemModelResolver().updateForTopItem(
             state.item, item, ItemDisplayContext.FIXED, entity.getLevel(), null, 0);
         state.fluid = entity.getFluidTank().getResource(0);
-        state.fill = Mth.clamp((float) entity.getFluidTank().getAmountAsInt(0) / AutoEnchantingTableBlockEntity.FLUID_CAPACITY, 0, 1);
+        state.fill = Math.clamp((float) entity.getFluidTank().getAmountAsInt(0) / AutoEnchantingTableBlockEntity.FLUID_CAPACITY, 0F, 1F);
     }
 
     @Override
@@ -75,11 +76,11 @@ public final class AutoEnchantingTableBlockEntityRenderer
         applyBookPose(pose, state.book);
         collector.submitModel(this.bookModel, BookModel.State.forAnimation(state.book.time(), 0, 0, state.book.open()),
             pose, state.lightCoords, OverlayTexture.NO_OVERLAY, -1, EnchantTableRenderer.BOOK_TEXTURE,
-            this.sprites, 0, state.breakProgress);
+            this.sprites, 0);
         pose.popPose();
         pose.pushPose();
         pose.translate(0.5, state.book.height(), 0.5);
-        pose.mulPose(Axis.YP.rotation(state.book.time() * 0.02F));
+        pose.rotate(Axis.YP, state.book.time() * 0.02F);
         pose.scale(0.4F, 0.4F, 0.4F);
         state.item.submit(pose, collector, state.lightCoords, OverlayTexture.NO_OVERLAY, 0);
         pose.popPose();
@@ -87,7 +88,7 @@ public final class AutoEnchantingTableBlockEntityRenderer
         var model = FluidRenderHelper.getModel(Minecraft.getInstance().getModelManager().getFluidStateModelSet(), state.fluid.getFluid());
         int color = model.fluidTintSource() == null ? -1 : model.fluidTintSource().colorAsStack(state.fluid.toStack(1));
         var sprite = model.stillMaterial().sprite();
-        boolean gas = state.fluid.getFluidType().isLighterThanAir();
+        boolean gas = state.fluid.is(Tags.Fluids.LIGHTER_THAN_AIR);
         collector.submitCustomGeometry(pose, BaseFluidHandlerHolderRenderer.FLUID_RENDER_TYPE, (fluidPose, vertices) -> {
             float minY = 0.3135F;
             float maxY = 0.3115F + 0.375F * (gas ? 1 : state.fill);
@@ -128,8 +129,8 @@ public final class AutoEnchantingTableBlockEntityRenderer
 
     private static void applyBookPose(PoseStack pose, BookPose book) {
         pose.translate(0.5, 0.725 + Mth.sin(book.time() * 0.1F) * 0.01F, 0.5);
-        pose.mulPose(Axis.YP.rotation(-book.time() * 0.02F));
-        pose.mulPose(Axis.ZP.rotationDegrees(80));
+        pose.rotate(Axis.YP, -book.time() * 0.02F);
+        pose.rotateDegrees(Axis.ZP, 80);
     }
 
     @Override

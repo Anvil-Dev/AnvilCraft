@@ -10,12 +10,13 @@ import dev.dubhe.anvilcraft.init.block.ModBlocks;
 import lombok.Getter;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.HolderLookup;
+import net.minecraft.core.HolderGetter;
 import net.minecraft.core.UUIDUtil;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.Connection;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.util.Prediction;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -89,7 +90,7 @@ public class MonolithCoreBlockEntity extends BlockEntity {
         if (player == null) {
             Block.popResource(serverLevel, this.worldPosition.above(this.isGiant() ? 2 : 1), reward);
         } else if (!player.addItem(reward)) {
-            player.drop(reward, false);
+            player.drop(reward, false, Prediction.SERVER_ONLY);
         }
     }
 
@@ -132,7 +133,7 @@ public class MonolithCoreBlockEntity extends BlockEntity {
     }
 
     @Override
-    public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
+    public CompoundTag getUpdateTag(HolderGetter.Provider registries) {
         return this.saveWithoutMetadata(registries);
     }
 

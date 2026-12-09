@@ -172,7 +172,9 @@ public final class MultiblockUtil {
                     if (server) {
                         ServerLevel serverLevel = (ServerLevel) level;
                         if (!state.isAir()) {
-                            drops.addAll(Block.getDrops(state, serverLevel, absolute, serverLevel.getBlockEntity(absolute)));
+                            drops.addAll(
+                                Block.getDrops(state, serverLevel, absolute, serverLevel.getBlockEntity(absolute), null, ItemStack.EMPTY)
+                            );
                         }
                     }
                     level.setBlockAndUpdate(absolute, Blocks.AIR.defaultBlockState());

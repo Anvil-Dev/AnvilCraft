@@ -3,7 +3,7 @@
   "criteria": {
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:solid_liquid/cement_dyeing/gray/glazed_terracotta"
+        "recipes": "anvilcraft:solid_liquid/cement_dyeing/gray/glazed_terracotta"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

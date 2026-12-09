@@ -3,7 +3,7 @@
   "criteria": {
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:time_warp/end_stone"
+        "recipes": "anvilcraft:time_warp/end_stone"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

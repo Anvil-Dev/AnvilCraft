@@ -23,7 +23,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:ferrite_core_magnet_block"
+        "recipes": "anvilcraft:ferrite_core_magnet_block"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

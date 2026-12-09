@@ -283,7 +283,7 @@ public class CelestialForgingAnvilAmplifierBlock
     @Override
     public FluidState getFluidState(BlockState state) {
         return state.getValue(WATERLOGGED)
-            ? Fluids.WATER.getSource(false)
+            ? Fluids.WATER.getSource()
             : super.getFluidState(state);
     }
 

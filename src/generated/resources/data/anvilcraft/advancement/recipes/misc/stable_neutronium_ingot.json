@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:stable_neutronium_ingot"
+        "recipes": "anvilcraft:stable_neutronium_ingot"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

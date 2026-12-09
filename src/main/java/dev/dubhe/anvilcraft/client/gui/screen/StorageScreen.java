@@ -54,14 +54,15 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.MouseHandler;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.EditBox;
+import net.minecraft.client.gui.components.inventory.SlotWidget;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.input.MouseButtonInfo;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.renderer.Rect2i;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponents;
@@ -87,11 +88,10 @@ import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.item.crafting.SingleRecipeInput;
 import net.neoforged.neoforge.client.ItemDecoratorHandler;
-import net.neoforged.neoforge.client.event.ContainerScreenEvent;
 import net.neoforged.neoforge.client.event.ScreenEvent;
 import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.fluids.FluidInstance;
 import net.neoforged.neoforge.fluids.FluidStack;
-import net.neoforged.neoforge.fluids.FluidType;
 import net.neoforged.neoforge.transfer.item.ItemResource;
 import org.joml.Vector2i;
 import org.jspecify.annotations.Nullable;
@@ -628,7 +628,7 @@ public class StorageScreen extends AbstractContainerScreen<StorageMenu> {
     }
 
     @Override
-    protected void slotClicked(@Nullable Slot slot, int slotId, int mouseButton, ContainerInput input) {
+    protected void slotClicked(@Nullable SlotWidget slotWidget, int slotId, int mouseButton, ContainerInput input) {
         // Extensions must not send a second inventory click alongside this screen's own handling.
     }
 
@@ -699,7 +699,7 @@ public class StorageScreen extends AbstractContainerScreen<StorageMenu> {
     }
 
     private boolean isTransferContextActive() {
-        return this.minecraft.player == this.player && (this.minecraft.screen == this || StorageJeiBridge.isRecipeParent(this));
+        return this.minecraft.player == this.player && (this.minecraft.gui.screen() == this || StorageJeiBridge.isRecipeParent(this));
     }
 
     private void refreshTransferSnapshot() {
@@ -795,7 +795,7 @@ public class StorageScreen extends AbstractContainerScreen<StorageMenu> {
                 this.nextContentsMetadata = 0;
                 this.refreshTransferSnapshot();
                 this.recipeTransferCompleted = true;
-                if (this.minecraft.screen == this) this.showCraftingAfterTransfer();
+                if (this.minecraft.gui.screen() == this) this.showCraftingAfterTransfer();
             }, this.minecraft);
     }
 
@@ -836,7 +836,7 @@ public class StorageScreen extends AbstractContainerScreen<StorageMenu> {
             if (destination == StorageServerStub.CraftDestination.GRID) {
                 if (response.changed()) {
                     this.recipeTransferCompleted = true;
-                    if (this.minecraft.screen == this) {
+                    if (this.minecraft.gui.screen() == this) {
                         this.showCraftingAfterTransfer();
                     }
                 }
@@ -844,9 +844,11 @@ public class StorageScreen extends AbstractContainerScreen<StorageMenu> {
             }
             if (response.changed()) {
                 if (stonecutter) {
-                    this.minecraft.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_STONECUTTER_TAKE_RESULT, 1));
+                    this.minecraft.getSoundManager().play(
+                        SimpleSoundInstance.forUI(BuiltInRegistries.SOUND_EVENT.wrapAsHolder(SoundEvents.UI_STONECUTTER_TAKE_RESULT))
+                    );
                 }
-                if (this.minecraft.screen == this) {
+                if (this.minecraft.gui.screen() == this) {
                     this.reorder(false);
                 }
             }
@@ -864,9 +866,9 @@ public class StorageScreen extends AbstractContainerScreen<StorageMenu> {
     private void setCraftingMode(boolean enabled) {
         this.craftingMode = enabled;
         if (this.categories != null) this.categories.setCompact(enabled, this.viewSettings());
-        this.craftingAutoFill.visible = enabled;
-        this.craftingToStorage.visible = enabled;
-        this.craftingClear.visible = enabled;
+        this.craftingAutoFill.setVisible(enabled);
+        this.craftingToStorage.setVisible(enabled);
+        this.craftingClear.setVisible(enabled);
     }
 
     private void toggleCrafting() {
@@ -1026,7 +1028,9 @@ public class StorageScreen extends AbstractContainerScreen<StorageMenu> {
                     result.crafting().ifPresent(data -> this.applyCrafting(data, ++this.craftingRequest));
                     this.markCraftingRefilled(result.refilledSlots());
                     if (result.changed() && stonecutter) {
-                        this.minecraft.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_STONECUTTER_TAKE_RESULT, 1));
+                        this.minecraft.getSoundManager().play(
+                            SimpleSoundInstance.forUI(BuiltInRegistries.SOUND_EVENT.wrapAsHolder(SoundEvents.UI_STONECUTTER_TAKE_RESULT))
+                        );
                     }
                 } else {
                     this.carried = this.player.inventoryMenu.getCarried();
@@ -1060,7 +1064,9 @@ public class StorageScreen extends AbstractContainerScreen<StorageMenu> {
                 this.markCraftingRefilled(result.refilledSlots());
                 if (result.changed()) {
                     if (stonecutter) {
-                        this.minecraft.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_STONECUTTER_TAKE_RESULT, 1));
+                        this.minecraft.getSoundManager().play(
+                            SimpleSoundInstance.forUI(BuiltInRegistries.SOUND_EVENT.wrapAsHolder(SoundEvents.UI_STONECUTTER_TAKE_RESULT))
+                        );
                     }
                     this.reorder(false);
                 }
@@ -1091,7 +1097,9 @@ public class StorageScreen extends AbstractContainerScreen<StorageMenu> {
         long now = this.minecraft.level.getGameTime();
         if (mask != 0 && this.craftingSoundTick != now) {
             this.craftingSoundTick = now;
-            this.minecraft.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.ITEM_PICKUP, 1));
+            this.minecraft.getSoundManager().play(
+                SimpleSoundInstance.forUI(BuiltInRegistries.SOUND_EVENT.wrapAsHolder(SoundEvents.ITEM_PICKUP))
+            );
         }
         for (int slot = 0; slot < 10; slot++) {
             if ((mask & 1 << slot) != 0) this.craftingPop[slot] = now + 5;
@@ -1116,7 +1124,7 @@ public class StorageScreen extends AbstractContainerScreen<StorageMenu> {
 
     private void scrollCraftingRecipes(double mouseY) {
         int rows = Math.max(0, (this.recipeGridIcons.size() + 2) / 3 - 2);
-        this.recipeHead = Math.round(Mth.clamp((float) (mouseY - this.top - 126) / 24, 0, 1) * rows) * 3;
+        this.recipeHead = Math.round(Math.clamp((float) (mouseY - this.top - 126) / 24, 0, 1) * rows) * 3;
     }
 
     private boolean clickCraftingPanel(MouseButtonEvent event) {
@@ -1185,7 +1193,7 @@ public class StorageScreen extends AbstractContainerScreen<StorageMenu> {
                     } else if (!this.selectCraftingChoice(this.recipeHead + i)) {
                         return false;
                     }
-                    this.minecraft.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_STONECUTTER_SELECT_RECIPE, 1));
+                    this.minecraft.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_STONECUTTER_SELECT_RECIPE));
                 }
                 return true;
             }
@@ -1225,7 +1233,7 @@ public class StorageScreen extends AbstractContainerScreen<StorageMenu> {
             int y = this.top + 120 + i / 3 * 18;
             boolean chosen = i + this.recipeHead == this.recipeGridSelected();
             boolean hover = MathUtil.isInRange(mouseX, mouseY, x, y, x + 18, y + 18);
-            graphics.blit(RenderPipelines.GUI_TEXTURED, SharedTextures.SWITCH_TABLE_BUTTON, x, y,
+            graphics.blit(GuiPipeline.TEXTURED, SharedTextures.SWITCH_TABLE_BUTTON, x, y,
                 0, chosen ? 18 : hover ? 36 : 0, 18, 18, 18, 54);
             ItemStack item = this.recipeGridIcons.get(i + this.recipeHead);
             graphics.item(item, x + 1, y + (chosen ? 1 : 0));
@@ -1234,7 +1242,7 @@ public class StorageScreen extends AbstractContainerScreen<StorageMenu> {
         if (this.recipeGridIcons.size() > 6) {
             int rows = (this.recipeGridIcons.size() + 2) / 3 - 2;
             int y = this.top + 120 + Math.round(24F * (this.recipeHead / 3) / rows);
-            graphics.blit(RenderPipelines.GUI_TEXTURED, SharedTextures.SWITCH_TABLE_SLIDER, this.sx(95), y, 0, 0, 4, 12, 8, 12);
+            graphics.blit(GuiPipeline.TEXTURED, SharedTextures.SWITCH_TABLE_SLIDER, this.sx(95), y, 0, 0, 4, 12, 8, 12);
         }
         if (this.craftingClear.isHovered()) {
             graphics.setTooltipForNextFrame(List.of(
@@ -1283,9 +1291,9 @@ public class StorageScreen extends AbstractContainerScreen<StorageMenu> {
 
     // region Extract(Render)
     @Override
-    public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
+    public void extractRenderState(GuiGraphicsExtractor graphics) {
         graphics.blit(
-            RenderPipelines.GUI_TEXTURED,
+            GuiPipeline.TEXTURED,
             this.flipped ? (this.craftingMode ? FLIPPED_CRAFTING_BACKGROUND : FLIPPED_BACKGROUND)
                 : (this.craftingMode ? CRAFTING_BACKGROUND : BACKGROUND),
             this.left,
@@ -1299,7 +1307,7 @@ public class StorageScreen extends AbstractContainerScreen<StorageMenu> {
         );
 
         graphics.blit(
-            RenderPipelines.GUI_TEXTURED,
+            GuiPipeline.TEXTURED,
             StorageScreen.CAPACITY,
             this.sx(106),
             this.top,
@@ -1318,18 +1326,18 @@ public class StorageScreen extends AbstractContainerScreen<StorageMenu> {
             0xFF404040,
             false
         );
+        int mouseX = graphics.mouseX();
+        int mouseY = graphics.mouseY();
         this.extractStorageContents(graphics, mouseX, mouseY);
         this.extractPlayerInventory(graphics, mouseX, mouseY);
-        if (this.craftingMode) this.extractCraftingPanel(graphics, mouseX, mouseY, a);
-        for (var renderable : this.renderables) renderable.extractRenderState(graphics, mouseX, mouseY, a);
-        graphics.pose().pushMatrix();
-        graphics.pose().translate(this.left, this.top);
-        NeoForge.EVENT_BUS.post(new ContainerScreenEvent.Render.Foreground(this, graphics, mouseX, mouseY));
-        graphics.pose().popMatrix();
-        NeoForge.EVENT_BUS.post(new ScreenEvent.Render.Foreground(this, graphics, mouseX, mouseY, a));
-        this.extractCarriedItem(graphics, mouseX, mouseY);
+        if (this.craftingMode) {
+            this.extractCraftingPanel(graphics, mouseX, mouseY, graphics.partialTicks());
+        }
+        for (var renderable : this.renderables) renderable.extractRenderState(graphics);
+        NeoForge.EVENT_BUS.post(new ScreenEvent.Render.Foreground(this, graphics));
+        this.extractCarriedItem(graphics);
         this.extractFlyout(graphics);
-        this.extractTooltip(graphics, mouseX, mouseY);
+        this.extractStorageTooltip(graphics, mouseX, mouseY);
     }
 
     private void extractStorageContents(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
@@ -1346,7 +1354,7 @@ public class StorageScreen extends AbstractContainerScreen<StorageMenu> {
                 + displayIndex / StorageScreen.STORAGE_COLUMNS * StorageScreen.SLOT_SIZE;
             boolean hovered = MathUtil.isInRange(mouseX, mouseY, x - 2, y - 2, x + 17, y + 17);
             if (hovered) {
-                graphics.blitSprite(RenderPipelines.GUI_TEXTURED, StorageScreen.SLOT_HIGHLIGHT_BACK_SPRITE, x - 4, y - 4, 24, 24);
+                graphics.blitSprite(GuiPipeline.TEXTURED, StorageScreen.SLOT_HIGHLIGHT_BACK_SPRITE, x - 4, y - 4, 24, 24);
             }
 
             int slot = this.displayOrder.getInt(orderIndex);
@@ -1370,7 +1378,7 @@ public class StorageScreen extends AbstractContainerScreen<StorageMenu> {
                     }
                 }
                 if (hovered) {
-                    graphics.blitSprite(RenderPipelines.GUI_TEXTURED, StorageScreen.SLOT_HIGHLIGHT_FRONT_SPRITE,
+                    graphics.blitSprite(GuiPipeline.TEXTURED, StorageScreen.SLOT_HIGHLIGHT_FRONT_SPRITE,
                         x - 4, y - 4, 24, 24);
                 }
                 continue;
@@ -1417,7 +1425,7 @@ public class StorageScreen extends AbstractContainerScreen<StorageMenu> {
             }
 
             if (hovered) {
-                graphics.blitSprite(RenderPipelines.GUI_TEXTURED, StorageScreen.SLOT_HIGHLIGHT_FRONT_SPRITE, x - 4, y - 4, 24, 24);
+                graphics.blitSprite(GuiPipeline.TEXTURED, StorageScreen.SLOT_HIGHLIGHT_FRONT_SPRITE, x - 4, y - 4, 24, 24);
             }
         }
         // 空格子没有物品提示，但手持装有流体的容器时 Shift 能直接倒空，这里补上提示
@@ -1453,7 +1461,7 @@ public class StorageScreen extends AbstractContainerScreen<StorageMenu> {
                     * (float) this.scrollRow / maxScrollRow
             );
         graphics.blit(
-            RenderPipelines.GUI_TEXTURED,
+            GuiPipeline.TEXTURED,
             StorageScreen.SLIDER,
             this.sx(StorageScreen.SLIDER_X),
             this.top + StorageScreen.SLIDER_Y + sliderOffset,
@@ -1478,7 +1486,7 @@ public class StorageScreen extends AbstractContainerScreen<StorageMenu> {
     private void dragStorageSlider(double mouseY) {
         double progress = (mouseY - this.top - StorageScreen.SLIDER_Y - StorageScreen.SLIDER_HEIGHT / 2d)
             / (StorageScreen.SLIDER_TRACK_HEIGHT - StorageScreen.SLIDER_HEIGHT);
-        int nextScrollRow = (int) Math.round(Mth.clamp(progress, 0, 1) * this.getMaxScrollRow());
+        int nextScrollRow = (int) Math.round(Math.clamp(progress, 0, 1) * this.getMaxScrollRow());
         if (nextScrollRow != this.scrollRow) {
             this.scrollRow = nextScrollRow;
             if (!this.nbtFolded) {
@@ -1509,7 +1517,7 @@ public class StorageScreen extends AbstractContainerScreen<StorageMenu> {
     private void extractInventorySlot(GuiGraphicsExtractor graphics, Inventory inv, int slot, int x, int y, int mouseX, int mouseY) {
         boolean hovered = MathUtil.isInRange(mouseX, mouseY, x - 2, y - 2, x + 17, y + 17);
         if (hovered) {
-            graphics.blitSprite(RenderPipelines.GUI_TEXTURED, StorageScreen.SLOT_HIGHLIGHT_BACK_SPRITE, x - 4, y - 4, 24, 24);
+            graphics.blitSprite(GuiPipeline.TEXTURED, StorageScreen.SLOT_HIGHLIGHT_BACK_SPRITE, x - 4, y - 4, 24, 24);
         }
 
         ItemStack stack = inv.getItem(slot);
@@ -1527,12 +1535,11 @@ public class StorageScreen extends AbstractContainerScreen<StorageMenu> {
         }
 
         if (hovered) {
-            graphics.blitSprite(RenderPipelines.GUI_TEXTURED, StorageScreen.SLOT_HIGHLIGHT_FRONT_SPRITE, x - 4, y - 4, 24, 24);
+            graphics.blitSprite(GuiPipeline.TEXTURED, StorageScreen.SLOT_HIGHLIGHT_FRONT_SPRITE, x - 4, y - 4, 24, 24);
         }
     }
 
-    @Override
-    protected void extractTooltip(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
+    private void extractStorageTooltip(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
         if (this.flipButton != null && this.flipButton.isMouseOver(mouseX, mouseY)) {
             graphics.setTooltipForNextFrame(Component.translatable("screen.anvilcraft.storage.flip"), mouseX, mouseY);
             return;
@@ -1593,7 +1600,7 @@ public class StorageScreen extends AbstractContainerScreen<StorageMenu> {
     }
 
     @Override
-    public void extractCarriedItem(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
+    public void extractCarriedItem(GuiGraphicsExtractor graphics) {
         ItemStack renderedCarried = this.takePrediction == null ? this.craftingPrediction.carried(this.carried)
             : this.takePrediction.carried(this.carried);
         if (renderedCarried.isEmpty()) {
@@ -1606,6 +1613,8 @@ public class StorageScreen extends AbstractContainerScreen<StorageMenu> {
             }
             renderedCarried = this.carried.copyWithCount(remaining);
         }
+        int mouseX = graphics.mouseX();
+        int mouseY = graphics.mouseY();
         graphics.nextStratum();
         graphics.item(renderedCarried, mouseX - 8, mouseY - 8);
         graphics.itemDecorations(this.font, renderedCarried, mouseX - 8, mouseY - 8);
@@ -2095,7 +2104,7 @@ public class StorageScreen extends AbstractContainerScreen<StorageMenu> {
             this.craftingCloseRequested = true;
             return;
         }
-        this.minecraft.popGuiLayer();
+        this.minecraft.gui.popScreenLayer();
     }
 
     private void startCraftingDrag(int button) {
@@ -2239,7 +2248,7 @@ public class StorageScreen extends AbstractContainerScreen<StorageMenu> {
         int serverSlot = action == StorageInput.QUICK_MOVE_TO_STORAGE || slot >= StorageScreen.FLUID_SLOT_BASE
             ? slot : this.serverSlots.get(slot);
         var fluidEntry = slot >= StorageScreen.FLUID_SLOT_BASE ? this.getFluidSlot(slot) : null;
-        FluidStack fluidIdentity = fluidEntry == null ? FluidStack.EMPTY : fluidEntry.icon().copyWithAmount(FluidType.BUCKET_VOLUME);
+        FluidStack fluidIdentity = fluidEntry == null ? FluidStack.EMPTY : fluidEntry.icon().copyWithAmount(FluidInstance.BUCKET_VOLUME);
         StorageClientStub.interact(this.sourcePos, serverSlot, button, action, fluidIdentity).whenCompleteAsync(
             (result, error) -> {
                 if (request != this.interactionRequest || error != null) {
@@ -2273,7 +2282,7 @@ public class StorageScreen extends AbstractContainerScreen<StorageMenu> {
         if (this.takePrediction != null) return true;
         if (this.craftingMode && MathUtil.isInRange(mouseX, mouseY, this.sx(39), this.top + 120, this.sx(101), this.top + 156)) {
             int rows = Math.max(0, (this.recipeGridIcons.size() + 2) / 3 - 2);
-            this.recipeHead = Mth.clamp(this.recipeHead / 3 - (int) Math.signum(scrollY), 0, rows) * 3;
+            this.recipeHead = Math.clamp(this.recipeHead / 3 - (int) Math.signum(scrollY), 0, rows) * 3;
             return true;
         }
         if (
@@ -2291,7 +2300,7 @@ public class StorageScreen extends AbstractContainerScreen<StorageMenu> {
                 .filter(child -> child.mouseScrolled(mouseX, mouseY, scrollX, scrollY)).isPresent();
         }
 
-        int nextScrollRow = Mth.clamp(
+        int nextScrollRow = Math.clamp(
             this.scrollRow + (scrollY > 0 ? -1 : 1),
             0,
             this.getMaxScrollRow()
@@ -2549,7 +2558,7 @@ public class StorageScreen extends AbstractContainerScreen<StorageMenu> {
     }
 
     @Override
-    public @Nullable Slot getHoveredSlot() {
+    public @Nullable Slot getRawHoveredSlot() {
         int index = this.getScreenSlot();
         return index < 0 ? null : this.menu.getSlot(index);
     }
@@ -2586,7 +2595,7 @@ public class StorageScreen extends AbstractContainerScreen<StorageMenu> {
             return null;
         }
         StorageServerStub.FluidEntry entry = this.getFluidSlot(slot);
-        return entry == null || entry.icon().isEmpty() ? null : entry.icon().copyWithAmount(FluidType.BUCKET_VOLUME);
+        return entry == null || entry.icon().isEmpty() ? null : entry.icon().copyWithAmount(FluidInstance.BUCKET_VOLUME);
     }
 
     private @Nullable ItemArea getItemAreaData(double mouseX, double mouseY) {
@@ -2774,7 +2783,7 @@ public class StorageScreen extends AbstractContainerScreen<StorageMenu> {
         var model = FluidRenderHelper.getModel(models, entry.icon().getFluid());
         var tint = model.fluidTintSource();
         int color = tint == null ? -1 : tint.colorAsStack(entry.icon());
-        graphics.blitSprite(RenderPipelines.GUI_TEXTURED, model.stillMaterial().sprite(), x, y, 16, 16, ARGB.opaque(color));
+        graphics.blitSprite(GuiPipeline.TEXTURED, model.stillMaterial().sprite(), x, y, 16, 16, ARGB.opaque(color));
         Component amount = Component.literal(FluidAmountUtil.formatAmount(entry.amount()))
             .withStyle(style -> style.withFont(new FontDescription.Resource(StorageScreen.SMALL_FONT)));
         StorageScreen.renderSlotCount(graphics, font, amount, entry.amount() == 0 ? 0xFFFFAA00 : -1, x, y);
@@ -2842,7 +2851,7 @@ public class StorageScreen extends AbstractContainerScreen<StorageMenu> {
             int flyoutY;
             if (this.flyoutAtClick) {
                 // 点击处提示：贴近点击位置上方居中，并夹在窗口内
-                flyoutX = Mth.clamp(this.flyoutClickX - size.x / 2, 4, Math.max(4, this.width - size.x - 4));
+                flyoutX = Math.clamp(this.flyoutClickX - size.x / 2, 4, Math.max(4, this.width - size.x - 4));
                 // 整体让开工具提示的顶边，否则底边会落进提示矩形内被盖住
                 flyoutY = Math.max(
                     4,
@@ -2851,7 +2860,7 @@ public class StorageScreen extends AbstractContainerScreen<StorageMenu> {
                 // 浮窗整体落在点击位置上方，指针贴下边指向点击点
                 scope.pointer(
                     PointerDirection.DOWN,
-                    Mth.clamp((this.flyoutClickX - flyoutX - 5) / (float) Math.max(size.x - 10, 1), 0.0F, 1.0F)
+                    Math.clamp((this.flyoutClickX - flyoutX - 5) / (float) Math.max(size.x - 10, 1), 0.0F, 1.0F)
                 );
             } else {
                 // 缺失工作台提示：右对齐到合成区，落在合成按钮下方，指针贴这个上边指向图标
@@ -2956,7 +2965,7 @@ public class StorageScreen extends AbstractContainerScreen<StorageMenu> {
         boolean foldNbt = this.viewSettings().storage().getNbtDisplay() == NbtDisplayMode.FOLD;
         int reorderedScrollRow = foldNbt
                                  ? requestedScrollRow
-                                 : Mth.clamp(requestedScrollRow, 0, this.getMaxScrollRow(reordered));
+                                 : Math.clamp(requestedScrollRow, 0, this.getMaxScrollRow(reordered));
         int request = ++this.syncRequest;
         this.syncSlots(reordered).whenCompleteAsync(
             (results, error) -> {
@@ -2976,7 +2985,7 @@ public class StorageScreen extends AbstractContainerScreen<StorageMenu> {
                 this.order = reordered;
                 this.resetServerSlots(reordered);
                 this.rebuildDisplayOrder(foldNbt);
-                this.scrollRow = Mth.clamp(reorderedScrollRow, 0, this.getMaxScrollRow());
+                this.scrollRow = Math.clamp(reorderedScrollRow, 0, this.getMaxScrollRow());
                 this.finishInteractionSync();
             },
             this.screenExecutor
@@ -3006,7 +3015,7 @@ public class StorageScreen extends AbstractContainerScreen<StorageMenu> {
                 if (this.applySyncResults(results)) {
                     if (foldNbt) {
                         this.rebuildFoldedDisplay(true);
-                        this.scrollRow = Mth.clamp(this.scrollRow, 0, this.getMaxScrollRow());
+                        this.scrollRow = Math.clamp(this.scrollRow, 0, this.getMaxScrollRow());
                     }
                 } else {
                     this.reorder(false);
@@ -3067,7 +3076,7 @@ public class StorageScreen extends AbstractContainerScreen<StorageMenu> {
                                     return;
                                 }
                                 this.orderVersion = this.version;
-                                this.scrollRow = Mth.clamp(this.scrollRow, 0, this.getMaxScrollRow());
+                                this.scrollRow = Math.clamp(this.scrollRow, 0, this.getMaxScrollRow());
                                 this.finishInteractionSync();
                             },
                             this.screenExecutor
@@ -3409,8 +3418,8 @@ public class StorageScreen extends AbstractContainerScreen<StorageMenu> {
         if (stack.isBarVisible()) {
             int left = x + 2;
             int top = y + 13;
-            graphic.fill(RenderPipelines.GUI, left, top, left + 13, top + 2, -16777216);
-            graphic.fill(RenderPipelines.GUI, left, top, left + stack.getBarWidth(), top + 1, ARGB.opaque(stack.getBarColor()));
+            graphic.fill(GuiPipeline.DEFAULT, left, top, left + 13, top + 2, -16777216);
+            graphic.fill(GuiPipeline.DEFAULT, left, top, left + stack.getBarWidth(), top + 1, ARGB.opaque(stack.getBarColor()));
         }
         // endregion
         // region graphic.itemCooldown(stack, x, y);
@@ -3421,7 +3430,7 @@ public class StorageScreen extends AbstractContainerScreen<StorageMenu> {
         if (cooldown > 0.0F) {
             int top = y + Mth.floor(16.0F * (1.0F - cooldown));
             int bottom = top + Mth.ceil(16.0F * cooldown);
-            graphic.fill(RenderPipelines.GUI, x, top, x + 16, bottom, Integer.MAX_VALUE);
+            graphic.fill(GuiPipeline.DEFAULT, x, top, x + 16, bottom, Integer.MAX_VALUE);
         }
         // endregion
         // region graphic.itemCount(minecraft.font, stack, x, y, null);

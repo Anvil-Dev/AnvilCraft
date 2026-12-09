@@ -1,8 +1,8 @@
 package dev.dubhe.anvilcraft.client.gui.component;
 
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.Button;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 
@@ -52,15 +52,15 @@ public class TexturedButton extends Button {
     }
 
     @Override
-    protected void extractContents(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
+    protected void extractContents(GuiGraphicsExtractor graphics) {
         if (!this.visible) return;
-        this.isHovered = this.isMouseOver(mouseX, mouseY);
+        this.isHovered = this.isMouseOver(graphics.mouseX(), graphics.mouseY());
         int offsetV = 0;
         if (this.textureHovered()) {
             offsetV = this.texYDiff;
         }
         graphics.blit(
-            RenderPipelines.GUI_TEXTURED,
+            GuiPipeline.TEXTURED,
             this.texture,
             this.getX(),
             this.getY(),
@@ -83,6 +83,6 @@ public class TexturedButton extends Button {
     }
 
     public void renderContents(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
-        this.extractContents(graphics, mouseX, mouseY, a);
+        this.extractContents(graphics);
     }
 }

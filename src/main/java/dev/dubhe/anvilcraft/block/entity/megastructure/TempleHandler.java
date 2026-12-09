@@ -10,7 +10,7 @@ import dev.dubhe.anvilcraft.recipe.celestial.SpecialCelestialBodyRecipe;
 import dev.dubhe.anvilcraft.recipe.celestial.TempleDemandRecipe;
 import dev.dubhe.anvilcraft.recipe.sync.RecipesRecord;
 import lombok.Getter;
-import net.minecraft.core.HolderLookup;
+import net.minecraft.core.HolderGetter;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
@@ -235,7 +235,7 @@ public class TempleHandler extends BaseMegastructureHandler {
     }
 
     @Override
-    public void writeUpdateTag(CompoundTag tag, HolderLookup.Provider registries) {
+    public void writeUpdateTag(CompoundTag tag, HolderGetter.Provider registries) {
         tag.putInt("templeCycleDay", this.cycleDay);
         tag.putLong("templeLastDay", this.lastDay);
         if (!this.demandItem.isEmpty()) {
@@ -247,7 +247,7 @@ public class TempleHandler extends BaseMegastructureHandler {
     }
 
     @Override
-    public void readUpdateTag(CompoundTag tag, HolderLookup.Provider registries) {
+    public void readUpdateTag(CompoundTag tag, HolderGetter.Provider registries) {
         this.cycleDay = tag.getIntOr("templeCycleDay", 0);
         this.lastDay = tag.getLongOr("templeLastDay", -1);
         if (tag.contains("templeDemand")) {

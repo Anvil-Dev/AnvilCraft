@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:brass_ingot"
+        "recipes": "anvilcraft:brass_ingot"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

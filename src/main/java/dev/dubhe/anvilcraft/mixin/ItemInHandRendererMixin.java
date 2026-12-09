@@ -3,22 +3,25 @@ package dev.dubhe.anvilcraft.mixin;
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
+import com.llamalad7.mixinextras.sugar.Local;
 import com.mojang.blaze3d.vertex.PoseStack;
 import dev.dubhe.anvilcraft.client.building.BuildingRodItemRenderer;
 import dev.dubhe.anvilcraft.client.event.BigRedButtonInputListener;
 import dev.dubhe.anvilcraft.client.renderer.item.ItemInHandRendererManager;
 import dev.dubhe.anvilcraft.init.item.ModItems;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.player.AbstractClientPlayer;
-import net.minecraft.client.renderer.ItemInHandRenderer;
+import net.minecraft.client.renderer.FirstPersonHandsAndItemsRenderer;
 import net.minecraft.client.renderer.SubmitNodeCollector;
-import net.minecraft.client.renderer.entity.EntityRenderDispatcher;
-import net.minecraft.client.renderer.item.ItemModelResolver;
+import net.minecraft.client.renderer.item.ItemStackRenderState;
+import net.minecraft.client.renderer.state.level.FirstPersonHandsAndItemsRenderState;
+import net.minecraft.client.renderer.state.level.PlayerRenderState;
+import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
+import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
@@ -27,105 +30,123 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.ModifyVariable;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-@Mixin(ItemInHandRenderer.class)
+@Mixin(FirstPersonHandsAndItemsRenderer.class)
 abstract class ItemInHandRendererMixin {
     @Shadow
-    private ItemStack offHandItem;
-
-    @Shadow
-    private ItemStack mainHandItem;
-
-    @Shadow
-    public abstract void renderItem(
-        LivingEntity entity,
-        ItemStack itemStack,
-        ItemDisplayContext displayContext,
-        PoseStack poseStack,
-        SubmitNodeCollector collector,
-        int lightCoords
-    );
+    @Final
+    private Minecraft minecraft;
 
     @Unique
     private ItemInHandRendererManager anvilcraft$manager = null;
 
-    @ModifyExpressionValue(method = "renderHandsWithItems", at = @At(value = "FIELD",
-        target = "Lnet/minecraft/client/renderer/ItemInHandRenderer$HandRenderSelection;renderOffHand:Z"))
+    @Unique
+    private final ItemStackRenderState anvilcraft$scratchItemState = new ItemStackRenderState();
+
+    @ModifyExpressionValue(
+        method = "submitHandsWithItems",
+        at = @At(
+            value = "FIELD",
+            target = "Lnet/minecraft/client/renderer/state/level/FirstPersonHandsAndItemsRenderState$HandRenderSelection;renderOffHand:Z"
+        )
+    )
     private boolean anvilcraft$showOffhandRod(boolean original) {
-        var player = Minecraft.getInstance().player;
+        var player = this.minecraft.player;
         return original || player != null && player.getOffhandItem().is(ModItems.BUILDING_ROD);
     }
 
-    @Inject(method = "renderItem", at = @At("HEAD"), cancellable = true)
-    private void anvilcraft$renderBuildingRod(
-        LivingEntity entity, ItemStack stack, ItemDisplayContext context,
-        PoseStack pose, SubmitNodeCollector collector, int light, CallbackInfo ci
+    @Unique
+    private void anvilcraft$submitItem(
+        LivingEntity entity,
+        ItemStack stack,
+        ItemDisplayContext context,
+        PoseStack pose,
+        SubmitNodeCollector collector,
+        int light
     ) {
         boolean left = context.leftHand();
         boolean offhand = left != (entity.getMainArm() == HumanoidArm.LEFT);
         if (BuildingRodItemRenderer.hideHand(entity, offhand ? InteractionHand.OFF_HAND : InteractionHand.MAIN_HAND)) {
-            ci.cancel();
-        } else if (stack.is(ModItems.BUILDING_ROD)) {
-            BuildingRodItemRenderer.renderHeld(entity, stack, context, left, pose, collector, light);
-            ci.cancel();
+            return;
         }
+        if (stack.is(ModItems.BUILDING_ROD)) {
+            BuildingRodItemRenderer.renderHeld(entity, stack, context, left, pose, collector, light);
+            return;
+        }
+        this.anvilcraft$scratchItemState.clear();
+        this.minecraft.getItemModelResolver().updateForTopItem(
+            this.anvilcraft$scratchItemState,
+            stack,
+            context,
+            entity.level(),
+            entity,
+            entity.getId() + context.ordinal()
+        );
+        this.anvilcraft$scratchItemState.submit(pose, collector, light, OverlayTexture.NO_OVERLAY, 0);
     }
 
     @Inject(method = "<init>", at = @At("RETURN"))
-    private void init(
-        Minecraft minecraft,
-        EntityRenderDispatcher entityRenderDispatcher,
-        ItemModelResolver itemModelResolver,
-        CallbackInfo ci
-    ) {
-        this.anvilcraft$manager = new ItemInHandRendererManager(itemModelResolver, this::renderItem);
+    private void init(Minecraft minecraft, CallbackInfo ci) {
+        this.anvilcraft$manager = new ItemInHandRendererManager(minecraft.getItemModelResolver(), this::anvilcraft$submitItem);
     }
 
-    @ModifyVariable(method = "renderArmWithItem", at = @At("HEAD"), argsOnly = true, ordinal = 2)
+    @ModifyVariable(method = "submitArmWithItem", at = @At("HEAD"), argsOnly = true, ordinal = 2)
     private float anvilcraft$holdButtonHand(
-        float original, AbstractClientPlayer player, float partialTicks, float pitch, InteractionHand hand,
-        float swingProgress, ItemStack stack, float equippedProgress, PoseStack poseStack, SubmitNodeCollector collector, int combinedLight
+        float original,
+        PlayerRenderState playerState,
+        FirstPersonHandsAndItemsRenderState state,
+        float partialTicks,
+        float rotX,
+        InteractionHand hand,
+        float attack,
+        ItemStack itemStack,
+        float inverseArmHeight,
+        PoseStack poseStack,
+        SubmitNodeCollector collector,
+        int lightCoords
     ) {
         return BigRedButtonInputListener.getHandSwingProgress(hand, partialTicks, original);
     }
 
     @WrapOperation(
-        method = "renderArmWithItem",
+        method = "submitArmWithItem",
         at = @At(
             value = "INVOKE",
             target = "Lnet/minecraft/world/item/ItemStack;isEmpty()Z",
             ordinal = 0
         )
     )
-    private boolean isEmpty(ItemStack instance, Operation<Boolean> original) {
-        if (this.offHandItem.is(ModItems.CRAB_CLAW.get())) {
+    private boolean isEmpty(
+        ItemStack instance,
+        Operation<Boolean> original,
+        @Local(argsOnly = true) FirstPersonHandsAndItemsRenderState state
+    ) {
+        if (state.offHandItem.is(ModItems.CRAB_CLAW.get())) {
             return false;
         }
-        var player = Minecraft.getInstance().player;
-        if (player != null && BuildingRodItemRenderer.usesToolClaw(player)) return false;
+        var player = this.minecraft.player;
+        if (player != null && BuildingRodItemRenderer.usesToolClaw(player)) {
+            return false;
+        }
         return original.call(instance);
     }
 
     @Inject(
-        method = "renderArmWithItem",
-        at =
-        @At(
+        method = "submitArmWithItem",
+        at = @At(
             value = "INVOKE",
             ordinal = 1,
-            target = "Lnet/minecraft/client/renderer/ItemInHandRenderer;"
-                + "renderItem("
-                + "Lnet/minecraft/world/entity/LivingEntity;"
-                + "Lnet/minecraft/world/item/ItemStack;"
-                + "Lnet/minecraft/world/item/ItemDisplayContext;"
+            target = "Lnet/minecraft/client/renderer/item/ItemStackRenderState;"
+                + "submit("
                 + "Lcom/mojang/blaze3d/vertex/PoseStack;"
-                + "Lnet/minecraft/client/renderer/SubmitNodeCollector;I)V"
+                + "Lnet/minecraft/client/renderer/SubmitNodeCollector;III)V"
         ),
         cancellable = true
     )
-    @SuppressWarnings("NameDoesntMatchTargetClass")
-    private void renderArmWithItem(
-        AbstractClientPlayer player,
-        float frameInterp,
-        float pitch,
+    private void submitArmWithItem(
+        PlayerRenderState playerState,
+        FirstPersonHandsAndItemsRenderState state,
+        float partialTicks,
+        float rotX,
         InteractionHand hand,
         float attack,
         ItemStack itemStack,
@@ -135,13 +156,37 @@ abstract class ItemInHandRendererMixin {
         int lightCoords,
         CallbackInfo ci
     ) {
-        if (this.anvilcraft$manager == null) return;
-        this.anvilcraft$manager.setMainHandItem(this.mainHandItem);
-        this.anvilcraft$manager.setOffHandItem(this.offHandItem);
+        var player = this.minecraft.player;
+        if (this.anvilcraft$manager == null || player == null) {
+            return;
+        }
+        if (BuildingRodItemRenderer.hideHand(player, hand)) {
+            poseStack.popPose();
+            ci.cancel();
+            return;
+        }
+        if (itemStack.is(ModItems.BUILDING_ROD)) {
+            boolean left = (hand == InteractionHand.MAIN_HAND ? player.getMainArm()
+                : player.getMainArm().getOpposite()) == HumanoidArm.LEFT;
+            BuildingRodItemRenderer.renderHeld(
+                player,
+                itemStack,
+                left ? ItemDisplayContext.FIRST_PERSON_LEFT_HAND : ItemDisplayContext.FIRST_PERSON_RIGHT_HAND,
+                left,
+                poseStack,
+                submitNodeCollector,
+                lightCoords
+            );
+            poseStack.popPose();
+            ci.cancel();
+            return;
+        }
+        this.anvilcraft$manager.setMainHandItem(state.mainHandItem);
+        this.anvilcraft$manager.setOffHandItem(state.offHandItem);
         boolean rendered = this.anvilcraft$manager.render(
             player,
-            frameInterp,
-            pitch,
+            partialTicks,
+            rotX,
             hand,
             attack,
             itemStack,

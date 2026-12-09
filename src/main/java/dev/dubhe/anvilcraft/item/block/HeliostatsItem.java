@@ -20,12 +20,14 @@ import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.component.TooltipDisplay;
+import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.sounds.BlockSoundSet;
 import net.minecraft.world.level.block.state.BlockState;
 import org.jspecify.annotations.Nullable;
 
@@ -63,35 +65,34 @@ public class HeliostatsItem extends BlockItem implements IItemTooltipProvider {
     }
 
     @Override
-    protected boolean updateCustomBlockEntityTag(
-        BlockPos pos,
+    public void onBlockPlacedBy(
+        BlockPlaceContext context,
         Level level,
+        BlockPos pos,
+        BlockState state,
         @Nullable Player player,
-        ItemStack stack,
-        BlockState state) {
-        if (level.isClientSide()) return false;
-        if (!HeliostatsItem.hasDataStored(stack)) {
-            if (player != null) {
-                player.sendOverlayMessage(
-                    Component.translatable("block.anvilcraft.heliostats.placement_no_pos")
-                        .withStyle(ChatFormatting.RED)
-                );
+        ItemStack stack
+    ) {
+        if (!level.isClientSide()) {
+            if (!HeliostatsItem.hasDataStored(stack)) {
+                if (player != null) {
+                    player.sendOverlayMessage(
+                        Component.translatable("block.anvilcraft.heliostats.placement_no_pos")
+                            .withStyle(ChatFormatting.RED)
+                    );
+                }
+            } else {
+                BlockPos irritatePos = HeliostatsItem.getData(stack);
+                BlockEntity entity = level.getBlockEntity(pos);
+                if (entity instanceof HeliostatsBlockEntity e && !e.setIrritatePos(irritatePos) && player != null) {
+                    player.sendOverlayMessage(
+                        Component.translatable("block.anvilcraft.heliostats.invalid_placement")
+                            .withStyle(ChatFormatting.RED)
+                    );
+                }
             }
-            return false;
         }
-
-        BlockPos irritatePos = HeliostatsItem.getData(stack);
-        BlockEntity entity = level.getBlockEntity(pos);
-        if (entity instanceof HeliostatsBlockEntity e) {
-            if (!e.setIrritatePos(irritatePos) && player != null) {
-                player.sendOverlayMessage(
-                    Component.translatable("block.anvilcraft.heliostats.invalid_placement")
-                        .withStyle(ChatFormatting.RED)
-                );
-            }
-            return true;
-        }
-        return super.updateCustomBlockEntityTag(pos, level, player, stack, state);
+        super.onBlockPlacedBy(context, level, pos, state, player, stack);
     }
 
     @Override
@@ -112,8 +113,8 @@ public class HeliostatsItem extends BlockItem implements IItemTooltipProvider {
     }
 
     @Override
-    protected SoundEvent getPlaceSound(BlockState state, Level world, BlockPos pos, Player entity) {
-        return ModBlocks.HELIOSTATS.getDefaultState().getSoundType(world, pos, entity).getPlaceSound();
+    protected @Nullable Holder<SoundEvent> getPlaceSound(BlockState state, Level world, BlockPos pos, @Nullable Player entity) {
+        return ModBlocks.HELIOSTATS.getDefaultState().getSounds(world, pos, entity).placeSound().orElse(null);
     }
 
     @SuppressWarnings("deprecation")
@@ -152,11 +153,14 @@ public class HeliostatsItem extends BlockItem implements IItemTooltipProvider {
             if (HeliostatsItem.hasDataStored(stack)) {
                 InteractionResult result = super.useOn(context);
                 if (result != InteractionResult.FAIL) {
-                    level.playSound(
-                        context.getPlayer(),
-                        context.getClickedPos(),
-                        blockState.getSoundType().getPlaceSound(),
-                        SoundSource.BLOCKS
+                    BlockSoundSet soundSet = blockState.getSounds(level, context.getClickedPos(), context.getPlayer());
+                    soundSet.placeSound().ifPresent(
+                        sound -> level.playSound(
+                            context.getPlayer(),
+                            context.getClickedPos(),
+                            sound,
+                            SoundSource.BLOCKS
+                        )
                     );
                 }
                 return result;

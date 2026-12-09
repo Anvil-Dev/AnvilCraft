@@ -3,7 +3,7 @@
   "criteria": {
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:two_to_one_smithing/transcendence_heavy_halberd"
+        "recipes": "anvilcraft:two_to_one_smithing/transcendence_heavy_halberd"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

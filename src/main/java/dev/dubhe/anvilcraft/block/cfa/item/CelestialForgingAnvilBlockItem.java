@@ -57,17 +57,21 @@ public class CelestialForgingAnvilBlockItem extends SimpleMultiPartBlockItem<Cub
     }
 
     @Override
-    protected boolean updateCustomBlockEntityTag(
-        BlockPos pos, Level level, @Nullable Player player, ItemStack stack, BlockState state
+    public void onBlockPlacedBy(
+        BlockPlaceContext context,
+        Level level,
+        BlockPos pos,
+        BlockState state,
+        @Nullable Player player,
+        ItemStack stack
     ) {
-        boolean updated = super.updateCustomBlockEntityTag(pos, level, player, stack, state);
+        super.onBlockPlacedBy(context, level, pos, state, player, stack);
         String preset = CelestialBodyPresets.preset(stack);
         BlockPos mainPos = ModBlocks.CELESTIAL_FORGING_ANVIL.get().getMainPartPos(pos, state);
         if (preset != null && level instanceof ServerLevel serverLevel
             && level.getBlockEntity(mainPos) instanceof CelestialForgingAnvilBlockEntity anvil) {
-            return CelestialBodyPresets.apply(preset, anvil, serverLevel);
+            CelestialBodyPresets.apply(preset, anvil, serverLevel);
         }
-        return updated;
     }
 
     private static Properties equipment(Properties properties) {

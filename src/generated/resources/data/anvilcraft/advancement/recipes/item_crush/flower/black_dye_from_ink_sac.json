@@ -3,7 +3,7 @@
   "criteria": {
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:item_crush/flower/black_dye_from_ink_sac"
+        "recipes": "anvilcraft:item_crush/flower/black_dye_from_ink_sac"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

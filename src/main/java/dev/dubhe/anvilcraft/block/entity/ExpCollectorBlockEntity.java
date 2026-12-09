@@ -17,7 +17,7 @@ import dev.dubhe.anvilcraft.util.WatchableCyclingValue;
 import lombok.Getter;
 import lombok.Setter;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.HolderLookup;
+import net.minecraft.core.HolderGetter;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.Component;
@@ -26,7 +26,6 @@ import net.minecraft.network.protocol.game.ClientGamePacketListener;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.util.Mth;
 import net.minecraft.util.ProblemReporter;
 import net.minecraft.util.TriState;
 import net.minecraft.world.InteractionHand;
@@ -224,7 +223,7 @@ public class ExpCollectorBlockEntity extends BlockEntity
     }
 
     @Override
-    public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
+    public CompoundTag getUpdateTag(HolderGetter.Provider registries) {
         TagValueOutput output = TagValueOutput.createWithContext(
             new ProblemReporter.Collector(this.problemPath()),
             registries
@@ -372,7 +371,7 @@ public class ExpCollectorBlockEntity extends BlockEntity
         this.oldCooldown = -1;
         this.oldRange = -1;
         this.setChanged();
-        Vec3 center = this.getPos().getCenter();
+        Vec3 center = Vec3.atCenterOf(this.getPos());
         MinecraftServer server = this.level.getServer();
         if (server == null) return;
         Packet<ClientGamePacketListener> packet = this.getUpdatePacket();
@@ -396,7 +395,7 @@ public class ExpCollectorBlockEntity extends BlockEntity
     public int getRedstoneSignal() {
         int amount = this.tank.getAmountAsInt(0);
         int strength = amount == 0 ? 0 : amount * 14 / ExpCollectorBlockEntity.CAPACITY + 1;
-        return Mth.clamp(strength, 0, 15);
+        return Math.clamp(strength, 0, 15);
     }
 
     @Override

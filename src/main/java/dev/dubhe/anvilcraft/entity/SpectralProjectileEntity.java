@@ -5,7 +5,7 @@ import dev.dubhe.anvilcraft.init.entity.ModEntities;
 import dev.dubhe.anvilcraft.mixin.accessor.AbstractArrowAccessor;
 import dev.dubhe.anvilcraft.util.EntityUtil;
 import it.unimi.dsi.fastutil.ints.IntOpenHashSet;
-import net.minecraft.advancements.CriteriaTriggers;
+import net.minecraft.advancements.triggers.CriteriaTriggers;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.protocol.game.ClientboundGameEventPacket;
 import net.minecraft.network.syncher.EntityDataAccessor;
@@ -15,10 +15,10 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.tags.ItemTags;
-import net.minecraft.util.Mth;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
@@ -142,7 +142,7 @@ public class SpectralProjectileEntity extends AbstractArrow {
             }
         }
 
-        float j = (float) Mth.clamp(d0, 0.0, 2.147483647E9);
+        float j = (float) Math.clamp(d0, 0.0, 2.147483647E9);
         if (this.getPierceLevel() > 0) {
             if (arrow.getPiercingIgnoreEntityIds() == null) {
                 arrow.setPiercingIgnoreEntityIds(new IntOpenHashSet(5));
@@ -165,7 +165,7 @@ public class SpectralProjectileEntity extends AbstractArrow {
             livingentity1.setLastHurtMob(entity);
         }
 
-        boolean flag = entity.getType() == EntityType.ENDERMAN;
+        boolean flag = entity.getType() == EntityTypes.ENDERMAN;
         int i = entity.getRemainingFireTicks();
         if (this.isOnFire() && !flag) {
             entity.igniteForSeconds(5.0F);
@@ -210,7 +210,7 @@ public class SpectralProjectileEntity extends AbstractArrow {
             }
         } else {
             entity.setRemainingFireTicks(i);
-            this.deflect(ProjectileDeflection.NONE, entity, this.owner, false);
+            this.deflect(ProjectileDeflection.NONE, entity, this.owner, false, 1.0);
             this.setDeltaMovement(this.getDeltaMovement().scale(0.2));
             if (!this.level().isClientSide() && this.getDeltaMovement().lengthSqr() < 1.0E-7) {
                 if (this.pickup == AbstractArrow.Pickup.ALLOWED) {

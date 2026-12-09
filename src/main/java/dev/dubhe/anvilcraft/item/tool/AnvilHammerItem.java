@@ -31,11 +31,12 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.BlockTags;
+import net.minecraft.util.Prediction;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.MenuProvider;
 import net.minecraft.world.SimpleMenuProvider;
-import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.EquipmentSlotGroup;
 import net.minecraft.world.entity.LivingEntity;
@@ -153,11 +154,11 @@ public class AnvilHammerItem extends Item {
         if (player.isCreative()) return;
         if (!player.isAlive() && player.hasDisconnected()) {
             drops.forEach(drop -> Block.popResource(level, posToRemove, drop));
-            state.spawnAfterBreak(level, posToRemove, tool, true);
+            state.spawnAfterBreak(level, posToRemove, tool, true, player);
             return;
         }
-        drops.forEach(drop -> player.getInventory().placeItemBackInInventory(drop));
-        state.spawnAfterBreak(level, posToRemove, tool, true);
+        drops.forEach(drop -> player.getInventory().placeItemBackInInventory(drop, Prediction.SERVER_ONLY));
+        state.spawnAfterBreak(level, posToRemove, tool, true, player);
     }
 
     /// 检查是否可以使用铁砧锤
@@ -207,7 +208,7 @@ public class AnvilHammerItem extends Item {
         if (!(item instanceof AnvilHammerItem anvilHammerItem)) return false;
         if (player.getCooldowns().isOnCooldown(stack)) return false;
         player.getCooldowns().addCooldown(stack, 5);
-        FallingBlockEntity dummyAnvilEntity = new FallingBlockEntity(EntityType.FALLING_BLOCK, level);
+        FallingBlockEntity dummyAnvilEntity = new FallingBlockEntity(EntityTypes.FALLING_BLOCK, level);
         dummyAnvilEntity.blockState = anvilHammerItem.getAnvil().defaultBlockState();
         if (level instanceof ServerLevel serverLevel) {
             AnvilEvent.OnLand event = new AnvilEvent.OnLand(serverLevel, blockPos.above(), dummyAnvilEntity, player.fallDistance);

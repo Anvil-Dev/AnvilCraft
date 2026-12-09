@@ -1,6 +1,5 @@
 package dev.dubhe.anvilcraft.block.logistics;
 
-import com.mojang.serialization.MapCodec;
 import dev.dubhe.anvilcraft.api.hammer.IHammerRemovable;
 import dev.dubhe.anvilcraft.block.better.BetterBaseEntityBlock;
 import dev.dubhe.anvilcraft.block.entity.ItemSplitterBlockEntity;
@@ -12,7 +11,6 @@ import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.BaseEntityBlock;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Mirror;
 import net.minecraft.world.level.block.RenderShape;
@@ -60,11 +58,6 @@ public class ItemSplitterBlock extends BetterBaseEntityBlock implements IHammerR
             }
         }
         return (int) (fullness / handler.size() * 14) + (fullness > 0 ? 1 : 0);
-    }
-
-    @Override
-    protected MapCodec<? extends BaseEntityBlock> codec() {
-        return simpleCodec(ItemSplitterBlock::new);
     }
 
     @Override

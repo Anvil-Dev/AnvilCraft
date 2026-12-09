@@ -23,8 +23,8 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.material.Fluids;
 import net.neoforged.neoforge.common.Tags;
+import net.neoforged.neoforge.fluids.FluidInstance;
 import net.neoforged.neoforge.fluids.FluidStackTemplate;
-import net.neoforged.neoforge.fluids.FluidType;
 
 public class MineralFountainRecipeLoader {
     public static void init(RegistrumRecipeProvider provider) {
@@ -43,7 +43,7 @@ public class MineralFountainRecipeLoader {
             .fromBlock(from(Blocks.AIR))
             .require(new AroundRequirement(liquidSource(Blocks.LAVA), 4))
             .toBlock(result(Blocks.LAVA))
-            .toFluid(new FluidStackTemplate(Fluids.LAVA, FluidType.BUCKET_VOLUME))
+            .toFluid(new FluidStackTemplate(Fluids.LAVA, FluidInstance.BUCKET_VOLUME))
             .heat(new MineralFountainHeat(HeatTier.REDHOT, 20, 1))
             .save(provider, "lava");
 
@@ -101,7 +101,7 @@ public class MineralFountainRecipeLoader {
         Block block,
         double chance
     ) {
-        var blocks = provider.getRegistries().lookupOrThrow(Registries.BLOCK);
+        var blocks = provider.getRegistries().lookup(Registries.BLOCK);
         MineralFountainReplacementRecipe.builder()
             .dimension(dimension.identifier())
             .fromBlock(BlockStatePredicate.builder().of(blocks, Tags.Blocks.ORE_BEARING_GROUND_DEEPSLATE).build())
@@ -115,7 +115,7 @@ public class MineralFountainRecipeLoader {
     }
 
     private static void mineralFountainDeepslate(RegistrumRecipeProvider provider, TagKey<Block> require, Block block) {
-        HolderGetter<Block> blocks = provider.getRegistries().lookupOrThrow(Registries.BLOCK);
+        HolderGetter<Block> blocks = provider.getRegistries().lookup(Registries.BLOCK);
         MineralFountainActiveRecipe.builder()
             .fromBlock(BlockStatePredicate.builder().of(blocks, Tags.Blocks.ORE_BEARING_GROUND_DEEPSLATE).build())
             .require(new AroundRequirement(BlockStatePredicate.builder().of(blocks, require).build(), 4))

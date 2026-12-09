@@ -237,7 +237,7 @@
 		{
 			"from": [14.5, 14.5, 6.5],
 			"to": [17.5, 17.5, 9.5],
-			"shade": false,
+			"shade_direction_override": "up",
 			"rotation": {"angle": 0, "axis": "z", "origin": [16, 16, 8]},
 			"faces": {
 				"north": {"uv": [13, 5.5, 14.5, 7], "rotation": 90, "texture": "#1"},
@@ -251,7 +251,7 @@
 		{
 			"from": [14, 14, 6],
 			"to": [18, 18, 10],
-			"shade": false,
+			"shade_direction_override": "up",
 			"light_emission": 15,
 			"rotation": {"angle": 0, "axis": "z", "origin": [16, 16, 8]},
 			"faces": {

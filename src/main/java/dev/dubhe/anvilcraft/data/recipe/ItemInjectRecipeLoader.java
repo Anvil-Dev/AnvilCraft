@@ -10,7 +10,7 @@ public class ItemInjectRecipeLoader {
     public static void init(RegistrumRecipeProvider provider) {
         ItemInjectRecipe.builder()
             .requires(provider.getItems(), Tags.Items.INGOTS_GOLD, 2)
-            .inputBlock(provider.getRegistries().lookupOrThrow(Registries.BLOCK), Tags.Blocks.NETHERRACKS)
+            .inputBlock(provider.getRegistries().lookup(Registries.BLOCK), Tags.Blocks.NETHERRACKS)
             .resultBlock(Blocks.NETHER_GOLD_ORE)
             .save(provider);
 

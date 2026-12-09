@@ -23,7 +23,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:void_energy_collector"
+        "recipes": "anvilcraft:void_energy_collector"
       },
       "trigger": "minecraft:recipe_unlocked"
     },

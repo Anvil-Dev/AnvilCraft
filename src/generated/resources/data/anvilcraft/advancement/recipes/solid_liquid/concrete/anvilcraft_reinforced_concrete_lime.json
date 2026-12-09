@@ -3,7 +3,7 @@
   "criteria": {
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:solid_liquid/concrete/anvilcraft_reinforced_concrete_lime"
+        "recipes": "anvilcraft:solid_liquid/concrete/anvilcraft_reinforced_concrete_lime"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

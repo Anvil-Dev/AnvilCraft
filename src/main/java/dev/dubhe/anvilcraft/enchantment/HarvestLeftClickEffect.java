@@ -6,10 +6,10 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.enchantment.EnchantedItemInUse;
 import net.minecraft.world.item.enchantment.effects.EnchantmentEntityEffect;
@@ -37,7 +37,7 @@ public record HarvestLeftClickEffect(int range) implements EnchantmentEntityEffe
         BlockPos pos = BlockPos.containing(vec3);
         BlockState state = level.getBlockState(pos);
         int r = Math.min(enchantmentLevel, 3);
-        if (!(entity instanceof Player player)) {
+        if (!(entity instanceof ServerPlayer player)) {
             return;
         }
         if (!itemStack.is(ItemTags.HOES)) {
@@ -100,7 +100,7 @@ public record HarvestLeftClickEffect(int range) implements EnchantmentEntityEffe
                     for (Direction direction : Direction.Plane.HORIZONTAL) {
                         BlockState state2 = level.getBlockState(below.relative(direction));
                         FluidState fluidState = level.getFluidState(below.relative(direction));
-                        if (state2.canBeHydrated(level, below, fluidState, below.relative(direction))
+                        if (state2.canBeHydrated(level, below, fluidState)
                             || state2.is(Blocks.FROSTED_ICE)) {
                             flag = true;
                         }

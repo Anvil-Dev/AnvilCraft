@@ -13,7 +13,8 @@ import dev.dubhe.anvilcraft.block.entity.celestial.StarData;
 import dev.dubhe.anvilcraft.block.entity.celestial.Temperature;
 import dev.dubhe.anvilcraft.block.entity.celestial.WindSpeed;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.texture.DynamicTexture;
+import net.minecraft.client.renderer.texture.ExternalTextureProvider;
+import net.minecraft.client.renderer.texture.TextureResources;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.resources.Resource;
 import org.jspecify.annotations.Nullable;
@@ -25,7 +26,7 @@ import java.util.Map;
 
 /**
  * 天体预览的程序化贴图烘焙器，通过色板映射灰度源图生成动态贴图。
- * 已适配 26.1 的 ARGB 原生图像格式和动态贴图标签接口。
+ * 已适配 26.4 的 TextureResources 与 ExternalTextureProvider 外部纹理注册接口。
  */
 public class CelestialBodyTextureBakery {
 
@@ -49,10 +50,9 @@ public class CelestialBodyTextureBakery {
 
     private static Identifier registerTexture(String key, NativeImage image) {
         Identifier loc = AnvilCraft.of("celestial_body/" + key);
-        Minecraft.getInstance().getTextureManager().register(
-            loc,
-            new DynamicTexture(() -> "celestial_body/" + key, image)
-        );
+        TextureResources resources = TextureResources.from2dImage(() -> "celestial_body/" + key, image);
+        image.close();
+        Minecraft.getInstance().getTextureManager().registerProvider(loc, new ExternalTextureProvider(resources));
         return loc;
     }
 

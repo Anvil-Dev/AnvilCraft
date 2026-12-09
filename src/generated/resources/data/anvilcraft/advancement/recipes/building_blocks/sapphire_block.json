@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:sapphire_block"
+        "recipes": "anvilcraft:sapphire_block"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

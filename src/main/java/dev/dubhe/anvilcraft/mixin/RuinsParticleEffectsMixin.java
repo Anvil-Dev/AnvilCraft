@@ -9,8 +9,6 @@ import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.phys.HitResult;
-import org.jspecify.annotations.Nullable;
 import org.spongepowered.asm.mixin.Mixin;
 
 @Mixin(ClientLevel.class)
@@ -28,16 +26,15 @@ abstract class RuinsParticleEffectsMixin {
         }
     }
 
-    @WrapMethod(method = "addBreakingBlockEffect(Lnet/minecraft/core/BlockPos;Lnet/minecraft/core/Direction;"
-        + "Lnet/minecraft/world/phys/HitResult;)V")
-    private void anvilcraft$hitDisguise(BlockPos pos, Direction direction, @Nullable HitResult hit, Operation<Void> original) {
+    @WrapMethod(method = "addBreakingBlockEffects")
+    private void anvilcraft$hitDisguise(BlockPos pos, Direction direction, boolean playSound, Operation<Void> original) {
         ClientLevel level = (ClientLevel) (Object) this;
         if (level.getBlockState(pos).getBlock() instanceof RuinsBlock) {
             try (var ignored = RuinsRenderContext.enter(level)) {
-                original.call(pos, direction, hit);
+                original.call(pos, direction, playSound);
             }
         } else {
-            original.call(pos, direction, hit);
+            original.call(pos, direction, playSound);
         }
     }
 }

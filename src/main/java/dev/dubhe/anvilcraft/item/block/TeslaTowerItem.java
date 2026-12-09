@@ -6,6 +6,7 @@ import dev.dubhe.anvilcraft.block.state.Vertical4PartHalf;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import org.jspecify.annotations.Nullable;
@@ -16,16 +17,17 @@ public class TeslaTowerItem extends SimpleMultiPartBlockItem<Vertical4PartHalf> 
     }
 
     @Override
-    protected boolean updateCustomBlockEntityTag(
-        BlockPos pos,
+    public void onBlockPlacedBy(
+        BlockPlaceContext context,
         Level level,
+        BlockPos pos,
+        BlockState state,
         @Nullable Player player,
-        ItemStack stack,
-        BlockState state
+        ItemStack stack
     ) {
-        if (!(level.getBlockEntity(pos) instanceof TeslaTowerBlockEntity teslaTowerBlockEntity)) return false;
-        if (player == null) return false;
+        super.onBlockPlacedBy(context, level, pos, state, player, stack);
+        if (!(level.getBlockEntity(pos) instanceof TeslaTowerBlockEntity teslaTowerBlockEntity)) return;
+        if (player == null) return;
         teslaTowerBlockEntity.initAllowList(player);
-        return true;
     }
 }

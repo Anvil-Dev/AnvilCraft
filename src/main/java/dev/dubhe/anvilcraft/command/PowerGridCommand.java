@@ -9,7 +9,6 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.arguments.coordinates.BlockPosArgument;
-import net.minecraft.commands.arguments.coordinates.WorldCoordinates;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
@@ -21,7 +20,7 @@ import java.util.concurrent.atomic.AtomicInteger;
 public class PowerGridCommand {
 
     private static int showInfo(CommandContext<CommandSourceStack> ctx) {
-        BlockPos pos = ctx.getArgument("pos", WorldCoordinates.class).getBlockPos(ctx.getSource());
+        BlockPos pos = BlockPosArgument.getBlockPos(ctx, "pos");
         ServerLevel level = ctx.getSource().getLevel();
         if (!level.isLoaded(pos)) {
             ctx.getSource().sendFailure(Component.translatable("argument.pos.unloaded").withStyle(ChatFormatting.RED));

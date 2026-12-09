@@ -3,7 +3,7 @@
   "criteria": {
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:solid_liquid/channeling"
+        "recipes": "anvilcraft:solid_liquid/channeling"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

@@ -17,13 +17,13 @@ import dev.dubhe.anvilcraft.init.item.ModComponents;
 import dev.dubhe.anvilcraft.init.item.ModItemTags;
 import dev.dubhe.anvilcraft.init.item.ModItems;
 import dev.dubhe.anvilcraft.recipe.anvil.util.RecipeOutputTracker;
-import dev.dubhe.anvilcraft.util.AtmosphereManager;
 import dev.dubhe.anvilcraft.util.FireReforgingUtil;
 import dev.dubhe.anvilcraft.util.GravityManager;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.util.Mth;
 import net.minecraft.world.damagesource.DamageSource;
@@ -38,6 +38,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.level.material.PushReaction;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
@@ -48,9 +49,7 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
-import org.spongepowered.asm.mixin.injection.Constant;
 import org.spongepowered.asm.mixin.injection.Inject;
-import org.spongepowered.asm.mixin.injection.ModifyConstant;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
@@ -258,7 +257,7 @@ abstract class ItemEntityMixin extends Entity implements IItemEntityExtension {
 
     @Override
     public PushReaction getPistonPushReaction() {
-        if (this.getItem().is(ModItems.NEUTRONIUM_INGOT)) return PushReaction.IGNORE;
+        if (this.getItem().is(ModItems.NEUTRONIUM_INGOT)) return PushReaction.IGNORE_ENTITY;
         return super.getPistonPushReaction();
     }
 
@@ -306,7 +305,7 @@ abstract class ItemEntityMixin extends Entity implements IItemEntityExtension {
         this.verticalCollision = motion2.y != motion.y;
         this.verticalCollisionBelow = this.verticalCollision && motion.y < 0.0;
         this.minorHorizontalCollision = false;
-        this.setOnGroundWithMovement(this.verticalCollisionBelow, motion2);
+        this.setOnGroundWithMovement(this.verticalCollisionBelow, this.horizontalCollision, motion2);
         BlockPos blockpos = this.getOnPosLegacy();
         BlockState blockState = this.level().getBlockState(blockpos);
         if (this.horizontalCollision) {
@@ -315,7 +314,29 @@ abstract class ItemEntityMixin extends Entity implements IItemEntityExtension {
         }
         Block block = blockState.getBlock();
         if (motion2.y != motion.y) {
-            block.updateEntityMovementAfterFallOn(this.level(), this);
+            Vec3 currentMovement = this.getDeltaMovement();
+            double restitution = this.isSuppressingBounce() ? 0.0 : this.getEntityBounciness();
+            if (this.verticalCollisionBelow) {
+                restitution = !(-currentMovement.y <= this.getEffectiveGravity())
+                    && !this.isSuppressingBounce()
+                    && !blockState.is(BlockTags.SUPPRESSES_BOUNCE)
+                    ? Math.max(restitution, this.getBlockBounciness(blockpos, blockState))
+                    : 0.0;
+            }
+            if (restitution > 0.0 && currentMovement.y != 0.0) {
+                double portionWithMovement = motion2.y / currentMovement.y;
+                double gravityCompensation = portionWithMovement * this.getEffectiveGravity();
+                double effectiveDrag = Mth.lerp(portionWithMovement, 1.0, this.getAirDrag());
+                this.setDeltaMovement(
+                    currentMovement.x,
+                    (gravityCompensation - currentMovement.y) * effectiveDrag * restitution,
+                    currentMovement.z
+                );
+                block.bounceOn(this.level(), blockState, this.getBlockPosBelowThatAffectsMyMovement(), this, this.fallDistance);
+                this.gameEvent(GameEvent.BOUNCE);
+            } else {
+                this.setDeltaMovement(currentMovement.x, 0.0, currentMovement.z);
+            }
         }
         if (this.onGround()) {
             block.stepOn(this.level(), blockpos, blockState, this);
@@ -441,9 +462,9 @@ abstract class ItemEntityMixin extends Entity implements IItemEntityExtension {
             for (AABB box : state.getCollisionShape(this.level(), pos).toAabbs()) {
                 AABB wb = box.move(pos);
                 Vec3 p = new Vec3(
-                    Mth.clamp(center.x, wb.minX, wb.maxX),
-                    Mth.clamp(center.y, wb.minY, wb.maxY),
-                    Mth.clamp(center.z, wb.minZ, wb.maxZ)
+                    Math.clamp(center.x, wb.minX, wb.maxX),
+                    Math.clamp(center.y, wb.minY, wb.maxY),
+                    Math.clamp(center.z, wb.minZ, wb.maxZ)
                 );
                 double dist = center.distanceToSqr(p);
                 if (dist < (double) result[1]) {
@@ -579,16 +600,6 @@ abstract class ItemEntityMixin extends Entity implements IItemEntityExtension {
     @Override
     public boolean anvilcraft$isAdsorbable() {
         return this.anvilcraft$isAdsorbable;
-    }
-
-    @ModifyConstant(method = "tick", constant = @Constant(doubleValue = 0.98))
-    private double anvilcraft$verticalAtmosphereDrag(double drag) {
-        return AtmosphereManager.drag(this.level(), drag);
-    }
-
-    @ModifyConstant(method = "tick", constant = @Constant(floatValue = 0.98F))
-    private float anvilcraft$horizontalAtmosphereDrag(float drag) {
-        return AtmosphereManager.drag(this.level(), drag);
     }
 
     @ModifyExpressionValue(method = "tick", at = @At(value = "INVOKE",

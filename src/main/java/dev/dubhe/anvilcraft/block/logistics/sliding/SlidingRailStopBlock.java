@@ -10,7 +10,7 @@ import dev.dubhe.anvilcraft.util.PistonMoveGuard;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
@@ -18,6 +18,7 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.BooleanOp;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
@@ -56,7 +57,7 @@ public class SlidingRailStopBlock extends BaseSlidingRailBlock {
     @Override
     public void stepOn(Level level, BlockPos pos, BlockState state, Entity entity) {
         ISlidingRail.absorbEntity(pos, entity);
-        if (entity.getType() != EntityType.ITEM) return;
+        if (entity.getType() != EntityTypes.ITEM) return;
         double dx = entity.getX() - Math.floor(entity.getX());
         if (!MathUtil.isInRange(dx, 0.374, 0.626)) return;
         double dz = entity.getZ() - Math.floor(entity.getZ());
@@ -83,7 +84,7 @@ public class SlidingRailStopBlock extends BaseSlidingRailBlock {
         if (!state.is(ModBlocks.POWERED_SLIDING_RAIL)) return false;
         if (state.getOptionalValue(PoweredSlidingRailBlock.FACING).map(dir -> dir != direction).orElse(false)) return false;
         if (!state.getOptionalValue(BlockStateProperties.POWERED).orElse(false)) return false;
-        item.setPos(pos.getBottomCenter().add(0, 0.375, 0));
+        item.setPos(Vec3.atBottomCenterOf(pos).add(0, 0.375, 0));
         return true;
     }
 

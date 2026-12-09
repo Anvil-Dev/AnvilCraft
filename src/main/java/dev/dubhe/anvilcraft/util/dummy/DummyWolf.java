@@ -4,7 +4,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.animal.wolf.Wolf;
 import net.minecraft.world.level.Level;
@@ -20,7 +20,7 @@ public class DummyWolf extends Wolf {
     private static final Map<UUID, DummyWolf> CACHE = new HashMap<>();
 
     public DummyWolf(Level level) {
-        super(EntityType.WOLF, level);
+        super(EntityTypes.WOLF, level);
     }
 
     public static @Nullable DummyWolf fromEntity(@Nullable LivingEntity entity) {

@@ -1,10 +1,9 @@
 package dev.dubhe.anvilcraft.block.plate;
 
 import com.google.common.collect.Sets;
-import com.mojang.serialization.MapCodec;
-import com.mojang.serialization.codecs.RecordCodecBuilder;
 import dev.dubhe.anvilcraft.util.registrater.PropertiesProviderUtil;
 import net.minecraft.core.BlockPos;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.RandomSource;
@@ -13,10 +12,10 @@ import net.minecraft.world.entity.EntitySelector;
 import net.minecraft.world.entity.InsideBlockEffectApplier;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.BasePressurePlateBlock;
 import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.SoundType;
-import net.minecraft.world.level.block.state.BlockBehaviour;
+import net.minecraft.world.level.block.sounds.BlockSoundSet;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockSetType;
@@ -27,14 +26,10 @@ import net.minecraft.world.phys.AABB;
 import org.jspecify.annotations.Nullable;
 
 import java.util.HashSet;
+import java.util.Optional;
 import java.util.Set;
 
 public class PowerLevelPressurePlateBlock extends BasePressurePlateBlock {
-    public static final MapCodec<PowerLevelPressurePlateBlock> CODEC = RecordCodecBuilder.mapCodec(
-        instance -> instance.group(
-            BlockSetType.CODEC.fieldOf("block_set_type").forGetter(block -> block.type), BlockBehaviour.propertiesCodec()
-        ).apply(instance, PowerLevelPressurePlateBlock::new)
-    );
 
     public static final IntegerProperty POWER = BlockStateProperties.POWER;
 
@@ -44,13 +39,8 @@ public class PowerLevelPressurePlateBlock extends BasePressurePlateBlock {
     }
 
     @Override
-    protected SoundType getSoundType(BlockState state) {
-        return PropertiesProviderUtil.metalSound(super.getSoundType(state));
-    }
-
-    @Override
-    protected MapCodec<? extends BasePressurePlateBlock> codec() {
-        return PowerLevelPressurePlateBlock.CODEC;
+    public Optional<ResourceKey<BlockSoundSet>> getSounds(BlockState state, LevelReader level, BlockPos pos, @Nullable Entity entity) {
+        return PropertiesProviderUtil.metalSound(this.blockSoundSet);
     }
 
     @Override
@@ -92,7 +82,7 @@ public class PowerLevelPressurePlateBlock extends BasePressurePlateBlock {
         this.sendEvent(entity, level, pos, needActivate, isActivating);
 
         if (needActivate) {
-            level.scheduleTick(new BlockPos(pos), this, this.getPressedTime());
+            level.scheduleTick(pos.immutable(), this, this.getPressedTime());
         }
     }
 

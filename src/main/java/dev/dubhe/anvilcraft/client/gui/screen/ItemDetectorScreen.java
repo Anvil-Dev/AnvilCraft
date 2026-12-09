@@ -14,10 +14,12 @@ import dev.dubhe.anvilcraft.network.MachineCycleFilterModePacket;
 import dev.dubhe.anvilcraft.network.SlotFilterChangePacket;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
+import net.minecraft.client.gui.components.Tooltip;
+import net.minecraft.client.gui.components.inventory.SlotWidget;
+import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
-import net.minecraft.util.Mth;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.ContainerInput;
 import net.minecraft.world.inventory.Slot;
@@ -25,8 +27,8 @@ import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.client.network.ClientPacketDistributor;
 import org.jspecify.annotations.Nullable;
 
+import java.util.ArrayList;
 import java.util.List;
-import java.util.Optional;
 
 public class ItemDetectorScreen extends NumberInputScreen<ItemDetectorMenu>
     implements IFilterScreen<ItemDetectorMenu> {
@@ -47,15 +49,53 @@ public class ItemDetectorScreen extends NumberInputScreen<ItemDetectorMenu>
     }
 
     @Override
-    protected void extractLabels(GuiGraphicsExtractor graphics, int xm, int ym) {
+    protected void updateSlotWidgets() {
+        SlotWidget.TooltipProvider tooltipProvider = new SlotWidget.TooltipProvider() {
+            @Override
+            public Tooltip forFilledSlot(Slot slot, ItemStack contents) {
+                List<Component> components = new ArrayList<>(Screen.getTooltipFromItem(ItemDetectorScreen.this.minecraft, contents));
+                if (slot instanceof FilterOnlySlot) {
+                    components.add(ItemDetectorScreen.this.scrollToChangeTooltip);
+                    components.add(Component.translatable("screen.anvilcraft.filter.scroll_to_change")
+                        .withStyle(ChatFormatting.ITALIC, ChatFormatting.GRAY));
+                    components.add(ItemDetectorScreen.this.shiftToScrollFasterTooltip);
+                }
+                return Tooltip.createForItem(components, contents);
+            }
+
+            @Override
+            public @Nullable Tooltip forEmptySlot(Slot slot) {
+                if (slot instanceof FilterOnlySlot) {
+                    return Tooltip.create(Component.translatable("screen.anvilcraft.slot.disable.tooltip"));
+                }
+                return null;
+            }
+        };
+        List<SlotWidget> widgets = new ArrayList<>();
+        for (Slot slot : this.menu.slots) {
+            widgets.add(new SlotWidget(slot, this.minecraft, this.getImageWidth(), this.leftPos, this.topPos, tooltipProvider) {
+                @Override
+                protected void extractWidgetRenderState(GuiGraphicsExtractor graphics) {
+                    super.extractWidgetRenderState(graphics);
+                    if (this.slot().isActive() && this.slot() instanceof FilterOnlySlot && this.slot().getItem().isEmpty()) {
+                        ItemDetectorScreen.this.extractDisabledSlot(graphics, this.getX() + 1, this.getY() + 1);
+                    }
+                }
+            });
+        }
+        this.setSlotWidgets(widgets);
+    }
+
+    @Override
+    protected void extractLabels(GuiGraphicsExtractor graphics) {
         graphics.text(this.font, this.title, this.titleLabelX, this.titleLabelY, 0xFF404040, false);
     }
 
     @Override
-    public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
-        super.extractBackground(graphics, mouseX, mouseY, a);
+    public void extractBackground(GuiGraphicsExtractor graphics) {
+        super.extractBackground(graphics);
         graphics.blit(
-            RenderPipelines.GUI_TEXTURED,
+            GuiPipeline.TEXTURED,
             ItemDetectorScreen.BACKGROUND,
             this.leftPos,
             this.topPos,
@@ -132,59 +172,16 @@ public class ItemDetectorScreen extends NumberInputScreen<ItemDetectorMenu>
     }
 
     @Override
-    public void extractContents(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
+    public void extractContents(GuiGraphicsExtractor graphics) {
         if (this.outputModeButton != null) {
             this.outputModeButton.setCurrent(this.menu.getBlockEntity().getOutputMode().ordinal());
         }
-        super.extractContents(graphics, mouseX, mouseY, partialTick);
+        super.extractContents(graphics);
     }
 
     @Override
-    protected void extractSlot(GuiGraphicsExtractor graphics, Slot slot, int mouseX, int mouseY) {
-        super.extractSlot(graphics, slot, mouseX, mouseY);
-        if (slot instanceof FilterOnlySlot && slot.getItem().isEmpty()) {
-            this.extractDisabledSlot(graphics, slot);
-        }
-    }
-
-    @Override
-    protected void extractTooltip(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
-        super.extractTooltip(graphics, mouseX, mouseY);
-        this.extractSlotTooltip(graphics, mouseX, mouseY);
-    }
-
-    private boolean hoveringNonEmptyFilterSlot() {
-        return Optional.ofNullable(this.hoveredSlot)
-            .map(h -> h instanceof FilterOnlySlot && h.hasItem())
-            .orElse(false);
-    }
-
-    private boolean hoveringEmptyFilterSlot() {
-        return Optional.ofNullable(this.hoveredSlot)
-            .map(h -> h instanceof FilterOnlySlot && !h.hasItem())
-            .orElse(false);
-    }
-
-    protected void extractSlotTooltip(GuiGraphicsExtractor graphics, int x, int y) {
-        if (this.hoveringEmptyFilterSlot()) {
-            graphics.setTooltipForNextFrame(this.font, Component.translatable("screen.anvilcraft.slot.disable.tooltip"), x, y);
-        }
-    }
-
-    @Override
-    protected List<Component> getTooltipFromContainerItem(ItemStack stack) {
-        List<Component> components = super.getTooltipFromContainerItem(stack);
-        if (this.hoveringNonEmptyFilterSlot()) {
-            components.add(this.scrollToChangeTooltip);
-            components.add(Component.translatable("screen.anvilcraft.filter.scroll_to_change")
-                .withStyle(ChatFormatting.ITALIC, ChatFormatting.GRAY));
-            components.add(this.shiftToScrollFasterTooltip);
-        }
-        return components;
-    }
-
-    @Override
-    protected void slotClicked(Slot slot, int slotId, int buttonNum, ContainerInput containerInput) {
+    protected void slotClicked(@Nullable SlotWidget slotWidget, int slotId, int buttonNum, ContainerInput containerInput) {
+        Slot slot = slotWidget == null ? null : slotWidget.slot();
         if (slot instanceof FilterOnlySlot filterSlot) {
             if (ScreenEditing.isReadOnly()) return;
             ItemStack filterStack = this.menu.getCarried();
@@ -199,7 +196,7 @@ public class ItemDetectorScreen extends NumberInputScreen<ItemDetectorMenu>
             ClientPacketDistributor.sendToServer(new SlotFilterChangePacket(id, filterStack, false));
             return;
         }
-        super.slotClicked(slot, slotId, buttonNum, containerInput);
+        super.slotClicked(slotWidget, slotId, buttonNum, containerInput);
     }
 
     private int getScrollSpeed() {
@@ -208,13 +205,13 @@ public class ItemDetectorScreen extends NumberInputScreen<ItemDetectorMenu>
 
     @Override
     protected boolean scrollOutsideNumbers(double mouseX, double mouseY, double scrollX, double scrollY) {
-        Slot slot = this.hoveredSlot;
+        Slot slot = this.getRawHoveredSlot();
         if (slot instanceof FilterOnlySlot filterSlot && scrollY != 0) {
             if (ScreenEditing.isReadOnly()) return true;
             ItemStack item = filterSlot.getItem();
             int countBefore = item.getCount();
             int countAfter = countBefore + this.getScrollSpeed() * (scrollY > 0 ? 1 : -1);
-            countAfter = Mth.clamp(countAfter, 1, item.getMaxStackSize());
+            countAfter = Math.clamp(countAfter, 1, item.getMaxStackSize());
             ItemStack newItem = item.copyWithCount(countAfter);
             filterSlot.set(newItem);
             ClientPacketDistributor.sendToServer(new SlotFilterChangePacket(

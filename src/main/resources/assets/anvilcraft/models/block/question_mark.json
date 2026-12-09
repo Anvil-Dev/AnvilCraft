@@ -62,7 +62,7 @@
 			"name": "cube inverted",
 			"from": [10.5, 5.5, 9.5],
 			"to": [5.5, 0.5, 6.5],
-			"shade": false,
+			"shade_direction_override": "up",
 			"rotation": {"angle": 0, "axis": "x", "origin": [8, 8, 8]},
 			"faces": {
 				"north": {"uv": [4, 16, 0, 12], "rotation": 270, "texture": "#0"},
@@ -77,7 +77,7 @@
 			"name": "cube inverted",
 			"from": [14.5, 15.5, 9.5],
 			"to": [6.5, 12.5, 6.5],
-			"shade": false,
+			"shade_direction_override": "up",
 			"rotation": {"angle": 0, "axis": "x", "origin": [8, 8, 8]},
 			"faces": {
 				"north": {"uv": [6, 16, 0, 12], "rotation": 270, "texture": "#0"},
@@ -91,7 +91,7 @@
 			"name": "cube inverted",
 			"from": [6.5, 15.5, 9.5],
 			"to": [1.5, 12.5, 6.5],
-			"shade": false,
+			"shade_direction_override": "up",
 			"rotation": {"angle": 0, "axis": "x", "origin": [8, 8, 8]},
 			"faces": {
 				"north": {"uv": [6, 16, 0, 12], "rotation": 270, "texture": "#0"},
@@ -104,7 +104,7 @@
 			"name": "cube inverted",
 			"from": [6.5, 12.5, 9.5],
 			"to": [1.5, 11.5, 6.5],
-			"shade": false,
+			"shade_direction_override": "up",
 			"rotation": {"angle": 0, "axis": "x", "origin": [8, 8, 8]},
 			"faces": {
 				"north": {"uv": [6, 16, 0, 12], "rotation": 270, "texture": "#0"},
@@ -117,7 +117,7 @@
 			"name": "cube inverted",
 			"from": [10.5, 8.5, 9.5],
 			"to": [5.5, 6.5, 6.5],
-			"shade": false,
+			"shade_direction_override": "up",
 			"rotation": {"angle": 0, "axis": "x", "origin": [8, 8, 8]},
 			"faces": {
 				"north": {"uv": [6, 16, 0, 12], "rotation": 270, "texture": "#0"},
@@ -131,7 +131,7 @@
 			"name": "cube inverted",
 			"from": [10.5, 11.5, 9.5],
 			"to": [6.5, 8.5, 6.5],
-			"shade": false,
+			"shade_direction_override": "up",
 			"rotation": {"angle": 0, "axis": "x", "origin": [8, 8, 8]},
 			"faces": {
 				"north": {"uv": [6, 16, 0, 12], "rotation": 270, "texture": "#0"},
@@ -144,7 +144,7 @@
 			"name": "cube inverted",
 			"from": [5.5, 11.5, 9.5],
 			"to": [1.5, 8.5, 6.5],
-			"shade": false,
+			"shade_direction_override": "up",
 			"rotation": {"angle": 0, "axis": "x", "origin": [8, 8, 8]},
 			"faces": {
 				"north": {"uv": [6, 16, 0, 12], "rotation": 270, "texture": "#0"},
@@ -157,7 +157,7 @@
 			"name": "cube inverted",
 			"from": [6.5, 11.5, 9.5],
 			"to": [5.5, 8.5, 6.5],
-			"shade": false,
+			"shade_direction_override": "up",
 			"rotation": {"angle": 0, "axis": "x", "origin": [8, 8, 8]},
 			"faces": {
 				"north": {"uv": [6, 16, 0, 12], "rotation": 270, "texture": "#0"},

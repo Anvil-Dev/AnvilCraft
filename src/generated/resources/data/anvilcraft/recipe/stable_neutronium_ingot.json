@@ -1,6 +1,5 @@
 {
   "type": "minecraft:crafting_shapeless",
-  "category": "misc",
   "ingredients": [
     "anvilcraft:neutronium_ingot",
     "anvilcraft:levitation_powder"

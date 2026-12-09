@@ -3,8 +3,8 @@ package dev.dubhe.anvilcraft.client.gui.component;
 import dev.dubhe.anvilcraft.constant.SharedTextures;
 import lombok.Getter;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.Button;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.resources.Identifier;
@@ -23,9 +23,9 @@ public class EnableFilterButton extends Button {
     }
 
     @Override
-    protected void extractContents(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
+    protected void extractContents(GuiGraphicsExtractor graphics) {
         if (this.isHovered()) {
-            graphics.setTooltipForNextFrame(this.getMessage(), mouseX, mouseY);
+            graphics.setTooltipForNextFrame(this.getMessage(), graphics.mouseX(), graphics.mouseY());
         }
         Identifier location = this.filterEnabled.get() ? SharedTextures.BUTTON_YES : SharedTextures.BUTTON_NO;
         this.renderTexture(graphics, location, this.getX(), this.getY(), 0, 0, 16, this.width, this.height, 16, 32);
@@ -56,7 +56,7 @@ public class EnableFilterButton extends Button {
         if (this.isHovered()) {
             i += textureDifference;
         }
-        graphics.blit(RenderPipelines.GUI_TEXTURED, texture, x, y, puOffset, i, width, height, textureWidth, textureHeight);
+        graphics.blit(GuiPipeline.TEXTURED, texture, x, y, puOffset, i, width, height, textureWidth, textureHeight);
     }
 
     public boolean next() {

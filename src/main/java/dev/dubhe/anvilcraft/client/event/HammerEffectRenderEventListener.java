@@ -3,12 +3,12 @@ package dev.dubhe.anvilcraft.client.event;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.datafixers.util.Pair;
-import dev.anvilcraft.lib.v2.rendering.foundation.buffers.EmptyBufferSource;
-import dev.anvilcraft.lib.v2.rendering.foundation.buffers.EmptyOutlineBufferSource;
+import dev.anvilcraft.lib.v2.rendering.foundation.FeatureRendering;
 import dev.anvilcraft.lib.v2.util.Util;
 import dev.dubhe.anvilcraft.AnvilCraft;
 import dev.dubhe.anvilcraft.api.hammer.IHasHammerEffect;
 import dev.dubhe.anvilcraft.block.multipart.IMultiPartBlockModelHolder.ModelRenderTarget;
+import dev.dubhe.anvilcraft.client.support.FeatureBufferInterceptor;
 import dev.dubhe.anvilcraft.client.support.HammerPreviewEntity;
 import dev.dubhe.anvilcraft.client.support.HammerPreviewState;
 import dev.dubhe.anvilcraft.integration.iris.IrisState;
@@ -19,7 +19,6 @@ import net.minecraft.client.renderer.SubmitNodeStorage;
 import net.minecraft.client.renderer.block.BlockModelRenderState;
 import net.minecraft.client.renderer.block.dispatch.BlockStateModel;
 import net.minecraft.client.renderer.block.dispatch.BlockStateModelPart;
-import net.minecraft.client.renderer.feature.FeatureRenderDispatcher;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
@@ -54,7 +53,6 @@ public class HammerEffectRenderEventListener {
     private static final ContextKey<HammerRenderState> HAMMER_STATE = new ContextKey<>(AnvilCraft.of("hammer_state"));
 
     private static @Nullable GhostPass ghostPass;
-    private static @Nullable HammerRenderState deferred;
 
     static {
         Pair<Direction, Component>[] texts = Util.cast(new Pair[Direction.values().length - 2]);
@@ -73,7 +71,7 @@ public class HammerEffectRenderEventListener {
     @SubscribeEvent
     public static void onExtract(ExtractLevelRenderStateEvent event) {
         Minecraft mc = Minecraft.getInstance();
-        if (IrisState.isRenderingShadows() || !(mc.screen instanceof IHasHammerEffect effect) || !effect.shouldRender()) {
+        if (IrisState.isRenderingShadows() || !(mc.gui.screen() instanceof IHasHammerEffect effect) || !effect.shouldRender()) {
             return;
         }
         var frame = event.getRenderState();
@@ -117,26 +115,11 @@ public class HammerEffectRenderEventListener {
     }
 
     @SubscribeEvent
-    public static void onRender(RenderLevelStageEvent.AfterTranslucentFeatures event) {
-        var level = event.getLevelRenderState();
-        HammerRenderState state = level.getRenderData(HAMMER_STATE);
+    public static void afterLevel(RenderLevelStageEvent.AfterLevel event) {
         if (IrisState.isRenderingShadows()) {
             return;
         }
-        if (IrisState.isShaderEnabled()) {
-            deferred = state;
-        } else {
-            draw(state, event);
-        }
-    }
-
-    @SubscribeEvent
-    public static void afterLevel(RenderLevelStageEvent.AfterLevel event) {
-        final var state = deferred;
-        deferred = null;
-        if (!IrisState.isShaderEnabled() || IrisState.isRenderingShadows()) {
-            return;
-        }
+        HammerRenderState state = event.getLevelRenderState().getRenderData(HAMMER_STATE);
         var matrices = RenderSystem.getModelViewStack();
         matrices.pushMatrix().set(event.getModelViewMatrix());
         try {
@@ -160,7 +143,6 @@ public class HammerEffectRenderEventListener {
     }
 
     private static void clear() {
-        deferred = null;
         if (ghostPass != null) {
             ghostPass.close();
             ghostPass = null;
@@ -191,14 +173,10 @@ public class HammerEffectRenderEventListener {
         private final RenderType type;
         private final HammerGhostBuffers buffers;
         private final SubmitNodeStorage nodes = new SubmitNodeStorage();
-        private final FeatureRenderDispatcher features;
 
         GhostPass(RenderType type) {
             this.type = type;
             this.buffers = new HammerGhostBuffers(type);
-            var client = Minecraft.getInstance();
-            this.features = new FeatureRenderDispatcher(this.nodes, client.getModelManager(), this.buffers, client.getAtlasManager(),
-                EmptyOutlineBufferSource.INSTANCE, EmptyBufferSource.INSTANCE, client.font, client.gameRenderer.getGameRenderState());
         }
 
         void draw(List<GhostPart> parts, PoseStack pose, CameraRenderState camera) {
@@ -216,16 +194,15 @@ public class HammerEffectRenderEventListener {
                     pose.popPose();
                 }
             }
-            this.features.renderAllFeatures();
-            this.buffers.endBatch();
-            this.features.endFrame();
-            this.nodes.endFrame();
+            var mc = Minecraft.getInstance();
+            try (var ignored = FeatureBufferInterceptor.scoped(this.buffers)) {
+                FeatureRendering.draw(mc.gameRenderer.featureRenderDispatcher(), this.nodes, mc.gameRenderer.mainRenderTarget());
+            }
         }
 
         @Override
         public void close() {
-            this.features.close();
-            this.buffers.sharedBuffer.close();
+            FeatureRendering.clear(this.nodes);
         }
     }
 }

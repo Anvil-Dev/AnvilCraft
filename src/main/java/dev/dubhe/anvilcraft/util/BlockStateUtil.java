@@ -32,7 +32,6 @@ import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
 import net.minecraft.world.level.block.state.properties.IntegerProperty;
 import net.minecraft.world.level.block.state.properties.SlabType;
-import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.FluidState;
 import net.neoforged.neoforge.fluids.CauldronFluidContent;
 
@@ -93,7 +92,7 @@ public class BlockStateUtil {
             .filter(c -> c.isFull(state))
             .map(CauldronFluidContent::getForBlock)
             .map(c -> c.fluid)
-            .map(Fluid::getBucket)
+            .map(fluid -> BuiltInRegistries.ITEM.getValue(fluid.getBucket()))
             .map(Item::getDefaultInstance)
             .orElse(ItemStack.EMPTY);
     }
@@ -147,8 +146,11 @@ public class BlockStateUtil {
             default -> {
                 FluidState fluidState = state.getFluidState();
                 if (fluidState.isSource()) {
-                    yield fluidState.getType().getBucket().getDefaultInstance();
-                } else yield ItemStack.EMPTY;
+                    Item bucket = BuiltInRegistries.ITEM.getValue(fluidState.getType().getBucket());
+                    yield bucket != null ? bucket.getDefaultInstance() : ItemStack.EMPTY;
+                } else {
+                    yield ItemStack.EMPTY;
+                }
             }
         };
         if (baseItem.isEmpty() && additionalItem.isEmpty()) return List.of();

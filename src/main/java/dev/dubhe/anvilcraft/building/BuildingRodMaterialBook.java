@@ -5,6 +5,7 @@ import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.network.Filterable;
+import net.minecraft.util.Prediction;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.component.WrittenBookContent;
@@ -37,7 +38,7 @@ final class BuildingRodMaterialBook {
             new WrittenBookContent(Filterable.passThrough("Material List"), "", 0, pages, false));
         result.set(DataComponents.ITEM_NAME, Component.translatable("book.anvilcraft.material_list.title"));
         book.shrink(1);
-        player.getInventory().placeItemBackInInventory(result);
+        player.getInventory().placeItemBackInInventory(result, Prediction.SERVER_ONLY);
         player.getInventory().setChanged();
         player.containerMenu.broadcastChanges();
     }

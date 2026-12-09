@@ -1,6 +1,5 @@
 package dev.dubhe.anvilcraft.block;
 
-import com.mojang.serialization.MapCodec;
 import dev.dubhe.anvilcraft.api.block.ITranscendiumBlock;
 import dev.dubhe.anvilcraft.block.entity.HyperdimensionUploaderBlockEntity;
 import dev.dubhe.anvilcraft.init.block.ModBlockEntities;
@@ -40,11 +39,6 @@ import java.util.List;
 public class HyperdimensionUploaderBlock extends BaseEntityBlock implements ITranscendiumBlock {
     public HyperdimensionUploaderBlock(Properties properties) {
         super(properties);
-    }
-
-    @Override
-    protected MapCodec<? extends BaseEntityBlock> codec() {
-        return simpleCodec(HyperdimensionUploaderBlock::new);
     }
 
     @Override

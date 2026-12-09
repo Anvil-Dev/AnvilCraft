@@ -90,7 +90,7 @@ public class InductionLightBlockEntity extends BlockEntity implements IPowerCons
         }
         if (this.ripeningArea == null) {
             this.ripeningArea = AABB.ofSize(
-                this.getPos().getCenter(),
+                Vec3.atCenterOf(this.getPos()),
                 this.ripeningRangeCache,
                 this.ripeningRangeCache,
                 this.ripeningRangeCache

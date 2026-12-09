@@ -3,7 +3,7 @@
   "criteria": {
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:mineral_fountain_active/deepslate_iron_ore"
+        "recipes": "anvilcraft:mineral_fountain_active/deepslate_iron_ore"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

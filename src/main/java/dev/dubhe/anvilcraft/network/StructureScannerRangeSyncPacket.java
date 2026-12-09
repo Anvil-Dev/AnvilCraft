@@ -32,7 +32,7 @@ public record StructureScannerRangeSyncPacket(int rangeX, int rangeY, int rangeZ
 
     @Override
     public void handleOnClient(Player player) {
-        if (Minecraft.getInstance().screen == null) {
+        if (Minecraft.getInstance().gui.screen() == null) {
             return;
         }
 

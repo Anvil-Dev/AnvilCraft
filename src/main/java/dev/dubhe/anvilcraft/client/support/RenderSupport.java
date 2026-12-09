@@ -215,7 +215,7 @@ public class RenderSupport {
         BlockEntityRenderer<BlockEntity, BlockEntityRenderState> renderer = client.getBlockEntityRenderDispatcher().getRenderer(entity);
         if (renderer == null) return null;
         BlockEntityRenderState state = renderer.createRenderState();
-        var camera = client.gameRenderer.getGameRenderState().levelRenderState.cameraRenderState;
+        var camera = client.gameRenderer.gameRenderState().levelRenderState.cameraRenderState;
         entity.setLevel(client.level);
         renderer.extractRenderState(entity, state, client.getDeltaTracker().getGameTimeDeltaPartialTick(true), camera.pos, null);
         state.lightCoords = LightCoordsUtil.FULL_BRIGHT;
@@ -358,9 +358,9 @@ public class RenderSupport {
         PoseStack pose = new PoseStack();
         pose.scale(-1, 1, -1);
         pose.translate(-0.5, -0.5, 0);
-        pose.mulPose(Axis.XP.rotationDegrees(-30));
+        pose.rotateDegrees(Axis.XP, -30);
         pose.translate(0.5, 0, -0.5);
-        pose.mulPose(Axis.YP.rotationDegrees(45));
+        pose.rotateDegrees(Axis.YP, 45);
         pose.translate(-0.5, 0, 0.5);
         pose.translate(0.5, 0.5, -0.5);
         return pose;
@@ -425,9 +425,9 @@ public class RenderSupport {
         PoseStack pose = new PoseStack();
         pose.scale(-1, 1, -1);
         pose.translate(-sizeX / 2F + centerOffset, -sizeY / 2F, 0);
-        pose.mulPose(Axis.XP.rotationDegrees(-30));
+        pose.rotateDegrees(Axis.XP, -30);
         pose.translate(-offsetX, 0, -offsetZ);
-        pose.mulPose(Axis.YP.rotationDegrees((float) rotation + 45));
+        pose.rotateDegrees(Axis.YP, (float) rotation + 45);
         pose.translate(offsetX, 0, offsetZ);
         pose.translate(0.5f, 0.5f, -0.5f);
         int extent = scanEffect ? previewSize / 2 : Mth.ceil(scaleFactor);
@@ -458,7 +458,7 @@ public class RenderSupport {
                 + (double) minecraft.getDeltaTracker().getGameTimeDeltaPartialTick(true) * rotationSpeed,
             360.0
         );
-        poseStack.mulPose(Axis.YP.rotationDegrees((float) rotation));
+        poseStack.rotateDegrees(Axis.YP, (float) rotation);
         poseStack.translate(-(minPos.get().getX() + maxPos.get().getX()) / 2F,
             -(minPos.get().getY() + maxPos.get().getY()) / 2F,
             -(minPos.get().getZ() + maxPos.get().getZ()) / 2F);

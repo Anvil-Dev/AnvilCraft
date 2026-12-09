@@ -39,7 +39,7 @@ public record SlotFilterChangePacket(int index, ItemStack filter) implements ISe
 
     @Override
     public void handleOnClient(Player player) {
-        if (!(Minecraft.getInstance().screen instanceof IFilterScreen<?> screen)) return;
+        if (!(Minecraft.getInstance().gui.screen() instanceof IFilterScreen<?> screen)) return;
         screen.setFilter(this.index, this.filter);
     }
 

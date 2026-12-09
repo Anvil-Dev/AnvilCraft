@@ -104,9 +104,12 @@ public class VanillaRecipesLoader {
             .save(provider, AnvilCraft.recipe("iron_block_from_heavy_iron_block"));
 
         ShapelessRecipeBuilder.shapeless(lookup, RecipeCategory.MISC, ModBlocks.DRAIN)
-            .requires(Items.COPPER_GRATE)
+            .requires(Items.COPPER_GRATE.weathering().unaffected())
             .requires(ModItemTags.BRASS_PLATES)
-            .unlockedBy(AnvilCraftDatagen.hasItem(Items.COPPER_GRATE), AnvilCraftDatagen.has(lookup, Items.COPPER_GRATE))
+            .unlockedBy(
+                AnvilCraftDatagen.hasItem(Items.COPPER_GRATE.weathering().unaffected()),
+                AnvilCraftDatagen.has(lookup, Items.COPPER_GRATE.weathering().unaffected())
+            )
             .unlockedBy(
                 AnvilCraftDatagen.hasItem(ModBlocks.BRASS_PRESSURE_PLATE),
                 AnvilCraftDatagen.has(lookup, ModItemTags.BRASS_PLATES)

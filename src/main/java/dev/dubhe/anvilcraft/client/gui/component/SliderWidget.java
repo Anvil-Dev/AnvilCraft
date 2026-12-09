@@ -5,10 +5,10 @@ import dev.dubhe.anvilcraft.util.Callback;
 import lombok.Getter;
 import lombok.Setter;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 
@@ -163,13 +163,13 @@ public class SliderWidget extends AbstractWidget {
     }
 
     @Override
-    protected void extractWidgetRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
+    protected void extractWidgetRenderState(GuiGraphicsExtractor graphics) {
         if (!this.visible) return;
-        this.isHovered = this.isInSlider(mouseX, mouseY);
+        this.isHovered = this.isInSlider(graphics.mouseX(), graphics.mouseY());
         double prop = this.getProportion();
         int offsetX = this.posX + (int) ((this.length) * prop);
         graphics.blit(
-            RenderPipelines.GUI_TEXTURED, SliderWidget.SLIDER, offsetX, this.posY, 0, this.isHovered || this.scroll ? 8 : 0, 16, 8, 16, 16);
+            GuiPipeline.TEXTURED, SliderWidget.SLIDER, offsetX, this.posY, 0, this.isHovered || this.scroll ? 8 : 0, 16, 8, 16, 16);
     }
 
     @Override

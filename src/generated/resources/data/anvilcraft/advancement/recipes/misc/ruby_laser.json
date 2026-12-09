@@ -43,7 +43,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:ruby_laser"
+        "recipes": "anvilcraft:ruby_laser"
       },
       "trigger": "minecraft:recipe_unlocked"
     },

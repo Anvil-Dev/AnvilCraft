@@ -2,28 +2,23 @@
   "type": "minecraft:block",
   "pools": [
     {
-      "bonus_rolls": 0.0,
-      "conditions": [
-        {
-          "condition": "minecraft:survives_explosion"
-        }
-      ],
+      "condition": {
+        "type": "minecraft:survives_explosion"
+      },
       "entries": [
         {
           "type": "minecraft:item",
-          "conditions": [
-            {
-              "block": "anvilcraft:trading_station",
-              "condition": "minecraft:block_state_property",
-              "properties": {
-                "half": "bottom"
-              }
+          "condition": {
+            "type": "minecraft:match_block",
+            "blocks": "anvilcraft:trading_station",
+            "state": {
+              "half": "bottom"
             }
-          ],
+          },
           "name": "anvilcraft:trading_station"
         }
       ],
-      "rolls": 1.0
+      "rolls": 1
     }
   ],
   "random_sequence": "anvilcraft:blocks/trading_station"

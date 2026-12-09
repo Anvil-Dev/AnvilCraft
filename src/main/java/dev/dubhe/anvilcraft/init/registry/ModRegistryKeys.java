@@ -15,7 +15,7 @@ import net.minecraft.core.Registry;
 import net.minecraft.resources.ResourceKey;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.neoforge.registries.DataPackRegistryEvent;
+import net.neoforged.neoforge.registries.NewDatapackRegistryEvent;
 
 @EventBusSubscriber(modid = AnvilCraft.MOD_ID)
 public class ModRegistryKeys {
@@ -35,10 +35,10 @@ public class ModRegistryKeys {
     public static final ResourceKey<Registry<BlockPlacementRuleSet>> BLOCK_PLACEMENT_RULES = ModRegistryKeys.key("block_placement_rules");
 
     @SubscribeEvent
-    public static void registerRegistries(DataPackRegistryEvent.NewRegistry event) {
-        event.dataPackRegistry(ModRegistryKeys.BLOCK_PLACEMENT_RULES, BlockPlacementRuleSet.CODEC, BlockPlacementRuleSet.CODEC);
-        event.dataPackRegistry(ModRegistryKeys.AMULET_DEF, IAmuletDefinition.DIRECT_CODEC, IAmuletDefinition.DIRECT_CODEC);
-        event.dataPackRegistry(ModRegistryKeys.CATEGORY, ICategory.DIRECT_CODEC, ICategory.DIRECT_CODEC);
+    public static void registerRegistries(NewDatapackRegistryEvent event) {
+        event.worldRegistry(ModRegistryKeys.BLOCK_PLACEMENT_RULES, BlockPlacementRuleSet.CODEC, BlockPlacementRuleSet.CODEC);
+        event.worldRegistry(ModRegistryKeys.AMULET_DEF, IAmuletDefinition.DIRECT_CODEC, IAmuletDefinition.DIRECT_CODEC);
+        event.worldRegistry(ModRegistryKeys.CATEGORY, ICategory.DIRECT_CODEC, ICategory.DIRECT_CODEC);
     }
 
     private static <T> ResourceKey<Registry<T>> key(String name) {

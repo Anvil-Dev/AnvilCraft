@@ -3,7 +3,7 @@
   "criteria": {
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:item_crush/tool/golden_pickaxe_2_gold_ingot"
+        "recipes": "anvilcraft:item_crush/tool/golden_pickaxe_2_gold_ingot"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

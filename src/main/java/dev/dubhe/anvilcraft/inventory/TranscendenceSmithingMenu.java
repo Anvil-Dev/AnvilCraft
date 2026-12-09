@@ -156,7 +156,7 @@ public class TranscendenceSmithingMenu extends AbstractContainerMenu {
         this.addInputSlots();
         this.addResultSlots();
         this.addPlayerInventory(playerInventory);
-        this.addSlot(new Slot(this.templateInput, 0, 8, 48) {
+        this.addSlot(new Slot(this.templateInput, 0, 8, 48, Slot.Section.INPUT) {
             @Override
             public boolean mayPlace(ItemStack stack) {
                 return TranscendenceSmithingMenu.this.acceptsTemplate(stack);
@@ -263,11 +263,11 @@ public class TranscendenceSmithingMenu extends AbstractContainerMenu {
     private void addPlayerInventory(Inventory inventory) {
         for (int row = 0; row < 3; row++) {
             for (int column = 0; column < 9; column++) {
-                this.addSlot(new Slot(inventory, column + row * 9 + 9, 8 + column * 18, 84 + row * 18));
+                this.addSlot(new Slot(inventory, column + row * 9 + 9, 8 + column * 18, 84 + row * 18, Slot.Section.INVENTORY));
             }
         }
         for (int column = 0; column < 9; column++) {
-            this.addSlot(new Slot(inventory, column, 8 + column * 18, 142));
+            this.addSlot(new Slot(inventory, column, 8 + column * 18, 142, Slot.Section.HOTBAR));
         }
     }
 
@@ -937,7 +937,7 @@ public class TranscendenceSmithingMenu extends AbstractContainerMenu {
             BooleanSupplier active,
             Predicate<ItemStack> filter
         ) {
-            super(container, slot, x, y);
+            super(container, slot, x, y, Slot.Section.INPUT);
             this.active = active;
             this.filter = filter;
         }
@@ -958,7 +958,7 @@ public class TranscendenceSmithingMenu extends AbstractContainerMenu {
         private final boolean ember;
 
         SmithingResultSlot(Container container, int x, int y, BooleanSupplier active, boolean ember) {
-            super(container, 0, x, y);
+            super(container, 0, x, y, Slot.Section.RESULT);
             this.active = active;
             this.ember = ember;
         }

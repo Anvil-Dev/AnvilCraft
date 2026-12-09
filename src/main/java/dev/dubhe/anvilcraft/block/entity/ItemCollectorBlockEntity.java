@@ -16,7 +16,7 @@ import dev.dubhe.anvilcraft.util.WatchableCyclingValue;
 import lombok.AccessLevel;
 import lombok.Getter;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.HolderLookup;
+import net.minecraft.core.HolderGetter;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.Component;
@@ -199,7 +199,7 @@ public class ItemCollectorBlockEntity extends BlockEntity
     }
 
     @Override
-    public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
+    public CompoundTag getUpdateTag(HolderGetter.Provider registries) {
         TagValueOutput output = TagValueOutput.createWithContext(
             new ProblemReporter.Collector(this.problemPath()),
             registries
@@ -327,7 +327,7 @@ public class ItemCollectorBlockEntity extends BlockEntity
         input.getInt("RangeRadius").ifPresent(this.rangeRadius::fromIndex);
         input.getInt("cd").ifPresent(cd -> this.cd = cd);
         this.setChanged();
-        Vec3 center = this.getPos().getCenter();
+        Vec3 center = Vec3.atCenterOf(this.getPos());
         MinecraftServer server = this.level.getServer();
         if (server == null) return;
         Packet<ClientGamePacketListener> packet = this.getUpdatePacket();

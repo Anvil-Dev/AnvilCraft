@@ -23,7 +23,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:neoforge"
+        "recipes": "anvilcraft:neoforge"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

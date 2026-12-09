@@ -49,7 +49,7 @@ public class SpectralBlockRenderer extends EntityRenderer<FallingSpectralBlockEn
         if (blockState.getRenderShape() != RenderShape.MODEL) return;
         pose.pushPose();
         pose.translate(-0.5, 0.0, -0.5);
-        collector.submitMovingBlock(pose, state.movingBlockRenderState);
+        collector.submitMovingBlock(pose, state.movingBlockRenderState, state.outlineColor);
         pose.popPose();
         super.submit(state, pose, collector, camera);
     }

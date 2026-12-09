@@ -90,7 +90,7 @@ public record HasDiffItems(
     public void accept(InWorldRecipeContext context) {
         ICacheInput input = this.getItem(context);
         ItemCache cache = context.computeIfAbsent(ItemCache.ITEM_CACHE);
-        Vec3 outputPos = BlockPos.containing(context.getPos().add(this.offset)).getBottomCenter();
+        Vec3 outputPos = Vec3.atBottomCenterOf(BlockPos.containing(context.getPos().add(this.offset)));
         input.getConsumedItems().forEach(itemStack -> {
             ItemStackTemplate remainder = itemStack.getCraftingRemainder();
             if (remainder != null) {

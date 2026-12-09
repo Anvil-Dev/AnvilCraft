@@ -32,7 +32,7 @@ public record SlotFilterMaxStackSizeChangePacket(int index, int maxStackSize) im
 
     @Override
     public void handleOnClient(Player player) {
-        if (!(Minecraft.getInstance().screen instanceof IFilterScreen<?> screen)) return;
+        if (!(Minecraft.getInstance().gui.screen() instanceof IFilterScreen<?> screen)) return;
         IFilterBlockEntity filter = screen.getFilterMenu().getFilterBlockEntity();
         filter.setSlotLimit(this.index, this.maxStackSize);
     }

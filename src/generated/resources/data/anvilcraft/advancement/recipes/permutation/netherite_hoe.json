@@ -3,7 +3,7 @@
   "criteria": {
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:permutation/netherite_hoe"
+        "recipes": "anvilcraft:permutation/netherite_hoe"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

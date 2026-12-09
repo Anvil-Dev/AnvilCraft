@@ -3,7 +3,7 @@
   "criteria": {
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:multiblock/diamond_block"
+        "recipes": "anvilcraft:multiblock/diamond_block"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

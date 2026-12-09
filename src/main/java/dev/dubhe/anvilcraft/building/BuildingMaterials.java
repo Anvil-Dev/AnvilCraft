@@ -14,6 +14,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.util.Prediction;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -406,7 +407,7 @@ public final class BuildingMaterials {
                 var saved = source.resource.get(ModComponents.SAVED_ENTITY);
                 boolean resin = source.resource.getItem() instanceof ResinBlockItem && saved != null
                     && saved.type() == type;
-                boolean egg = source.resource.getItem() instanceof SpawnEggItem && SpawnEggItem.getType(source.resource) == type;
+                boolean egg = source.resource.getItem() instanceof SpawnEggItem && SpawnEggItem.spawnsEntity(source.resource, type);
                 if (pass == 0 ? !resin : !egg) continue;
                 source.reserved++;
                 allocated.materials.add(source.resource.copyWithCount(1));
@@ -706,7 +707,7 @@ public final class BuildingMaterials {
             }
             transaction.commit();
         }
-        for (ItemStack stack : this.returned) this.player.getInventory().placeItemBackInInventory(stack);
+        for (ItemStack stack : this.returned) this.player.getInventory().placeItemBackInInventory(stack, Prediction.SERVER_ONLY);
         return true;
     }
 }

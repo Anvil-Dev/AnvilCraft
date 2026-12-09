@@ -1,6 +1,5 @@
 package dev.dubhe.anvilcraft.command;
 
-import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
@@ -17,12 +16,16 @@ import dev.dubhe.anvilcraft.saved.storage.StorageType;
 import dev.dubhe.anvilcraft.saved.storage.Storages;
 import dev.dubhe.anvilcraft.util.CommandUtil;
 import net.minecraft.ChatFormatting;
+import net.minecraft.commands.CommandPermissionLevels;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
-import net.minecraft.commands.SharedSuggestionProvider;
+import net.minecraft.commands.arguments.StringArgument;
+import net.minecraft.commands.suggestions.SuggestionContext;
+import net.minecraft.commands.suggestions.SuggestionProviders;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.resources.Identifier;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
 import org.jspecify.annotations.Nullable;
@@ -54,23 +57,23 @@ public class StorageCommand {
     public static void registerCommand(LiteralArgumentBuilder<CommandSourceStack> parent) {
         parent.then(
             Commands.literal("storage")
-                .requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
+                .requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS))
                 .executes(StorageCommand::storageInfo)
                 .then(Commands.literal("info").executes(StorageCommand::storageInfo))
                 .then(
                     Commands.literal("list")
                         .executes(StorageCommand::storageList)
                         .then(
-                            Commands.argument("type", StringArgumentType.greedyString())
-                                .suggests(StorageCommand::suggestStorageTypes)
+                            Commands.argument("type", StringArgument.greedyString())
+                                .suggests(SuggestionProviders.serverOnly(StorageCommand::suggestStorageTypes))
                                 .executes(StorageCommand::storageListFiltered)
                         )
                 )
                 .then(
                     Commands.literal("bind")
                         .then(
-                            Commands.argument("id", StringArgumentType.word())
-                                .suggests(StorageCommand::suggestStorageIds)
+                            Commands.argument("id", StringArgument.word())
+                                .suggests(SuggestionProviders.serverOnly(StorageCommand::suggestStorageIds))
                                 .executes(StorageCommand::storageBind)
                         )
                 )
@@ -116,7 +119,7 @@ public class StorageCommand {
     }
 
     private static int storageListFiltered(CommandContext<CommandSourceStack> ctx) throws CommandSyntaxException {
-        String typeName = StringArgumentType.getString(ctx, "type");
+        String typeName = StringArgument.getString(ctx, "type");
         return StorageCommand.storageListFiltered(ctx, StorageCommand.parseType(typeName));
     }
 
@@ -139,7 +142,7 @@ public class StorageCommand {
 
     /** 将手持的仓储方块/超维终端绑定到指定存储 id（类型从手持物品推断）。 */
     private static int storageBind(CommandContext<CommandSourceStack> ctx) throws CommandSyntaxException {
-        UUID id = StorageCommand.parseUuid(StringArgumentType.getString(ctx, "id"));
+        UUID id = StorageCommand.parseUuid(StringArgument.getString(ctx, "id"));
         if (id == null) throw StorageCommand.ERROR_INVALID_ID.create();
         ServerPlayer player = ctx.getSource().getPlayerOrException();
         ItemStack stack = player.getMainHandItem();
@@ -207,10 +210,11 @@ public class StorageCommand {
 
     /** 建议已注册的存储类型名（如 anvilcraft:crate）。 */
     private static CompletableFuture<Suggestions> suggestStorageTypes(
-        CommandContext<CommandSourceStack> ctx,
+        MinecraftServer server,
+        CommandContext<? extends SuggestionContext> ctx,
         SuggestionsBuilder builder
     ) {
-        return SharedSuggestionProvider.suggest(
+        return SuggestionContext.suggest(
             Arrays.stream(StorageType.values()).map(StorageCommand::typeName),
             builder
         );
@@ -218,10 +222,11 @@ public class StorageCommand {
 
     /** 建议现存存储的 UUID。 */
     private static CompletableFuture<Suggestions> suggestStorageIds(
-        CommandContext<CommandSourceStack> ctx,
+        MinecraftServer server,
+        CommandContext<? extends SuggestionContext> ctx,
         SuggestionsBuilder builder
     ) {
-        return SharedSuggestionProvider.suggest(
+        return SuggestionContext.suggest(
             Storages.get().getStorages().keySet().stream().map(UUID::toString),
             builder
         );

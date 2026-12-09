@@ -2,8 +2,8 @@ package dev.dubhe.anvilcraft.client.gui.component;
 
 import dev.dubhe.anvilcraft.constant.SharedTextures;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.Button;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
@@ -35,12 +35,12 @@ public class OutputDirectionButton extends Button {
     }
 
     @Override
-    protected void extractContents(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
+    protected void extractContents(GuiGraphicsExtractor graphics) {
         if (this.isHovered()) {
             graphics.setTooltipForNextFrame(
                 Collections.singletonList(this.getMessage().getVisualOrderText()),
-                mouseX,
-                mouseY
+                graphics.mouseX(),
+                graphics.mouseY()
             );
         }
         Identifier location = switch (this.direction) {
@@ -81,7 +81,7 @@ public class OutputDirectionButton extends Button {
         if (this.isHovered()) {
             i += textureDifference;
         }
-        graphics.blit(RenderPipelines.GUI_TEXTURED, texture, x, y, puOffset, i, width, height, textureWidth, textureHeight);
+        graphics.blit(GuiPipeline.TEXTURED, texture, x, y, puOffset, i, width, height, textureWidth, textureHeight);
     }
 
     public Direction next() {

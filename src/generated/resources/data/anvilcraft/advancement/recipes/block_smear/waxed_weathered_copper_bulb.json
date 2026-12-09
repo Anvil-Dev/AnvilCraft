@@ -3,7 +3,7 @@
   "criteria": {
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:block_smear/waxed_weathered_copper_bulb"
+        "recipes": "anvilcraft:block_smear/waxed_weathered_copper_bulb"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

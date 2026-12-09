@@ -1,4 +1,4 @@
-#moj_import <anvilcraft:mun/mun_sun.glsl>
+#include <anvilcraft:mun/mun_sun.glsl>
 
 uniform sampler2D Sampler1;
 

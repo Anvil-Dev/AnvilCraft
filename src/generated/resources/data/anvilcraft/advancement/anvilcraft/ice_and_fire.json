@@ -3,103 +3,91 @@
   "criteria": {
     "craft_ember_anvil": {
       "conditions": {
-        "recipe_id": "anvilcraft:smithing/ember_anvil"
+        "recipes": "anvilcraft:smithing/ember_anvil"
       },
       "trigger": "minecraft:recipe_crafted"
     },
     "craft_ember_grindstone": {
       "conditions": {
-        "recipe_id": "anvilcraft:smithing/ember_grindstone"
+        "recipes": "anvilcraft:smithing/ember_grindstone"
       },
       "trigger": "minecraft:recipe_crafted"
     },
     "craft_ember_smithing_table": {
       "conditions": {
-        "recipe_id": "anvilcraft:smithing/ember_smithing_table"
+        "recipes": "anvilcraft:smithing/ember_smithing_table"
       },
       "trigger": "minecraft:recipe_crafted"
     },
     "craft_frost_anvil": {
       "conditions": {
-        "recipe_id": "anvilcraft:smithing/frost_anvil"
+        "recipes": "anvilcraft:smithing/frost_anvil"
       },
       "trigger": "minecraft:recipe_crafted"
     },
     "craft_frost_grindstone": {
       "conditions": {
-        "recipe_id": "anvilcraft:smithing/frost_grindstone"
+        "recipes": "anvilcraft:smithing/frost_grindstone"
       },
       "trigger": "minecraft:recipe_crafted"
     },
     "craft_frost_smithing_table": {
       "conditions": {
-        "recipe_id": "anvilcraft:smithing/frost_smithing_table"
+        "recipes": "anvilcraft:smithing/frost_smithing_table"
       },
       "trigger": "minecraft:recipe_crafted"
     },
     "place_ember_anvil": {
       "conditions": {
-        "location": [
-          {
-            "block": "anvilcraft:ember_anvil",
-            "condition": "minecraft:block_state_property"
-          }
-        ]
+        "location": {
+          "type": "minecraft:match_block",
+          "blocks": "anvilcraft:ember_anvil"
+        }
       },
       "trigger": "minecraft:placed_block"
     },
     "place_ember_grindstone": {
       "conditions": {
-        "location": [
-          {
-            "block": "anvilcraft:ember_grindstone",
-            "condition": "minecraft:block_state_property"
-          }
-        ]
+        "location": {
+          "type": "minecraft:match_block",
+          "blocks": "anvilcraft:ember_grindstone"
+        }
       },
       "trigger": "minecraft:placed_block"
     },
     "place_ember_smithing_table": {
       "conditions": {
-        "location": [
-          {
-            "block": "anvilcraft:ember_smithing_table",
-            "condition": "minecraft:block_state_property"
-          }
-        ]
+        "location": {
+          "type": "minecraft:match_block",
+          "blocks": "anvilcraft:ember_smithing_table"
+        }
       },
       "trigger": "minecraft:placed_block"
     },
     "place_frost_anvil": {
       "conditions": {
-        "location": [
-          {
-            "block": "anvilcraft:frost_anvil",
-            "condition": "minecraft:block_state_property"
-          }
-        ]
+        "location": {
+          "type": "minecraft:match_block",
+          "blocks": "anvilcraft:frost_anvil"
+        }
       },
       "trigger": "minecraft:placed_block"
     },
     "place_frost_grindstone": {
       "conditions": {
-        "location": [
-          {
-            "block": "anvilcraft:frost_grindstone",
-            "condition": "minecraft:block_state_property"
-          }
-        ]
+        "location": {
+          "type": "minecraft:match_block",
+          "blocks": "anvilcraft:frost_grindstone"
+        }
       },
       "trigger": "minecraft:placed_block"
     },
     "place_frost_smithing_table": {
       "conditions": {
-        "location": [
-          {
-            "block": "anvilcraft:frost_smithing_table",
-            "condition": "minecraft:block_state_property"
-          }
-        ]
+        "location": {
+          "type": "minecraft:match_block",
+          "blocks": "anvilcraft:frost_smithing_table"
+        }
       },
       "trigger": "minecraft:placed_block"
     }

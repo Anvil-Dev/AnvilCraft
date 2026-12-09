@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:stonecutting/heavy_iron_trapdoor_from_cut_heavy_iron_block"
+        "recipes": "anvilcraft:stonecutting/heavy_iron_trapdoor_from_cut_heavy_iron_block"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

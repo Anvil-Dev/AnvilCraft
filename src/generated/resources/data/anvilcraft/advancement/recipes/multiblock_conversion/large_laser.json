@@ -3,7 +3,7 @@
   "criteria": {
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:multiblock_conversion/large_laser"
+        "recipes": "anvilcraft:multiblock_conversion/large_laser"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

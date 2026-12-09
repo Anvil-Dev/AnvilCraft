@@ -7,7 +7,7 @@ import com.llamalad7.mixinextras.sugar.ref.LocalRef;
 import dev.anvilcraft.lib.v2.util.Util;
 import dev.dubhe.anvilcraft.AnvilCraft;
 import dev.dubhe.anvilcraft.api.entity.fakeplayer.AnvilCraftFakePlayers;
-import dev.dubhe.anvilcraft.api.injection.entity.ILivingEntityExtension;
+import dev.dubhe.anvilcraft.api.injection.entity.IAnvilCraftLivingEntityInjection;
 import dev.dubhe.anvilcraft.block.workstation.TranscendenceAnvilBlock;
 import dev.dubhe.anvilcraft.block.workstation.ember.EmberAnvilBlock;
 import dev.dubhe.anvilcraft.block.workstation.frost.FrostAnvilBlock;
@@ -54,7 +54,7 @@ import java.util.UUID;
 import java.util.function.Consumer;
 
 @Mixin(LivingEntity.class)
-public abstract class LivingEntityMixin extends Entity implements ILivingEntityExtension {
+public abstract class LivingEntityMixin extends Entity implements IAnvilCraftLivingEntityInjection {
     @Inject(method = "setLastHurtByMob", at = @At("HEAD"), cancellable = true)
     private void anvilcraft$ignoreProtectedAttacker(@Nullable LivingEntity attacker, CallbackInfo ci) {
         LivingEntity thiz = Util.cast(this);

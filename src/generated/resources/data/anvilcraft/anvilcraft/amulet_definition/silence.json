@@ -5,7 +5,7 @@
   },
   "obtains": {
     "source_entity": {
-      "type": "#anvilcraft:amulet_valid/silence"
+      "minecraft:entity_type": "#anvilcraft:amulet_valid/silence"
     }
   }
 }

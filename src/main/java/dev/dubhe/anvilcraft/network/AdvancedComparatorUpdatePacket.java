@@ -9,7 +9,6 @@ import dev.dubhe.anvilcraft.inventory.AdvancedComparatorMenu;
 import io.netty.buffer.ByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
-import net.minecraft.util.Mth;
 import net.minecraft.world.entity.player.Player;
 
 public record AdvancedComparatorUpdatePacket(
@@ -41,8 +40,8 @@ public record AdvancedComparatorUpdatePacket(
     );
 
     public AdvancedComparatorUpdatePacket {
-        highOutput = Mth.clamp(highOutput, 0, 15);
-        lowOutput = Mth.clamp(lowOutput, 0, highOutput);
+        highOutput = Math.clamp(highOutput, 0, 15);
+        lowOutput = Math.clamp(lowOutput, 0, highOutput);
     }
 
     @Override
@@ -70,10 +69,10 @@ public record AdvancedComparatorUpdatePacket(
             comparator.setRedstoneControl(this.redstoneControl);
         }
         if (this.highLimit != menu.getHighLimit()) {
-            comparator.setHighLimit(Mth.clamp(this.highLimit, 0, 15));
+            comparator.setHighLimit(Math.clamp(this.highLimit, 0, 15));
         }
         if (this.lowLimit != menu.getLowLimit()) {
-            comparator.setLowLimit(Mth.clamp(this.lowLimit, 0, 15));
+            comparator.setLowLimit(Math.clamp(this.lowLimit, 0, 15));
         }
         if (this.highOutput != menu.getHighOutput()) {
             comparator.setHighOutput(this.highOutput);

@@ -32,7 +32,7 @@ public class CachedLaserBlockEntityRenderer<T extends BaseLaserBlockEntity> impl
         if (state.blockEntity == null) return;
         poseStack.pushPose();
         poseStack.translate(0.5f, 0.5f, 0.5f);
-        poseStack.mulPose(state.rotation);
+        poseStack.rotate(state.rotation);
         LaserCompiler.submit(
             poseStack,
             state,

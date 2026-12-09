@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:cursed_gold_block"
+        "recipes": "anvilcraft:cursed_gold_block"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

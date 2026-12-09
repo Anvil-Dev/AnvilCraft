@@ -1,6 +1,5 @@
 {
   "type": "minecraft:crafting_shaped",
-  "category": "misc",
   "key": {
     "E": "minecraft:enchanting_table",
     "M": "anvilcraft:magnetoelectric_core",

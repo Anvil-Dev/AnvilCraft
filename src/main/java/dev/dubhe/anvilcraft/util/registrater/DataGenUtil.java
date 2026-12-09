@@ -28,11 +28,7 @@ import dev.dubhe.anvilcraft.item.tool.MultitoolMode;
 import dev.dubhe.anvilcraft.item.tool.ResonateMode;
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
-import net.minecraft.advancements.criterion.DataComponentMatchers;
-import net.minecraft.advancements.criterion.EnchantmentPredicate;
-import net.minecraft.advancements.criterion.ItemPredicate;
-import net.minecraft.advancements.criterion.MinMaxBounds;
-import net.minecraft.advancements.criterion.StatePropertiesPredicate;
+import net.minecraft.advancements.predicates.StatePropertiesPredicate;
 import net.minecraft.client.data.models.BlockModelGenerators;
 import net.minecraft.client.data.models.MultiVariant;
 import net.minecraft.client.data.models.blockstates.MultiVariantGenerator;
@@ -55,19 +51,17 @@ import net.minecraft.client.renderer.item.properties.select.DisplayContext;
 import net.minecraft.client.renderer.special.SpecialModelRenderer;
 import net.minecraft.client.resources.model.sprite.Material;
 import net.minecraft.core.Direction;
-import net.minecraft.core.HolderLookup;
+import net.minecraft.core.Holder;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.component.predicates.DataComponentPredicate;
-import net.minecraft.core.component.predicates.DataComponentPredicates;
-import net.minecraft.core.component.predicates.EnchantmentsPredicate;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.data.worldgen.BootstrapContextAccess;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.StringRepresentable;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.level.ItemLike;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
@@ -79,10 +73,10 @@ import net.minecraft.world.level.storage.loot.entries.LootItem;
 import net.minecraft.world.level.storage.loot.functions.CopyComponentsFunction;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 import net.minecraft.world.level.storage.loot.predicates.ExplosionCondition;
-import net.minecraft.world.level.storage.loot.predicates.LootItemBlockStatePropertyCondition;
 import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
-import net.minecraft.world.level.storage.loot.predicates.MatchTool;
-import net.minecraft.world.level.storage.loot.providers.number.ConstantValue;
+import net.minecraft.world.level.storage.loot.predicates.LootPredicates;
+import net.minecraft.world.level.storage.loot.predicates.MatchBlock;
+import net.minecraft.world.level.storage.loot.providers.number.ints.ContextIntProviders;
 import org.joml.Vector3f;
 
 import java.util.EnumMap;
@@ -99,10 +93,13 @@ public class DataGenUtil {
         for (P part : block.getParts()) {
             if (!block.isMainPart(block.defaultBlockState().setValue(block.getPart(), part))) continue;
             tables.add(block, LootTable.lootTable()
-                .withPool(tables.applyExplosionCondition(block, LootPool.lootPool().setRolls(ConstantValue.exactly(1.0F)))
+                .withPool(tables.applyExplosionCondition(block, LootPool.lootPool().setRolls(ContextIntProviders.exactly(1)))
                     .add(LootItem.lootTableItem(block)
-                        .when(LootItemBlockStatePropertyCondition.hasBlockStateProperties(block)
-                            .setProperties(StatePropertiesPredicate.Builder.properties().hasProperty(block.getPart(), part)))
+                        .when(MatchBlock.blockMatches(
+                            tables.getRegistries().lookup(Registries.BLOCK),
+                            block,
+                            StatePropertiesPredicate.Builder.properties().hasProperty(block.getPart(), part)
+                        ))
                         .apply(CopyComponentsFunction.copyComponentsFromBlockEntity(LootContextParams.BLOCK_ENTITY)
                             .include(ModComponents.STORAGE)))));
             break;
@@ -895,21 +892,8 @@ public class DataGenUtil {
     public static <T> void noLoot(RegistrumBlockLootTables tables, T value) {
     }
 
-    public static LootItemCondition.Builder hasSilkTouch(HolderLookup.Provider registries) {
-        return MatchTool.toolMatches(
-            ItemPredicate.Builder.item()
-                .withComponents(
-                    DataComponentMatchers.Builder.components()
-                        .partial(
-                            DataComponentPredicates.ENCHANTMENTS,
-                            EnchantmentsPredicate.enchantments(List.of(new EnchantmentPredicate(
-                                registries.lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(Enchantments.SILK_TOUCH),
-                                MinMaxBounds.Ints.atLeast(1)
-                            )))
-                        )
-                        .build()
-                )
-        );
+    public static Holder<LootItemCondition> hasSilkTouch(BootstrapContextAccess registries) {
+        return registries.lookup(Registries.PREDICATE).getOrThrow(LootPredicates.TOOL_CAN_SILK_TOUCH);
     }
 
     public static void dropOtherAndSelfWhenSilkTouch(RegistrumBlockLootTables tables, Block block, ItemLike other) {
@@ -917,7 +901,7 @@ public class DataGenUtil {
             block, LootTable.lootTable()
                 .withPool(
                     LootPool.lootPool()
-                        .setRolls(ConstantValue.exactly(1.0F))
+                        .setRolls(ContextIntProviders.exactly(1))
                         .add(AlternativesEntry.alternatives(
                             LootItem.lootTableItem(block).when(DataGenUtil.hasSilkTouch(tables.getRegistries())),
                             LootItem.lootTableItem(other).when(ExplosionCondition.survivesExplosion())

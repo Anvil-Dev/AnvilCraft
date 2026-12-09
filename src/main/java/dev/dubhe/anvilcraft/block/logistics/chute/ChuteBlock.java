@@ -1,6 +1,5 @@
 package dev.dubhe.anvilcraft.block.logistics.chute;
 
-import com.mojang.serialization.MapCodec;
 import dev.dubhe.anvilcraft.AnvilCraft;
 import dev.dubhe.anvilcraft.api.hammer.HammerRotateBehavior;
 import dev.dubhe.anvilcraft.api.hammer.IHammerRemovable;
@@ -48,7 +47,6 @@ import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityTicker;
 import net.minecraft.world.level.block.entity.BlockEntityType;
-import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
@@ -190,11 +188,6 @@ public class ChuteBlock extends WaterloggedChuteBlock implements HammerRotateBeh
             default -> throw new IllegalStateException("Unknown chute block entity");
         }
         level.updateNeighbourForOutputSignal(pos, state.getBlock());
-    }
-
-    @Override
-    protected MapCodec<? extends BaseEntityBlock> codec() {
-        return BlockBehaviour.simpleCodec(ChuteBlock::new);
     }
 
     @Override

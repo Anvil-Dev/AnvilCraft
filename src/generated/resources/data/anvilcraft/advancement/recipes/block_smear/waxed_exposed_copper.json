@@ -3,7 +3,7 @@
   "criteria": {
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:block_smear/waxed_exposed_copper"
+        "recipes": "anvilcraft:block_smear/waxed_exposed_copper"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

@@ -1,6 +1,5 @@
 package dev.dubhe.anvilcraft.block.fluid;
 
-import com.mojang.serialization.MapCodec;
 import dev.dubhe.anvilcraft.api.hammer.IHammerRemovable;
 import dev.dubhe.anvilcraft.block.better.BetterBaseEntityBlock;
 import dev.dubhe.anvilcraft.block.entity.fluid.DrainBlockEntity;
@@ -12,7 +11,6 @@ import net.minecraft.world.level.block.RenderShape;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityTicker;
 import net.minecraft.world.level.block.entity.BlockEntityType;
-import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import org.jspecify.annotations.Nullable;
 
@@ -21,15 +19,9 @@ import org.jspecify.annotations.Nullable;
  * 向下把内部流体铺放到世界、或从上方抽取流体入内部。
  */
 public class DrainBlock extends BetterBaseEntityBlock implements IHammerRemovable {
-    public static final MapCodec<DrainBlock> CODEC = BlockBehaviour.simpleCodec(DrainBlock::new);
 
     public DrainBlock(Properties properties) {
         super(properties);
-    }
-
-    @Override
-    protected MapCodec<? extends BaseEntityBlock> codec() {
-        return DrainBlock.CODEC;
     }
 
     @Override

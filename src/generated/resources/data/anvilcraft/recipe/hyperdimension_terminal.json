@@ -1,6 +1,5 @@
 {
   "type": "anvilcraft:terminal_upgrade",
-  "category": "misc",
   "group": "anvilcraft:hyperdimension_terminal",
   "key": {
     "A": "#c:ingots/transcendium",

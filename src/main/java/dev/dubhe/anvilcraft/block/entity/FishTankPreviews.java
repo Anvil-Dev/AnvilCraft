@@ -28,10 +28,10 @@ import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.storage.loot.providers.number.BinomialDistributionGenerator;
-import net.minecraft.world.level.storage.loot.providers.number.ConstantValue;
-import net.minecraft.world.level.storage.loot.providers.number.NumberProvider;
-import net.minecraft.world.level.storage.loot.providers.number.UniformGenerator;
+import net.minecraft.world.level.storage.loot.providers.number.ints.BinomialDistributionGenerator;
+import net.minecraft.world.level.storage.loot.providers.number.ints.ConstantValue;
+import net.minecraft.world.level.storage.loot.providers.number.ints.ContextIntProvider;
+import net.minecraft.world.level.storage.loot.providers.number.ints.UniformGenerator;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.transfer.ResourceHandler;
@@ -69,8 +69,8 @@ final class FishTankPreviews {
             var outputs = stacks(tank.getOutputHandler());
             boolean useOutputs = allowOutputs && inputs.stream().allMatch(ItemStack::isEmpty);
             List<ItemStack> source = useOutputs ? outputs : inputs;
-            var world = new Snapshot(level, pos, pos.above().getBottomCenter(), anvil, new BlockCache(level),
-                Range.of(pos.getCenter(), new Vec3(1, 1, 1)));
+            var world = new Snapshot(level, pos, Vec3.atBottomCenterOf(pos.above()), anvil, new BlockCache(level),
+                Range.of(Vec3.atCenterOf(pos), new Vec3(1, 1, 1)));
             for (var holder : index.forTank(source)) {
                 var recipe = holder.value();
                 if (recipe instanceof StampingDiffRecipe || (!useOutputs && recipe instanceof ItemCompressRecipe
@@ -341,12 +341,26 @@ final class FishTankPreviews {
         return new Products(products, unknownSlots, variesByInput);
     }
 
-    private static int minimumCount(NumberProvider count) {
+    private static int minimumCount(ContextIntProvider count) {
         return switch (count) {
-            case ConstantValue value -> (int) Math.floor(value.value());
-            case UniformGenerator range -> minimumCount(range.min());
-            case BinomialDistributionGenerator binomial -> minimumCount(binomial.p()) >= 1 ? minimumCount(binomial.n()) : 0;
+            case ConstantValue value -> value.value();
+            case UniformGenerator range -> minimumCount(range.min().value());
+            case BinomialDistributionGenerator binomial -> {
+                yield minimumFloatCount(binomial.p().value()) >= 1 ? minimumCount(binomial.n().value()) : 0;
+            }
             default -> 0;
+        };
+    }
+
+    private static float minimumFloatCount(
+        net.minecraft.world.level.storage.loot.providers.number.floats.ContextFloatProvider count
+    ) {
+        return switch (count) {
+            case net.minecraft.world.level.storage.loot.providers.number.floats.ConstantValue value -> value.value();
+            case net.minecraft.world.level.storage.loot.providers.number.floats.UniformGenerator range -> {
+                yield minimumFloatCount(range.min().value());
+            }
+            default -> 0.0F;
         };
     }
 }

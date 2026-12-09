@@ -39,8 +39,7 @@ public class IonocraftRenderer extends EntityRenderer<IonocraftEntity, Ionocraft
             IonocraftRenderer.TEXTURE,
             state.lightCoords,
             OverlayTexture.NO_OVERLAY,
-            state.outlineColor,
-            null
+            state.outlineColor
         );
         poseStack.popPose();
     }

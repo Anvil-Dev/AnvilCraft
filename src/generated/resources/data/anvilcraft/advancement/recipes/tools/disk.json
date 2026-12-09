@@ -33,7 +33,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:disk"
+        "recipes": "anvilcraft:disk"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

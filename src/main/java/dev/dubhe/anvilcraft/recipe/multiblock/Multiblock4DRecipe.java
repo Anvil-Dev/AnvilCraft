@@ -30,6 +30,7 @@ import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.level.ItemLike;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
 import java.util.ArrayList;
@@ -135,7 +136,7 @@ public class Multiblock4DRecipe implements IMultiblockRecipe, IDatagen {
                 .ifPresent(rotation -> {
                     if (this.definitions.size() == 1) {
                         MultiblockUtil.consume(level, this.definitions.getFirst(), ctx, inputCorner, rotation);
-                        AnvilUtil.dropItems(List.of(this.result.create()), level, landPos.below().getCenter());
+                        AnvilUtil.dropItems(List.of(this.result.create()), level, Vec3.atCenterOf(landPos.below()));
                         return;
                     }
                     RecipeHolder<Multiblock4DRecipe> holder = this.findHolder(level);
@@ -157,7 +158,7 @@ public class Multiblock4DRecipe implements IMultiblockRecipe, IDatagen {
             List<ItemStack> consumed = MultiblockUtil.consume(level, this.definitions.get(step), ctx, inputCorner, rotation);
             int next = step + 1;
             if (next >= this.definitions.size()) {
-                AnvilUtil.dropItems(List.of(this.result.create()), level, landPos.below().getCenter());
+                AnvilUtil.dropItems(List.of(this.result.create()), level, Vec3.atCenterOf(landPos.below()));
                 supercomputer.clearPendingDrops();
                 supercomputer.setProcessingState(null, -1, -1);
             } else {

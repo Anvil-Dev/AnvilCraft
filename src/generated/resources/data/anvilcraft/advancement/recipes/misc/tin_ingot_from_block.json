@@ -3,7 +3,7 @@
   "criteria": {
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:tin_ingot_from_block"
+        "recipes": "anvilcraft:tin_ingot_from_block"
       },
       "trigger": "minecraft:recipe_unlocked"
     },

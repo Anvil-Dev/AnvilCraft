@@ -9,7 +9,6 @@ import dev.dubhe.anvilcraft.api.injection.entity.IFallingBlockEntityExtension;
 import dev.dubhe.anvilcraft.building.BuildingRodUndo;
 import dev.dubhe.anvilcraft.init.block.ModBlocks;
 import dev.dubhe.anvilcraft.util.AccelerateManager;
-import dev.dubhe.anvilcraft.util.AtmosphereManager;
 import dev.dubhe.anvilcraft.util.EntityUtil;
 import dev.dubhe.anvilcraft.util.GravityManager;
 import net.minecraft.core.BlockPos;
@@ -38,10 +37,8 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
-import org.spongepowered.asm.mixin.injection.Constant;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.ModifyArgs;
-import org.spongepowered.asm.mixin.injection.ModifyConstant;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 import org.spongepowered.asm.mixin.injection.invoke.arg.Args;
@@ -180,11 +177,11 @@ abstract class FallingBlockEntityMixin extends Entity implements IFallingBlockEn
 
     @WrapOperation(
         method = "tick",
-        at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/Level;setBlock("
-            + "Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/block/state/BlockState;I)Z")
+        at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/Level;setBlockAndUpdate("
+            + "Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/block/state/BlockState;)Z")
     )
-    private boolean anvilcraft$trackBlueprintLanding(Level level, BlockPos pos, BlockState state, int flags, Operation<Boolean> original) {
-        return BuildingRodUndo.placeFallingBlock(Util.cast(this), pos, () -> original.call(level, pos, state, flags));
+    private boolean anvilcraft$trackBlueprintLanding(Level level, BlockPos pos, BlockState state, Operation<Boolean> original) {
+        return BuildingRodUndo.placeFallingBlock(Util.cast(this), pos, () -> original.call(level, pos, state));
     }
 
     @ModifyArgs(
@@ -548,10 +545,5 @@ abstract class FallingBlockEntityMixin extends Entity implements IFallingBlockEn
         }
         this.discard();
         return true;
-    }
-
-    @ModifyConstant(method = "tick", constant = @Constant(doubleValue = 0.98))
-    private double anvilcraft$verticalAtmosphereDrag(double drag) {
-        return AtmosphereManager.drag(this.level(), drag);
     }
 }

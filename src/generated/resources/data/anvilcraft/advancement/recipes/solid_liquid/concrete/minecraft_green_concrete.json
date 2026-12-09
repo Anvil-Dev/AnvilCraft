@@ -3,7 +3,7 @@
   "criteria": {
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:solid_liquid/concrete/minecraft_green_concrete"
+        "recipes": "anvilcraft:solid_liquid/concrete/minecraft_green_concrete"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

@@ -3,7 +3,7 @@
   "criteria": {
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:mesh/quartz_sand"
+        "recipes": "anvilcraft:mesh/quartz_sand"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

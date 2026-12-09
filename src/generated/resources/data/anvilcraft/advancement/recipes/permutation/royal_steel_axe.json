@@ -3,7 +3,7 @@
   "criteria": {
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:permutation/royal_steel_axe"
+        "recipes": "anvilcraft:permutation/royal_steel_axe"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

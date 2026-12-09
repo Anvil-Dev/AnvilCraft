@@ -2,7 +2,7 @@ package dev.dubhe.anvilcraft.item.property.predicate;
 
 import com.mojang.serialization.Codec;
 import dev.dubhe.anvilcraft.init.item.ModComponents;
-import net.minecraft.advancements.criterion.EnchantmentPredicate;
+import net.minecraft.advancements.predicates.EnchantmentPredicate;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.component.predicates.EnchantmentsPredicate;
 import net.minecraft.world.item.enchantment.ItemEnchantments;

@@ -3,7 +3,7 @@
   "criteria": {
     "craft_smithing": {
       "conditions": {
-        "recipe_id": "anvilcraft:smithing/royal_smithing_table"
+        "recipes": "anvilcraft:smithing/royal_smithing_table"
       },
       "trigger": "minecraft:recipe_crafted"
     }

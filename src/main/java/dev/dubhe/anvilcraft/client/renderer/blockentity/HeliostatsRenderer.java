@@ -102,12 +102,12 @@ public class HeliostatsRenderer
 
     private static void applyHeadPose(PoseStack pose, List<Quaternionf> rotations) {
         pose.translate(0.5, HeliostatsBeam.MIRROR_PIVOT_Y, 0.5);
-        for (Quaternionf rotation : rotations) pose.mulPose(rotation);
+        for (Quaternionf rotation : rotations) pose.rotate(rotation);
     }
 
     @Override
     public AABB getRenderBoundingBox(HeliostatsBlockEntity blockEntity) {
-        return AABB.ofSize(blockEntity.getBlockPos().getCenter().add(0, 0.5F, 0), 3, 2, 3);
+        return AABB.ofSize(Vec3.atCenterOf(blockEntity.getBlockPos()).add(0, 0.5F, 0), 3, 2, 3);
     }
 
     @Override

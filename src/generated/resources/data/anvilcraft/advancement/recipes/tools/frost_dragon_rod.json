@@ -23,7 +23,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:frost_dragon_rod"
+        "recipes": "anvilcraft:frost_dragon_rod"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

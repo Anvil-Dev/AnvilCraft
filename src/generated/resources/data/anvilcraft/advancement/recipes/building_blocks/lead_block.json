@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:lead_block"
+        "recipes": "anvilcraft:lead_block"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

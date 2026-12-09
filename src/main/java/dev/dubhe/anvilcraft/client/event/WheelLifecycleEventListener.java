@@ -1,5 +1,6 @@
 package dev.dubhe.anvilcraft.client.event;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import dev.anvilcraft.lib.v2.wheel.api.WheelMenuBuilder;
 import dev.anvilcraft.lib.v2.wheel.api.WheelMenuModel;
 import dev.anvilcraft.lib.v2.wheel.api.WheelSelectionEffect;
@@ -60,7 +61,6 @@ import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.InputEvent;
 import net.neoforged.neoforge.client.network.ClientPacketDistributor;
 import org.jspecify.annotations.Nullable;
-import org.lwjgl.glfw.GLFW;
 
 import java.util.List;
 import java.util.Objects;
@@ -204,7 +204,7 @@ public class WheelLifecycleEventListener {
     }
 
     private static void openPendingHammerWheel(Minecraft client, long gameTime) {
-        if (WheelLifecycleEventListener.hammerKeyWasDown || client.screen != null || !client.options.keyUse.isDown()) {
+        if (WheelLifecycleEventListener.hammerKeyWasDown || client.gui.screen() != null || !client.options.keyUse.isDown()) {
             return;
         }
         if (WheelLifecycleEventListener.hammerWheelCache == null || WheelLifecycleEventListener.hammerWheelCache.isEmpty()) {
@@ -221,7 +221,7 @@ public class WheelLifecycleEventListener {
         if (WheelLifecycleEventListener.resonatorKeyTime <= 0) {
             return;
         }
-        if (WheelLifecycleEventListener.resonatorKeyWasDown || Minecraft.getInstance().screen != null) {
+        if (WheelLifecycleEventListener.resonatorKeyWasDown || Minecraft.getInstance().gui.screen() != null) {
             return;
         }
         if (WheelLifecycleEventListener.resonatorWheelCache == null) {
@@ -249,7 +249,7 @@ public class WheelLifecycleEventListener {
         if (WheelLifecycleEventListener.multitoolKeyTime <= 0) {
             return;
         }
-        if (WheelLifecycleEventListener.multitoolKeyWasDown || Minecraft.getInstance().screen != null) {
+        if (WheelLifecycleEventListener.multitoolKeyWasDown || Minecraft.getInstance().gui.screen() != null) {
             return;
         }
         if (WheelLifecycleEventListener.multitoolWheelCache == null) {
@@ -308,7 +308,7 @@ public class WheelLifecycleEventListener {
             WheelLifecycleEventListener.heavyHalberdKeyTime > 0
             && gameTime - WheelLifecycleEventListener.heavyHalberdKeyTime > 4
         ) {
-            if (WheelLifecycleEventListener.heavyHalberdKeyWasDown || Minecraft.getInstance().screen != null) {
+            if (WheelLifecycleEventListener.heavyHalberdKeyWasDown || Minecraft.getInstance().gui.screen() != null) {
                 return;
             }
             if (WheelLifecycleEventListener.heavyHalberdWheelCache == null) {
@@ -354,7 +354,7 @@ public class WheelLifecycleEventListener {
             WheelLifecycleEventListener.anvilHammerKeyTime > 0
             && gameTime - WheelLifecycleEventListener.anvilHammerKeyTime > 4
         ) {
-            if (WheelLifecycleEventListener.anvilHammerKeyWasDown || Minecraft.getInstance().screen != null) {
+            if (WheelLifecycleEventListener.anvilHammerKeyWasDown || Minecraft.getInstance().gui.screen() != null) {
                 return;
             }
             if (WheelLifecycleEventListener.anvilHammerWheelCache == null) {
@@ -391,13 +391,13 @@ public class WheelLifecycleEventListener {
 
     private static void processAnvilHammerPress(Minecraft client, int action) {
         if (client.level == null) return;
-        if (action == GLFW.GLFW_RELEASE) {
+        if (action == InputConstants.RELEASE) {
             if (WheelLifecycleEventListener.anvilHammerKeyWasDown) {
                 WheelLifecycleEventListener.CONTROLLER.onHoldKeyReleased();
             } else if (
                 WheelLifecycleEventListener.anvilHammerKeyTime >= 0
                 && client.level.getGameTime() - WheelLifecycleEventListener.anvilHammerKeyTime <= 4
-                && client.screen == null
+                && client.gui.screen() == null
                 && client.player != null
                 && AnvilCraft.CLIENT_CONFIG.controls.quickToolSwitch
             ) {
@@ -413,8 +413,8 @@ public class WheelLifecycleEventListener {
             WheelLifecycleEventListener.anvilHammerWheelCache = null;
             return;
         }
-        if (Minecraft.getInstance().screen != null) return;
-        if (action == GLFW.GLFW_PRESS) {
+        if (Minecraft.getInstance().gui.screen() != null) return;
+        if (action == InputConstants.PRESS) {
             if (!WheelLifecycleEventListener.anvilHammerKeyWasDown) {
                 WheelLifecycleEventListener.anvilHammerKeyTime = client.level.getGameTime();
             }
@@ -728,7 +728,7 @@ public class WheelLifecycleEventListener {
         if (client.level == null) {
             return;
         }
-        if (action == GLFW.GLFW_RELEASE) {
+        if (action == InputConstants.RELEASE) {
             if (WheelLifecycleEventListener.hammerKeyWasDown) {
                 WheelLifecycleEventListener.CONTROLLER.onHoldKeyReleased();
             }
@@ -749,10 +749,10 @@ public class WheelLifecycleEventListener {
             WheelLifecycleEventListener.hammerInteraction = null;
             return;
         }
-        if (Minecraft.getInstance().screen != null) {
+        if (Minecraft.getInstance().gui.screen() != null) {
             return;
         }
-        if (action == GLFW.GLFW_PRESS) {
+        if (action == InputConstants.PRESS) {
             if (!WheelLifecycleEventListener.hammerKeyWasDown) {
                 WheelLifecycleEventListener.hammerKeyTime = client.level.getGameTime();
             }
@@ -784,13 +784,13 @@ public class WheelLifecycleEventListener {
 
     private static void processResonatorPress(Minecraft client, int action) {
         if (client.level == null) return;
-        if (action == GLFW.GLFW_RELEASE) {
+        if (action == InputConstants.RELEASE) {
             if (WheelLifecycleEventListener.resonatorKeyWasDown) {
                 WheelLifecycleEventListener.CONTROLLER.onHoldKeyReleased();
             } else if (
                 WheelLifecycleEventListener.resonatorKeyTime >= 0
                 && client.level.getGameTime() - WheelLifecycleEventListener.resonatorKeyTime <= 4
-                && client.screen == null
+                && client.gui.screen() == null
                 && client.player != null
                 && AnvilCraft.CLIENT_CONFIG.controls.quickToolSwitch
             ) {
@@ -813,8 +813,8 @@ public class WheelLifecycleEventListener {
             WheelLifecycleEventListener.resonatorWheelCache = null;
             return;
         }
-        if (Minecraft.getInstance().screen != null) return;
-        if (action == GLFW.GLFW_PRESS) {
+        if (Minecraft.getInstance().gui.screen() != null) return;
+        if (action == InputConstants.PRESS) {
             if (!WheelLifecycleEventListener.resonatorKeyWasDown) {
                 WheelLifecycleEventListener.resonatorKeyTime = client.level.getGameTime();
             }
@@ -823,13 +823,13 @@ public class WheelLifecycleEventListener {
 
     private static void processMultitoolPress(Minecraft client, int action) {
         if (client.level == null) return;
-        if (action == GLFW.GLFW_RELEASE) {
+        if (action == InputConstants.RELEASE) {
             if (WheelLifecycleEventListener.multitoolKeyWasDown) {
                 WheelLifecycleEventListener.CONTROLLER.onHoldKeyReleased();
             } else if (
                 WheelLifecycleEventListener.multitoolKeyTime >= 0
                 && client.level.getGameTime() - WheelLifecycleEventListener.multitoolKeyTime <= 4
-                && client.screen == null
+                && client.gui.screen() == null
                 && client.player != null
                 && AnvilCraft.CLIENT_CONFIG.controls.quickToolSwitch
             ) {
@@ -852,8 +852,8 @@ public class WheelLifecycleEventListener {
             WheelLifecycleEventListener.multitoolWheelCache = null;
             return;
         }
-        if (Minecraft.getInstance().screen != null) return;
-        if (action == GLFW.GLFW_PRESS) {
+        if (Minecraft.getInstance().gui.screen() != null) return;
+        if (action == InputConstants.PRESS) {
             if (!WheelLifecycleEventListener.multitoolKeyWasDown) {
                 WheelLifecycleEventListener.multitoolKeyTime = client.level.getGameTime();
             }
@@ -862,13 +862,13 @@ public class WheelLifecycleEventListener {
 
     private static void processHeavyHalberdPress(Minecraft client, int action) {
         if (client.level == null) return;
-        if (action == GLFW.GLFW_RELEASE) {
+        if (action == InputConstants.RELEASE) {
             if (WheelLifecycleEventListener.heavyHalberdKeyWasDown) {
                 WheelLifecycleEventListener.CONTROLLER.onHoldKeyReleased();
             } else if (
                 WheelLifecycleEventListener.heavyHalberdKeyTime >= 0
                 && client.level.getGameTime() - WheelLifecycleEventListener.heavyHalberdKeyTime <= 4
-                && client.screen == null
+                && client.gui.screen() == null
                 && client.player != null
                 && AnvilCraft.CLIENT_CONFIG.controls.quickToolSwitch
             ) {
@@ -891,8 +891,8 @@ public class WheelLifecycleEventListener {
             WheelLifecycleEventListener.heavyHalberdWheelCache = null;
             return;
         }
-        if (Minecraft.getInstance().screen != null) return;
-        if (action == GLFW.GLFW_PRESS) {
+        if (Minecraft.getInstance().gui.screen() != null) return;
+        if (action == InputConstants.PRESS) {
             if (!WheelLifecycleEventListener.heavyHalberdKeyWasDown) {
                 WheelLifecycleEventListener.heavyHalberdKeyTime = client.level.getGameTime();
             }
@@ -904,7 +904,7 @@ public class WheelLifecycleEventListener {
             WheelLifecycleEventListener.balanceKeyTime > 0
             && gameTime - WheelLifecycleEventListener.balanceKeyTime > 4
         ) {
-            if (WheelLifecycleEventListener.balanceKeyWasDown || Minecraft.getInstance().screen != null) {
+            if (WheelLifecycleEventListener.balanceKeyWasDown || Minecraft.getInstance().gui.screen() != null) {
                 return;
             }
             if (WheelLifecycleEventListener.balanceWheelCache == null) {
@@ -1003,7 +1003,7 @@ public class WheelLifecycleEventListener {
 
     private static void processBalancePress(Minecraft client, int action) {
         if (client.level == null) return;
-        if (action == GLFW.GLFW_RELEASE) {
+        if (action == InputConstants.RELEASE) {
             if (WheelLifecycleEventListener.balanceKeyWasDown) {
                 CONTROLLER.onHoldKeyReleased();
             }
@@ -1016,8 +1016,8 @@ public class WheelLifecycleEventListener {
         if (client.player == null || !WheelLifecycleEventListener.holdsBoundTerminal(client.player)) {
             return;
         }
-        if (Minecraft.getInstance().screen != null) return;
-        if (action == GLFW.GLFW_PRESS) {
+        if (Minecraft.getInstance().gui.screen() != null) return;
+        if (action == InputConstants.PRESS) {
             if (!WheelLifecycleEventListener.balanceKeyWasDown) {
                 WheelLifecycleEventListener.balanceKeyTime = client.level.getGameTime();
             }
@@ -1027,7 +1027,7 @@ public class WheelLifecycleEventListener {
     private static void openEquipmentWheel(long gameTime) {
         Minecraft client = Minecraft.getInstance();
         if (equipmentKeyTime < 0 || gameTime - equipmentKeyTime <= 4 || client.player == null
-            || client.screen != null && !equipmentKeyWasDown) return;
+            || client.gui.screen() != null && !equipmentKeyWasDown) return;
         if (equipmentWheelCache == null) {
             for (InteractionHand hand : InteractionHand.values()) {
                 ItemStack stack = client.player.getItemInHand(hand);
@@ -1057,12 +1057,12 @@ public class WheelLifecycleEventListener {
     }
 
     private static void processEquipmentPress(Minecraft client, int action) {
-        if (action == GLFW.GLFW_RELEASE) {
+        if (action == InputConstants.RELEASE) {
             if (equipmentKeyWasDown) CONTROLLER.onHoldKeyReleased();
             equipmentKeyWasDown = false;
             equipmentKeyTime = -1L;
             equipmentWheelCache = null;
-        } else if (action == GLFW.GLFW_PRESS && client.level != null && client.screen == null && !equipmentKeyWasDown) {
+        } else if (action == InputConstants.PRESS && client.level != null && client.gui.screen() == null && !equipmentKeyWasDown) {
             equipmentKeyTime = client.level.getGameTime();
         }
     }
@@ -1072,7 +1072,7 @@ public class WheelLifecycleEventListener {
             WheelLifecycleEventListener.dragonRodKeyTime > 0
             && gameTime - WheelLifecycleEventListener.dragonRodKeyTime > 4
         ) {
-            if (WheelLifecycleEventListener.dragonRodKeyWasDown || Minecraft.getInstance().screen != null) {
+            if (WheelLifecycleEventListener.dragonRodKeyWasDown || Minecraft.getInstance().gui.screen() != null) {
                 return;
             }
             if (WheelLifecycleEventListener.dragonRodWheelCache == null) {
@@ -1125,13 +1125,13 @@ public class WheelLifecycleEventListener {
 
     private static void processDragonRodPress(Minecraft client, int action) {
         if (client.level == null) return;
-        if (action == GLFW.GLFW_RELEASE) {
+        if (action == InputConstants.RELEASE) {
             if (WheelLifecycleEventListener.dragonRodKeyWasDown) {
                 WheelLifecycleEventListener.CONTROLLER.onHoldKeyReleased();
             } else if (
                 WheelLifecycleEventListener.dragonRodKeyTime >= 0
                 && client.level.getGameTime() - WheelLifecycleEventListener.dragonRodKeyTime <= 4
-                && client.screen == null
+                && client.gui.screen() == null
                 && client.player != null
                 && AnvilCraft.CLIENT_CONFIG.controls.quickToolSwitch
             ) {
@@ -1153,8 +1153,8 @@ public class WheelLifecycleEventListener {
             WheelLifecycleEventListener.dragonRodWheelCache = null;
             return;
         }
-        if (Minecraft.getInstance().screen != null) return;
-        if (action == GLFW.GLFW_PRESS) {
+        if (Minecraft.getInstance().gui.screen() != null) return;
+        if (action == InputConstants.PRESS) {
             if (!WheelLifecycleEventListener.dragonRodKeyWasDown) {
                 WheelLifecycleEventListener.dragonRodKeyTime = client.level.getGameTime();
             }

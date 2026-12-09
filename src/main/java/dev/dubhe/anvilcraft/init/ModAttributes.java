@@ -3,7 +3,7 @@ package dev.dubhe.anvilcraft.init;
 import dev.dubhe.anvilcraft.AnvilCraft;
 import dev.dubhe.anvilcraft.inventory.PocketInventory;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.entity.ai.attributes.RangedAttribute;
 import net.neoforged.bus.api.IEventBus;
@@ -30,6 +30,6 @@ public class ModAttributes {
     }
 
     private static void addPlayerAttributes(EntityAttributeModificationEvent event) {
-        event.add(EntityType.PLAYER, POCKET_COUNT);
+        event.add(EntityTypes.PLAYER, POCKET_COUNT);
     }
 }

@@ -345,28 +345,28 @@ public class SmartBlockPlacerRenderer implements BlockEntityRenderer<SmartBlockP
         PoseStack poseStack, ArmRenderState state, ModelConsumer consumer, Runnable heldContent
     ) {
         poseStack.pushPose();
-        poseStack.mulPose(Axis.YP.rotationDegrees(state.baseSwingAngle()));
+        poseStack.rotateDegrees(Axis.YP, state.baseSwingAngle());
         poseStack.translate(-0.5, 0.0, -0.5);
         consumer.accept(BASE_MODEL, poseStack);
         poseStack.popPose();
 
         poseStack.pushPose();
-        poseStack.mulPose(Axis.YP.rotationDegrees(state.baseSwingAngle()));
+        poseStack.rotateDegrees(Axis.YP, state.baseSwingAngle());
         poseStack.translate(0, 0.625, 0);
-        poseStack.mulPose(Axis.XP.rotationDegrees(state.upperArmAngle()));
+        poseStack.rotateDegrees(Axis.XP, state.upperArmAngle());
         poseStack.translate(0, -0.625, 0);
         poseStack.translate(-0.5, 0.0, -0.5);
         consumer.accept(UPPERARM_MODEL, poseStack);
 
         poseStack.pushPose();
         poseStack.translate(0.6875, 1.0625, 0.9375);
-        poseStack.mulPose(Axis.XP.rotationDegrees(state.forearmAngle()));
+        poseStack.rotateDegrees(Axis.XP, state.forearmAngle());
         poseStack.translate(-0.6875, -1.0625, -0.9375);
         consumer.accept(FOREARM_MODEL, poseStack);
 
         poseStack.pushPose();
         poseStack.translate(0.5, 1.3125, 0.375);
-        poseStack.mulPose(Axis.XP.rotationDegrees(state.clawAngle()));
+        poseStack.rotateDegrees(Axis.XP, state.clawAngle());
         poseStack.translate(-0.5, -1.3125, -0.375);
 
         boolean shouldClawBeOpen = state.animationPlaying()
@@ -413,7 +413,7 @@ public class SmartBlockPlacerRenderer implements BlockEntityRenderer<SmartBlockP
     private void applyBaseTransform(PoseStack poseStack, Direction facing, boolean upsideDown) {
         poseStack.translate(0.5, 1.5, 0.5);
         if (upsideDown) {
-            poseStack.mulPose(Axis.XP.rotationDegrees(180f));
+            poseStack.rotateDegrees(Axis.XP, 180f);
         }
         this.applyHorizontalRotation(poseStack, facing, upsideDown);
         poseStack.translate(0, upsideDown ? 0.5 : -1.5, 0);
@@ -424,7 +424,7 @@ public class SmartBlockPlacerRenderer implements BlockEntityRenderer<SmartBlockP
         float rotation = (float) Math.toDegrees(
             Math.atan2(-facing.getStepX(), upsideDown ? facing.getStepZ() : -facing.getStepZ())
         );
-        poseStack.mulPose(Axis.YP.rotationDegrees(rotation));
+        poseStack.rotateDegrees(Axis.YP, rotation);
     }
 
     private boolean canBeStacked(BlockState state, @Nullable Block heldBlock) {
@@ -580,9 +580,9 @@ public class SmartBlockPlacerRenderer implements BlockEntityRenderer<SmartBlockP
     ) {
         pose.pushPose();
         pose.translate(0.425 + 11F / 2048, 1.0625, 0.1125);
-        pose.mulPose(Axis.XN.rotationDegrees(130));
-        pose.mulPose(Axis.YN.rotationDegrees(10.625F));
-        pose.mulPose(Axis.ZN.rotationDegrees(44.25F));
+        pose.rotateDegrees(Axis.XN, 130);
+        pose.rotateDegrees(Axis.YN, 10.625F);
+        pose.rotateDegrees(Axis.ZN, 44.25F);
         pose.scale(0.65F, 0.65F, 0.65F);
         state.item.submit(pose, collector, state.lightCoords, OverlayTexture.NO_OVERLAY, 0);
         pose.mulPose(state.itemTransform);

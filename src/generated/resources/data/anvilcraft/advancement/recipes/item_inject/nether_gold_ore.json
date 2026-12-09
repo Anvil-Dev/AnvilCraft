@@ -3,7 +3,7 @@
   "criteria": {
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:item_inject/nether_gold_ore"
+        "recipes": "anvilcraft:item_inject/nether_gold_ore"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

@@ -3,7 +3,7 @@
   "criteria": {
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:stamping/paper_from_wood_fiber"
+        "recipes": "anvilcraft:stamping/paper_from_wood_fiber"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

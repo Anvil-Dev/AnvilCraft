@@ -3,7 +3,7 @@
   "criteria": {
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:unpack/melon_slice"
+        "recipes": "anvilcraft:unpack/melon_slice"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

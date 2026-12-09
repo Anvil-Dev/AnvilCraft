@@ -2,8 +2,8 @@ package dev.dubhe.anvilcraft.client.gui.component;
 
 import dev.dubhe.anvilcraft.constant.SharedTextures;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.Button;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 
@@ -18,7 +18,7 @@ public class ItemCollectorButton extends Button {
     }
 
     @Override
-    protected void extractContents(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
+    protected void extractContents(GuiGraphicsExtractor graphics) {
         this.renderTexture(graphics, this.texture, this.getX(), this.getY(), 0, 0, 10, this.width, this.height, 10, 20);
     }
 
@@ -39,6 +39,6 @@ public class ItemCollectorButton extends Button {
         if (this.isHovered()) {
             i += textureDifference;
         }
-        graphics.blit(RenderPipelines.GUI_TEXTURED, texture, x, y, puOffset, i, width, height, textureWidth, textureHeight);
+        graphics.blit(GuiPipeline.TEXTURED, texture, x, y, puOffset, i, width, height, textureWidth, textureHeight);
     }
 }

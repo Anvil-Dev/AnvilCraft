@@ -3,52 +3,46 @@
   "criteria": {
     "craft_royal_anvil": {
       "conditions": {
-        "recipe_id": "anvilcraft:smithing/royal_anvil"
+        "recipes": "anvilcraft:smithing/royal_anvil"
       },
       "trigger": "minecraft:recipe_crafted"
     },
     "craft_royal_grindstone": {
       "conditions": {
-        "recipe_id": "anvilcraft:smithing/royal_grindstone"
+        "recipes": "anvilcraft:smithing/royal_grindstone"
       },
       "trigger": "minecraft:recipe_crafted"
     },
     "craft_royal_smithing_table": {
       "conditions": {
-        "recipe_id": "anvilcraft:smithing/royal_smithing_table"
+        "recipes": "anvilcraft:smithing/royal_smithing_table"
       },
       "trigger": "minecraft:recipe_crafted"
     },
     "place_royal_anvil": {
       "conditions": {
-        "location": [
-          {
-            "block": "anvilcraft:royal_anvil",
-            "condition": "minecraft:block_state_property"
-          }
-        ]
+        "location": {
+          "type": "minecraft:match_block",
+          "blocks": "anvilcraft:royal_anvil"
+        }
       },
       "trigger": "minecraft:placed_block"
     },
     "place_royal_grindstone": {
       "conditions": {
-        "location": [
-          {
-            "block": "anvilcraft:royal_grindstone",
-            "condition": "minecraft:block_state_property"
-          }
-        ]
+        "location": {
+          "type": "minecraft:match_block",
+          "blocks": "anvilcraft:royal_grindstone"
+        }
       },
       "trigger": "minecraft:placed_block"
     },
     "place_royal_smithing_table": {
       "conditions": {
-        "location": [
-          {
-            "block": "anvilcraft:royal_smithing_table",
-            "condition": "minecraft:block_state_property"
-          }
-        ]
+        "location": {
+          "type": "minecraft:match_block",
+          "blocks": "anvilcraft:royal_smithing_table"
+        }
       },
       "trigger": "minecraft:placed_block"
     }

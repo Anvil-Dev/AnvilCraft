@@ -28,7 +28,7 @@ public class RenderState {
     }
 
     public static boolean isEnhancedRenderingAvailable() {
-        return !Minecraft.useShaderTransparency() && !IrisState.isShaderEnabled();
+        return !Minecraft.getInstance().gameRenderer.useImprovedTransparency() && !IrisState.isShaderEnabled();
     }
 
     public static boolean isBloomEffectEnabled() {

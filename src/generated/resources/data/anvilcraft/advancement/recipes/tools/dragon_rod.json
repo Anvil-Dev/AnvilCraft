@@ -23,7 +23,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:dragon_rod"
+        "recipes": "anvilcraft:dragon_rod"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

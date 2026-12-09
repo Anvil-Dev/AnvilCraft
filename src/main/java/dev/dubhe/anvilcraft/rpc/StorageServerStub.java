@@ -66,6 +66,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.util.Prediction;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.entity.EquipmentSlot;
@@ -78,6 +79,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.alchemy.PotionContents;
 import net.minecraft.world.item.alchemy.Potions;
+import net.minecraft.world.item.component.SwingAnimation;
 import net.minecraft.world.item.crafting.CraftingInput;
 import net.minecraft.world.item.crafting.CraftingRecipe;
 import net.minecraft.world.item.crafting.RecipeHolder;
@@ -88,11 +90,10 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.material.Fluids;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.common.CommonHooks;
-import net.neoforged.neoforge.common.SoundAction;
 import net.neoforged.neoforge.common.SoundActions;
 import net.neoforged.neoforge.event.EventHooks;
+import net.neoforged.neoforge.fluids.FluidInstance;
 import net.neoforged.neoforge.fluids.FluidStack;
-import net.neoforged.neoforge.fluids.FluidType;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 import net.neoforged.neoforge.server.ServerLifecycleHooks;
 import net.neoforged.neoforge.transfer.ResourceHandler;
@@ -413,7 +414,7 @@ public final class StorageServerStub {
         ItemStack carried = player.inventoryMenu.getCarried();
         if (carried.isEmpty()) return;
         player.inventoryMenu.setCarried(ItemStack.EMPTY);
-        if (!player.getInventory().add(carried)) player.drop(carried, false);
+        if (!player.getInventory().add(carried)) player.drop(carried, false, Prediction.SERVER_ONLY);
         player.inventoryMenu.broadcastChanges();
     }
 
@@ -678,8 +679,8 @@ public final class StorageServerStub {
         if (item.isEmpty()) return new InteractionResult(carried, false);
         int amount = stack ? item.getCount() : 1;
         target.write(withCraftingInput(state, slot, item.copyWithCount(item.getCount() - amount)));
-        player.drop(item.copyWithCount(amount), true);
-        player.swing(InteractionHand.MAIN_HAND, true);
+        player.drop(item.copyWithCount(amount), true, Prediction.SERVER_ONLY);
+        player.swing(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT, true);
         return new InteractionResult(carried, true);
     }
 
@@ -727,7 +728,7 @@ public final class StorageServerStub {
         }
         // 先准备全部剩余物，再发放产物和写回输入；每个取出路径都只执行一次消耗。
         StorageServerStub.applyCraftOperation(target, operation, crafting.toStorage());
-        if (overflow > 0) player.drop(result.copyWithCount(overflow), false);
+        if (overflow > 0) player.drop(result.copyWithCount(overflow), false, Prediction.SERVER_ONLY);
         int refilled = StorageServerStub.refillCrafting(target, crafting);
         player.getInventory().setChanged();
         player.containerMenu.broadcastChanges();
@@ -916,7 +917,7 @@ public final class StorageServerStub {
             applyCraftOperation(target, operation, crafting.toStorage());
             changed = true;
             if (inserted < operation.result.getCount()) {
-                player.drop(operation.result.copyWithCount(operation.result.getCount() - inserted), false);
+                player.drop(operation.result.copyWithCount(operation.result.getCount() - inserted), false, Prediction.SERVER_ONLY);
                 return finishCraftingBatch(player, true, true, refilled);
             }
             if (!operation.consumed) return finishCraftingBatch(player, true, true, refilled);
@@ -975,14 +976,14 @@ public final class StorageServerStub {
                 lockedId = operation.recipeId;
                 if (stack) limit = Math.min(CRAFTING_TAKE_ALL_CHUNK, craftBudget(operation.result, 1));
             }
-            player.drop(operation.result.copy(), true);
+            player.drop(operation.result.copy(), true, Prediction.SERVER_ONLY);
             applyCraftOperation(target, operation, template.toStorage());
             changed = true;
             if (!operation.consumed) break;
             refilled |= refillCrafting(target, template);
         }
         if (changed) {
-            player.swing(InteractionHand.MAIN_HAND, true);
+            player.swing(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT, true);
             player.getInventory().setChanged();
             player.containerMenu.broadcastChanges();
         }
@@ -1021,7 +1022,7 @@ public final class StorageServerStub {
             if (!storageFirst && remaining > 0) remaining -= target.view.insert(resource, remaining, transaction);
             transaction.commit();
         }
-        if (remaining > 0) target.player.drop(stack.copyWithCount(remaining), false);
+        if (remaining > 0) target.player.drop(stack.copyWithCount(remaining), false, Prediction.SERVER_ONLY);
     }
 
     private static int refillCrafting(CraftingTarget target, CraftingStorage template) {
@@ -1998,7 +1999,7 @@ public final class StorageServerStub {
             while (remaining > 0) {
                 int dropCount = Math.min(stackCount, remaining);
                 ItemStack dropped = stack.copyWithCount(dropCount);
-                player.drop(dropped, true);
+                player.drop(dropped, true, Prediction.SERVER_ONLY);
                 player.handleCreativeModeItemDrop(dropped);
                 remaining -= dropCount;
             }
@@ -2466,7 +2467,7 @@ public final class StorageServerStub {
         if (filled.stack().isEmpty()) {
             return FluidOutcome.failed(filled.notice());
         }
-        StorageServerStub.playBucketSound(player, filled.fluid(), SoundActions.BUCKET_FILL, filled.bottle());
+        StorageServerStub.playBucketSound(player, filled.fluid(), true, filled.bottle());
         // 取出的一桶流体落在鼠标指针上，与点击物品格取物一致；
         // 指针被其它物品占用（例如还剩几个空桶）时才退回背包
         if (player.inventoryMenu.getCarried().isEmpty()) {
@@ -2482,10 +2483,10 @@ public final class StorageServerStub {
         boolean bottle = player.inventoryMenu.getCarried().is(Items.GLASS_BOTTLE);
         FluidEntry entry = StoragePortManager.find(view.primary().getId(), fluid);
         ItemStack filledBucket = entry == null ? ItemStack.EMPTY
-            : entry.icon().getFluidType().getBucket(entry.icon().copyWithAmount(FluidType.BUCKET_VOLUME));
+            : entry.icon().getFluid().getBucket(entry.icon().copyWithAmount(FluidInstance.BUCKET_VOLUME));
         if (entry != null && (bottle || filledBucket.isEmpty())) {
             filledBucket = FluidHandlerWrapper.determineFilledContainer(
-                entry.icon().copyWithAmount(FluidType.BUCKET_VOLUME / 4), Items.GLASS_BOTTLE.getDefaultInstance());
+                entry.icon().copyWithAmount(FluidInstance.BUCKET_VOLUME / 4), Items.GLASS_BOTTLE.getDefaultInstance());
         }
         if (filledBucket.isEmpty()) return StorageServerStub.takeFluidBucketIntoInventory(player, view, fluid);
         int limit = Math.min(StorageServerStub.BULK_TAKE_STACKS,
@@ -2505,7 +2506,7 @@ public final class StorageServerStub {
             filledBottle = filled.bottle();
             changed = true;
         }
-        if (changed) StorageServerStub.playBucketSound(player, taken, SoundActions.BUCKET_FILL, filledBottle);
+        if (changed) StorageServerStub.playBucketSound(player, taken, true, filledBottle);
         return changed ? FluidOutcome.CHANGED : FluidOutcome.failed(notice);
     }
 
@@ -2524,17 +2525,19 @@ public final class StorageServerStub {
         if (filled.stack().isEmpty()) {
             return FluidOutcome.failed(filled.notice());
         }
-        StorageServerStub.playBucketSound(player, filled.fluid(), SoundActions.BUCKET_FILL, filled.bottle());
+        StorageServerStub.playBucketSound(player, filled.fluid(), true, filled.bottle());
         StorageServerStub.giveBucket(player, view, filled.stack());
         return FluidOutcome.CHANGED;
     }
 
-    private static void playBucketSound(ServerPlayer player, FluidStack fluid, SoundAction action, boolean bottle) {
+    private static void playBucketSound(ServerPlayer player, FluidStack fluid, boolean fill, boolean bottle) {
         SoundEvent sound;
         if (bottle) {
-            sound = action == SoundActions.BUCKET_EMPTY ? SoundEvents.BOTTLE_EMPTY : SoundEvents.BOTTLE_FILL;
+            sound = fill ? SoundEvents.BOTTLE_FILL : SoundEvents.BOTTLE_EMPTY;
         } else {
-            sound = fluid.getFluidType().getSound(fluid, action);
+            sound = fill
+                ? fluid.getFluid().getPickupSound().orElse(null)
+                : fluid.getFluid().getSound(SoundActions.BUCKET_EMPTY);
         }
         if (sound == null) {
             return;
@@ -2618,11 +2621,11 @@ public final class StorageServerStub {
         ServerPlayer player, StorageView view, FluidStack fluid, boolean intoInventory, AbstractContainerMenu menu, boolean bottle
     ) {
         FluidEntry entry = StoragePortManager.find(view.primary().getId(), fluid);
-        FluidStack target = (entry == null ? fluid : entry.icon()).copyWithAmount(FluidType.BUCKET_VOLUME);
-        ItemStack filled = target.getFluidType().getBucket(target);
+        FluidStack target = (entry == null ? fluid : entry.icon()).copyWithAmount(FluidInstance.BUCKET_VOLUME);
+        ItemStack filled = target.getFluid().getBucket(target);
         ItemStack empty;
         if (bottle || filled.isEmpty()) {
-            target = target.copyWithAmount(FluidType.BUCKET_VOLUME / 4);
+            target = target.copyWithAmount(FluidInstance.BUCKET_VOLUME / 4);
             empty = Items.GLASS_BOTTLE.getDefaultInstance();
             filled = FluidHandlerWrapper.determineFilledContainer(target, empty);
         } else {
@@ -2722,7 +2725,7 @@ public final class StorageServerStub {
         }
         PotionContents potion = stack.get(DataComponents.POTION_CONTENTS);
         boolean waterBottle = stack.is(Items.POTION) && potion != null && potion.is(Potions.WATER);
-        FluidStack content = waterBottle ? new FluidStack(Fluids.WATER, FluidType.BUCKET_VOLUME / 4)
+        FluidStack content = waterBottle ? new FluidStack(Fluids.WATER, FluidInstance.BUCKET_VOLUME / 4)
             : FluidUtil.getFirstStackContained(stack);
         if (content.isEmpty()) return 0;
         var acceptor = StoragePortManager.findAcceptor(view.primary().getId(), content);
@@ -2772,7 +2775,7 @@ public final class StorageServerStub {
             StorageServerStub.giveEmptiedContainerToStorage(view, player, emptied);
         }
         if (poured > 0) {
-            StorageServerStub.playBucketSound(player, content, SoundActions.BUCKET_EMPTY, bottle);
+            StorageServerStub.playBucketSound(player, content, false, bottle);
             // 主动推一次内容变更，让界面立即显示新流体
             StorageServerStub.onContentsChanged(view.primary().getId());
         }
@@ -2824,7 +2827,7 @@ public final class StorageServerStub {
         if (entry == null) return FluidOutcome.failed(FluidNotice.NONE);
         int space = StorageServerStub.ownTankSpace(carried, registries);
         if (space <= 0) return FluidOutcome.failed(FluidNotice.NONE);
-        int available = fillAll ? entry.amount() : FluidType.BUCKET_VOLUME;
+        int available = fillAll ? entry.amount() : FluidInstance.BUCKET_VOLUME;
         int amount = Math.min(space, available);
         if (amount <= 0) return FluidOutcome.failed(FluidNotice.NOT_ENOUGH);
         ItemStack single = carried.copyWithCount(1);
@@ -2853,7 +2856,7 @@ public final class StorageServerStub {
             StorageServerStub.giveBucket(player, view, single);
             carried.shrink(1);
         }
-        StorageServerStub.playBucketSound(player, entry.icon(), SoundActions.BUCKET_FILL, false);
+        StorageServerStub.playBucketSound(player, entry.icon(), true, false);
         return FluidOutcome.CHANGED;
     }
 
@@ -2864,7 +2867,7 @@ public final class StorageServerStub {
         HolderLookup.Provider registries = player.registryAccess();
         UUID storageId = view.primary().getId();
         ItemStack single = stack.copyWithCount(1);
-        int budget = pourAll ? Integer.MAX_VALUE : FluidType.BUCKET_VOLUME;
+        int budget = pourAll ? Integer.MAX_VALUE : FluidInstance.BUCKET_VOLUME;
         int poured = 0;
         FluidStack soundFluid = FluidStack.EMPTY;
         for (FluidStack fluid : StorageServerStub.ownTankFluids(single, registries)) {
@@ -2891,7 +2894,7 @@ public final class StorageServerStub {
             }
         }
         if (poured <= 0) return 0;
-        StorageServerStub.playBucketSound(player, soundFluid, SoundActions.BUCKET_EMPTY, false);
+        StorageServerStub.playBucketSound(player, soundFluid, false, false);
         StorageServerStub.onContentsChanged(storageId);
         if (keepContainer) {
             if (stack.getCount() <= 1) {
@@ -2989,7 +2992,7 @@ public final class StorageServerStub {
         if (handler == null) return false;
         if (handler.size() > 1) return true;
         FluidResource resource = handler.getResource(0);
-        return handler.getCapacityAsLong(0, resource) > FluidType.BUCKET_VOLUME;
+        return handler.getCapacityAsLong(0, resource) > FluidInstance.BUCKET_VOLUME;
     }
 
     /// 把物品态容器里的流体倒进仓储端口；容器是否留在指针上由 keepContainer 决定。
@@ -3011,7 +3014,7 @@ public final class StorageServerStub {
         ResourceHandler<FluidResource> source =
             ItemAccess.forHandlerIndexStrict(holder, 0).getCapability(Capabilities.Fluid.ITEM);
         if (source == null) return 0;
-        int budget = pourAll ? Integer.MAX_VALUE : FluidType.BUCKET_VOLUME;
+        int budget = pourAll ? Integer.MAX_VALUE : FluidInstance.BUCKET_VOLUME;
         int poured = 0;
         List<FluidStack> moved = new ArrayList<>();
         // 部分模组的抽取单次只给一桶，需要反复抽到容器见底或端口存满
@@ -3039,7 +3042,7 @@ public final class StorageServerStub {
         }
         if (moved.isEmpty()) return 0;
         ItemStack result = holder.getResource(0).toStack(holder.getAmountAsInt(0));
-        StorageServerStub.playBucketSound(player, moved.getFirst(), SoundActions.BUCKET_EMPTY, false);
+        StorageServerStub.playBucketSound(player, moved.getFirst(), false, false);
         // 主动推一次内容变更，否则按住 Shift 连续倒时界面要等松手才刷新
         StorageServerStub.onContentsChanged(storageId);
         if (keepContainer) {
@@ -3092,7 +3095,7 @@ public final class StorageServerStub {
             return FluidOutcome.failed(FluidNotice.NONE);
         }
         // 普通点击灌一桶；Shift 灌满时直接把端口取干，不再保留一桶兜底
-        int available = fillAll ? entry.amount() : FluidType.BUCKET_VOLUME;
+        int available = fillAll ? entry.amount() : FluidInstance.BUCKET_VOLUME;
         int amount = Math.min(space, available);
         if (amount <= 0) return FluidOutcome.failed(FluidNotice.NOT_ENOUGH);
         FluidResource resource = FluidResource.of(entry.icon());
@@ -3114,7 +3117,7 @@ public final class StorageServerStub {
             StorageServerStub.giveBucket(player, view, filled);
             carried.shrink(1);
         }
-        StorageServerStub.playBucketSound(player, entry.icon(), SoundActions.BUCKET_FILL, false);
+        StorageServerStub.playBucketSound(player, entry.icon(), true, false);
         return FluidOutcome.CHANGED;
     }
 

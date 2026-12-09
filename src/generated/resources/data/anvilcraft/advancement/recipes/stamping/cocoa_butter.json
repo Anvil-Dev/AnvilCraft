@@ -3,7 +3,7 @@
   "criteria": {
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:stamping/cocoa_butter"
+        "recipes": "anvilcraft:stamping/cocoa_butter"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

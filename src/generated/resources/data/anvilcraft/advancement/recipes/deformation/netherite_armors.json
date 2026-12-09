@@ -3,7 +3,7 @@
   "criteria": {
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:deformation/netherite_armors"
+        "recipes": "anvilcraft:deformation/netherite_armors"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

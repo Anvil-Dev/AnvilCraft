@@ -30,8 +30,8 @@ public final class FluidBucketGeometry {
         var interner = baker.interner();
         var result = new QuadCollection.Builder();
         var sides = new QuadCollection.Builder();
-        var maskInfo = interner.materialInfo(BakedQuad.MaterialInfo.of(mask, mask.sprite().transparency(), -1, true, 0, true));
-        ItemModelGenerator.bakeSideFaces(sides, interner, state, maskInfo, faceData);
+        var maskInfo = interner.materialInfo(BakedQuad.MaterialInfo.of(mask, mask.sprite().transparency(), -1, null, 0, true));
+        ItemModelGenerator.bakeSideFaces(sides, interner, state, maskInfo, -1, faceData);
         appendSides(result, sides.build().getAll(), mask.sprite(), material);
         var sprite = mask.sprite().contents();
         int width = sprite.width();

@@ -21,6 +21,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
 import java.util.ArrayList;
@@ -223,7 +224,7 @@ public class VoidEnergyCollectorBlockEntity extends BlockEntity implements IPowe
 
     @Override
     public AABB shape() {
-        return AABB.ofSize(this.getBlockPos().getCenter(), RANGE * 2 + 1, RANGE * 2 + 1, RANGE * 2 + 1);
+        return AABB.ofSize(Vec3.atCenterOf(this.getBlockPos()), RANGE * 2 + 1, RANGE * 2 + 1, RANGE * 2 + 1);
     }
 
     public void clientTick() {

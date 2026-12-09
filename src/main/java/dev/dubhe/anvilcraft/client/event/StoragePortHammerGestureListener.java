@@ -28,7 +28,6 @@ import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.InputEvent;
 import net.neoforged.neoforge.client.network.ClientPacketDistributor;
 import org.jspecify.annotations.Nullable;
-import org.lwjgl.glfw.GLFW;
 
 import java.util.Objects;
 
@@ -61,8 +60,8 @@ public class StoragePortHammerGestureListener {
             || client.options.keyUse.getKey().getValue() != event.getButton()) {
             return;
         }
-        if (event.getAction() == GLFW.GLFW_PRESS) {
-            if (client.screen != null || StoragePortHammerGestureListener.wheelOpened) {
+        if (event.getAction() == InputConstants.PRESS) {
+            if (client.gui.screen() != null || StoragePortHammerGestureListener.wheelOpened) {
                 return;
             }
             BlockPos targetedPort = StoragePortHammerGestureListener.targetedMarkedPort(client.player);
@@ -73,7 +72,7 @@ public class StoragePortHammerGestureListener {
             StoragePortHammerGestureListener.pressPos = targetedPort;
             return;
         }
-        if (event.getAction() == GLFW.GLFW_RELEASE) {
+        if (event.getAction() == InputConstants.RELEASE) {
             if (StoragePortHammerGestureListener.wheelOpened) {
                 StoragePortHammerGestureListener.CONTROLLER.onHoldKeyReleased();
             }

@@ -23,7 +23,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:fluid_tank_minecart"
+        "recipes": "anvilcraft:fluid_tank_minecart"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

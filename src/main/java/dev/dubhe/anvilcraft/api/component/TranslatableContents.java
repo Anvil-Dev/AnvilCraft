@@ -210,11 +210,11 @@ public class TranslatableContents implements ComponentContents {
     }
 
     @Override
-    public <T> Optional<T> visit(FormattedText.StyledContentConsumer<T> output, Style currentStyle) {
+    public <T> Optional<T> visitUnbounded(FormattedText.StyledContentConsumer<T> output, Style currentStyle) {
         this.decompose();
 
         for (FormattedText part : this.decomposedParts) {
-            Optional<T> result = part.visit(output, currentStyle);
+            Optional<T> result = part.visitUnbounded(output, currentStyle);
             if (result.isPresent()) {
                 return result;
             }
@@ -224,11 +224,11 @@ public class TranslatableContents implements ComponentContents {
     }
 
     @Override
-    public <T> Optional<T> visit(FormattedText.ContentConsumer<T> output) {
+    public <T> Optional<T> visitUnbounded(FormattedText.ContentConsumer<T> output) {
         this.decompose();
 
         for (FormattedText part : this.decomposedParts) {
-            Optional<T> result = part.visit(output);
+            Optional<T> result = part.visitUnbounded(output);
             if (result.isPresent()) {
                 return result;
             }

@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:smelting/tungsten_ingot"
+        "recipes": "anvilcraft:smelting/tungsten_ingot"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

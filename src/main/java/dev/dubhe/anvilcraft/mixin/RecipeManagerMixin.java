@@ -7,9 +7,9 @@ import net.minecraft.world.flag.FeatureFlagSet;
 import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.item.crafting.RecipeManager;
 import net.minecraft.world.item.crafting.RecipeMap;
-import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
+import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
@@ -20,22 +20,26 @@ import java.util.HashSet;
 @Mixin(RecipeManager.class)
 abstract class RecipeManagerMixin {
     @Shadow
-    @Final
-    private HolderLookup.Provider registries;
-
-    @Shadow
     private RecipeMap recipes;
+
+    @Unique
+    private HolderLookup.Provider anvilcraft$registries;
+
+    @Inject(method = "<init>", at = @At("RETURN"))
+    private void anvilcraft$captureRegistries(HolderLookup.Provider registries, CallbackInfo ci) {
+        this.anvilcraft$registries = registries;
+    }
 
     @Inject(method = "finalizeRecipeLoading", at = @At("HEAD"))
     private void appendJewelRecipes(FeatureFlagSet flags, CallbackInfo ci) {
         var values = new ArrayList<RecipeHolder<?>>(this.recipes.values());
         var ids = new HashSet<>(values.stream().map(RecipeHolder::id).toList());
-        new JewelCraftingRecipeGeneratingCache(this.registries, values).buildRecipes().ifPresent(generated -> {
+        new JewelCraftingRecipeGeneratingCache(this.anvilcraft$registries, values).buildRecipes().ifPresent(generated -> {
             for (var recipe : generated) {
                 if (ids.add(recipe.id())) values.add(recipe);
             }
         });
-        this.recipes = RecipeMap.create(values);
+        this.recipes = RecipeMap.createClient(values);
     }
 
     @Inject(method = "finalizeRecipeLoading", at = @At("TAIL"))

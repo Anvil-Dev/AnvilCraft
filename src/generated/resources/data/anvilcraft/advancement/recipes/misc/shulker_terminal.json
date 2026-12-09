@@ -23,7 +23,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:shulker_terminal"
+        "recipes": "anvilcraft:shulker_terminal"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

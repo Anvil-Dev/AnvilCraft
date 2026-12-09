@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:amethyst_pickaxe"
+        "recipes": "anvilcraft:amethyst_pickaxe"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

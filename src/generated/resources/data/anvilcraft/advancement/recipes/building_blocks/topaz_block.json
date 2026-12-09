@@ -3,7 +3,7 @@
   "criteria": {
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:topaz_block"
+        "recipes": "anvilcraft:topaz_block"
       },
       "trigger": "minecraft:recipe_unlocked"
     },

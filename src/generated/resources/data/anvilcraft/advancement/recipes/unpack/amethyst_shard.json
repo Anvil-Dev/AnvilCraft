@@ -3,7 +3,7 @@
   "criteria": {
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:unpack/amethyst_shard"
+        "recipes": "anvilcraft:unpack/amethyst_shard"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

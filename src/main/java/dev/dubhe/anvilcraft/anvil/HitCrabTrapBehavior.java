@@ -41,10 +41,7 @@ public class HitCrabTrapBehavior implements IAnvilBehavior {
                     items.add(ModItems.CRAB_CLAW.asStack());
                 }
             }
-            Vec3 dropPos = hitBlockPos
-                .above()
-                .relative(hitBlockState.getValue(CrabTrapBlock.FACING))
-                .getCenter()
+            Vec3 dropPos = Vec3.atCenterOf(hitBlockPos.above().relative(hitBlockState.getValue(CrabTrapBlock.FACING)))
                 .relative(hitBlockState.getValue(CrabTrapBlock.FACING).getOpposite(), 0.5);
             for (ItemStack item : items) {
                 ItemEntity itemEntity = new ItemEntity(level, dropPos.x, dropPos.y - 0.4, dropPos.z, item, 0, 0, 0);

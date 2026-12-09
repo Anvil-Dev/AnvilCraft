@@ -1,5 +1,6 @@
 package dev.dubhe.anvilcraft.api.itemhandler;
 
+import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.transfer.IndexModifier;
 import net.neoforged.neoforge.transfer.ResourceHandler;
@@ -14,7 +15,18 @@ public class SlotItemHandlerWithFilter extends ResourceHandlerSlot {
         int posX,
         int posY
     ) {
-        super(handler, modifier, index, posX, posY);
+        this(handler, modifier, index, posX, posY, Slot.Section.CONTAINER);
+    }
+
+    public SlotItemHandlerWithFilter(
+        ResourceHandler<ItemResource> handler,
+        IndexModifier<ItemResource> modifier,
+        int index,
+        int posX,
+        int posY,
+        Slot.Section section
+    ) {
+        super(handler, modifier, index, posX, posY, section);
     }
 
     /// 判断槽位是否支持过滤

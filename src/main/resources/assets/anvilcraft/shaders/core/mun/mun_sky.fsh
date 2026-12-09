@@ -1,10 +1,12 @@
-#version 150
-#moj_import <anvilcraft:mun/mun_sky_uniforms.glsl>
-#moj_import <anvilcraft:mun/mun_sun_render.glsl>
+#version 330
+#extension GL_ARB_separate_shader_objects : require
+
+#include <anvilcraft:mun/mun_sky_uniforms.glsl>
+#include <anvilcraft:mun/mun_sun_render.glsl>
 
 uniform sampler2D Sampler0;
-in vec3 localRay;
-out vec4 fragColor;
+layout(location = 0) in vec3 localRay;
+layout(location = 0) out vec4 fragColor;
 
 bool earth(vec3 origin, vec3 direction, out vec3 color, out float surfaceDistance) {
     surfaceDistance = 10000.0;

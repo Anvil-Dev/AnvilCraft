@@ -176,14 +176,14 @@ public class SimplePowerGrid {
     @SuppressWarnings("BooleanMethodIsAlwaysInverted")
     public boolean shouldRender(Vec3 cameraPos) {
         int renderDistance = Minecraft.getInstance().options.getEffectiveRenderDistance() * 16;
-        return this.powerComponentInfoList.stream().anyMatch(it -> it.pos().getCenter().distanceTo(cameraPos) < renderDistance);
+        return this.powerComponentInfoList.stream().anyMatch(it -> Vec3.atCenterOf(it.pos()).distanceTo(cameraPos) < renderDistance);
     }
 
     private void createTransmitterVisualLines() {
         if (!this.getPowerTransmitterLines().isEmpty()) return;
         List<Map.Entry<Vec3, Integer>> shapes = this.getPowerComponentInfoList().stream()
             .filter(it -> it.type() == PowerComponentType.TRANSMITTER)
-            .map(it -> Map.entry(it.pos().getCenter(), it.range()))
+            .map(it -> Map.entry(Vec3.atCenterOf(it.pos()), it.range()))
             .toList();
         if (shapes.size() <= 2) {
             if (shapes.size() == 2) {

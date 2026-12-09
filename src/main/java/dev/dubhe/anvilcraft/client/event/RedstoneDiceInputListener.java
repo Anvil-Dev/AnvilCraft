@@ -1,5 +1,6 @@
 package dev.dubhe.anvilcraft.client.event;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import dev.anvilcraft.lib.v2.wheel.api.WheelMenuBuilder;
 import dev.anvilcraft.lib.v2.wheel.api.WheelMenuModel;
 import dev.anvilcraft.lib.v2.wheel.api.WheelSelectionEffect;
@@ -30,7 +31,6 @@ import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.InputEvent;
 import net.neoforged.neoforge.client.network.ClientPacketDistributor;
 import org.jspecify.annotations.Nullable;
-import org.lwjgl.glfw.GLFW;
 
 @EventBusSubscriber(modid = AnvilCraft.MOD_ID, value = Dist.CLIENT)
 public class RedstoneDiceInputListener {
@@ -66,16 +66,16 @@ public class RedstoneDiceInputListener {
     @SubscribeEvent
     public static void onMouseButton(InputEvent.MouseButton.Post event) {
         if (!Minecraft.getInstance().options.keyUse.matchesMouse(new MouseButtonEvent(0, 0, event.getMouseButtonInfo()))) return;
-        if (event.getAction() == GLFW.GLFW_PRESS) press();
-        if (event.getAction() == GLFW.GLFW_RELEASE) release();
+        if (event.getAction() == InputConstants.PRESS) press();
+        if (event.getAction() == InputConstants.RELEASE) release();
     }
 
     @SubscribeEvent
     public static void onKey(InputEvent.Key event) {
         if (ModKeyMappings.shouldIgnoreForDebugChord(event.getAction())) return;
         if (!Minecraft.getInstance().options.keyUse.matches(event.getKeyEvent())) return;
-        if (event.getAction() == GLFW.GLFW_PRESS) press();
-        if (event.getAction() == GLFW.GLFW_RELEASE) release();
+        if (event.getAction() == InputConstants.PRESS) press();
+        if (event.getAction() == InputConstants.RELEASE) release();
     }
 
     @SubscribeEvent
@@ -84,12 +84,12 @@ public class RedstoneDiceInputListener {
         Minecraft client = Minecraft.getInstance();
         if (client.level == null || client.level != heldLevel || client.player == null || !client.isWindowActive()
             || !(client.player.getItemInHand(heldHand).getItem() instanceof AnvilHammerItem)) {
-            if (wheelScreen != null && client.screen == wheelScreen) client.setScreen(null);
+            if (wheelScreen != null && client.gui.screen() == wheelScreen) client.gui.setScreen(null);
             reset();
             return;
         }
         if (wheelScreen != null) {
-            if (client.screen != wheelScreen) reset();
+            if (client.gui.screen() != wheelScreen) reset();
             return;
         }
         if (!heldPos.equals(targetedDice(client))) {
@@ -102,7 +102,7 @@ public class RedstoneDiceInputListener {
         }
         if (client.level.getGameTime() - pressTick >= OPEN_WHEEL_TICKS) {
             CONTROLLER.onHoldKeyPressed(buildWheel(heldPos));
-            wheelScreen = client.screen;
+            wheelScreen = client.gui.screen();
         }
     }
 
@@ -124,7 +124,7 @@ public class RedstoneDiceInputListener {
 
     @Nullable
     private static BlockPos targetedDice(Minecraft client) {
-        if (client.level == null || client.player == null || client.screen != null || !client.isWindowActive()
+        if (client.level == null || client.player == null || client.gui.screen() != null || !client.isWindowActive()
             || !client.player.isAlive() || client.player.isSpectator() || client.player.isShiftKeyDown()) return null;
         if (!(client.player.getMainHandItem().getItem() instanceof AnvilHammerItem)
             && !(client.player.getOffhandItem().getItem() instanceof AnvilHammerItem)) return null;

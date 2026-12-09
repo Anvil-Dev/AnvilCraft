@@ -1,23 +1,26 @@
 package dev.dubhe.anvilcraft.client.gui.screen;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import dev.anvilcraft.lib.v2.rendering.gui.GuiRenderExtras;
 import dev.dubhe.anvilcraft.constant.Constant;
 import dev.dubhe.anvilcraft.constant.SharedTextures;
 import dev.dubhe.anvilcraft.inventory.JewelCraftingMenu;
 import dev.dubhe.anvilcraft.inventory.component.jewel.JewelInputSlot;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
+import net.minecraft.client.gui.components.Tooltip;
+import net.minecraft.client.gui.components.inventory.SlotWidget;
+import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.input.KeyEvent;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 import org.joml.Matrix3x2fStack;
-import org.jspecify.annotations.Nullable;
-import org.lwjgl.glfw.GLFW;
 
+import java.util.ArrayList;
 import java.util.List;
 
 public class JewelCraftingScreen extends AbstractContainerScreen<JewelCraftingMenu> {
@@ -28,7 +31,66 @@ public class JewelCraftingScreen extends AbstractContainerScreen<JewelCraftingMe
     }
 
     @Override
-    protected void extractLabels(GuiGraphicsExtractor graphics, int xm, int ym) {
+    protected void updateSlotWidgets() {
+        SlotWidget.TooltipProvider tooltipProvider = SlotWidget.defaultTooltipWithCustomEmpty(
+            this.minecraft,
+            slot -> {
+                if (this.menu.getCarried().isEmpty() && slot instanceof JewelInputSlot inputSlot) {
+                    List<ItemStack> ingredientItems = inputSlot.getIngredientItems();
+                    if (ingredientItems != null && !ingredientItems.isEmpty()) {
+                        int index = (int) ((System.currentTimeMillis() / 1000) % ingredientItems.size());
+                        ItemStack stack = ingredientItems.get(index);
+                        return Tooltip.createForItem(Screen.getTooltipFromItem(this.minecraft, stack), stack);
+                    }
+                }
+                return null;
+            }
+        );
+        List<SlotWidget> widgets = new ArrayList<>();
+        for (Slot slot : this.menu.slots) {
+            widgets.add(new SlotWidget(slot, this.minecraft, this.imageWidth, this.leftPos, this.topPos, tooltipProvider) {
+                @Override
+                protected void extractWidgetRenderState(GuiGraphicsExtractor graphics) {
+                    if (
+                        this.slot().isActive()
+                        && this.slot() instanceof JewelInputSlot inputSlot
+                        && !this.slot().getItem().isEmpty()
+                        && this.slot().getItem().getCount() < inputSlot.getHintCount()
+                    ) {
+                        ItemStack itemstack = this.slot().getItem();
+                        int itemX = this.getX() + 1;
+                        int itemY = this.getY() + 1;
+                        this.extractSlotHighlight(graphics, SlotWidget.SLOT_HIGHLIGHT_BACK_SPRITE);
+                        int seed = this.slot().x + this.slot().y * JewelCraftingScreen.this.imageWidth;
+                        if (this.slot().isFake()) {
+                            graphics.fakeItem(itemstack, itemX, itemY, seed);
+                        } else {
+                            graphics.item(itemstack, itemX, itemY, seed);
+                        }
+                        graphics.pose().pushMatrix();
+                        String s = String.valueOf(itemstack.getCount());
+                        graphics.pose().translate(0.0F, 0.0F);
+                        graphics.text(
+                            JewelCraftingScreen.this.font,
+                            s,
+                            itemX + 19 - 2 - JewelCraftingScreen.this.font.width(s),
+                            itemY + 6 + 3,
+                            0xFFFF5555,
+                            true
+                        );
+                        graphics.pose().popMatrix();
+                        this.extractSlotHighlight(graphics, SlotWidget.SLOT_HIGHLIGHT_FRONT_SPRITE);
+                        return;
+                    }
+                    super.extractWidgetRenderState(graphics);
+                }
+            });
+        }
+        this.setSlotWidgets(widgets);
+    }
+
+    @Override
+    protected void extractLabels(GuiGraphicsExtractor graphics) {
         graphics.text(this.font, this.title, this.titleLabelX, this.titleLabelY, 0xFF404040, false);
     }
 
@@ -40,10 +102,10 @@ public class JewelCraftingScreen extends AbstractContainerScreen<JewelCraftingMe
     }
 
     @Override
-    public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
-        super.extractBackground(graphics, mouseX, mouseY, a);
+    public void extractBackground(GuiGraphicsExtractor graphics) {
+        super.extractBackground(graphics);
         graphics.blit(
-            RenderPipelines.GUI_TEXTURED,
+            GuiPipeline.TEXTURED,
             JewelCraftingScreen.BACKGROUND,
             this.leftPos,
             this.topPos,
@@ -57,8 +119,8 @@ public class JewelCraftingScreen extends AbstractContainerScreen<JewelCraftingMe
     }
 
     @Override
-    public void extractContents(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
-        super.extractContents(graphics, mouseX, mouseY, a);
+    public void extractContents(GuiGraphicsExtractor graphics) {
+        super.extractContents(graphics);
         this.extractHintItemSlot(graphics);
     }
 
@@ -83,58 +145,8 @@ public class JewelCraftingScreen extends AbstractContainerScreen<JewelCraftingMe
     }
 
     @Override
-    protected void extractTooltip(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
-        if (this.menu.getCarried().isEmpty() && this.hoveredSlot != null) {
-            ItemStack itemstack = null;
-            if (this.hoveredSlot.hasItem()) {
-                itemstack = this.hoveredSlot.getItem();
-            } else if (this.hoveredSlot instanceof JewelInputSlot inputSlot) {
-                List<ItemStack> ingredientItems = inputSlot.getIngredientItems();
-                if (ingredientItems != null) {
-                    int index = (int) ((System.currentTimeMillis() / 1000) % ingredientItems.size());
-                    itemstack = ingredientItems.get(index);
-                }
-            }
-            if (itemstack != null) {
-                graphics.setTooltipForNextFrame(
-                    this.font,
-                    this.getTooltipFromContainerItem(itemstack),
-                    itemstack.getTooltipImage(),
-                    itemstack,
-                    mouseX,
-                    mouseY
-                );
-            }
-        }
-        super.extractTooltip(graphics, mouseX, mouseY);
-    }
-
-    @Override
-    protected void renderSlotContents(GuiGraphicsExtractor graphics, ItemStack itemstack, Slot slot, @Nullable String countString) {
-        if (slot instanceof JewelInputSlot inputSlot) {
-            if (itemstack.getCount() < inputSlot.getHintCount()) {
-                int seed = slot.x + slot.y * this.imageWidth;
-                if (slot.isFake()) {
-                    graphics.fakeItem(itemstack, slot.x, slot.y, seed);
-                } else {
-                    graphics.item(itemstack, slot.x, slot.y, seed);
-                }
-                if (!itemstack.isEmpty()) {
-                    graphics.pose().pushMatrix();
-                    String s = String.valueOf(itemstack.getCount());
-                    graphics.pose().translate(0.0F, 0.0F);
-                    graphics.text(this.font, s, slot.x + 19 - 2 - this.font.width(s), slot.y + 6 + 3, 0xFFFF5555, true);
-                    graphics.pose().popMatrix();
-                }
-                return;
-            }
-        }
-        super.renderSlotContents(graphics, itemstack, slot, countString);
-    }
-
-    @Override
     public boolean keyPressed(KeyEvent event) {
-        if (event.key() == GLFW.GLFW_KEY_SPACE) {
+        if (event.key() == InputConstants.KEY_SPACE) {
             // 处理空格键快速填充配方逻辑
             this.menu.autoFill();
             return true;

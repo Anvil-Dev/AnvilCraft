@@ -46,7 +46,7 @@
 			"name": "cube_outline",
 			"from": [15.975, 15.975, 15.975],
 			"to": [0.025, 8, 0.025],
-			"shade": false,
+			"shade_direction_override": "up",
 			"rotation": {"angle": 0, "axis": "y", "origin": [0, 7.975, 0]},
 			"faces": {
 				"north": {"uv": [0, 0, 16, 8], "rotation": 180, "texture": "#1", "cullface": "south"},

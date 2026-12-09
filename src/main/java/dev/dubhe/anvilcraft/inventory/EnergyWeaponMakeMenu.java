@@ -77,12 +77,12 @@ public class EnergyWeaponMakeMenu extends AbstractContainerMenu {
         int row;
         for (row = 0; row < 3; ++row) {
             for (int column = 0; column < 9; ++column) {
-                this.addSlot(new Slot(playerInventory, column + row * 9 + 9, 8 + column * 18, 84 + row * 18));
+                this.addSlot(new Slot(playerInventory, column + row * 9 + 9, 8 + column * 18, 84 + row * 18, Slot.Section.INVENTORY));
             }
         }
 
         for (row = 0; row < 9; ++row) {
-            this.addSlot(new Slot(playerInventory, row, 8 + row * 18, 142));
+            this.addSlot(new Slot(playerInventory, row, 8 + row * 18, 142, Slot.Section.HOTBAR));
         }
     }
 

@@ -11,9 +11,10 @@ import dev.dubhe.anvilcraft.network.EmberGrindstoneSyncPacket;
 import dev.dubhe.anvilcraft.util.EnchantmentData;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
+import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
@@ -77,28 +78,15 @@ public class EmberGrindstoneScreen extends AbstractContainerScreen<EmberGrindsto
     }
 
     @Override
-    public void extractContents(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
-        super.extractContents(graphics, mouseX, mouseY, a);
-        this.extractEnchantmentSelectingArea(graphics, mouseX, mouseY, a);
-    }
-
-    @Override
-    protected void extractTooltip(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
-        super.extractTooltip(graphics, mouseX, mouseY);
-        if (this.menu.getCarried().isEmpty() && this.hoveredSlot != null && this.hoveredSlot.hasItem()) {
-            ItemStack itemstack = this.hoveredSlot.getItem();
+    public void extractContents(GuiGraphicsExtractor graphics) {
+        super.extractContents(graphics);
+        int mouseX = graphics.mouseX();
+        int mouseY = graphics.mouseY();
+        this.extractEnchantmentSelectingArea(graphics, mouseX, mouseY, graphics.partialTicks());
+        if (this.renderingTooltipEnchantedBook != null) {
             graphics.setTooltipForNextFrame(
                 this.font,
-                this.getTooltipFromContainerItem(itemstack),
-                itemstack.getTooltipImage(),
-                itemstack,
-                mouseX,
-                mouseY
-            );
-        } else if (this.renderingTooltipEnchantedBook != null) {
-            graphics.setTooltipForNextFrame(
-                this.font,
-                this.getTooltipFromContainerItem(this.renderingTooltipEnchantedBook),
+                Screen.getTooltipFromItem(this.minecraft, this.renderingTooltipEnchantedBook),
                 this.renderingTooltipEnchantedBook.getTooltipImage(),
                 this.renderingTooltipEnchantedBook,
                 mouseX,
@@ -132,13 +120,13 @@ public class EmberGrindstoneScreen extends AbstractContainerScreen<EmberGrindsto
                 selected = true;
             }
 
-            graphics.blit(RenderPipelines.GUI_TEXTURED, SharedTextures.SWITCH_TABLE_BUTTON, x, y, 0, offsetV, 18, 18, 18, 54);
+            graphics.blit(GuiPipeline.TEXTURED, SharedTextures.SWITCH_TABLE_BUTTON, x, y, 0, offsetV, 18, 18, 18, 54);
             graphics.item(willRender, x + 1, y + (selected ? 1 : 0), (int) (partialTick * 100));
         }
     }
 
     @Override
-    protected void extractLabels(GuiGraphicsExtractor graphics, int xm, int ym) {
+    protected void extractLabels(GuiGraphicsExtractor graphics) {
         graphics.text(this.font, this.title, this.titleLabelX, this.titleLabelY, 0xFF404040, false);
 
         int cost = this.menu.getCost();
@@ -159,10 +147,10 @@ public class EmberGrindstoneScreen extends AbstractContainerScreen<EmberGrindsto
     }
 
     @Override
-    public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
-        super.extractBackground(graphics, mouseX, mouseY, a);
+    public void extractBackground(GuiGraphicsExtractor graphics) {
+        super.extractBackground(graphics);
         graphics.blit(
-            RenderPipelines.GUI_TEXTURED,
+            GuiPipeline.TEXTURED,
             EmberGrindstoneScreen.BACKGROUND,
             this.leftPos,
             this.topPos,
@@ -181,7 +169,7 @@ public class EmberGrindstoneScreen extends AbstractContainerScreen<EmberGrindsto
             int top = this.topPos + 23;
             int down = top + 36;
             graphics.blit(
-                RenderPipelines.GUI_TEXTURED,
+                GuiPipeline.TEXTURED,
                 SharedTextures.SWITCH_TABLE_SLIDER,
                 left,
                 top + (int) ((down - top - 12) * this.scrollable.getScrollOffs()),
@@ -214,7 +202,7 @@ public class EmberGrindstoneScreen extends AbstractContainerScreen<EmberGrindsto
 
                 if (!MathUtil.isInRange(event.x(), event.y(), x, y, x + 18, y + 18)) continue;
                 Minecraft.getInstance().getSoundManager().play(
-                    SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.0F)
+                    SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK)
                 );
                 if (this.menu.getSelectedIndex() == i) {
                     this.menu.setSelectedEnchantment(-1);

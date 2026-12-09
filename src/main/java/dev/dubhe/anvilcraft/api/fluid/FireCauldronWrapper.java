@@ -8,7 +8,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
-import net.neoforged.neoforge.fluids.FluidType;
+import net.neoforged.neoforge.fluids.FluidInstance;
 import net.neoforged.neoforge.transfer.ResourceHandler;
 import net.neoforged.neoforge.transfer.TransferPreconditions;
 import net.neoforged.neoforge.transfer.fluid.FluidResource;
@@ -20,7 +20,7 @@ import java.util.Objects;
 
 /** 燃烧油锅与未点燃油锅共用流体，因此单独提供能力以保留燃烧状态。 */
 public final class FireCauldronWrapper extends SnapshotJournal<BlockState> implements ResourceHandler<FluidResource> {
-    private static final int AMOUNT_PER_LEVEL = FluidType.BUCKET_VOLUME / 4;
+    private static final int AMOUNT_PER_LEVEL = FluidInstance.BUCKET_VOLUME / 4;
     private static final Map<Location, FireCauldronWrapper> WRAPPERS = new MapMaker().concurrencyLevel(1).weakValues().makeMap();
     private final Location location;
 
@@ -59,7 +59,7 @@ public final class FireCauldronWrapper extends SnapshotJournal<BlockState> imple
     @Override
     public long getCapacityAsLong(int index, FluidResource resource) {
         Objects.checkIndex(index, this.size());
-        return FluidType.BUCKET_VOLUME;
+        return FluidInstance.BUCKET_VOLUME;
     }
 
     @Override
@@ -77,7 +77,7 @@ public final class FireCauldronWrapper extends SnapshotJournal<BlockState> imple
             return 0;
         }
         int current = this.getAmountAsInt(index);
-        int inserted = Math.min(amount / AMOUNT_PER_LEVEL, (FluidType.BUCKET_VOLUME - current) / AMOUNT_PER_LEVEL) * AMOUNT_PER_LEVEL;
+        int inserted = Math.min(amount / AMOUNT_PER_LEVEL, (FluidInstance.BUCKET_VOLUME - current) / AMOUNT_PER_LEVEL) * AMOUNT_PER_LEVEL;
         if (inserted > 0) {
             this.setAmount(state, current + inserted, transaction);
         }

@@ -8,6 +8,7 @@ import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.Vec3;
 
 public interface IBlockItem {
     boolean place(Level level, BlockPos pos, Player player, InteractionHand hand);
@@ -31,7 +32,7 @@ public interface IBlockItem {
                 player,
                 hand,
                 player.getItemInHand(hand),
-                new BlockHitResult(pos.getCenter(), player.getDirection(), pos, false)
+                new BlockHitResult(Vec3.atCenterOf(pos), player.getDirection(), pos, false)
             );
             if (!context.getClickedPos().equals(pos)) {
                 return false;

@@ -2,77 +2,70 @@
   "type": "minecraft:block",
   "pools": [
     {
-      "bonus_rolls": 0.0,
       "entries": [
         {
           "type": "minecraft:alternatives",
           "children": [
             {
               "type": "minecraft:item",
-              "conditions": [
-                {
-                  "block": "anvilcraft:sugar_block",
-                  "condition": "minecraft:block_state_property",
-                  "properties": {
-                    "fragmentation_degree": "0"
-                  }
+              "condition": {
+                "type": "minecraft:match_block",
+                "blocks": "anvilcraft:sugar_block",
+                "state": {
+                  "fragmentation_degree": "0"
                 }
-              ],
+              },
               "name": "anvilcraft:sugar_block"
             },
             {
               "type": "minecraft:item",
-              "conditions": [
-                {
-                  "block": "anvilcraft:sugar_block",
-                  "condition": "minecraft:block_state_property",
-                  "properties": {
-                    "fragmentation_degree": "1"
-                  }
+              "condition": {
+                "type": "minecraft:match_block",
+                "blocks": "anvilcraft:sugar_block",
+                "state": {
+                  "fragmentation_degree": "1"
                 }
-              ],
+              },
               "name": "anvilcraft:sugar_block"
             },
             {
               "type": "minecraft:item",
-              "conditions": [
-                {
-                  "block": "anvilcraft:sugar_block",
-                  "condition": "minecraft:block_state_property",
-                  "properties": {
-                    "fragmentation_degree": "2"
-                  }
+              "condition": {
+                "type": "minecraft:match_block",
+                "blocks": "anvilcraft:sugar_block",
+                "state": {
+                  "fragmentation_degree": "2"
                 }
-              ],
+              },
               "name": "anvilcraft:sugar_block"
             },
             {
               "type": "minecraft:item",
-              "conditions": [
-                {
-                  "block": "anvilcraft:sugar_block",
-                  "condition": "minecraft:block_state_property",
-                  "properties": {
-                    "fragmentation_degree": "3"
+              "condition": {
+                "type": "minecraft:all_of",
+                "terms": [
+                  {
+                    "type": "minecraft:match_block",
+                    "blocks": "anvilcraft:sugar_block",
+                    "state": {
+                      "fragmentation_degree": "3"
+                    }
+                  },
+                  {
+                    "type": "minecraft:survives_explosion"
                   }
-                },
-                {
-                  "condition": "minecraft:survives_explosion"
-                }
-              ],
-              "functions": [
-                {
-                  "add": false,
-                  "count": 9.0,
-                  "function": "minecraft:set_count"
-                }
-              ],
+                ]
+              },
+              "modifier": {
+                "type": "minecraft:set_count",
+                "count": 9
+              },
               "name": "minecraft:sugar"
             }
           ]
         }
       ],
-      "rolls": 1.0
+      "rolls": 1
     }
   ],
   "random_sequence": "anvilcraft:blocks/sugar_block"

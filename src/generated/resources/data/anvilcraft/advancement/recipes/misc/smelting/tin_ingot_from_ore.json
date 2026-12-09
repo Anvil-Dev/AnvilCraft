@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:smelting/tin_ingot_from_ore"
+        "recipes": "anvilcraft:smelting/tin_ingot_from_ore"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

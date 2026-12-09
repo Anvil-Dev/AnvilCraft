@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:celestial_forging_anvil_laser_interface_from_large_laser"
+        "recipes": "anvilcraft:celestial_forging_anvil_laser_interface_from_large_laser"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

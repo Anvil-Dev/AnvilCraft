@@ -43,7 +43,7 @@ abstract class TntBlockMixin extends Block {
         CallbackInfoReturnable<InteractionResult> cir
     ) {
         if (MultitoolItem.isActingAs(itemStack, MultitoolMode.FLINT_AND_STEEL)) {
-            this.onCaughtFire(state, level, pos, hitResult.getDirection(), player);
+            this.onCaughtFire(state, level, pos, hitResult.getDirection(), player, itemStack);
             level.setBlock(pos, Blocks.AIR.defaultBlockState(), 11);
             Item item = itemStack.getItem();
             itemStack.hurtAndBreak(1, player, hand.asEquipmentSlot());

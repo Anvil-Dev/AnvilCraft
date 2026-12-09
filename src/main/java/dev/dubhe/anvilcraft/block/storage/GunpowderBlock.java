@@ -144,10 +144,11 @@ public class GunpowderBlock extends Block {
         Level level,
         BlockPos pos,
         @Nullable Direction direction,
-        @Nullable LivingEntity igniter
+        @Nullable LivingEntity igniter,
+        ItemStack ignitionItem
     ) {
         this.explosion(level, pos);
-        return super.onCaughtFire(state, level, pos, direction, igniter);
+        return super.onCaughtFire(state, level, pos, direction, igniter, ignitionItem);
     }
 
     @Override

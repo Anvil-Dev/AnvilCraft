@@ -9,6 +9,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.Container;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.decoration.ArmorStand;
 import net.minecraft.world.entity.decoration.ItemFrame;
@@ -64,12 +65,12 @@ public final class VanillaBuildingEntities {
 
         @Override
         public boolean matches(EntityType<?> type, CompoundTag nbt) {
-            if (type == EntityType.MINECART
-                || type == EntityType.CHEST_MINECART
-                || type == EntityType.HOPPER_MINECART
-                || type == EntityType.FURNACE_MINECART
-                || type == EntityType.TNT_MINECART
-                || type == EntityType.COMMAND_BLOCK_MINECART) {
+            if (type == EntityTypes.MINECART
+                || type == EntityTypes.CHEST_MINECART
+                || type == EntityTypes.HOPPER_MINECART
+                || type == EntityTypes.FURNACE_MINECART
+                || type == EntityTypes.TNT_MINECART
+                || type == EntityTypes.COMMAND_BLOCK_MINECART) {
                 return true;
             }
             Class<? extends Entity> base = type.getBaseClass();
@@ -121,7 +122,7 @@ public final class VanillaBuildingEntities {
     private static final class ArmorStandAdapter implements EntityBuildAdapter {
         @Override
         public boolean matches(EntityType<?> type, CompoundTag nbt) {
-            return type == EntityType.ARMOR_STAND;
+            return type == EntityTypes.ARMOR_STAND;
         }
 
         @Override
@@ -166,9 +167,9 @@ public final class VanillaBuildingEntities {
     private static final class HangingAdapter implements EntityBuildAdapter {
         @Override
         public boolean matches(EntityType<?> type, CompoundTag nbt) {
-            return type == EntityType.ITEM_FRAME
-                || type == EntityType.GLOW_ITEM_FRAME
-                || type == EntityType.PAINTING || type == EntityType.LEASH_KNOT;
+            return type == EntityTypes.ITEM_FRAME
+                || type == EntityTypes.GLOW_ITEM_FRAME
+                || type == EntityTypes.PAINTING || type == EntityTypes.LEASH_KNOT;
         }
 
         @Override
@@ -181,7 +182,7 @@ public final class VanillaBuildingEntities {
             ItemStack material;
             switch (entity) {
                 case ItemFrame frame -> {
-                    material = new ItemStack(frame.getType() == EntityType.GLOW_ITEM_FRAME
+                    material = new ItemStack(frame.getType() == EntityTypes.GLOW_ITEM_FRAME
                                              ? Items.GLOW_ITEM_FRAME
                                              : Items.ITEM_FRAME);
                     ItemStack displayed = frame.getItem();
@@ -209,28 +210,28 @@ public final class VanillaBuildingEntities {
     }
 
     private static ItemStack vehicleItem(@Nullable EntityType<?> type) {
-        if (type == EntityType.HOPPER_MINECART) {
+        if (type == EntityTypes.HOPPER_MINECART) {
             return new ItemStack(Items.HOPPER_MINECART);
         }
-        if (type == EntityType.CHEST_MINECART) {
+        if (type == EntityTypes.CHEST_MINECART) {
             return new ItemStack(Items.CHEST_MINECART);
         }
-        if (type == EntityType.FURNACE_MINECART) {
+        if (type == EntityTypes.FURNACE_MINECART) {
             return new ItemStack(Items.FURNACE_MINECART);
         }
-        if (type == EntityType.TNT_MINECART) {
+        if (type == EntityTypes.TNT_MINECART) {
             return new ItemStack(Items.TNT_MINECART);
         }
-        if (type == EntityType.COMMAND_BLOCK_MINECART) {
+        if (type == EntityTypes.COMMAND_BLOCK_MINECART) {
             return new ItemStack(Items.COMMAND_BLOCK_MINECART);
         }
-        if (type == EntityType.MINECART) {
+        if (type == EntityTypes.MINECART) {
             return new ItemStack(Items.MINECART);
         }
-        if (type == EntityType.OAK_BOAT) {
+        if (type == EntityTypes.OAK_BOAT) {
             return new ItemStack(Items.OAK_BOAT);
         }
-        if (type == EntityType.OAK_CHEST_BOAT) {
+        if (type == EntityTypes.OAK_CHEST_BOAT) {
             return new ItemStack(Items.OAK_CHEST_BOAT);
         }
         return ItemStack.EMPTY;

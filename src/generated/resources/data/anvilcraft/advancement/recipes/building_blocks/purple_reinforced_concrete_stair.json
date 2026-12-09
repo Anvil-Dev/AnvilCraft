@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:purple_reinforced_concrete_stair"
+        "recipes": "anvilcraft:purple_reinforced_concrete_stair"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

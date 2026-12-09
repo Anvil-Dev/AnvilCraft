@@ -58,7 +58,7 @@ public class CorruptedBeaconRenderer implements BlockEntityRenderer<CorruptedBea
         List<BakedQuad> quads = new ArrayList<>();
         var client = Minecraft.getInstance();
         if (client.level != null && be.getLevel() != null) {
-            BlockState white = Blocks.WHITE_CONCRETE.defaultBlockState();
+            BlockState white = Blocks.CONCRETE.white().defaultBlockState();
             var model = client.getModelManager().getBlockStateModelSet().get(white);
             List<BlockStateModelPart> parts = new ArrayList<>();
             model.collectParts(client.level, be.getBlockPos(), white, client.level.getRandom(), parts);

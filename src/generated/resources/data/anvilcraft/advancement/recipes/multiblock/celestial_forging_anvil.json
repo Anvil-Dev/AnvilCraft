@@ -3,7 +3,7 @@
   "criteria": {
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:multiblock/celestial_forging_anvil"
+        "recipes": "anvilcraft:multiblock/celestial_forging_anvil"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

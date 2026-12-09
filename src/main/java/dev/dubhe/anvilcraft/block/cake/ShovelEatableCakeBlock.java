@@ -18,7 +18,7 @@ import net.neoforged.neoforge.common.ItemAbilities;
 
 public class ShovelEatableCakeBlock extends Block {
     public ShovelEatableCakeBlock(Properties properties) {
-        super(properties.pushReaction(PushReaction.NORMAL));
+        super(properties.pushReaction(PushReaction.PUSH_PULL));
     }
 
     @Override

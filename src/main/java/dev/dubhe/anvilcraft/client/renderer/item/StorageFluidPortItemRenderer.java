@@ -11,8 +11,8 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.special.SpecialModelRenderer;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
-import net.minecraft.util.Mth;
 import net.minecraft.world.item.ItemStack;
+import net.neoforged.neoforge.common.Tags;
 import net.neoforged.neoforge.transfer.fluid.FluidResource;
 import org.joml.Vector3f;
 import org.joml.Vector3fc;
@@ -35,15 +35,16 @@ public class StorageFluidPortItemRenderer implements SpecialModelRenderer<Storag
         var model = FluidRenderHelper.getModel(Minecraft.getInstance().getModelManager().getFluidStateModelSet(), fluid.getFluid());
         var sprite = model.stillMaterial().sprite();
         var tint = model.fluidTintSource();
-        return new Contents(FluidResource.of(fluid), Mth.clamp((float) fluid.getAmount() / StorageFluidPortBlockEntity.CAPACITY_MB, 0, 1),
-            sprite, tint == null ? -1 : tint.colorAsStack(fluid), sprite.contents().isAnimated() ? new Object() : null);
+        float fill = Math.clamp((float) fluid.getAmount() / StorageFluidPortBlockEntity.CAPACITY_MB, 0F, 1F);
+        return new Contents(FluidResource.of(fluid), fill, sprite,
+            tint == null ? -1 : tint.colorAsStack(fluid), sprite.contents().isAnimated() ? new Object() : null);
     }
 
     @Override
     public void submit(@Nullable Contents contents, PoseStack pose, SubmitNodeCollector collector, int light, int overlay,
                        boolean hasFoil, int outlineColor) {
         if (contents == null) return;
-        boolean gas = contents.fluid().getFluidType().isLighterThanAir();
+        boolean gas = contents.fluid().is(Tags.Fluids.LIGHTER_THAN_AIR);
         float top = gas ? 1 - INSET : INSET + (1 - 2 * INSET) * contents.fill();
         var type = FluidRenderHelper.renderType(contents.fluid(), FluidTankItemRenderState.FLUID_RENDER_TYPE);
         collector.submitCustomGeometry(pose, type, (matrix, buffer) ->

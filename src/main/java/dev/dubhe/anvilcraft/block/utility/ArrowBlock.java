@@ -1,6 +1,5 @@
 package dev.dubhe.anvilcraft.block.utility;
 
-import com.mojang.serialization.MapCodec;
 import dev.dubhe.anvilcraft.api.hammer.IHammerRemovable;
 import net.minecraft.core.Direction;
 import net.minecraft.world.item.context.BlockPlaceContext;
@@ -15,11 +14,6 @@ public class ArrowBlock extends DirectionalBlock implements IHammerRemovable {
     public ArrowBlock(Properties properties) {
         super(properties);
         this.registerDefaultState(this.getStateDefinition().any().setValue(DirectionalBlock.FACING, Direction.NORTH));
-    }
-
-    @Override
-    protected MapCodec<? extends DirectionalBlock> codec() {
-        return Block.simpleCodec(ArrowBlock::new);
     }
 
     @Override

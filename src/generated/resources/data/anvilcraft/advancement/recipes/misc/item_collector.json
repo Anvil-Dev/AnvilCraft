@@ -43,7 +43,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:item_collector"
+        "recipes": "anvilcraft:item_collector"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

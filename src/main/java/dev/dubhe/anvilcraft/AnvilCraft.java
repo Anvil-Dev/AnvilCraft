@@ -63,6 +63,7 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.item.CreativeModeTab;
+import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.common.Mod;
@@ -123,7 +124,7 @@ public class AnvilCraft {
         ModDataComponentPredicates.initialize(modEventBus);
 
         ModCriterionTriggers.register(modEventBus);
-        ModLootContextParamSets.registerAll();
+        ModLootContextParamSets.register(modEventBus);
         ModEnchantmentEffectComponents.register(modEventBus);
         ModEnchantmentEffects.register(modEventBus);
         ModLootItemFunctions.register(modEventBus);
@@ -135,6 +136,7 @@ public class AnvilCraft {
         ModConsumeEffects.register(modEventBus);
         ModEntitySubPredicates.register(modEventBus);
         ModStats.register(modEventBus);
+        ModDispenserBehavior.DISPENSE_BEHAVIOR_TYPES.register(modEventBus);
 
         // datagen
         AnvilCraftDatagen.init();
@@ -162,6 +164,7 @@ public class AnvilCraft {
 
         eventBus.addListener(AnvilCraft::registerPayload);
         eventBus.addListener(AnvilCraft::loadComplete);
+        eventBus.addListener(EventPriority.LOWEST, ModDispenserBehavior::onModifyDefaultComponents);
         eventBus.addListener(ModFluids::registerFluidInteractions);
         eventBus.addListener(ModFluids::registerVanilla);
         eventBus.addListener(ModItems::registerAliases);
@@ -190,7 +193,6 @@ public class AnvilCraft {
 
     public static void loadComplete(FMLLoadCompleteEvent event) {
         event.enqueueWork(() -> {
-            ModDispenserBehavior.register();
             ModBlockPlacementFallbacks.register();
             if (Util.isLoaded("apothic_enchanting")) {
                 AnvilCraft.LOGGER.info(

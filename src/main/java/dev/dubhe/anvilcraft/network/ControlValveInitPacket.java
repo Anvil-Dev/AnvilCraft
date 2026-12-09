@@ -28,7 +28,7 @@ public record ControlValveInitPacket(int maxRate, FluidStack filter, ItemStack f
 
     @Override
     public void handleOnClient(Player player) {
-        if (Minecraft.getInstance().screen instanceof ControlValveScreen screen) {
+        if (Minecraft.getInstance().gui.screen() instanceof ControlValveScreen screen) {
             screen.setValue(this.maxRate);
             screen.setFilter(0, this.filter);
             screen.setFilterItem(this.filterItem);

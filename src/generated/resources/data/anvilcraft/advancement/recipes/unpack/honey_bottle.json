@@ -3,7 +3,7 @@
   "criteria": {
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:unpack/honey_bottle"
+        "recipes": "anvilcraft:unpack/honey_bottle"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

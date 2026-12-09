@@ -10,14 +10,13 @@ import dev.dubhe.anvilcraft.inventory.AdvancedComparatorMenu;
 import lombok.Getter;
 import lombok.Setter;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.HolderLookup;
+import net.minecraft.core.HolderGetter;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientGamePacketListener;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
-import net.minecraft.util.Mth;
 import net.minecraft.util.StringRepresentable;
 import net.minecraft.world.MenuProvider;
 import net.minecraft.world.entity.player.Inventory;
@@ -66,7 +65,7 @@ public class AdvancedComparatorBlockEntity extends BlockEntity implements MenuPr
     }
 
     @Override
-    public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
+    public CompoundTag getUpdateTag(HolderGetter.Provider registries) {
         CompoundTag tag = new CompoundTag();
         tag.put("ExtraData", this.runtimeData());
         return tag;
@@ -96,7 +95,7 @@ public class AdvancedComparatorBlockEntity extends BlockEntity implements MenuPr
         int legacyOutput = blockState.getValue(AdvancedComparatorBlock.MODE) == Mode.WINDOW
             ? data.getIntOr("PublishedWindowOutput", this.highOutput) : 15;
         this.publishedOutput = blockState.getValue(AdvancedComparatorBlock.POWERED)
-            ? Mth.clamp(data.getIntOr("PublishedOutput", legacyOutput), 0, 15) : 0;
+            ? Math.clamp(data.getIntOr("PublishedOutput", legacyOutput), 0, 15) : 0;
         // 窗口强度为零时指示灯无法区分比较结果。旧存档可从指示灯和反相设置恢复迟滞记忆。
         boolean high = data.getBooleanOr("ComparisonHigh",
             this.getBlockState().getValue(AdvancedComparatorBlock.POWERED) != this.outputInvert);
@@ -122,8 +121,8 @@ public class AdvancedComparatorBlockEntity extends BlockEntity implements MenuPr
         this.compareMode = Mode.fromIndex(data.getByteOr("CompareMode", (byte) 0));
         this.outputInvert = data.getBooleanOr("OutputMode", false);
         this.redstoneControl = data.getBooleanOr("RedstoneControl", false);
-        this.highLimit = Mth.clamp(data.getIntOr("HighLimit", 0), 0, 15);
-        this.lowLimit = Mth.clamp(data.getIntOr("LowLimit", 0), 0, 15);
+        this.highLimit = Math.clamp(data.getIntOr("HighLimit", 0), 0, 15);
+        this.lowLimit = Math.clamp(data.getIntOr("LowLimit", 0), 0, 15);
         this.setHighOutput(data.getIntOr("HighOutput", data.getIntOr("WindowOutput", 15)));
         this.setLowOutput(data.getIntOr("LowOutput", 0));
         return this;
@@ -159,11 +158,11 @@ public class AdvancedComparatorBlockEntity extends BlockEntity implements MenuPr
     }
 
     public void setLowOutput(int strength) {
-        this.lowOutput = Mth.clamp(strength, 0, this.highOutput);
+        this.lowOutput = Math.clamp(strength, 0, this.highOutput);
     }
 
     public void setHighOutput(int strength) {
-        this.highOutput = Mth.clamp(strength, 0, 15);
+        this.highOutput = Math.clamp(strength, 0, 15);
         this.lowOutput = Math.min(this.lowOutput, this.highOutput);
     }
 
@@ -173,7 +172,7 @@ public class AdvancedComparatorBlockEntity extends BlockEntity implements MenuPr
 
     public void updateInputtingSignal(Level level, BlockPos pos, BlockState state) {
         int signal = AdvancedComparatorBlock.getInputSignal(level, pos, state);
-        this.inputtingSignal = Mth.clamp(signal, 0, 15);
+        this.inputtingSignal = Math.clamp(signal, 0, 15);
         if (this.isRedstoneControl()) {
             this.highLimit = AdvancedComparatorBlock.getAlternateSignal(level, pos, state, true);
             this.lowLimit = AdvancedComparatorBlock.getAlternateSignal(level, pos, state, false);

@@ -5,7 +5,7 @@ import dev.dubhe.anvilcraft.init.ModMenuTypes;
 import dev.dubhe.anvilcraft.item.abnormal.IAbnormal;
 import dev.dubhe.anvilcraft.item.abnormal.ICursed;
 import dev.dubhe.anvilcraft.util.anvil.AnvilMenuResult;
-import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.LightningBolt;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
@@ -138,7 +138,7 @@ public class RoyalAnvilMenu extends AnvilMenu implements HammerOpenedAnvilMenu {
         if (level.isClientSide()) return;
         int curedNumber = IAbnormal.getAbnormalCount(player, ICursed.class);
         if (curedNumber <= 0) return;
-        LightningBolt bolt = new LightningBolt(EntityType.LIGHTNING_BOLT, level);
+        LightningBolt bolt = new LightningBolt(EntityTypes.LIGHTNING_BOLT, level);
         bolt.setPos(player.getX(), player.getY(), player.getZ());
         level.addFreshEntity(bolt);
     }

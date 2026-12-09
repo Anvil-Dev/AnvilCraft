@@ -42,8 +42,8 @@ public class ThrownHeavyHalberdRenderer<T extends ThrownHeavyHalberdEntity> exte
     @Override
     public void submit(ThrownHeavyHalberdRenderState state, PoseStack pose, SubmitNodeCollector collector, CameraRenderState camera) {
         pose.pushPose();
-        pose.mulPose(Axis.YP.rotationDegrees(state.getYaw() + 90.0F));
-        pose.mulPose(Axis.ZP.rotationDegrees(45.0F - state.getPitch()));
+        pose.rotateDegrees(Axis.YP, state.getYaw() + 90.0F);
+        pose.rotateDegrees(Axis.ZP, 45.0F - state.getPitch());
         pose.translate(0.31F, -0.31F, 0.0F);
         state.getItem().submit(pose, collector, state.lightCoords, OverlayTexture.NO_OVERLAY, state.outlineColor);
         pose.popPose();

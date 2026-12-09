@@ -3,7 +3,7 @@
   "criteria": {
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:planet_resource/giant_fluid_gas"
+        "recipes": "anvilcraft:planet_resource/giant_fluid_gas"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

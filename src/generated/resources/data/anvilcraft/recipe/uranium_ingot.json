@@ -1,6 +1,5 @@
 {
   "type": "minecraft:crafting_shaped",
-  "category": "misc",
   "group": "anvilcraft:uranium_ingot",
   "key": {
     "A": "#c:nuggets/uranium"

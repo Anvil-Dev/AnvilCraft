@@ -39,6 +39,6 @@ public final class MunClientSky {
         if (rate == 0) return 0;
         if (rate < 0) return partialTick;
         var clock = level.registryAccess().lookupOrThrow(Registries.WORLD_CLOCK).getOrThrow(WorldClocks.OVERWORLD);
-        return level.clockManager().getPartialTick(clock) + partialTick * rate;
+        return level.clockManager().getInstance(clock).partialTick() + partialTick * rate;
     }
 }

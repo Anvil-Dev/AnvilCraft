@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:stonecutting/heavy_iron_door"
+        "recipes": "anvilcraft:stonecutting/heavy_iron_door"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

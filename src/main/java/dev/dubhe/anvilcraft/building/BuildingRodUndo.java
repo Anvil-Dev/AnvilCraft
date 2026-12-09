@@ -13,6 +13,7 @@ import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.util.Prediction;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.Leashable;
 import net.minecraft.world.entity.Mob;
@@ -262,7 +263,7 @@ public final class BuildingRodUndo {
         for (Receipt receipt : this.receipts) {
             if (!receipt.entities.containsKey(mob.getUUID())) continue;
             for (ItemStack original : receipt.materials) {
-                if (original.getItem() instanceof SpawnEggItem egg && SpawnEggItem.getType(original) == mob.getType()) {
+                if (original.getItem() instanceof SpawnEggItem && SpawnEggItem.spawnsEntity(original, mob.getType())) {
                     recovered.entity(this.level, data, original);
                     return true;
                 }
@@ -408,7 +409,9 @@ public final class BuildingRodUndo {
                 knot.discard();
             }
             for (ItemStack stack : recovered.items) {
-                while (!stack.isEmpty()) player.getInventory().placeItemBackInInventory(stack.split(stack.getMaxStackSize()));
+                while (!stack.isEmpty()) {
+                    player.getInventory().placeItemBackInInventory(stack.split(stack.getMaxStackSize()), Prediction.SERVER_ONLY);
+                }
             }
             undo.refundFluids();
         } finally {

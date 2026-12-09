@@ -6,27 +6,27 @@ import dev.dubhe.anvilcraft.recipe.transform.NumericTagValuePredicate;
 import dev.dubhe.anvilcraft.recipe.transform.TagModification;
 import dev.dubhe.anvilcraft.recipe.transform.TransformOptions;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EntityTypes;
 
 public class MobTransformRecipeLoader {
     public static void init(RegistrumRecipeProvider provider) {
-        MobTransformRecipe.from(EntityType.COW).to(EntityType.RAVAGER).save(provider);
-        MobTransformRecipe.from(EntityType.PIG).to(EntityType.HOGLIN).save(provider);
-        MobTransformRecipe.from(EntityType.GUARDIAN).to(EntityType.ELDER_GUARDIAN).save(provider);
-        MobTransformRecipe.from(EntityType.PIGLIN).to(EntityType.PIGLIN_BRUTE).save(provider);
-        MobTransformRecipe.from(EntityType.VILLAGER)
-            .result(EntityType.PILLAGER, 0.3)
-            .result(EntityType.VINDICATOR, 0.6)
-            .result(EntityType.EVOKER, 0.1)
+        MobTransformRecipe.from(EntityTypes.COW).to(EntityTypes.RAVAGER).save(provider);
+        MobTransformRecipe.from(EntityTypes.PIG).to(EntityTypes.HOGLIN).save(provider);
+        MobTransformRecipe.from(EntityTypes.GUARDIAN).to(EntityTypes.ELDER_GUARDIAN).save(provider);
+        MobTransformRecipe.from(EntityTypes.PIGLIN).to(EntityTypes.PIGLIN_BRUTE).save(provider);
+        MobTransformRecipe.from(EntityTypes.VILLAGER)
+            .result(EntityTypes.PILLAGER, 0.3)
+            .result(EntityTypes.VINDICATOR, 0.6)
+            .result(EntityTypes.EVOKER, 0.1)
             .save(provider);
-        MobTransformRecipe.from(EntityType.ALLAY).to(EntityType.VEX).save(provider);
-        MobTransformRecipe.from(EntityType.BAT).to(EntityType.PHANTOM).save(provider);
-        MobTransformRecipe.from(EntityType.HORSE)
-            .result(EntityType.SKELETON_HORSE, 0.9)
-            .result(EntityType.ZOMBIE_HORSE, 0.1)
+        MobTransformRecipe.from(EntityTypes.ALLAY).to(EntityTypes.VEX).save(provider);
+        MobTransformRecipe.from(EntityTypes.BAT).to(EntityTypes.PHANTOM).save(provider);
+        MobTransformRecipe.from(EntityTypes.HORSE)
+            .result(EntityTypes.SKELETON_HORSE, 0.9)
+            .result(EntityTypes.ZOMBIE_HORSE, 0.1)
             .save(provider);
-        MobTransformRecipe.from(EntityType.IRON_GOLEM)
-            .to(EntityType.WARDEN)
+        MobTransformRecipe.from(EntityTypes.IRON_GOLEM)
+            .to(EntityTypes.WARDEN)
             .predicate(b -> b.compare(NumericTagValuePredicate.ValueFunction.EQUAL).lhs("PlayerCreated").rhs(0))
             .tagModification(b -> {
                 CompoundTag tag = new CompoundTag();
@@ -37,10 +37,13 @@ public class MobTransformRecipeLoader {
                 b.path("Brain.memories").operation(TagModification.ModifyOperation.SET).value(tag);
             })
             .save(provider);
-        MobTransformRecipe.from(EntityType.SKELETON).result(EntityType.STRAY, 0.8).result(EntityType.WITHER_SKELETON, 0.2).save(provider);
-        MobTransformRecipe.from(EntityType.ZOMBIE)
-            .result(EntityType.HUSK, 0.5)
-            .result(EntityType.DROWNED, 0.5)
+        MobTransformRecipe.from(EntityTypes.SKELETON)
+            .result(EntityTypes.STRAY, 0.8)
+            .result(EntityTypes.WITHER_SKELETON, 0.2)
+            .save(provider);
+        MobTransformRecipe.from(EntityTypes.ZOMBIE)
+            .result(EntityTypes.HUSK, 0.5)
+            .result(EntityTypes.DROWNED, 0.5)
             .option(TransformOptions.KEEP_INVENTORY)
             .save(provider);
 

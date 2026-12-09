@@ -23,7 +23,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:overseer"
+        "recipes": "anvilcraft:overseer"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

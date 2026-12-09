@@ -115,8 +115,8 @@ public class PumpBlockEntityRenderer
     private static void emitPistons(Orientation orientation, float first, float second, PoseStack pose, ModelConsumer consumer) {
         pose.pushPose();
         pose.translate(0.5, 0.5, 0.5);
-        pose.mulPose(Axis.YP.rotationDegrees(-orientation.getYRotation()));
-        pose.mulPose(Axis.XP.rotationDegrees(orientation.getXRotation()));
+        pose.rotateDegrees(Axis.YP, -orientation.getYRotation());
+        pose.rotateDegrees(Axis.XP, orientation.getXRotation());
         pose.translate(-0.5, -0.5, -0.5);
         pose.translate(0, -2.0F / 16.0F, 0);
         pose.pushPose();
@@ -132,6 +132,6 @@ public class PumpBlockEntityRenderer
 
     @Override
     public AABB getRenderBoundingBox(PumpBlockEntity blockEntity) {
-        return AABB.ofSize(blockEntity.getBlockPos().getCenter(), 2, 2, 2);
+        return AABB.ofSize(Vec3.atCenterOf(blockEntity.getBlockPos()), 2, 2, 2);
     }
 }

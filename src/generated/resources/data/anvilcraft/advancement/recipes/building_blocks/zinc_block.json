@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:zinc_block"
+        "recipes": "anvilcraft:zinc_block"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

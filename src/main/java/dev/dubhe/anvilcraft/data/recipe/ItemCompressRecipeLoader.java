@@ -17,15 +17,15 @@ import dev.dubhe.anvilcraft.item.property.predicate.ItemSavedEntityPredicate;
 import dev.dubhe.anvilcraft.recipe.anvil.builder.ExtendInWorldRecipeBuilder;
 import dev.dubhe.anvilcraft.recipe.anvil.wrap.ItemCompressRecipe;
 import dev.dubhe.anvilcraft.recipe.transform.NumericTagValuePredicate;
-import net.minecraft.advancements.criterion.DataComponentMatchers;
+import net.minecraft.advancements.predicates.DataComponentMatchers;
 import net.minecraft.core.HolderGetter;
 import net.minecraft.core.component.DataComponentExactPredicate;
-import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStackTemplate;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.storage.loot.providers.number.ConstantValue;
+import net.minecraft.world.level.storage.loot.providers.number.floats.ConstantValue;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.common.Tags;
 
@@ -89,11 +89,11 @@ public class ItemCompressRecipeLoader {
                         DataComponentExactPredicate.builder().build(),
                         Map.of(
                             ModDataComponentPredicates.SAVED_ENTITY.get(),
-                            ItemSavedEntityPredicate.of(EntityType.CREEPER),
+                            ItemSavedEntityPredicate.of(EntityTypes.CREEPER),
                             LibDataComponentPredicates.NOT.get(),
                             NotPredicate.of(
                                 ModDataComponentPredicates.SAVED_ENTITY.get(),
-                                ItemSavedEntityPredicate.of(EntityType.CREEPER)
+                                ItemSavedEntityPredicate.of(EntityTypes.CREEPER)
                                     .predicate(
                                         b ->
                                             b.compare(NumericTagValuePredicate.ValueFunction.GREATER_OR_EQUAL)
@@ -121,7 +121,7 @@ public class ItemCompressRecipeLoader {
                     DataComponentExactPredicate.builder().build(),
                     Map.of(
                         ModDataComponentPredicates.SAVED_ENTITY.get(),
-                        ItemSavedEntityPredicate.of(EntityType.CREEPER)
+                        ItemSavedEntityPredicate.of(EntityTypes.CREEPER)
                             .predicate(
                                 b ->
                                     b.compare(NumericTagValuePredicate.ValueFunction.GREATER_OR_EQUAL)
@@ -142,7 +142,7 @@ public class ItemCompressRecipeLoader {
                         true,
                         Level.ExplosionInteraction.BLOCK,
                         // 同权重二选一已经包含50%概率了，这里的概率要填1.0
-                        ConstantValue.exactly(1F)
+                        new ConstantValue(1F)
                     ),
                     0.5F
                 )

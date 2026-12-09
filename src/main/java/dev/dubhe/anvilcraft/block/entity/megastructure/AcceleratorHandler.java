@@ -21,7 +21,7 @@ import dev.dubhe.anvilcraft.network.QuenchedOutMusicPacket;
 import dev.dubhe.anvilcraft.network.ScreenShakePacket;
 import dev.dubhe.anvilcraft.util.TriggerUtil;
 import lombok.Getter;
-import net.minecraft.core.HolderLookup;
+import net.minecraft.core.HolderGetter;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.ChunkPos;
@@ -853,7 +853,7 @@ public class AcceleratorHandler extends BaseMegastructureHandler {
     }
 
     @Override
-    public void writeUpdateTag(CompoundTag tag, HolderLookup.Provider registries) {
+    public void writeUpdateTag(CompoundTag tag, HolderGetter.Provider registries) {
         tag.putInt("acceleratorStage", this.stage);
         tag.putInt("acceleratorTicksRemaining", this.ticksRemaining);
         tag.putInt("acceleratorTicksTotal", this.ticksTotal);
@@ -862,7 +862,7 @@ public class AcceleratorHandler extends BaseMegastructureHandler {
     }
 
     @Override
-    public void readUpdateTag(CompoundTag tag, HolderLookup.Provider registries) {
+    public void readUpdateTag(CompoundTag tag, HolderGetter.Provider registries) {
         this.stage = tag.getIntOr("acceleratorStage", 0);
         this.ticksRemaining = tag.getIntOr("acceleratorTicksRemaining", 0);
         this.ticksTotal = tag.getIntOr("acceleratorTicksTotal", 0);

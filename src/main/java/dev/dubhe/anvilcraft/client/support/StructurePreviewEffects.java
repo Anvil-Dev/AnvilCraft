@@ -1,24 +1,33 @@
 package dev.dubhe.anvilcraft.client.support;
 
 import com.mojang.blaze3d.systems.RenderSystem;
+import com.mojang.blaze3d.vertex.BufferBuilder;
+import com.mojang.blaze3d.vertex.ByteBufferBuilder;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
+import com.mojang.blaze3d.vertex.MeshData;
 import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.blaze3d.vertex.Tesselator;
 import com.mojang.blaze3d.vertex.VertexConsumer;
-import com.mojang.blaze3d.vertex.VertexFormat;
+import com.mojang.renderpearl.api.buffers.GpuBuffer;
+import com.mojang.renderpearl.api.pipeline.PrimitiveTopology;
+import com.mojang.renderpearl.api.textures.GpuTextureView;
 import dev.anvilcraft.lib.v2.rendering.ALRPostEffects;
 import dev.anvilcraft.lib.v2.rendering.preview.StructurePreviewPipRenderer;
 import dev.dubhe.anvilcraft.client.init.ModRenderPipelines;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
+import net.minecraft.client.gui.render.TextureSetup;
+import net.minecraft.client.renderer.RenderPassLayouts;
 import net.minecraft.client.renderer.SubmitNodeCollector;
+import net.minecraft.client.renderer.state.gui.BlitRenderState;
+import net.minecraft.client.renderer.state.gui.GuiRenderState;
+import net.minecraft.util.ARGB;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import org.joml.Matrix4f;
 import org.joml.Vector3f;
 import org.joml.Vector4f;
 import org.jspecify.annotations.Nullable;
 
-import java.util.OptionalInt;
+import java.util.Optional;
 import java.util.function.BiConsumer;
 
 /** 为砧库结构预览添加范围框、扫描后处理及轮盘的附加模型。 */
@@ -33,18 +42,18 @@ public record StructurePreviewEffects(
     }
 
     @Override
-    public void render(StructurePreviewPipRenderer.State state) {
-        int guiScale = Minecraft.getInstance().gameRenderer.getGameRenderState().windowRenderState.guiScale;
+    public void render(StructurePreviewPipRenderer.State state, GpuTextureView texture, GuiRenderState guiState) {
+        int guiScale = Minecraft.getInstance().gameRenderer.gameRenderState().windowRenderState.guiScale;
         int width = (state.x1() - state.x0()) * guiScale;
         int height = (state.y1() - state.y0()) * guiScale;
         float scale = state.scale() * guiScale;
         if (!this.range.isEmpty()) {
             Matrix4f transform = new Matrix4f().translate(width / 2f, height / 2f, 0)
                 .scale(scale, -scale, scale).mul(state.transform());
-            drawRangeOverlay(transform, this.range);
+            drawRangeOverlay(transform, this.range, texture);
         }
         if (this.opacity > 0) {
-            drawScanEffect(width, height, this.opacity);
+            drawScanEffect(texture, state, width, height, this.opacity, guiState);
         }
     }
 
@@ -71,62 +80,64 @@ public record StructurePreviewEffects(
         });
     }
 
-    private static void drawRangeOverlay(Matrix4f pose, VoxelShape shape) {
-        var format = DefaultVertexFormat.POSITION_COLOR;
-        var builder = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, format);
-        drawRangeBox(pose, builder, shape);
-        var data = builder.buildOrThrow();
-        var vertices = format.uploadImmediateVertexBuffer(data.vertexBuffer());
-        int count = data.drawState().indexCount();
-        data.close();
-        var indices = RenderSystem.getSequentialBuffer(VertexFormat.Mode.QUADS);
-        var indexBuffer = indices.getBuffer(count);
-        var transform = RenderSystem.getDynamicUniforms().writeTransform(
-            new Matrix4f(), new Vector4f(1, 1, 1, 1), new Vector3f(), new Matrix4f());
-        try (var pass = RenderSystem.getDevice().createCommandEncoder().createRenderPass(
-            () -> "Structure preview range", RenderSystem.outputColorTextureOverride, OptionalInt.empty()
-        )) {
-            pass.setPipeline(ModRenderPipelines.STRUCTURE_PREVIEW_RANGE);
-            pass.setVertexBuffer(0, vertices);
-            pass.setIndexBuffer(indexBuffer, indices.type());
-            pass.setUniform("DynamicTransforms", transform);
-            RenderSystem.bindDefaultUniforms(pass);
-            pass.drawIndexed(0, 0, count, 1);
+    private static void drawRangeOverlay(Matrix4f pose, VoxelShape shape, GpuTextureView target) {
+        try (ByteBufferBuilder mem = new ByteBufferBuilder(4096)) {
+            BufferBuilder builder = new BufferBuilder(mem, PrimitiveTopology.QUADS, DefaultVertexFormat.POSITION_COLOR);
+            drawRangeBox(pose, builder, shape);
+            try (MeshData data = builder.build()) {
+                if (data == null) {
+                    return;
+                }
+                int count = data.drawState().indexCount();
+                var indices = RenderSystem.getSequentialBuffer(PrimitiveTopology.QUADS);
+                var indexBuffer = indices.getBuffer(count);
+                var transform = RenderSystem.getDynamicUniforms().writeTransform(
+                    new Matrix4f(), new Vector4f(1, 1, 1, 1), new Vector3f(), new Matrix4f());
+                try (GpuBuffer vertices = RenderSystem.getDevice().createBuffer(
+                    () -> "Structure preview range", GpuBuffer.USAGE_VERTEX, data.vertexBuffer());
+                     var pass = RenderSystem.getDevice().createCommandEncoder().createRenderPass(
+                         () -> "Structure preview range", RenderPassLayouts.COLOR_ONLY, target, Optional.empty()
+                     )) {
+                    pass.setPipeline(RenderSystem.getCompiledPipeline(
+                        ModRenderPipelines.STRUCTURE_PREVIEW_RANGE, pass.activeSubpass()));
+                    pass.setVertexBuffer(0, vertices.slice());
+                    pass.setIndexBuffer(indexBuffer, indices.type());
+                    pass.setUniform("DynamicTransforms", transform);
+                    RenderSystem.bindDefaultUniforms(pass);
+                    pass.drawIndexed(count, 1, 0, 0, 0);
+                }
+            }
         }
     }
 
-    private static void drawScanEffect(int width, int height, float opacity) {
+    private static void drawScanEffect(
+        GpuTextureView source,
+        StructurePreviewPipRenderer.State state,
+        int width,
+        int height,
+        float opacity,
+        GuiRenderState guiState
+    ) {
         var effect = ALRPostEffects.getGlitchPostEffect();
-        final var texture = effect.process(RenderSystem.outputColorTextureOverride, width, height);
+        var processed = effect.process(source, width, height);
         float u1 = (float) width / effect.getGlitchOutputTarget().width;
         float v1 = (float) height / effect.getGlitchOutputTarget().height;
-        var format = DefaultVertexFormat.POSITION_TEX_COLOR;
-        var builder = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, format);
-        builder.addVertex(0, 0, 100).setUv(0, 0).setColor(-1);
-        builder.addVertex(0, height, 100).setUv(0, v1).setColor(-1);
-        builder.addVertex(width, height, 100).setUv(u1, v1).setColor(-1);
-        builder.addVertex(width, 0, 100).setUv(u1, 0).setColor(-1);
-        var data = builder.buildOrThrow();
-        var vertices = format.uploadImmediateVertexBuffer(data.vertexBuffer());
-        int count = data.drawState().indexCount();
-        data.close();
-        var indices = RenderSystem.getSequentialBuffer(VertexFormat.Mode.QUADS);
-        var indexBuffer = indices.getBuffer(count);
-        // 降低强度时保留原图作为底层，让扫描效果与原始方块纹理混合。
-        var transform = RenderSystem.getDynamicUniforms().writeTransform(
-            new Matrix4f(), new Vector4f(1, 1, 1, opacity / 0.85f), new Vector3f(), new Matrix4f());
-        try (var pass = RenderSystem.getDevice().createCommandEncoder().createRenderPass(
-            () -> "Structure preview scan", RenderSystem.outputColorTextureOverride,
-            OptionalInt.empty()
-        )) {
-            pass.setPipeline(RenderPipelines.GUI_TEXTURED);
-            pass.bindTexture("Sampler0", texture, effect.getSampler());
-            pass.setVertexBuffer(0, vertices);
-            pass.setIndexBuffer(indexBuffer, indices.type());
-            pass.setUniform("DynamicTransforms", transform);
-            RenderSystem.bindDefaultUniforms(pass);
-            pass.drawIndexed(0, 0, count, 1);
-        }
+        int tint = ARGB.white(Math.clamp(opacity / 0.85f, 0.0f, 1.0f));
+        guiState.addBlitToCurrentLayer(new BlitRenderState(
+            GuiPipeline.TEXTURED_PREMULTIPLIED_ALPHA,
+            TextureSetup.singleTexture(processed, effect.getSampler()),
+            state.pose(),
+            state.x0(),
+            state.y0(),
+            state.x1(),
+            state.y1(),
+            0,
+            u1,
+            v1,
+            0,
+            tint,
+            state.scissorArea(),
+            null
+        ));
     }
-
 }

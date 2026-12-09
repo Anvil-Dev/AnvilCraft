@@ -1,6 +1,5 @@
 {
   "type": "minecraft:crafting_shaped",
-  "category": "misc",
   "group": "anvilcraft:royal_steel_ingot",
   "key": {
     "A": "anvilcraft:royal_steel_nugget"

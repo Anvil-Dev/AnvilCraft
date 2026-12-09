@@ -5,6 +5,7 @@ import dev.anvilcraft.lib.v2.util.Lazy;
 import dev.dubhe.anvilcraft.init.item.ModFoodItems;
 import dev.dubhe.anvilcraft.init.item.ModItems;
 import dev.dubhe.anvilcraft.recipe.display.slot.CannedFoodSlotDemo;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.display.RecipeDisplay;
@@ -18,7 +19,7 @@ public record CanningFoodRecipeDisplay(
     SlotDisplay craftingStation
 ) implements RecipeDisplay {
     public static final Lazy<CanningFoodRecipeDisplay> INSTANCE = new Lazy<>(() -> {
-        SlotDisplay.TagSlotDisplay foods = new SlotDisplay.TagSlotDisplay(Tags.Items.FOODS);
+        SlotDisplay.TagSlotDisplay foods = new SlotDisplay.TagSlotDisplay(BuiltInRegistries.ITEM.getOrThrow(Tags.Items.FOODS));
         return new CanningFoodRecipeDisplay(
             new SlotDisplay.ItemSlotDisplay(ModItems.TIN_CAN),
             foods,

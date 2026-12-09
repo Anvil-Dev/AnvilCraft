@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:controllable_sand"
+        "recipes": "anvilcraft:controllable_sand"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

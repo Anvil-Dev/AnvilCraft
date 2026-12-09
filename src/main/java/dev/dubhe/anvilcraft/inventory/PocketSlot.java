@@ -21,7 +21,7 @@ public class PocketSlot extends Slot {
     private boolean active;
 
     public PocketSlot(Player owner, int index) {
-        super(new Access(owner), index, 0, 84 + index % 3 * 18);
+        super(new Access(owner), index, 0, 84 + index % 3 * 18, Slot.Section.CONTAINER);
         this.owner = owner;
         this.pocketIndex = index;
         this.updatePosition();

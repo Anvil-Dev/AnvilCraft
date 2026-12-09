@@ -10,6 +10,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.util.Prediction;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.damagesource.DamageSource;
@@ -167,7 +168,7 @@ public class LaserGunItem extends EnergyWeaponItem {
         BlockState ore = level.getBlockState(pos);
         if (!ore.is(Tags.Blocks.ORES)) return;
         for (ItemStack drop : BreakBlockUtil.dropWithTool(level, pos, stack)) {
-            player.getInventory().placeItemBackInInventory(drop);
+            player.getInventory().placeItemBackInInventory(drop, Prediction.SERVER_ONLY);
         }
         BlockState replacement = ore.is(Blocks.ANCIENT_DEBRIS)
             ? Blocks.NETHERRACK.defaultBlockState()

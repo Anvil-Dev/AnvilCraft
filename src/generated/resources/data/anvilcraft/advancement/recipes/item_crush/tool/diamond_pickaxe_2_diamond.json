@@ -3,7 +3,7 @@
   "criteria": {
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:item_crush/tool/diamond_pickaxe_2_diamond"
+        "recipes": "anvilcraft:item_crush/tool/diamond_pickaxe_2_diamond"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

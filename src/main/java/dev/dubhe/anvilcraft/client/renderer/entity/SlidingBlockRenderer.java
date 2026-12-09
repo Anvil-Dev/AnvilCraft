@@ -58,7 +58,7 @@ public class SlidingBlockRenderer extends EntityRenderer<SlidingBlockEntity, Sli
                         be,
                         beState,
                         partialTicks,
-                        minecraft.gameRenderer.getMainCamera().position(),
+                        minecraft.gameRenderer.mainCamera().position(),
                         null
                     );
                 }
@@ -82,7 +82,7 @@ public class SlidingBlockRenderer extends EntityRenderer<SlidingBlockEntity, Sli
             Vec3i offset = entry.getKey();
             pose.translate(offset.getX(), offset.getY(), offset.getZ());
             if (blockState.getRenderShape() == RenderShape.MODEL) {
-                collector.submitMovingBlock(pose, moving);
+                collector.submitMovingBlock(pose, moving, state.outlineColor);
             }
             if (pair.entity() != null) {
                 BlockEntityRenderer<BlockEntity, BlockEntityRenderState> renderer = Minecraft.getInstance()

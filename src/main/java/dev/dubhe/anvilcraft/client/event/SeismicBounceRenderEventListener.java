@@ -2,12 +2,12 @@ package dev.dubhe.anvilcraft.client.event;
 
 import dev.dubhe.anvilcraft.client.support.SeismicBounceManager;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.LevelRenderer;
 import net.minecraft.client.renderer.block.BlockModelRenderState;
 import net.minecraft.client.renderer.block.BlockModelResolver;
 import net.minecraft.client.renderer.block.model.BlockDisplayContext;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.core.BlockPos;
+import net.minecraft.util.LightCoordsUtil;
 import net.minecraft.world.level.block.RenderShape;
 import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.api.distmarker.Dist;
@@ -100,7 +100,7 @@ public class SeismicBounceRenderEventListener {
             modelRenderState.submit(
                 poseStack,
                 nodeCollector,
-                LevelRenderer.getLightCoords(LevelRenderer.BrightnessGetter.DEFAULT, mc.level, state, pos.above()),
+                LightCoordsUtil.getLightCoords(LightCoordsUtil.BrightnessGetter.DEFAULT, mc.level, state, pos.above()),
                 OverlayTexture.NO_OVERLAY,
                 0
             );

@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:smelting/netherrack"
+        "recipes": "anvilcraft:smelting/netherrack"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

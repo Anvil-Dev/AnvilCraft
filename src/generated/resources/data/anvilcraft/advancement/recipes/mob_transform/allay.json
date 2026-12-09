@@ -3,7 +3,7 @@
   "criteria": {
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:mob_transform/allay"
+        "recipes": "anvilcraft:mob_transform/allay"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

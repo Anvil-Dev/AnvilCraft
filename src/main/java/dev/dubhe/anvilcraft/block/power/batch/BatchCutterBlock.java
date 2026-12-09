@@ -1,6 +1,5 @@
 package dev.dubhe.anvilcraft.block.power.batch;
 
-import com.mojang.serialization.MapCodec;
 import dev.dubhe.anvilcraft.block.entity.batch.BatchCutterBlockEntity;
 import dev.dubhe.anvilcraft.init.ModMenuTypes;
 import dev.dubhe.anvilcraft.init.block.ModBlockEntities;
@@ -18,7 +17,6 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.BaseEntityBlock;
-import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityTicker;
 import net.minecraft.world.level.block.entity.BlockEntityType;
@@ -30,11 +28,6 @@ import org.jspecify.annotations.Nullable;
 public class BatchCutterBlock extends BaseBatchCraftingBlock {
     public BatchCutterBlock(Properties properties) {
         super(properties);
-    }
-
-    @Override
-    protected MapCodec<BatchCutterBlock> codec() {
-        return Block.simpleCodec(BatchCutterBlock::new);
     }
 
     @Override

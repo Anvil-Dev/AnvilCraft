@@ -3,7 +3,7 @@
   "criteria": {
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:block_smear/cut_copper_slab_deoxidize"
+        "recipes": "anvilcraft:block_smear/cut_copper_slab_deoxidize"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

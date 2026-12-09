@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:sugar_from_sugar_block"
+        "recipes": "anvilcraft:sugar_from_sugar_block"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

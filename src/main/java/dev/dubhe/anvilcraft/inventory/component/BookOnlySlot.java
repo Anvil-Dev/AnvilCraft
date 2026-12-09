@@ -21,7 +21,7 @@ public class BookOnlySlot extends Slot {
 
     public BookOnlySlot(Container container, int slot, int x, int y,
                         @Nullable BooleanSupplier isActiveCondition) {
-        super(container, slot, x, y);
+        super(container, slot, x, y, Slot.Section.CONTAINER);
         this.isActiveCondition = isActiveCondition;
     }
 

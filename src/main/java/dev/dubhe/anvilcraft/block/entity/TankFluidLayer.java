@@ -1,6 +1,7 @@
 package dev.dubhe.anvilcraft.block.entity;
 
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.neoforged.neoforge.common.Tags;
 import net.neoforged.neoforge.fluids.FluidStack;
 
 import java.util.ArrayList;
@@ -54,7 +55,7 @@ public record TankFluidLayer(FluidStack fluid, double bottom, double top, float 
             if (fluid.isEmpty()) {
                 continue;
             }
-            if (fluid.getFluidType().isLighterThanAir()) {
+            if (fluid.is(Tags.Fluids.LIGHTER_THAN_AIR)) {
                 gases.add(fluid);
             } else if (bottom < 1) {
                 double top = Math.min(1, bottom + (double) fluid.getAmount() / capacity);

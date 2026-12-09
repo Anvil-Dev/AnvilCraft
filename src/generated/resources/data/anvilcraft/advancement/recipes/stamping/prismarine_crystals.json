@@ -3,7 +3,7 @@
   "criteria": {
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:stamping/prismarine_crystals"
+        "recipes": "anvilcraft:stamping/prismarine_crystals"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

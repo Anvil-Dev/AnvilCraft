@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:blasting/uranium_ingot"
+        "recipes": "anvilcraft:blasting/uranium_ingot"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

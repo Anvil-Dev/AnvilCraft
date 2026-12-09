@@ -28,7 +28,7 @@ public record MachineOutputDirectionPacket(Direction direction) implements ISens
 
     @Override
     public void handleOnClient(Player player) {
-        if (!(Minecraft.getInstance().screen instanceof BaseMachineScreen<?> screen)) return;
+        if (!(Minecraft.getInstance().gui.screen() instanceof BaseMachineScreen<?> screen)) return;
         if (screen.getDirectionButton() == null) return;
         screen.getDirectionButton().setDirection(this.direction);
     }

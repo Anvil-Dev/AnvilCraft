@@ -22,6 +22,7 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.TagValueInput;
+import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
 import java.util.ArrayList;
@@ -100,7 +101,7 @@ public class ProceduralProcessStepManager {
         if (ProceduralProcessStepManager.PROCEDURAL_PROCESS_EXIST_STEP_INQUIRY.contains(state.getBlock())) {
             InWorldRecipeContext context = new InWorldRecipeContext(
                 sl,
-                event.getPos().getCenter().subtract(0.0, 0.5, 0.0),
+                Vec3.atCenterOf(event.getPos()).subtract(0.0, 0.5, 0.0),
                 event.getEntity()
             );
             WipBlockEntity wip = ProceduralProcessRecipe.getWipBlockFromContext(context);
@@ -165,7 +166,7 @@ public class ProceduralProcessStepManager {
                 for (ProceduralProcessStep step : possibleSteps) {
                     InWorldRecipeContext contextOfStep = new InWorldRecipeContext(
                         sl,
-                        event.getPos().getCenter().subtract(0.0, 0.5, 0.0),
+                        Vec3.atCenterOf(event.getPos()).subtract(0.0, 0.5, 0.0),
                         event.getEntity()
                     );
                     if (step.getContent() instanceof AbstractProcessRecipe<?> apr) {

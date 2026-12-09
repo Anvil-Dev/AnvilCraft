@@ -51,12 +51,12 @@ public class TeslaTowerRenderer implements BlockEntityRenderer<TeslaTowerBlockEn
             if (entity == null) return;
             state.setEnd(entity.getEyePosition());
         } else if (be.getTargetLightningRod() != null) {
-            state.setEnd(be.getTargetLightningRod().getCenter().add(0.0, 0.3, 0.0));
+            state.setEnd(Vec3.atCenterOf(be.getTargetLightningRod()).add(0.0, 0.3, 0.0));
         } else {
             return;
         }
         BlockPos pos = be.getBlockPos();
-        state.setEnd(state.getEnd().subtract(pos.getCenter().subtract(0.5, 0.5, 0.5)));
+        state.setEnd(state.getEnd().subtract(Vec3.atCenterOf(pos).subtract(0.5, 0.5, 0.5)));
         state.setCamera(cameraPosition.subtract(pos.getX(), pos.getY(), pos.getZ()));
     }
 

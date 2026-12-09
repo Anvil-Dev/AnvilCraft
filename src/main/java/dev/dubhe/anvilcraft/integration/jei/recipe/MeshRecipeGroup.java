@@ -10,8 +10,8 @@ import dev.dubhe.anvilcraft.init.recipe.ModRecipeTypes;
 import dev.dubhe.anvilcraft.integration.jei.util.JeiRecipeUtil;
 import dev.dubhe.anvilcraft.recipe.anvil.wrap.MeshRecipe;
 import net.minecraft.world.item.ItemStackTemplate;
-import net.minecraft.world.level.storage.loot.providers.number.ConstantValue;
-import net.minecraft.world.level.storage.loot.providers.number.NumberProvider;
+import net.minecraft.world.level.storage.loot.providers.number.ints.ConstantValue;
+import net.minecraft.world.level.storage.loot.providers.number.ints.ContextIntProvider;
 
 import java.util.ArrayList;
 import java.util.Collection;
@@ -44,8 +44,8 @@ public record MeshRecipeGroup(ItemIngredientPredicate ingredient, List<Result> r
 
             for (MeshRecipe recipe : values) {
                 for (ChanceItemStack stack : recipe.getResultItems()) {
-                    int resultCount = stack.count() instanceof ConstantValue(float value)
-                        ? Math.round(value)
+                    int resultCount = stack.count() instanceof ConstantValue(int value)
+                        ? value
                         : 1;
                     results.add(new Result(stack.stack().withCount(resultCount), stack.count()));
                 }
@@ -78,8 +78,8 @@ public record MeshRecipeGroup(ItemIngredientPredicate ingredient, List<Result> r
         return count / rows + (row < count % rows ? 1 : 0);
     }
 
-    public record Result(ItemStackTemplate item, NumberProvider provider, double expectedCount) {
-        public Result(ItemStackTemplate item, NumberProvider provider) {
+    public record Result(ItemStackTemplate item, ContextIntProvider provider, double expectedCount) {
+        public Result(ItemStackTemplate item, ContextIntProvider provider) {
             this(item, provider, NumberProviderUtil.expected(provider));
         }
     }

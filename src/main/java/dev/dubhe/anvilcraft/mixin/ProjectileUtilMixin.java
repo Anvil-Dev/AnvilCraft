@@ -34,7 +34,7 @@ public abstract class ProjectileUtilMixin {
     ) {
         Vec3 safeMovement = AccelerateManager.clampMovement(entity, movement);
         BlockPos ring = DeflectionRingBlockEntity.findFirstRing(entity, start, safeMovement);
-        return ring == null ? original.call(start, safeMovement) : ring.getCenter();
+        return ring == null ? original.call(start, safeMovement) : Vec3.atCenterOf(ring);
     }
 
     @WrapOperation(
@@ -52,7 +52,7 @@ public abstract class ProjectileUtilMixin {
     ) {
         Vec3 safeMovement = AccelerateManager.clampMovement(entity, movement);
         BlockPos ring = DeflectionRingBlockEntity.findFirstRing(entity, start, safeMovement);
-        Vec3 clippedMovement = ring == null ? safeMovement : ring.getCenter().subtract(start);
+        Vec3 clippedMovement = ring == null ? safeMovement : Vec3.atCenterOf(ring).subtract(start);
         return original.call(box, clippedMovement);
     }
 }

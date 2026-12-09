@@ -8,6 +8,7 @@ import mezz.jei.api.gui.ingredient.IRecipeSlotView;
 import mezz.jei.api.recipe.IFocusGroup;
 import mezz.jei.api.recipe.RecipeIngredientRole;
 import mezz.jei.api.recipe.category.extensions.vanilla.crafting.ICraftingCategoryExtension;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.item.crafting.display.SlotDisplay;
@@ -23,7 +24,7 @@ public class CanningFoodExtension implements ICraftingCategoryExtension<CanningF
     public List<SlotDisplay> getIngredients(RecipeHolder<CanningFoodRecipe> recipeHolder) {
         return List.of(
             new SlotDisplay.ItemSlotDisplay(ModItems.TIN_CAN),
-            new SlotDisplay.TagSlotDisplay(Tags.Items.FOODS)
+            new SlotDisplay.TagSlotDisplay(BuiltInRegistries.ITEM.getOrThrow(Tags.Items.FOODS))
         );
     }
 

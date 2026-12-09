@@ -504,7 +504,7 @@
         13,
         9.5
       ],
-      "shade": false,
+      "shade_direction_override": "up",
       "faces": {
         "north": {
           "uv": [
@@ -577,7 +577,7 @@
         13.5,
         10
       ],
-      "shade": false,
+      "shade_direction_override": "up",
       "light_emission": 15,
       "faces": {
         "north": {

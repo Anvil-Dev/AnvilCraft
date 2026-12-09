@@ -3,7 +3,7 @@
   "criteria": {
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:item_crush/gunpowder"
+        "recipes": "anvilcraft:item_crush/gunpowder"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

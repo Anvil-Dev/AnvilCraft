@@ -3,7 +3,7 @@
   "criteria": {
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:permutation/nature_amulets"
+        "recipes": "anvilcraft:permutation/nature_amulets"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

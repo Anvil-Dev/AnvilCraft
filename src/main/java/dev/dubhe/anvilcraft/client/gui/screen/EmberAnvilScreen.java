@@ -4,10 +4,10 @@ import dev.dubhe.anvilcraft.constant.Constant;
 import dev.dubhe.anvilcraft.constant.SharedTextures;
 import dev.dubhe.anvilcraft.inventory.EmberAnvilMenu;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.inventory.ItemCombinerScreen;
 import net.minecraft.client.input.KeyEvent;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.game.ServerboundRenameItemPacket;
@@ -72,7 +72,9 @@ public class EmberAnvilScreen extends ItemCombinerScreen<EmberAnvilMenu> {
 
     @Override
     public boolean keyPressed(KeyEvent event) {
-        if (event.key() == 256 && this.minecraft.player != null) this.minecraft.player.closeContainer();
+        if (event.isEscape() && this.minecraft.player != null) {
+            this.minecraft.player.closeContainer();
+        }
         if (this.name.keyPressed(event) || this.name.canConsumeInput()) return true;
         return super.keyPressed(event);
     }
@@ -93,7 +95,7 @@ public class EmberAnvilScreen extends ItemCombinerScreen<EmberAnvilMenu> {
     }
 
     @Override
-    protected void extractLabels(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
+    protected void extractLabels(GuiGraphicsExtractor graphics) {
         graphics.text(this.font, this.title, this.titleLabelX, this.titleLabelY, 0xFF404040, false);
         int i = this.menu.getCost();
         if (this.menu.result.noCostInRenaming && this.menu.result.onlyRenaming || i > 0) {
@@ -116,13 +118,13 @@ public class EmberAnvilScreen extends ItemCombinerScreen<EmberAnvilMenu> {
     }
 
     @Override
-    public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
-        super.extractBackground(graphics, mouseX, mouseY, a);
+    public void extractBackground(GuiGraphicsExtractor graphics) {
+        super.extractBackground(graphics);
         Identifier texture = this.menu.getSlot(0).getItem().isEmpty()
                              ? SharedTextures.TEXT_FIELD_DISABLE
                              : SharedTextures.TEXT_FIELD;
-        graphics.blit(RenderPipelines.GUI_TEXTURED, texture, this.leftPos + 59, this.topPos + 20, 0, 0, 110, 16, 256, 256);
-        this.name.extractWidgetRenderState(graphics, mouseX, mouseY, a);
+        graphics.blit(GuiPipeline.TEXTURED, texture, this.leftPos + 59, this.topPos + 20, 0, 0, 110, 16, 256, 256);
+        this.name.extractWidgetRenderState(graphics);
     }
 
     @Override
@@ -131,7 +133,7 @@ public class EmberAnvilScreen extends ItemCombinerScreen<EmberAnvilMenu> {
             (this.menu.getSlot(0).hasItem() || this.menu.getSlot(1).hasItem())
             && !this.menu.getSlot(this.menu.getResultSlot()).hasItem()
         ) {
-            graphics.blit(RenderPipelines.GUI_TEXTURED, SharedTextures.ERROR_SPRITE, x + 103, y + 47, 0, 0, 16, 16, 16, 16);
+            graphics.blit(GuiPipeline.TEXTURED, SharedTextures.ERROR_SPRITE, x + 103, y + 47, 0, 0, 16, 16, 16, 16);
         }
     }
 

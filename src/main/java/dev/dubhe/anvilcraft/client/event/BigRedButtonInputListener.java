@@ -1,5 +1,6 @@
 package dev.dubhe.anvilcraft.client.event;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import dev.dubhe.anvilcraft.AnvilCraft;
 import dev.dubhe.anvilcraft.block.utility.redstone.BigRedButtonBlock;
 import dev.dubhe.anvilcraft.init.block.ModBlocks;
@@ -22,7 +23,6 @@ import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.InputEvent;
 import net.neoforged.neoforge.client.network.ClientPacketDistributor;
 import org.jspecify.annotations.Nullable;
-import org.lwjgl.glfw.GLFW;
 
 @EventBusSubscriber(modid = AnvilCraft.MOD_ID, value = Dist.CLIENT)
 public class BigRedButtonInputListener {
@@ -55,7 +55,7 @@ public class BigRedButtonInputListener {
 
     @SubscribeEvent
     public static void onMouseButton(InputEvent.MouseButton.Post event) {
-        if (event.getAction() == GLFW.GLFW_RELEASE
+        if (event.getAction() == InputConstants.RELEASE
             && Minecraft.getInstance().options.keyUse.matchesMouse(new MouseButtonEvent(0, 0, event.getMouseButtonInfo()))) {
             release();
         }
@@ -63,7 +63,7 @@ public class BigRedButtonInputListener {
 
     @SubscribeEvent
     public static void onKey(InputEvent.Key event) {
-        if (event.getAction() == GLFW.GLFW_RELEASE
+        if (event.getAction() == InputConstants.RELEASE
             && Minecraft.getInstance().options.keyUse.matches(event.getKeyEvent())) {
             release();
         }
@@ -115,7 +115,7 @@ public class BigRedButtonInputListener {
 
     @Nullable
     private static BlockHitResult targetedButton(Minecraft minecraft) {
-        if (minecraft.level == null || minecraft.player == null || minecraft.screen != null || !minecraft.isWindowActive()
+        if (minecraft.level == null || minecraft.player == null || minecraft.gui.screen() != null || !minecraft.isWindowActive()
             || !minecraft.player.isAlive() || minecraft.player.isSpectator() || minecraft.player.isShiftKeyDown()
             || BuildingRodItem.isHeld(minecraft.player)) return null;
         if (!(minecraft.hitResult instanceof BlockHitResult hit) || hit.getType() != HitResult.Type.BLOCK) return null;

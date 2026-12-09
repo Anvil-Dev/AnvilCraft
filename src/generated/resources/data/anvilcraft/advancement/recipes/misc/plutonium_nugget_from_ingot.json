@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:plutonium_nugget_from_ingot"
+        "recipes": "anvilcraft:plutonium_nugget_from_ingot"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

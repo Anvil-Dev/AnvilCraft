@@ -3,7 +3,7 @@
   "criteria": {
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:item_crush/red_dye_from_beetroot"
+        "recipes": "anvilcraft:item_crush/red_dye_from_beetroot"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

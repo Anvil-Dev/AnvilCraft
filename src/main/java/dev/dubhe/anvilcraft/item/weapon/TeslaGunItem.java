@@ -13,7 +13,7 @@ import net.minecraft.world.InteractionResult;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraft.world.entity.EntitySpawnReason;
-import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.LightningBolt;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
@@ -95,7 +95,7 @@ public class TeslaGunItem extends EnergyWeaponItem {
 
         BlockPos rod = BlockPos.betweenClosedStream(area)
             .filter(pos -> level.getBlockState(pos).getBlock() instanceof LightningRodBlock)
-            .filter(pos -> pos.getCenter().subtract(eye).normalize().dot(look) >= TeslaGunItem.COS_15_DEGREES)
+            .filter(pos -> Vec3.atCenterOf(pos).subtract(eye).normalize().dot(look) >= TeslaGunItem.COS_15_DEGREES)
             .map(BlockPos::immutable)
             .min(Comparator.comparingDouble(pos -> pos.distToCenterSqr(eye)))
             .orElse(null);
@@ -109,7 +109,7 @@ public class TeslaGunItem extends EnergyWeaponItem {
     private static void strikeRod(ServerLevel level, Vec3 start, BlockPos rod) {
         BlockState state = level.getBlockState(rod);
         if (!(state.getBlock() instanceof LightningRodBlock lightningRod)) return;
-        level.addFreshEntity(WeaponBeamEntity.create(level, start, rod.getCenter(), WeaponBeamEntity.TESLA));
+        level.addFreshEntity(WeaponBeamEntity.create(level, start, Vec3.atCenterOf(rod), WeaponBeamEntity.TESLA));
         lightningRod.onLightningStrike(state, level, rod);
     }
 
@@ -146,7 +146,7 @@ public class TeslaGunItem extends EnergyWeaponItem {
         float damage
     ) {
         Vec3 oldPosition = target.position();
-        LightningBolt bolt = EntityType.LIGHTNING_BOLT.create(level, EntitySpawnReason.TRIGGERED);
+        LightningBolt bolt = EntityTypes.LIGHTNING_BOLT.create(level, EntitySpawnReason.TRIGGERED);
         if (bolt == null) return target;
         bolt.setPos(oldPosition);
         bolt.setCause(player);

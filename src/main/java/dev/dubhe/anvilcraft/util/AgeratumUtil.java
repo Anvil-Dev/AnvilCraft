@@ -13,15 +13,15 @@ import dev.dubhe.anvilcraft.client.support.RenderSupport;
 import it.unimi.dsi.fastutil.objects.Object2IntMap;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.ItemStackTemplate;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.storage.loot.providers.number.BinomialDistributionGenerator;
-import net.minecraft.world.level.storage.loot.providers.number.ConstantValue;
+import net.minecraft.world.level.storage.loot.providers.number.ints.BinomialDistributionGenerator;
+import net.minecraft.world.level.storage.loot.providers.number.ints.ConstantValue;
 import org.joml.Matrix3x2fStack;
 
 import java.util.List;
@@ -62,7 +62,7 @@ public class AgeratumUtil {
         pose.pushMatrix();
         pose.translate(x + 16, y + 16);
         pose.rotate((float) Math.toRadians(rotation));
-        g.blit(RenderPipelines.GUI_TEXTURED, AgeratumUtil.ARROW, -16, -16, 0, 0, 32, 32, 32, 32);
+        g.blit(GuiPipeline.TEXTURED, AgeratumUtil.ARROW, -16, -16, 0, 0, 32, 32, 32, 32);
         pose.popMatrix();
     }
 
@@ -167,7 +167,7 @@ public class AgeratumUtil {
     }
 
     private static void renderSlot(MDRenderContext context, int x, int y) {
-        context.graphics().blit(RenderPipelines.GUI_TEXTURED, AgeratumUtil.SLOT, x - 8, y - 8, 0, 0, 32, 32, 32, 32);
+        context.graphics().blit(GuiPipeline.TEXTURED, AgeratumUtil.SLOT, x - 8, y - 8, 0, 0, 32, 32, 32, 32);
     }
 
     public static void renderItemWithoutSlot(
@@ -246,8 +246,10 @@ public class AgeratumUtil {
         ItemStack itemStack = stack.stack().create();
         if (stack.count() instanceof ConstantValue) {
             itemStack.setCount(stack.getMaxCount());
-        } else if (stack.count() instanceof BinomialDistributionGenerator count) {
-            if (count.p() instanceof ConstantValue(float value) && value == 1) itemStack.setCount(stack.getMaxCount());
+        } else if (stack.count() instanceof BinomialDistributionGenerator count
+            && count.p().value() instanceof net.minecraft.world.level.storage.loot.providers.number.floats.ConstantValue constant
+            && constant.value() == 1.0F) {
+            itemStack.setCount(stack.getMaxCount());
         }
         return itemStack;
     }

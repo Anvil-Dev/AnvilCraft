@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:hyperdimension_terminal_unbind"
+        "recipes": "anvilcraft:hyperdimension_terminal_unbind"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

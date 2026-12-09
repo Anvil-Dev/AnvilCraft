@@ -9,6 +9,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 
 import java.util.HashSet;
@@ -69,7 +70,7 @@ public final class HammerPreviewState implements IHasHammerEffect {
         if (!hidden.isEmpty()) {
             return hidden.contains(pos);
         }
-        return Minecraft.getInstance().screen instanceof IHasHammerEffect effect
+        return Minecraft.getInstance().gui.screen() instanceof IHasHammerEffect effect
             && effect.shouldSkipRebuildBlock() && effect.hiddenBlockPos().equals(pos);
     }
 
@@ -85,7 +86,8 @@ public final class HammerPreviewState implements IHasHammerEffect {
         }
         var pipeline = CachedBlockEntityRenderingPipeline.getInstance();
         for (BlockPos pos : positions) {
-            client.levelRenderer.setBlockDirty(pos, true);
+            var state = client.level.getBlockState(pos);
+            client.level.sendBlockUpdated(pos, state, state, Block.UPDATE_ALL | Block.UPDATE_IMMEDIATE);
             var entity = client.level.getBlockEntity(pos);
             if (entity != null && pipeline != null) {
                 pipeline.update(entity, true);

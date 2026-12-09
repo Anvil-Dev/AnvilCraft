@@ -1,6 +1,5 @@
 package dev.dubhe.anvilcraft.block.power.consumer;
 
-import com.mojang.serialization.MapCodec;
 import dev.anvilcraft.lib.v2.util.ShapeUtil;
 import dev.dubhe.anvilcraft.api.hammer.IHammerRemovable;
 import dev.dubhe.anvilcraft.api.power.IPowerComponent;
@@ -72,11 +71,6 @@ public class SmartBlockPlacerBlock extends BaseEntityBlock implements IHammerRem
 
     public RenderShape getRenderShape(BlockState state) {
         return RenderShape.MODEL;
-    }
-
-    @Override
-    protected MapCodec<? extends BaseEntityBlock> codec() {
-        return Block.simpleCodec(SmartBlockPlacerBlock::new);
     }
 
     @Override

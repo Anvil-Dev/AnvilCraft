@@ -7,7 +7,7 @@ import dev.dubhe.anvilcraft.recipe.anvil.MassInjectRecipe;
 import dev.dubhe.anvilcraft.util.AnvilUtil;
 import lombok.Getter;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.HolderLookup;
+import net.minecraft.core.HolderGetter;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.Packet;
@@ -19,6 +19,7 @@ import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
+import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.transfer.item.ItemStacksResourceHandler;
 
 import java.util.List;
@@ -57,7 +58,7 @@ public class SpaceOvercompressorBlockEntity extends BlockEntity {
     }
 
     @Override
-    public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
+    public CompoundTag getUpdateTag(HolderGetter.Provider registries) {
         CompoundTag compound = new CompoundTag();
         compound.putLong("storedMass", this.storedMass);
         return compound;
@@ -96,7 +97,7 @@ public class SpaceOvercompressorBlockEntity extends BlockEntity {
         AnvilUtil.dropItems(
             List.of(ModItems.NEUTRONIUM_INGOT.asStack(produceCount)),
             level,
-            pos.below().getCenter()
+            Vec3.atCenterOf(pos.below())
         );
     }
 

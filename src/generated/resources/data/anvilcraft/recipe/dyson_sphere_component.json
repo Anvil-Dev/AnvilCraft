@@ -1,6 +1,5 @@
 {
   "type": "minecraft:crafting_shaped",
-  "category": "misc",
   "key": {
     "A": "#c:ingots/transcendium",
     "B": "anvilcraft:ember_metal_ingot",

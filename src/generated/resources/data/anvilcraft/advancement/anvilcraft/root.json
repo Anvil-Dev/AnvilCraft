@@ -23,9 +23,7 @@
     ]
   ],
   "rewards": {
-    "loot": [
-      "anvilcraft:advancement/root"
-    ]
+    "loot": "anvilcraft:advancement/root"
   },
   "sends_telemetry_event": true
 }

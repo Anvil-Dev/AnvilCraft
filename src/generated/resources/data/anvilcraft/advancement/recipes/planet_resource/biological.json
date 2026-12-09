@@ -3,7 +3,7 @@
   "criteria": {
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:planet_resource/biological"
+        "recipes": "anvilcraft:planet_resource/biological"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

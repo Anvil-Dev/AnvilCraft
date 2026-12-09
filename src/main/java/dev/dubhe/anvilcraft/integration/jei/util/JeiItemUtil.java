@@ -13,9 +13,10 @@ import mezz.jei.api.recipe.RecipeIngredientRole;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.ItemStackTemplate;
-import net.minecraft.world.level.storage.loot.providers.number.ConstantValue;
+import net.minecraft.world.level.storage.loot.providers.number.ints.ConstantValue;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -116,7 +117,7 @@ public class JeiItemUtil {
             return items;
         }
         List<EntityType<?>> types = saved.entities().isEmpty()
-            ? List.of(saved.isMonster() ? EntityType.ZOMBIE : EntityType.COW)
+            ? List.of(saved.isMonster() ? EntityTypes.ZOMBIE : EntityTypes.COW)
             : saved.entities();
         List<ItemStack> samples = new ArrayList<>();
         for (ItemStack item : items) {
@@ -126,7 +127,7 @@ public class JeiItemUtil {
                     continue;
                 }
                 CompoundTag tag = new CompoundTag();
-                if (type == EntityType.CREEPER) {
+                if (type == EntityTypes.CREEPER) {
                     tag.putBoolean("powered", false);
                     if (saved.predicates().stream().anyMatch(p -> p.tagKeyPath().equals("powered") && !p.test(tag))) {
                         tag.putBoolean("powered", true);
@@ -147,7 +148,7 @@ public class JeiItemUtil {
             slot.addRichTooltipCallback((view, tooltip) -> view.getDisplayedItemStack().ifPresent(stack -> {
                 SavedEntity entity = stack.get(ModComponents.SAVED_ENTITY);
                 if (stack.is(ModBlocks.RESIN_BLOCK.asItem()) && entity != null
-                    && entity.type() == EntityType.CREEPER) {
+                    && entity.type() == EntityTypes.CREEPER) {
                     tooltip.add(Component.translatable(entity.tag().getBooleanOr("powered", false)
                         ? "gui.anvilcraft.category.item_compress.supercapacitor.resin"
                         : "gui.anvilcraft.category.item_compress.supercapacitor_empty.resin"));

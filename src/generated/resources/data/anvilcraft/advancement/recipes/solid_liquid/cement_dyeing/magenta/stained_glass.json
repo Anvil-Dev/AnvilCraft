@@ -3,7 +3,7 @@
   "criteria": {
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:solid_liquid/cement_dyeing/magenta/stained_glass"
+        "recipes": "anvilcraft:solid_liquid/cement_dyeing/magenta/stained_glass"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

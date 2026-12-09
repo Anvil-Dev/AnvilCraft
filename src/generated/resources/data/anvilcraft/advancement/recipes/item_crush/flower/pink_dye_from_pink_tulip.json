@@ -3,7 +3,7 @@
   "criteria": {
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:item_crush/flower/pink_dye_from_pink_tulip"
+        "recipes": "anvilcraft:item_crush/flower/pink_dye_from_pink_tulip"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

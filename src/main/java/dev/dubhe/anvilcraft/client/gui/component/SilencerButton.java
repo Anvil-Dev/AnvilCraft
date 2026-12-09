@@ -5,8 +5,8 @@ import dev.dubhe.anvilcraft.constant.SharedTextures;
 import lombok.Getter;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.Button;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.ComponentUtils;
 import net.minecraft.network.chat.Style;
@@ -53,7 +53,7 @@ public class SilencerButton extends Button {
     }
 
     @Override
-    protected void extractContents(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
+    protected void extractContents(GuiGraphicsExtractor graphics) {
         String searchText = this.parent.getFilterText();
         Identifier soundId = this.parent.getSoundIdAt(this.index, this.variant);
         if (soundId == null) return;
@@ -83,8 +83,8 @@ public class SilencerButton extends Button {
                     message.getVisualOrderText(),
                     soundIdText.getVisualOrderText()
                 ),
-                mouseX,
-                mouseY
+                graphics.mouseX(),
+                graphics.mouseY()
             );
         }
     }
@@ -128,6 +128,6 @@ public class SilencerButton extends Button {
         if (this.isHovered()) {
             i += textureDifference;
         }
-        graphics.blit(RenderPipelines.GUI_TEXTURED, texture, x, y, puOffset, i, width, height, textureWidth, textureHeight);
+        graphics.blit(GuiPipeline.TEXTURED, texture, x, y, puOffset, i, width, height, textureWidth, textureHeight);
     }
 }

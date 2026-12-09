@@ -11,7 +11,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.sounds.BlockSoundSet;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.EnumProperty;
 import net.minecraft.world.phys.BlockHitResult;
@@ -74,16 +74,19 @@ public class BlockPlaceAssist {
                     return InteractionResult.PASS;
                 }
                 if (blockState.canBeReplaced()) {
-                    level.setBlockAndUpdate(blockPos, newBlockState.setValue(propertyDef, direction.getAxis()));
-                    @SuppressWarnings("deprecation")
-                    SoundType soundType = newBlockState.getSoundType();
-                    level.playSound(
-                        null,
-                        blockPos,
-                        soundType.getPlaceSound(),
-                        SoundSource.BLOCKS,
-                        (soundType.volume + 1) / 2.0F,
-                        soundType.pitch * 0.8F
+                    BlockState placedState = newBlockState.setValue(propertyDef, direction.getAxis());
+                    level.setBlockAndUpdate(blockPos, placedState);
+                    BlockSoundSet soundSet = placedState.getSounds(level, blockPos, player);
+                    BlockPos soundPos = blockPos;
+                    soundSet.placeSound().ifPresent(
+                        sound -> level.playSound(
+                            null,
+                            soundPos,
+                            sound,
+                            SoundSource.BLOCKS,
+                            (soundSet.volume() + 1.0F) / 2.0F,
+                            soundSet.pitch() * 0.8F
+                        )
                     );
                     if (!player.getAbilities().instabuild) itemInHand.shrink(1);
                 }

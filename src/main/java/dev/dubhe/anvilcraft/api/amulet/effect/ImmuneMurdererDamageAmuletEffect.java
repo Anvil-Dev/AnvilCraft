@@ -1,7 +1,7 @@
 package dev.dubhe.anvilcraft.api.amulet.effect;
 
 import dev.dubhe.anvilcraft.api.amulet.ctx.AmuletEffectContext;
-import net.minecraft.advancements.criterion.TagPredicate;
+import net.minecraft.advancements.predicates.TagPredicate;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;

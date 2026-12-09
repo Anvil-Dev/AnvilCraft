@@ -3,15 +3,16 @@ package dev.dubhe.anvilcraft.advancements.criterion;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import dev.dubhe.anvilcraft.init.ModCriterionTriggers;
-import net.minecraft.advancements.Criterion;
-import net.minecraft.advancements.criterion.ContextAwarePredicate;
-import net.minecraft.advancements.criterion.EntityPredicate;
-import net.minecraft.advancements.criterion.SimpleCriterionTrigger;
+import net.minecraft.advancements.predicates.entity.EntityPredicate;
+import net.minecraft.advancements.triggers.Criterion;
+import net.minecraft.advancements.triggers.SimpleCriterionTrigger;
+import net.minecraft.core.Holder;
 import net.minecraft.core.HolderGetter;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.level.storage.loot.LootContext;
+import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
 
 import java.util.Optional;
 
@@ -27,11 +28,11 @@ public class AnvilLootingTrigger extends SimpleCriterionTrigger<AnvilLootingTrig
     }
 
     public record TriggerInstance(
-        Optional<ContextAwarePredicate> player, Optional<ContextAwarePredicate> entity
+        Optional<Holder<LootItemCondition>> player, Optional<Holder<LootItemCondition>> entity
     ) implements SimpleInstance {
         public static final Codec<TriggerInstance> CODEC = RecordCodecBuilder.create(instance -> instance.group(
-            EntityPredicate.ADVANCEMENT_CODEC.optionalFieldOf("player").forGetter(TriggerInstance::player),
-            EntityPredicate.ADVANCEMENT_CODEC.optionalFieldOf("entity").forGetter(TriggerInstance::entity)
+            LootItemCondition.CODEC.optionalFieldOf("player").forGetter(TriggerInstance::player),
+            LootItemCondition.CODEC.optionalFieldOf("entity").forGetter(TriggerInstance::entity)
         ).apply(instance, TriggerInstance::new));
 
         public static Criterion<TriggerInstance> looting() {
@@ -49,7 +50,7 @@ public class AnvilLootingTrigger extends SimpleCriterionTrigger<AnvilLootingTrig
         }
 
         public boolean matches(LootContext lootContext) {
-            return this.entity.map(contextAwarePredicate -> contextAwarePredicate.matches(lootContext)).orElse(true);
+            return this.entity.map(condition -> condition.value().test(lootContext)).orElse(true);
         }
     }
 }

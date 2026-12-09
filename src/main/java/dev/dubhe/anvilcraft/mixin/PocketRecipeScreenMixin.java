@@ -9,26 +9,31 @@ import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.gui.screens.inventory.AbstractRecipeBookScreen;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.client.gui.screens.recipebook.RecipeBookComponent;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.inventory.RecipeBookMenu;
+import net.minecraft.world.inventory.Slot;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
-import org.spongepowered.asm.mixin.injection.Constant;
-import org.spongepowered.asm.mixin.injection.ModifyConstant;
+import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(AbstractRecipeBookScreen.class)
-abstract class PocketRecipeScreenMixin {
-    // 配方书展开时 GUI 会右移让位，右侧口袋面板可能被推出屏幕。
-    // 这里按配方书与两侧面板各自所需的最小宽度抬高窄屏阈值，让界面在空间不足时改用配方书覆盖 GUI 的原版窄屏表现。
-    @ModifyConstant(method = "init", constant = @Constant(intValue = 379))
-    private int anvilcraft$allowRoomForPockets(int original) {
-        Minecraft client = Minecraft.getInstance();
-        if (!((Object) this instanceof InventoryScreen) || client.player == null) {
-            return original;
+abstract class PocketRecipeScreenMixin<T extends RecipeBookMenu> extends AbstractContainerScreen<T> {
+    protected PocketRecipeScreenMixin(T menu, Inventory inventory, Component title) {
+        super(menu, inventory, title);
+    }
+
+    @Inject(method = "init", at = @At("HEAD"))
+    private void anvilcraft$preparePocketSlots(CallbackInfo ci) {
+        if (!((Object) this instanceof InventoryScreen) || this.menu == null) {
+            return;
         }
-        int minWidth = PocketLayout.recipeBookMinWidth(
-            PocketInventory.capacity(client.player),
-            ((AbstractContainerScreen<?>) (Object) this).getImageWidth()
-        );
-        return Math.max(original, minWidth);
+        for (Slot slot : this.menu.slots) {
+            if (slot instanceof PocketSlot pocket) {
+                pocket.updatePosition();
+            }
+        }
     }
 
     /**
@@ -37,7 +42,7 @@ abstract class PocketRecipeScreenMixin {
      * 书页左侧空白会被判为界外点击并丢出光标上的物品，这里一并按书页真实原点补充保护。
      */
     @ModifyReturnValue(method = "hasClickedOutside", at = @At("RETURN"))
-    private boolean anvilcraft$includePockets(boolean original, double mouseX, double mouseY, int left, int top) {
+    private boolean anvilcraft$includePockets(boolean original, double mouseX, double mouseY) {
         if (!original || !((Object) this instanceof InventoryScreen)) {
             return original;
         }
@@ -45,12 +50,11 @@ abstract class PocketRecipeScreenMixin {
         if (client.player == null || PocketInventory.capacity(client.player) <= 0) {
             return original;
         }
-        AbstractContainerScreen<?> screen = (AbstractContainerScreen<?>) (Object) this;
-        double localX = mouseX - left;
-        double localY = mouseY - top;
+        double localX = mouseX - this.leftPos;
+        double localY = mouseY - this.topPos;
         if (PocketLayout.containsPocket(
             PocketInventory.capacity(client.player),
-            screen.getImageWidth(),
+            this.getImageWidth(),
             PocketSlot.SCREEN_PANEL_TOP,
             localX,
             localY
@@ -59,8 +63,8 @@ abstract class PocketRecipeScreenMixin {
         }
         PocketRecipeBookAccessor book = (PocketRecipeBookAccessor) ((PocketRecipeScreenAccessor) this)
             .anvilcraft$getRecipeBookComponent();
-        int bookX = (screen.width - RecipeBookComponent.IMAGE_WIDTH) / 2 - book.anvilcraft$getHorizontalOffset();
-        int bookY = (screen.height - RecipeBookComponent.IMAGE_HEIGHT) / 2;
+        int bookX = (this.width - RecipeBookComponent.IMAGE_WIDTH) / 2 - book.anvilcraft$getHorizontalOffset();
+        int bookY = (this.height - RecipeBookComponent.IMAGE_HEIGHT) / 2;
         if (mouseX >= bookX && mouseX < bookX + RecipeBookComponent.IMAGE_WIDTH
             && mouseY >= bookY && mouseY < bookY + RecipeBookComponent.IMAGE_HEIGHT) {
             return false;

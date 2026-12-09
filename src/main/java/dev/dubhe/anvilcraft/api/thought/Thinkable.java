@@ -21,7 +21,7 @@ public interface Thinkable {
             return;
         }
         Minecraft minecraft = Minecraft.getInstance();
-        long curTime = minecraft.gui.getGuiTicks();
+        long curTime = minecraft.gui.hud.getGuiTicks();
         long deltaTime = curTime - lastThoughtTime;
         final int maxPlaceholderCount = 20;
         final double maxSeconds = ThoughtManager.maxSeconds();

@@ -1,6 +1,5 @@
 package dev.dubhe.anvilcraft.block.special;
 
-import com.mojang.serialization.MapCodec;
 import dev.anvilcraft.lib.v2.recipe.cache.BlockCache;
 import dev.dubhe.anvilcraft.api.block.IIgnitableCauldron;
 import dev.dubhe.anvilcraft.api.plasma.PlasmaJetHooks;
@@ -28,11 +27,6 @@ import java.util.OptionalInt;
 public class PlasmaJetsBlock extends BaseEntityBlock {
     public PlasmaJetsBlock(Properties properties) {
         super(properties);
-    }
-
-    @Override
-    protected MapCodec<? extends BaseEntityBlock> codec() {
-        return simpleCodec(PlasmaJetsBlock::new);
     }
 
     @SuppressWarnings("BooleanMethodIsAlwaysInverted")
@@ -97,7 +91,7 @@ public class PlasmaJetsBlock extends BaseEntityBlock {
         if (PlasmaJetHooks.isIgnitedFuel(level, pos)) return true;
         BlockCache cache = new BlockCache(level);
         if (!(cache.getBlockState(pos).getBlock() instanceof IIgnitableCauldron cauldron)) return false;
-        return cauldron.isIgnited(cache, pos) && cauldron.getFluid(cache, pos).is(ModFluidTags.OIL);
+        return cauldron.isIgnited(cache, pos) && cauldron.getFluid(cache, pos).builtInRegistryHolder().is(ModFluidTags.OIL);
     }
 
     @SuppressWarnings("deprecation")
@@ -106,7 +100,7 @@ public class PlasmaJetsBlock extends BaseEntityBlock {
         if (override != null) return override;
         BlockCache cache = new BlockCache(level);
         if (!(cache.getBlockState(pos).getBlock() instanceof IIgnitableCauldron cauldron)) return false;
-        return cauldron.isEmpty(cache, pos) || cauldron.getFluid(cache, pos).is(ModFluidTags.OIL);
+        return cauldron.isEmpty(cache, pos) || cauldron.getFluid(cache, pos).builtInRegistryHolder().is(ModFluidTags.OIL);
     }
 
     public static OptionalInt tryConsumeOnce(Level level, BlockPos pos, boolean simulate) {

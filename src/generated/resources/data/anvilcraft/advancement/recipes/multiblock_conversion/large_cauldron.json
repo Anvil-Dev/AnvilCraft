@@ -3,7 +3,7 @@
   "criteria": {
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:multiblock_conversion/large_cauldron"
+        "recipes": "anvilcraft:multiblock_conversion/large_cauldron"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

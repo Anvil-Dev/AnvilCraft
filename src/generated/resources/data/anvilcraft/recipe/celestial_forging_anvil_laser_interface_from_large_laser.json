@@ -1,6 +1,5 @@
 {
   "type": "minecraft:crafting_shapeless",
-  "category": "misc",
   "ingredients": [
     "anvilcraft:spacetime_supercomputer",
     "anvilcraft:large_laser"

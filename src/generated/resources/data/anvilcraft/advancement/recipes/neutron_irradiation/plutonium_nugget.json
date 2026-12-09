@@ -3,7 +3,7 @@
   "criteria": {
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:neutron_irradiation/plutonium_nugget"
+        "recipes": "anvilcraft:neutron_irradiation/plutonium_nugget"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

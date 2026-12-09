@@ -3,18 +3,16 @@
   "criteria": {
     "craft_charge_collector": {
       "conditions": {
-        "recipe_id": "anvilcraft:charge_collector"
+        "recipes": "anvilcraft:charge_collector"
       },
       "trigger": "minecraft:recipe_crafted"
     },
     "place_charge_collector": {
       "conditions": {
-        "location": [
-          {
-            "block": "anvilcraft:charge_collector",
-            "condition": "minecraft:block_state_property"
-          }
-        ]
+        "location": {
+          "type": "minecraft:match_block",
+          "blocks": "anvilcraft:charge_collector"
+        }
       },
       "trigger": "minecraft:placed_block"
     }

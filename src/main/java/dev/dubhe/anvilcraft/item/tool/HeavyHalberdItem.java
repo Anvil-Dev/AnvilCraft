@@ -147,7 +147,7 @@ public abstract class HeavyHalberdItem extends Item implements ProjectileItem, I
             copyComponentIfMissing(stack, spear, DataComponents.PIERCING_WEAPON);
             copyComponentIfMissing(stack, spear, DataComponents.ATTACK_RANGE);
             copyComponentIfMissing(stack, spear, DataComponents.MINIMUM_ATTACK_CHARGE);
-            copyComponentIfMissing(stack, spear, DataComponents.SWING_ANIMATION);
+            copyComponentIfMissing(stack, spear, DataComponents.ATTACK_ANIMATION);
             copyComponentIfMissing(stack, spear, DataComponents.USE_EFFECTS);
             return;
         }
@@ -156,7 +156,7 @@ public abstract class HeavyHalberdItem extends Item implements ProjectileItem, I
         stack.remove(DataComponents.PIERCING_WEAPON);
         stack.remove(DataComponents.ATTACK_RANGE);
         stack.remove(DataComponents.MINIMUM_ATTACK_CHARGE);
-        stack.remove(DataComponents.SWING_ANIMATION);
+        stack.remove(DataComponents.ATTACK_ANIMATION);
         stack.remove(DataComponents.USE_EFFECTS);
     }
 
@@ -176,7 +176,7 @@ public abstract class HeavyHalberdItem extends Item implements ProjectileItem, I
                || stack.has(DataComponents.PIERCING_WEAPON)
                || stack.has(DataComponents.ATTACK_RANGE)
                || stack.has(DataComponents.MINIMUM_ATTACK_CHARGE)
-               || stack.has(DataComponents.SWING_ANIMATION)
+               || stack.has(DataComponents.ATTACK_ANIMATION)
                || stack.has(DataComponents.USE_EFFECTS);
     }
 
@@ -380,7 +380,7 @@ public abstract class HeavyHalberdItem extends Item implements ProjectileItem, I
     }
 
     @Override
-    public <T extends LivingEntity> int damageItem(ItemStack stack, int amount, @Nullable T entity, Consumer<Item> onBroken) {
+    public <T extends LivingEntity> int damageItem(ItemStack stack, int amount, @Nullable T entity, Consumer<ItemStack> onBroken) {
         int willDamage = super.damageItem(stack, amount, entity, onBroken);
         int damageValue = stack.getDamageValue();
         int maxDamage = stack.getMaxDamage();

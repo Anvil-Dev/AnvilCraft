@@ -4,7 +4,8 @@ import dev.dubhe.anvilcraft.AnvilCraft;
 import dev.dubhe.anvilcraft.client.renderer.LargeFluidTankRenderUtil;
 import lombok.Getter;
 import lombok.Setter;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.renderer.pipeline.RenderPipelines;
+import net.minecraft.client.renderer.pipeline.variant.BlockRenderPipelineVariant;
 import net.minecraft.client.renderer.rendertype.RenderSetup;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.texture.TextureAtlas;
@@ -20,7 +21,7 @@ public class FluidTankItemRenderState {
     @SuppressWarnings("deprecation")
     public static final RenderType FLUID_RENDER_TYPE = RenderType.create(
         AnvilCraft.of("fluid_tank_item").toString(),
-        RenderSetup.builder(RenderPipelines.TRANSLUCENT_BLOCK)
+        RenderSetup.nonOitBuilder(RenderPipelines.block(new RenderPipelines.BlockParameters(BlockRenderPipelineVariant.TRANSLUCENT, null)))
             .withTexture("Sampler0", TextureAtlas.LOCATION_BLOCKS)
             .useLightmap()
             .sortOnUpload()

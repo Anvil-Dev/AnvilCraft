@@ -53,7 +53,7 @@ public class StampingPlatformBlockEntityRenderer extends ProcessingItemStackRend
     ) {
         pose.pushPose();
         pose.translate(pivot.x, pivot.y, pivot.z);
-        pose.mulPose(Axis.ZP.rotationDegrees(rotation));
+        pose.rotateDegrees(Axis.ZP, rotation);
         pose.translate(-pivot.x, -pivot.y, -pivot.z);
         consumer.accept(model, pose);
         pose.popPose();

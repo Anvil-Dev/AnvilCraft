@@ -41,7 +41,7 @@
 			"name": "cube inverted",
 			"from": [15, 16, 15],
 			"to": [1, 0, 1],
-			"shade": false,
+			"shade_direction_override": "up",
 			"rotation": {"angle": 0, "axis": "y", "origin": [8, 8, 8]},
 			"faces": {
 				"north": {"uv": [1, 16, 15, 0], "texture": "#2"},
@@ -54,7 +54,7 @@
 			"name": "cube inverted",
 			"from": [16, 15, 15],
 			"to": [0, 1, 1],
-			"shade": false,
+			"shade_direction_override": "up",
 			"rotation": {"angle": 0, "axis": "y", "origin": [8, 8, 8]},
 			"faces": {
 				"north": {"uv": [0, 15, 16, 1], "texture": "#2"},
@@ -67,7 +67,7 @@
 			"name": "cube inverted",
 			"from": [15, 15, 16],
 			"to": [1, 1, 0],
-			"shade": false,
+			"shade_direction_override": "up",
 			"rotation": {"angle": 0, "axis": "y", "origin": [8, 8, 8]},
 			"faces": {
 				"east": {"uv": [0, 15, 16, 1], "texture": "#2"},
@@ -117,7 +117,7 @@
 			"name": "group",
 			"origin": [8, 8, 8],
 			"color": 0,
-			"shade": false,
+			"shade_direction_override": "up",
 			"children": [2, 3, 4]
 		}
 	]

@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:raw_lead"
+        "recipes": "anvilcraft:raw_lead"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

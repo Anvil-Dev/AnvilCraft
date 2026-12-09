@@ -48,13 +48,13 @@ public class CelestialForgingAnvilMenu extends AbstractContainerMenu {
         // Player inventory (3 rows x 9 columns)
         for (int row = 0; row < 3; row++) {
             for (int col = 0; col < 9; col++) {
-                this.addSlot(new Slot(inventory, col + row * 9 + 9, 92 + col * 18, 125 + row * 18));
+                this.addSlot(new Slot(inventory, col + row * 9 + 9, 92 + col * 18, 125 + row * 18, Slot.Section.INVENTORY));
             }
         }
 
         // Player hotbar
         for (int col = 0; col < 9; col++) {
-            this.addSlot(new Slot(inventory, col, 92 + col * 18, 183));
+            this.addSlot(new Slot(inventory, col, 92 + col * 18, 183, Slot.Section.HOTBAR));
         }
     }
 
@@ -361,7 +361,7 @@ public class CelestialForgingAnvilMenu extends AbstractContainerMenu {
     public static class CFAAnvilSlot extends Slot {
 
         public CFAAnvilSlot(Container container, int slot, int x, int y) {
-            super(container, slot, x, y);
+            super(container, slot, x, y, Slot.Section.INPUT);
         }
 
         @Override
@@ -388,7 +388,7 @@ public class CelestialForgingAnvilMenu extends AbstractContainerMenu {
         private final CelestialForgingAnvilBlockEntity blockEntity;
 
         public CFAMaterialSlot(CelestialForgingAnvilBlockEntity blockEntity, int x, int y) {
-            super(blockEntity.getMaterialContainer(), 0, x, y);
+            super(blockEntity.getMaterialContainer(), 0, x, y, Slot.Section.SECOND_INPUT);
             this.blockEntity = blockEntity;
         }
 
@@ -411,7 +411,7 @@ public class CelestialForgingAnvilMenu extends AbstractContainerMenu {
     public static class SeedSlot extends Slot {
 
         public SeedSlot(Container container, int slot, int x, int y) {
-            super(container, slot, x, y);
+            super(container, slot, x, y, Slot.Section.CONTAINER);
         }
 
         @Override

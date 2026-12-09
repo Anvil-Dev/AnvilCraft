@@ -43,7 +43,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:neutron_irradiator"
+        "recipes": "anvilcraft:neutron_irradiator"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

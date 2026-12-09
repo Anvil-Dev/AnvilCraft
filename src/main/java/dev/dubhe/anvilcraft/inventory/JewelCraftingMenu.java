@@ -11,6 +11,7 @@ import dev.dubhe.anvilcraft.recipe.sync.RecipesRecord;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.protocol.game.ClientboundContainerSetSlotPacket;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.util.Prediction;
 import net.minecraft.world.Container;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
@@ -61,7 +62,7 @@ public class JewelCraftingMenu extends AbstractContainerMenu {
         this.addSlot(new JewelResultSlot(this.sourceContainer, this.craftingContainer, this.resultContainer, 0, 134, 51));
 
         // result
-        this.addSlot(new Slot(this.sourceContainer, 0, 80, 19) {
+        this.addSlot(new Slot(this.sourceContainer, 0, 80, 19, Slot.Section.CONTAINER) {
             @Override
             public boolean mayPlace(ItemStack stack) {
                 return RecipesRecord.getRecipes(inventory.player.level()).byType(ModRecipeTypes.JEWEL_CRAFTING.get())
@@ -83,14 +84,14 @@ public class JewelCraftingMenu extends AbstractContainerMenu {
     private void addPlayerInventory(Inventory playerInventory) {
         for (int i = 0; i < 3; ++i) {
             for (int l = 0; l < 9; ++l) {
-                this.addSlot(new Slot(playerInventory, l + i * 9 + 9, 8 + l * 18, 84 + i * 18));
+                this.addSlot(new Slot(playerInventory, l + i * 9 + 9, 8 + l * 18, 84 + i * 18, Slot.Section.INVENTORY));
             }
         }
     }
 
     private void addPlayerHotbar(Inventory playerInventory) {
         for (int i = 0; i < 9; ++i) {
-            this.addSlot(new Slot(playerInventory, i, 8 + i * 18, 142));
+            this.addSlot(new Slot(playerInventory, i, 8 + i * 18, 142, Slot.Section.HOTBAR));
         }
     }
 
@@ -154,7 +155,7 @@ public class JewelCraftingMenu extends AbstractContainerMenu {
         sourceStack.setCount(copyOfSourceStack.getCount());
         sourceSlot.onTake(player, copyOfSourceStack);
         if (index == JewelCraftingMenu.RESULT_SLOT) {
-            player.drop(copyOfSourceStack, false);
+            player.drop(copyOfSourceStack, false, Prediction.PREDICTED);
         }
         return sourceStack;
     }

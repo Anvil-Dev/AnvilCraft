@@ -14,6 +14,7 @@ import dev.dubhe.anvilcraft.rpc.StorageServerStub;
 import lombok.Getter;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.HolderGetter;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.nbt.CompoundTag;
@@ -600,7 +601,7 @@ public class StorageFluidPortBlockEntity extends BlockEntity implements IFluidRe
     }
 
     @Override
-    public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
+    public CompoundTag getUpdateTag(HolderGetter.Provider registries) {
         TagValueOutput output = TagValueOutput.createWithContext(ProblemReporter.DISCARDING, registries);
         ValueOutput tank = output.child(TAG_TANK);
         FluidStack fluid = this.storedFluid();

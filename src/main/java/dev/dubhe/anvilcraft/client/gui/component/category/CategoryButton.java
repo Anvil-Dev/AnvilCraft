@@ -12,12 +12,12 @@ import lombok.Setter;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.input.InputWithModifiers;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.input.MouseButtonInfo;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStack;
@@ -70,15 +70,15 @@ public class CategoryButton extends Button {
     }
 
     @Override
-    protected void extractContents(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
-        this.isHovered = this.isMouseOver(mouseX, mouseY);
+    protected void extractContents(GuiGraphicsExtractor graphics) {
+        this.isHovered = this.isMouseOver(graphics.mouseX(), graphics.mouseY());
         int offsetV = this.mode.getTexYDiff();
         if (this.isHovered) {
             offsetV = 20; // Hovered part
         }
 
         graphics.blit(
-            RenderPipelines.GUI_TEXTURED,
+            GuiPipeline.TEXTURED,
             this.compact ? SMALL_BACKGROUND : CategoryButton.BACKGROUND,
             this.getX(),
             this.getY(),

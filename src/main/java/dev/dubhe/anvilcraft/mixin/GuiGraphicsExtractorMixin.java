@@ -63,12 +63,14 @@ public abstract class GuiGraphicsExtractorMixin implements IGuiGraphicsExtractor
     }
 
     @WrapMethod(method = "tooltip(Lnet/minecraft/client/gui/Font;Ljava/util/List;IILnet/minecraft/client/gui/screens/inventory/"
-        + "tooltip/ClientTooltipPositioner;Lnet/minecraft/resources/Identifier;Lnet/minecraft/world/item/ItemStack;)V")
+        + "tooltip/ClientTooltipPositioner;Lnet/minecraft/resources/Identifier;ILnet/minecraft/world/item/ItemStack;)V")
     private void anvilcraft$deferStandardTooltip(
         Font font, List<ClientTooltipComponent> lines, int x, int y, ClientTooltipPositioner positioner,
-        @Nullable Identifier style, ItemStack stack, Operation<Void> original
+        @Nullable Identifier style, int linesBeforeExtraSpace, ItemStack stack, Operation<Void> original
     ) {
-        this.anvilcraft$deferTooltip(() -> original.call(font, lines, x, y, positioner, style, stack));
+        this.anvilcraft$deferTooltip(
+            () -> original.call(font, lines, x, y, positioner, style, linesBeforeExtraSpace, stack)
+        );
     }
 
     // GameRenderer applies the cursor after extracting all GUI layers, including overlays and toasts.

@@ -2,7 +2,6 @@ package dev.dubhe.anvilcraft.block.laser;
 
 import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
-import com.mojang.serialization.MapCodec;
 import dev.anvilcraft.lib.v2.piston.IMoveableEntityBlock;
 import dev.anvilcraft.lib.v2.piston.injection.IPistonMovingBlockEntityExtension;
 import dev.dubhe.anvilcraft.AnvilCraft;
@@ -37,7 +36,6 @@ import net.minecraft.world.level.block.entity.BlockEntityTicker;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.piston.MovingPistonBlock;
 import net.minecraft.world.level.block.piston.PistonStructureResolver;
-import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
@@ -56,11 +54,6 @@ public class PropelPistonBlock extends DirectionalBlock implements IMoveableEnti
     public static final BooleanProperty EXHAUSTED = BooleanProperty.create("exhausted");
     public static final BooleanProperty MOVING = BooleanProperty.create("moving");
 
-    @Override
-    protected MapCodec<? extends DirectionalBlock> codec() {
-        return BlockBehaviour.simpleCodec(PropelPistonBlock::new);
-    }
-
     public PropelPistonBlock(Properties properties) {
         super(properties);
         this.registerDefaultState(this.stateDefinition.any()
@@ -72,9 +65,9 @@ public class PropelPistonBlock extends DirectionalBlock implements IMoveableEnti
     @Override
     public @Nullable PushReaction getPistonPushReaction(BlockState state) {
         if (state.getValue(PropelPistonBlock.MOVING)) {
-            return PushReaction.BLOCK;
+            return PushReaction.IMMOVEABLE;
         }
-        return PushReaction.NORMAL;
+        return PushReaction.PUSH_PULL;
     }
 
     @Override

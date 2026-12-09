@@ -14,17 +14,16 @@ import it.unimi.dsi.fastutil.Pair;
 import lombok.Getter;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.sounds.SoundManager;
 import net.minecraft.client.sounds.WeighedSoundEvents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
-import net.minecraft.util.Mth;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.api.distmarker.Dist;
@@ -127,7 +126,7 @@ public class ActiveSilencerScreen extends AbstractContainerScreen<ActiveSilencer
     public static void recordCanceledSound(PlayLevelSoundEvent event) {
         if (!event.isCanceled() || event.getSound() == null) return;
         Minecraft minecraft = Minecraft.getInstance();
-        if (!(minecraft.screen instanceof ActiveSilencerScreen screen)) return;
+        if (!(minecraft.gui.screen() instanceof ActiveSilencerScreen screen)) return;
         if (minecraft.level == null || !minecraft.level.dimension().equals(event.getLevel().dimension())) return;
         Vec3 pos;
         if (event instanceof PlayLevelSoundEvent.AtEntity atEntity) {
@@ -139,7 +138,7 @@ public class ActiveSilencerScreen extends AbstractContainerScreen<ActiveSilencer
         }
         Identifier sound = event.getSound().value().location();
         minecraft.execute(() -> {
-            if (minecraft.screen == screen) screen.recordSound(sound, pos);
+            if (minecraft.gui.screen() == screen) screen.recordSound(sound, pos);
         });
     }
 
@@ -149,7 +148,7 @@ public class ActiveSilencerScreen extends AbstractContainerScreen<ActiveSilencer
             minecraft.execute(() -> this.recordSound(sound, pos));
             return;
         }
-        if (minecraft.screen != this) return;
+        if (minecraft.gui.screen() != this) return;
         var blockEntity = this.menu.getBlockEntity();
         if (blockEntity != null && blockEntity.shape().contains(pos)) {
             this.soundCounts.merge(sound, 1, Integer::sum);
@@ -384,13 +383,13 @@ public class ActiveSilencerScreen extends AbstractContainerScreen<ActiveSilencer
     public boolean mouseScrolled(double mouseX, double mouseY, double scrollX, double scrollY) {
         if (this.mouseInLeft(mouseX, mouseY, this.leftPos, this.topPos)) {
             if (this.filteredSounds.size() > 8) {
-                this.leftScrollOff = (int) Mth.clamp(this.leftScrollOff - scrollY, 0, this.filteredSounds.size() - 7);
+                this.leftScrollOff = (int) Math.clamp(this.leftScrollOff - scrollY, 0, this.filteredSounds.size() - 7);
             }
         } else {
             if (this.mouseInRight(mouseX, mouseY, this.leftPos, this.topPos)) {
                 if (this.mutedSounds.size() > 8) {
                     this.rightScrollOff =
-                        (int) Mth.clamp(this.rightScrollOff - scrollY, 0, this.mutedSounds.size() - 7);
+                        (int) Math.clamp(this.rightScrollOff - scrollY, 0, this.mutedSounds.size() - 7);
                 }
             }
         }
@@ -407,7 +406,7 @@ public class ActiveSilencerScreen extends AbstractContainerScreen<ActiveSilencer
             int dragMax = i - 7;
             float scroll = (float) ((event.y() - j - 13.5F) / ((k - j) - 27.0F));
             scroll = scroll * dragMax + 0.5F;
-            this.leftScrollOff = Mth.clamp((int) scroll, 0, dragMax);
+            this.leftScrollOff = Math.clamp((int) scroll, 0, dragMax);
             return true;
         } else if (this.isDraggingRight) {
             int i = this.mutedSounds.size();
@@ -416,7 +415,7 @@ public class ActiveSilencerScreen extends AbstractContainerScreen<ActiveSilencer
             int dragMax = i - 7;
             float scroll = (float) ((event.y() - j - 13.5F) / ((k - j) - 27.0F));
             scroll = scroll * dragMax + 0.5F;
-            this.rightScrollOff = Mth.clamp((int) scroll, 0, dragMax);
+            this.rightScrollOff = Math.clamp((int) scroll, 0, dragMax);
             return true;
         }
         return super.mouseDragged(event, dragX, dragY);
@@ -447,17 +446,17 @@ public class ActiveSilencerScreen extends AbstractContainerScreen<ActiveSilencer
             int maxY = posY + ActiveSilencerScreen.SCROLL_BAR_HEIGHT - ActiveSilencerScreen.SCROLLER_HEIGHT;
             int scrollY = (int) (posY + (scrollOff / (totalCount - 7F)) * (ActiveSilencerScreen.SCROLL_BAR_HEIGHT
                                                                            - ActiveSilencerScreen.SCROLLER_HEIGHT));
-            scrollY = Mth.clamp(scrollY, posY, maxY);
+            scrollY = Math.clamp(scrollY, posY, maxY);
 
-            graphics.blit(RenderPipelines.GUI_TEXTURED, ActiveSilencerScreen.SLIDER, posX, scrollY, 0, 0, 5, 9, 10, 9);
+            graphics.blit(GuiPipeline.TEXTURED, ActiveSilencerScreen.SLIDER, posX, scrollY, 0, 0, 5, 9, 10, 9);
         } else {
-            graphics.blit(RenderPipelines.GUI_TEXTURED, ActiveSilencerScreen.SLIDER, posX, posY, 0, 0, 5, 9, 10, 9);
+            graphics.blit(GuiPipeline.TEXTURED, ActiveSilencerScreen.SLIDER, posX, posY, 0, 0, 5, 9, 10, 9);
         }
     }
 
     @Override
-    public void extractContents(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
-        super.extractContents(graphics, mouseX, mouseY, a);
+    public void extractContents(GuiGraphicsExtractor graphics) {
+        super.extractContents(graphics);
         this.extractScroller(graphics, this.leftPos + 119, this.topPos + 35, this.filteredSounds.size(), this.leftScrollOff);
         this.extractScroller(graphics, this.leftPos + 245, this.topPos + 35, this.mutedSounds.size(), this.rightScrollOff);
     }
@@ -478,15 +477,15 @@ public class ActiveSilencerScreen extends AbstractContainerScreen<ActiveSilencer
     }
 
     @Override
-    protected void extractLabels(GuiGraphicsExtractor graphics, int xm, int ym) {
+    protected void extractLabels(GuiGraphicsExtractor graphics) {
         graphics.text(this.font, this.title, this.titleLabelX, this.titleLabelY, 0xFF404040, false);
     }
 
     @Override
-    public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
-        super.extractBackground(graphics, mouseX, mouseY, a);
+    public void extractBackground(GuiGraphicsExtractor graphics) {
+        super.extractBackground(graphics);
         graphics.blit(
-            RenderPipelines.GUI_TEXTURED,
+            GuiPipeline.TEXTURED,
             ActiveSilencerScreen.BACKGROUND,
             this.leftPos,
             this.topPos,

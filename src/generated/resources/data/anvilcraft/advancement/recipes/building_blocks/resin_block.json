@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:resin_block"
+        "recipes": "anvilcraft:resin_block"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

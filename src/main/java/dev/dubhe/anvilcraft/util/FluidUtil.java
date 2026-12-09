@@ -37,7 +37,7 @@ public class FluidUtil {
 
     private static boolean appendName(List<Component> tooltip, FluidStack stack, TooltipFlag flag) {
         Fluid fluid = stack.getFluid();
-        if (fluid.isSame(Fluids.EMPTY)) {
+        if (fluid == Fluids.EMPTY) {
             return false;
         }
 

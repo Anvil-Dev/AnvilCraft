@@ -18,17 +18,23 @@ abstract class AbstractContainerScreenMixin<T extends AbstractContainerMenu> {
     @Shadow
     @Final
     protected T menu;
+    @Shadow
+    protected int leftPos;
+    @Shadow
+    protected int topPos;
 
-    @Inject(method = "extractSlot", at = @At("TAIL"))
-    private void anvilcraft$renderHammerOpenedAnvilSlot(
-        GuiGraphicsExtractor guiGraphics,
-        Slot slot,
-        int mouseX,
-        int mouseY,
-        CallbackInfo ci
-    ) {
-        if (this.menu instanceof HammerOpenedAnvilMenu hammerOpenedAnvilMenu) {
-            AnvilHammerSlotOverlay.render(guiGraphics, hammerOpenedAnvilMenu, slot);
+    @Inject(method = "extractSlots", at = @At("TAIL"))
+    private void anvilcraft$renderHammerOpenedAnvilSlot(GuiGraphicsExtractor guiGraphics, CallbackInfo ci) {
+        if (this.menu instanceof HammerOpenedAnvilMenu hammerOpenedAnvilMenu
+            && hammerOpenedAnvilMenu.anvilcraft$isOpenedByHammer()) {
+            guiGraphics.pose().pushMatrix();
+            guiGraphics.pose().translate(this.leftPos, this.topPos);
+            for (Slot slot : this.menu.slots) {
+                if (slot.isActive()) {
+                    AnvilHammerSlotOverlay.render(guiGraphics, hammerOpenedAnvilMenu, slot);
+                }
+            }
+            guiGraphics.pose().popMatrix();
         }
     }
 }

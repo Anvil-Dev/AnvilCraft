@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:campfire_cooking_bread"
+        "recipes": "anvilcraft:campfire_cooking_bread"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

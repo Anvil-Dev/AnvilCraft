@@ -3,7 +3,7 @@
   "criteria": {
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:item_inject/confined_neutronium_ingot"
+        "recipes": "anvilcraft:item_inject/confined_neutronium_ingot"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

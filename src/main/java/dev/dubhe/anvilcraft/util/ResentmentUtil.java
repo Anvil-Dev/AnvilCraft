@@ -2,7 +2,6 @@ package dev.dubhe.anvilcraft.util;
 
 import dev.dubhe.anvilcraft.item.property.component.SavedEntity;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.effect.MobEffectCategory;
 import net.minecraft.world.entity.Entity;
@@ -26,7 +25,7 @@ public final class ResentmentUtil {
 
     public static void setForcedResentment(Mob mob, int resentment) {
         ResentmentUtil.initializeBaseResentment(mob);
-        mob.getPersistentData().putInt(ResentmentUtil.FORCED_RESENTMENT_TAG, Mth.clamp(resentment, 0, 100));
+        mob.getPersistentData().putInt(ResentmentUtil.FORCED_RESENTMENT_TAG, Math.clamp(resentment, 0, 100));
     }
 
     public static int getResentment(SavedEntity savedEntity, Level level) {
@@ -39,17 +38,17 @@ public final class ResentmentUtil {
     public static int getResentment(LivingEntity entity) {
         CompoundTag data = entity.getPersistentData();
         if (data.contains(ResentmentUtil.FORCED_RESENTMENT_TAG)) {
-            return Mth.clamp(data.getIntOr(ResentmentUtil.FORCED_RESENTMENT_TAG, 0), 0, 100);
+            return Math.clamp(data.getIntOr(ResentmentUtil.FORCED_RESENTMENT_TAG, 0), 0, 100);
         }
 
-        int base = Mth.clamp(data.getIntOr(ResentmentUtil.BASE_RESENTMENT_TAG, 0), 0, 10);
+        int base = Math.clamp(data.getIntOr(ResentmentUtil.BASE_RESENTMENT_TAG, 0), 0, 10);
         long harmfulEffectCount = entity.getActiveEffects().stream()
             .filter(effect -> effect.getEffect().value().getCategory() == MobEffectCategory.HARMFUL)
             .count();
         float healthRatio = entity.getMaxHealth() <= 0.0F
             ? 1.0F
-            : Mth.clamp(entity.getHealth() / entity.getMaxHealth(), 0.0F, 1.0F);
+            : Math.clamp(entity.getHealth() / entity.getMaxHealth(), 0.0F, 1.0F);
         int healthBonus = (int) Math.floor((1.0F - healthRatio) * 20.0F + 0.0001F);
-        return Mth.clamp(base + (int) harmfulEffectCount * 5 + healthBonus, 0, 100);
+        return Math.clamp(base + (int) harmfulEffectCount * 5 + healthBonus, 0, 100);
     }
 }

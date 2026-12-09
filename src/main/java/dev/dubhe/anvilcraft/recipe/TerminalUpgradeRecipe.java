@@ -4,6 +4,10 @@ import dev.dubhe.anvilcraft.init.item.ModComponents;
 import dev.dubhe.anvilcraft.item.TerminalItem;
 import net.minecraft.advancements.Advancement;
 import net.minecraft.advancements.AdvancementHolder;
+import net.minecraft.core.Holder;
+import net.minecraft.core.HolderGetter;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.core.Registry;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.data.recipes.RecipeOutput;
 import net.minecraft.resources.ResourceKey;
@@ -15,6 +19,9 @@ import net.minecraft.world.item.crafting.ShapedRecipe;
 import net.minecraft.world.item.crafting.ShapelessRecipe;
 import net.neoforged.neoforge.common.conditions.ICondition;
 import org.jspecify.annotations.Nullable;
+
+import java.util.Optional;
+import java.util.stream.Stream;
 
 public final class TerminalUpgradeRecipe extends ShapedRecipe {
     public static final RecipeSerializer<ShapedRecipe> SERIALIZER = new RecipeSerializer<>(
@@ -72,8 +79,19 @@ public final class TerminalUpgradeRecipe extends ShapedRecipe {
             }
 
             @Override
-            public void includeRootAdvancement() {
-                delegate.includeRootAdvancement();
+            public <S> HolderGetter<S> lookup(ResourceKey<? extends Registry<? extends S>> key) {
+                return delegate.lookup(key);
+            }
+
+            @Override
+            @SuppressWarnings("deprecation")
+            public <S> Stream<Holder.Reference<S>> listContextElements(ResourceKey<? extends Registry<? extends S>> key) {
+                return delegate.listContextElements(key);
+            }
+
+            @Override
+            public <S> Optional<HolderLookup<S>> holderLookup(ResourceKey<? extends Registry<? extends S>> registry) {
+                return delegate.holderLookup(registry);
             }
         };
     }

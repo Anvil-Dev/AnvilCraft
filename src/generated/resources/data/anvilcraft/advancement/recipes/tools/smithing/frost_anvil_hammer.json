@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:smithing/frost_anvil_hammer"
+        "recipes": "anvilcraft:smithing/frost_anvil_hammer"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:power_converter_big"
+        "recipes": "anvilcraft:power_converter_big"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

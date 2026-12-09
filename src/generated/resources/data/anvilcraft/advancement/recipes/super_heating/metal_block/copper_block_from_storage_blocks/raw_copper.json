@@ -3,7 +3,7 @@
   "criteria": {
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:super_heating/metal_block/copper_block_from_storage_blocks/raw_copper"
+        "recipes": "anvilcraft:super_heating/metal_block/copper_block_from_storage_blocks/raw_copper"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

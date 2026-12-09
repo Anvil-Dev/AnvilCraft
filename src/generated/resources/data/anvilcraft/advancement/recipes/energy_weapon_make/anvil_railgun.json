@@ -3,7 +3,7 @@
   "criteria": {
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:energy_weapon_make/anvil_railgun"
+        "recipes": "anvilcraft:energy_weapon_make/anvil_railgun"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

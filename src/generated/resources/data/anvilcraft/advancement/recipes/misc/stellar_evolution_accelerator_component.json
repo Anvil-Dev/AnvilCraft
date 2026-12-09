@@ -3,7 +3,7 @@
   "criteria": {
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:stellar_evolution_accelerator_component"
+        "recipes": "anvilcraft:stellar_evolution_accelerator_component"
       },
       "trigger": "minecraft:recipe_unlocked"
     },

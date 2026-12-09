@@ -33,7 +33,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:charge_collector"
+        "recipes": "anvilcraft:charge_collector"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

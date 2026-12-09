@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:amethyst_axe"
+        "recipes": "anvilcraft:amethyst_axe"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:smithing/royal_anvil"
+        "recipes": "anvilcraft:smithing/royal_anvil"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

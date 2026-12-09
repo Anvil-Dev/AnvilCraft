@@ -3,7 +3,7 @@
   "criteria": {
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:item_crush/block_crush/cinerite_from_andesite"
+        "recipes": "anvilcraft:item_crush/block_crush/cinerite_from_andesite"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

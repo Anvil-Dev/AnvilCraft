@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:monolith_line"
+        "recipes": "anvilcraft:monolith_line"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

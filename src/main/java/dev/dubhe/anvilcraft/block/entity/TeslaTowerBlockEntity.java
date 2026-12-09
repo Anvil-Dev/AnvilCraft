@@ -30,7 +30,7 @@ import lombok.Getter;
 import lombok.Setter;
 import lombok.extern.slf4j.Slf4j;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.HolderLookup;
+import net.minecraft.core.HolderGetter;
 import net.minecraft.core.UUIDUtil;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.Connection;
@@ -43,7 +43,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.MenuProvider;
 import net.minecraft.world.entity.EntitySpawnReason;
-import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.LightningBolt;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Inventory;
@@ -178,7 +178,7 @@ public class TeslaTowerBlockEntity extends BlockEntity
     }
 
     @Override
-    public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
+    public CompoundTag getUpdateTag(HolderGetter.Provider registries) {
         CompoundTag tag = super.getUpdateTag(registries);
         tag.putLong("LastStrikeTime", this.lastStrikeTime);
         if (this.targetEntityUUID != null) {
@@ -271,7 +271,7 @@ public class TeslaTowerBlockEntity extends BlockEntity
             .stream()
             .filter(LivingEntity::isAlive)
             .filter(it -> this.allowList.stream().noneMatch(it2 -> it2.left().match(it, it2.right())))
-            .min((e1, e2) -> new DistanceComparator(this.getBlockPos().getCenter()).compare(e1.position(), e2.position()));
+            .min((e1, e2) -> new DistanceComparator(Vec3.atCenterOf(this.getBlockPos())).compare(e1.position(), e2.position()));
         if (target.isPresent()) {
             LivingEntity targetEntity = target.get();
             if (NeoForge.EVENT_BUS.post(new TeslaStrikeEvent.TargetEntity(this.level, this, targetEntity)).isCanceled()) {
@@ -297,7 +297,8 @@ public class TeslaTowerBlockEntity extends BlockEntity
                     }
                 });
             Optional<BlockPos> targetBlock = lightningRods.stream()
-                .min((b1, b2) -> new DistanceComparator(this.getBlockPos().getCenter()).compare(b1.getCenter(), b2.getCenter()));
+                .min((b1, b2) -> new DistanceComparator(Vec3.atCenterOf(this.getBlockPos()))
+                    .compare(Vec3.atCenterOf(b1), Vec3.atCenterOf(b2)));
             if (targetBlock.isEmpty()) return;
             BlockPos targetLightningRod = targetBlock.get();
             if (NeoForge.EVENT_BUS.post(new TeslaStrikeEvent.TargetBlock(this.level, this, targetLightningRod)).isCanceled()) {
@@ -348,7 +349,7 @@ public class TeslaTowerBlockEntity extends BlockEntity
 
     @Nullable
     private LivingEntity thunderHit(ServerLevel level, LivingEntity target, float damage) {
-        LightningBolt bolt = EntityType.LIGHTNING_BOLT.create(level, EntitySpawnReason.TRIGGERED);
+        LightningBolt bolt = EntityTypes.LIGHTNING_BOLT.create(level, EntitySpawnReason.TRIGGERED);
         if (bolt == null) return null;
         bolt.setPos(target.position());
         bolt.setDamage(0.0F);

@@ -28,7 +28,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.SlabBlock;
-import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.sounds.BlockSoundSet;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.piston.PistonBaseBlock;
 import net.minecraft.world.level.block.state.BlockState;
@@ -234,14 +234,16 @@ public class BlockPointer implements ITargetPointer {
             if (movingParts.size() == 1) {
                 placedState.getBlock().setPlacedBy(level, part.targetPos(), placedState, null, ItemStack.EMPTY);
             }
-            SoundType soundType = placedState.getSoundType(level, part.targetPos(), null);
-            level.playSound(
-                null,
-                part.targetPos(),
-                soundType.getPlaceSound(),
-                SoundSource.BLOCKS,
-                (soundType.getVolume() + 1.0F) / 2.0F,
-                soundType.getPitch() * 0.8F
+            BlockSoundSet soundSet = placedState.getSounds(level, part.targetPos(), null);
+            soundSet.placeSound().ifPresent(
+                sound -> level.playSound(
+                    null,
+                    part.targetPos(),
+                    sound,
+                    SoundSource.BLOCKS,
+                    (soundSet.volume() + 1.0F) / 2.0F,
+                    soundSet.pitch() * 0.8F
+                )
             );
             TriggerUtil.placerPlaceBlock(level, part.targetPos(), placedState.getBlock());
         }

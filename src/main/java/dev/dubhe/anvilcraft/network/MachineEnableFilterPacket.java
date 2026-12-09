@@ -29,7 +29,7 @@ public record MachineEnableFilterPacket(boolean filterEnabled) implements ISensi
 
     @Override
     public void handleOnClient(Player player) {
-        if (Minecraft.getInstance().screen instanceof IFilterScreen<?> screen) {
+        if (Minecraft.getInstance().gui.screen() instanceof IFilterScreen<?> screen) {
             screen.setFilterEnabled(this.filterEnabled());
             screen.flush();
         }

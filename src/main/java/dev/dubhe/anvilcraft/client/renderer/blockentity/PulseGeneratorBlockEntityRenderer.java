@@ -110,9 +110,9 @@ public class PulseGeneratorBlockEntityRenderer
             PulseGeneratorBlockEntityRenderer.TABLE_ORIGIN_X, PulseGeneratorBlockEntityRenderer.TABLE_ORIGIN_Y,
             PulseGeneratorBlockEntityRenderer.TABLE_ORIGIN_Z
         );
-        pose.mulPose(Axis.XP.rotationDegrees(PulseGeneratorBlockEntityRenderer.TABLE_ANGLE));
+        pose.rotateDegrees(Axis.XP, PulseGeneratorBlockEntityRenderer.TABLE_ANGLE);
         pose.translate(0.0f, 0.0f, PulseGeneratorBlockEntityRenderer.INDICATOR_OFFSET_Z);
-        pose.mulPose(Axis.XP.rotationDegrees(-PulseGeneratorBlockEntityRenderer.TABLE_ANGLE));
+        pose.rotateDegrees(Axis.XP, -PulseGeneratorBlockEntityRenderer.TABLE_ANGLE);
         pose.translate(
             -PulseGeneratorBlockEntityRenderer.TABLE_ORIGIN_X, -PulseGeneratorBlockEntityRenderer.TABLE_ORIGIN_Y,
             -PulseGeneratorBlockEntityRenderer.TABLE_ORIGIN_Z
@@ -124,19 +124,19 @@ public class PulseGeneratorBlockEntityRenderer
             PulseGeneratorBlockEntityRenderer.TABLE_ORIGIN_X, PulseGeneratorBlockEntityRenderer.TABLE_ORIGIN_Y,
             PulseGeneratorBlockEntityRenderer.TABLE_ORIGIN_Z
         );
-        pose.mulPose(Axis.XP.rotationDegrees(PulseGeneratorBlockEntityRenderer.TABLE_ANGLE));
+        pose.rotateDegrees(Axis.XP, PulseGeneratorBlockEntityRenderer.TABLE_ANGLE);
         pose.translate(
             PulseGeneratorBlockEntityRenderer.INDICATOR_PIVOT_X - PulseGeneratorBlockEntityRenderer.TABLE_ORIGIN_X,
             PulseGeneratorBlockEntityRenderer.INDICATOR_PIVOT_Y - PulseGeneratorBlockEntityRenderer.TABLE_ORIGIN_Y,
             PulseGeneratorBlockEntityRenderer.INDICATOR_PIVOT_Z - PulseGeneratorBlockEntityRenderer.TABLE_ORIGIN_Z
         );
-        pose.mulPose(Axis.YP.rotationDegrees(angle));
+        pose.rotateDegrees(Axis.YP, angle);
         pose.translate(
             PulseGeneratorBlockEntityRenderer.TABLE_ORIGIN_X - PulseGeneratorBlockEntityRenderer.INDICATOR_PIVOT_X,
             PulseGeneratorBlockEntityRenderer.TABLE_ORIGIN_Y - PulseGeneratorBlockEntityRenderer.INDICATOR_PIVOT_Y,
             PulseGeneratorBlockEntityRenderer.TABLE_ORIGIN_Z - PulseGeneratorBlockEntityRenderer.INDICATOR_PIVOT_Z
         );
-        pose.mulPose(Axis.XP.rotationDegrees(-PulseGeneratorBlockEntityRenderer.TABLE_ANGLE));
+        pose.rotateDegrees(Axis.XP, -PulseGeneratorBlockEntityRenderer.TABLE_ANGLE);
         pose.translate(
             -PulseGeneratorBlockEntityRenderer.TABLE_ORIGIN_X, -PulseGeneratorBlockEntityRenderer.TABLE_ORIGIN_Y,
             -PulseGeneratorBlockEntityRenderer.TABLE_ORIGIN_Z

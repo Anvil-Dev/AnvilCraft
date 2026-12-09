@@ -119,7 +119,7 @@ public class AnvilEventListener {
         BlockPos pos = event.getPos();
         FallingBlockEntity entity = event.getEntity();
         InWorldRecipeManager manager = level.recipeAccess().anvillib$getInWorldRecipeManager();
-        InWorldRecipeContext context = new InWorldRecipeContext(level, pos.getCenter().subtract(0.0, 0.5, 0.0), entity);
+        InWorldRecipeContext context = new InWorldRecipeContext(level, Vec3.atCenterOf(pos).subtract(0.0, 0.5, 0.0), entity);
         context.put(StampingDiffRecipe.DEFER_TO_PLATFORM_BEHAVIOR, true);
         FishTankBlockEntity fishTank = level.getBlockEntity(pos.below(), ModBlockEntities.FISH_TANK.get()).orElse(null);
         if (fishTank != null) fishTank.beginRecipeProcessing();
@@ -176,13 +176,13 @@ public class AnvilEventListener {
         if (miningEffect.isDisintegration()) {
             BreakBlockUtil.dropExperience(serverLevel, pos, state, miningEffect);
         }
-        state.spawnAfterBreak(serverLevel, pos, dummyTool, false);
+        state.spawnAfterBreak(serverLevel, pos, dummyTool, false, event.getEntity());
         if (state.getBlock() instanceof IHasMultiBlock multiBlock) {
             multiBlock.onRemove(level, pos, state);
         }
 
         List<ItemStack> drops = BreakBlockUtil.drop(serverLevel, pos, miningEffect);
-        Vec3 dropPos = pos.getCenter();
+        Vec3 dropPos = Vec3.atCenterOf(pos);
         for (ItemStack drop : drops) {
             if (drop.isEmpty()) {
                 continue;

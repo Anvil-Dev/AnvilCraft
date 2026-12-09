@@ -33,7 +33,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:civilization_catalyst"
+        "recipes": "anvilcraft:civilization_catalyst"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

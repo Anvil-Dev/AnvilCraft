@@ -3,8 +3,8 @@ package dev.dubhe.anvilcraft.client.gui.component;
 import dev.dubhe.anvilcraft.block.entity.ItemDetectorBlockEntity.Mode;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.Button;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.resources.Identifier;
@@ -25,13 +25,13 @@ public class CycleFilterModeButton extends Button {
     }
 
     @Override
-    protected void extractContents(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
+    protected void extractContents(GuiGraphicsExtractor graphics) {
         if (this.isHovered()) {
             graphics.setTooltipForNextFrame(
                 Minecraft.getInstance().font,
                 this.getMessage(),
-                mouseX,
-                mouseY
+                graphics.mouseX(),
+                graphics.mouseY()
             );
         }
         Identifier location = this.filterMode.get().buttonTexture;
@@ -73,7 +73,7 @@ public class CycleFilterModeButton extends Button {
         if (this.isHovered()) {
             i += textureDifference;
         }
-        graphics.blit(RenderPipelines.GUI_TEXTURED, texture, x, y, puOffset, i, width, height, textureWidth, textureHeight);
+        graphics.blit(GuiPipeline.TEXTURED, texture, x, y, puOffset, i, width, height, textureWidth, textureHeight);
     }
 
     public Mode cycle() {

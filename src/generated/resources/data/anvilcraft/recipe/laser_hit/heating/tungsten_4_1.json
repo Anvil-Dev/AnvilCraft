@@ -10,7 +10,5 @@
   },
   "laser_strength": 4,
   "priority": -50,
-  "result_block": {
-    "Name": "anvilcraft:redhot_tungsten_block"
-  }
+  "result_block": "anvilcraft:redhot_tungsten_block"
 }

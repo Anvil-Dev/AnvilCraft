@@ -1,6 +1,5 @@
 {
   "type": "minecraft:crafting_shaped",
-  "category": "misc",
   "key": {
     "L": "anvilcraft:levitation_powder",
     "R": "#c:dusts/redstone",

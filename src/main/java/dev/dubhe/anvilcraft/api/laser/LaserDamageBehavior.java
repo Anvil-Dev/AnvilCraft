@@ -9,6 +9,7 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.entity.EntityTypeTest;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
 
 public record LaserDamageBehavior() implements ILaserComponent {
     @Override
@@ -23,8 +24,8 @@ public record LaserDamageBehavior() implements ILaserComponent {
         if (damage <= 0) return true;
         Direction direction = owner.getLaserDirection();
         AABB bounds = new AABB(
-            owner.getLaserOrigin().relative(direction).getCenter().add(-0.0625, -0.0625, -0.0625),
-            blockPos.relative(direction.getOpposite()).getCenter().add(0.0625, 0.0625, 0.0625)
+            Vec3.atCenterOf(owner.getLaserOrigin().relative(direction)).add(-0.0625, -0.0625, -0.0625),
+            Vec3.atCenterOf(blockPos.relative(direction.getOpposite())).add(0.0625, 0.0625, 0.0625)
         );
         level.getEntities(EntityTypeTest.forClass(LivingEntity.class), bounds, Entity::isAlive)
             .forEach(entity -> entity.hurtServer(serverLevel, ModDamageTypes.laser(level), damage));

@@ -3,7 +3,7 @@
   "criteria": {
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:mass_inject/ember_metal_nugget"
+        "recipes": "anvilcraft:mass_inject/ember_metal_nugget"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

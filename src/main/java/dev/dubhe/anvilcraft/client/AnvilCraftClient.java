@@ -1,14 +1,15 @@
 package dev.dubhe.anvilcraft.client;
 
 import com.mojang.blaze3d.pipeline.RenderTarget;
+import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.PoseStack;
 import dev.anvilcraft.lib.v2.integration.IntegrationHook;
 import dev.anvilcraft.lib.v2.rendering.cachedber.renderer.CachedBlockEntityRenderDispatcher;
+import dev.anvilcraft.lib.v2.rendering.foundation.FeatureRendering;
 import dev.dubhe.anvilcraft.AnvilCraft;
 import dev.dubhe.anvilcraft.client.init.ModCreativeVariantGroups;
 import dev.dubhe.anvilcraft.client.init.ModModelLayers;
 import dev.dubhe.anvilcraft.client.init.ModPostEffects;
-import dev.dubhe.anvilcraft.client.init.ModRenderTypes;
 import dev.dubhe.anvilcraft.client.particle.IonoCraftBackpackExhaustParticle;
 import dev.dubhe.anvilcraft.client.particle.OverseerTrailParticle;
 import dev.dubhe.anvilcraft.client.particle.PlasmaJetsParticle;
@@ -36,12 +37,18 @@ import dev.dubhe.anvilcraft.item.tool.ResonatorItem;
 import dev.dubhe.anvilcraft.item.weapon.AnvilRailgunItem;
 import dev.dubhe.anvilcraft.item.weapon.LaserGunItem;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.core.registries.ClientRegistries;
 import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.model.Model;
 import net.minecraft.client.particle.FlyTowardsPositionParticle;
-import net.minecraft.client.player.LocalPlayer;
-import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.particle.ParticleProvider;
+import net.minecraft.client.particle.ParticleResources;
+import net.minecraft.client.renderer.SubmitNodeStorage;
+import net.minecraft.client.renderer.state.level.PlayerRenderState;
 import net.minecraft.client.resources.model.EquipmentClientInfo;
+import net.minecraft.core.particles.ParticleOptions;
+import net.minecraft.core.particles.ParticleType;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.HumanoidArm;
@@ -55,10 +62,10 @@ import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
 import net.neoforged.neoforge.client.event.RegisterItemDecorationsEvent;
-import net.neoforged.neoforge.client.event.RegisterParticleProvidersEvent;
 import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
 import net.neoforged.neoforge.client.extensions.common.IClientItemExtensions;
 import net.neoforged.neoforge.client.extensions.common.RegisterClientExtensionsEvent;
+import net.neoforged.neoforge.registries.RegisterEvent;
 import org.jspecify.annotations.Nullable;
 
 import java.util.Objects;
@@ -72,7 +79,6 @@ public class AnvilCraftClient {
     public static PillSelectorSupport pillSelectorSupport = PillSelectorSupport.INSTANCE;
 
     public AnvilCraftClient(IEventBus modBus, ModContainer container) {
-        modBus.addListener(ModRenderTypes::registerBuffers);
         AnvilCraftClient.modEventBus = modBus;
         AnvilCraftClient.modContainer = container;
         InspectionSupport.initializeClient();
@@ -159,7 +165,7 @@ public class AnvilCraftClient {
         if (!RenderState.isLensEffectEnabled()) {
             return;
         }
-        RenderTarget mainTarget = Minecraft.getInstance().getMainRenderTarget();
+        RenderTarget mainTarget = Minecraft.getInstance().gameRenderer.mainRenderTarget();
         if (ModPostEffects.getGravitationalLensPostEffect() == null) {
             return;
         }
@@ -174,35 +180,55 @@ public class AnvilCraftClient {
 
     @SubscribeEvent
     public static void renderDeferredBeams(RenderLevelStageEvent.AfterLevel event) {
-        PoseStack pose = event.getPoseStack();
-        RenderTarget mainTarget = Minecraft.getInstance().getMainRenderTarget();
-        RenderTarget weatherTarget = event.getLevelRenderer().getWeatherTarget();
-        if (weatherTarget != null) {
-            mainTarget.copyDepthFrom(weatherTarget);
+        if (!CFARenderer.hasDeferredTractorBeams()) {
+            return;
         }
-        MultiBufferSource.BufferSource bufferSource = event.getLevelRenderer().renderBuffers.bufferSource();
-        pose.pushPose();
-        pose.last().pose().mul(event.getModelViewMatrix());
-        CFARenderer.renderDeferredTractorBeams(
-            pose,
-            bufferSource,
-            event.getLevelRenderState().cameraRenderState.pos
-        );
-        pose.popPose();
+        Minecraft mc = Minecraft.getInstance();
+        SubmitNodeStorage storage = new SubmitNodeStorage();
+        var modelView = RenderSystem.getModelViewStack();
+        modelView.pushMatrix().mul(event.getModelViewMatrix());
+        try {
+            CFARenderer.renderDeferredTractorBeams(
+                new PoseStack(),
+                storage,
+                event.getLevelRenderState().cameraRenderState.pos
+            );
+            FeatureRendering.draw(
+                mc.gameRenderer.featureRenderDispatcher(),
+                storage,
+                mc.gameRenderer.mainRenderTarget()
+            );
+        } finally {
+            modelView.popMatrix();
+        }
     }
 
     @SubscribeEvent
-    public static void registerParticleProviders(RegisterParticleProvidersEvent e) {
-        e.registerSpriteSet(ModParticles.PLASMA_JETS.get(), PlasmaJetsParticle.Provider::new);
-        e.registerSpriteSet(ModParticles.ANVILON_ENERGY.get(), FlyTowardsPositionParticle.EnchantProvider::new);
-        e.registerSpriteSet(ModParticles.ANVILON_MASS.get(), FlyTowardsPositionParticle.EnchantProvider::new);
-        e.registerSpriteSet(ModParticles.ANVILON_SPACE.get(), FlyTowardsPositionParticle.EnchantProvider::new);
-        e.registerSpriteSet(ModParticles.ANVILON_TIME.get(), FlyTowardsPositionParticle.EnchantProvider::new);
-        e.registerSpriteSet(
-            ModParticles.IONOCRAFT_BACKPACK_EXHAUST.get(),
-            IonoCraftBackpackExhaustParticle.Provider::new
+    public static void registerParticleProviders(RegisterEvent e) {
+        e.register(ClientRegistries.PARTICLE_PROVIDER, helper -> {
+            registerSpriteParticle(helper, ModParticles.PLASMA_JETS.get(), PlasmaJetsParticle.Provider::new);
+            registerSpriteParticle(helper, ModParticles.ANVILON_ENERGY.get(), FlyTowardsPositionParticle.EnchantProvider::new);
+            registerSpriteParticle(helper, ModParticles.ANVILON_MASS.get(), FlyTowardsPositionParticle.EnchantProvider::new);
+            registerSpriteParticle(helper, ModParticles.ANVILON_SPACE.get(), FlyTowardsPositionParticle.EnchantProvider::new);
+            registerSpriteParticle(helper, ModParticles.ANVILON_TIME.get(), FlyTowardsPositionParticle.EnchantProvider::new);
+            registerSpriteParticle(
+                helper,
+                ModParticles.IONOCRAFT_BACKPACK_EXHAUST.get(),
+                IonoCraftBackpackExhaustParticle.Provider::new
+            );
+            registerSpriteParticle(helper, ModParticles.OVERSEER_TRAIL.get(), OverseerTrailParticle.Provider::new);
+        });
+    }
+
+    private static <T extends ParticleOptions> void registerSpriteParticle(
+        RegisterEvent.RegisterHelper<ParticleProvider<?>> helper,
+        ParticleType<T> type,
+        ParticleResources.SpriteParticleRegistration<T> factory
+    ) {
+        helper.register(
+            Objects.requireNonNull(BuiltInRegistries.PARTICLE_TYPE.getKey(type)),
+            ParticleResources.instantiateSpriteParticleRegistration(type, factory)
         );
-        e.registerSpriteSet(ModParticles.OVERSEER_TRAIL.get(), OverseerTrailParticle.Provider::new);
     }
 
     public static class ItemExtensionImpl implements IClientItemExtensions {
@@ -265,7 +291,7 @@ public class AnvilCraftClient {
         @Override
         public boolean applyForgeHandTransform(
             PoseStack poseStack,
-            LocalPlayer player,
+            PlayerRenderState player,
             HumanoidArm arm,
             ItemStack stack,
             float partialTick,
@@ -284,7 +310,7 @@ public class AnvilCraftClient {
         @Override
         public boolean applyForgeHandTransform(
             PoseStack poseStack,
-            LocalPlayer player,
+            PlayerRenderState player,
             HumanoidArm arm,
             ItemStack stack,
             float partialTick,

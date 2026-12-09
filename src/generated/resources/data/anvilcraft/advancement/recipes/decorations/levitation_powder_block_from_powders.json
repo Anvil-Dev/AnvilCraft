@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:levitation_powder_block_from_powders"
+        "recipes": "anvilcraft:levitation_powder_block_from_powders"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

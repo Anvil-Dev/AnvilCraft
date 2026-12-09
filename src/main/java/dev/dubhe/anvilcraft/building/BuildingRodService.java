@@ -29,15 +29,18 @@ import net.minecraft.nbt.NbtUtils;
 import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.BlockTags;
+import net.minecraft.util.Prediction;
 import net.minecraft.util.ProblemReporter;
 import net.minecraft.world.Container;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.Leashable;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.item.FallingBlockEntity;
@@ -51,12 +54,13 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.Mirror;
 import net.minecraft.world.level.block.Rotation;
-import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.CommandBlockEntity;
+import net.minecraft.world.level.block.sounds.BlockSoundSet;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
+import net.minecraft.world.level.material.FlowingFluid;
 import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.level.storage.TagValueInput;
 import net.minecraft.world.phys.AABB;
@@ -401,10 +405,12 @@ public final class BuildingRodService {
                 && state.getValue(BlockStateProperties.WATERLOGGED);
             boolean liquidSource = FluidBuildAdapter.isLiquidBlock(state) && state.getFluidState().isSource();
             boolean existingWater = player.level().getFluidState(pos).isSource()
-                && player.level().getFluidState(pos).getType().isSame(Fluids.WATER);
+                && player.level().getFluidState(pos).getType() == Fluids.WATER;
             if (waterlogged && !existingWater || liquidSource || state.is(Blocks.BUBBLE_COLUMN)) {
-                if (state.getFluidState().getType().isSame(Fluids.WATER)
-                    && state.getFluidState().canConvertToSource(player.level(), pos)) {
+                if (player.level() instanceof ServerLevel serverLevel
+                    && state.getFluidState().getType() == Fluids.WATER
+                    && state.getFluidState().getType() instanceof FlowingFluid flowing
+                    && EventHooks.canCreateFluidSource(flowing, serverLevel, pos, state)) {
                     group.renewableWater = true;
                 } else {
                     group.fluids.add(waterlogged || state.is(Blocks.BUBBLE_COLUMN)
@@ -448,7 +454,7 @@ public final class BuildingRodService {
                 return false;
             }
             if (EntityBuildAdapters.isTransient(probe)) continue;
-            if ((type == EntityType.COMMAND_BLOCK_MINECART || probe.getType().onlyOpCanSetNbt()
+            if ((type == EntityTypes.COMMAND_BLOCK_MINECART || probe.getType().onlyOpCanSetNbt()
                 && !(probe instanceof FallingBlockEntity) && !(probe instanceof SlidingBlockEntity))
                 && !player.canUseGameMasterBlocks()) {
                 message(player, "blocked");
@@ -727,7 +733,7 @@ public final class BuildingRodService {
                     undo.recordEntity(plan, entity);
                 }
                 if (!player.isCreative() && !plan.returned().isEmpty()) {
-                    player.getInventory().placeItemBackInInventory(plan.returned().copy());
+                    player.getInventory().placeItemBackInInventory(plan.returned().copy(), Prediction.SERVER_ONLY);
                 }
             }
         };
@@ -792,9 +798,17 @@ public final class BuildingRodService {
         for (Cell cell : cells) {
             BlockState state = cell.state();
             if (!sounded.add(state.getBlock())) continue;
-            SoundType sound = state.getSoundType(level, cell.pos(), player);
-            level.playSound(null, cell.pos(), sound.getPlaceSound(), SoundSource.BLOCKS,
-                (sound.getVolume() + 1.0f) / 2.0f, sound.getPitch() * 0.8f);
+            BlockSoundSet sound = state.getSounds(level, cell.pos(), player);
+            sound.placeSound().ifPresent(
+                placeSound -> level.playSound(
+                    null,
+                    cell.pos(),
+                    placeSound,
+                    SoundSource.BLOCKS,
+                    (sound.volume() + 1.0f) / 2.0f,
+                    sound.pitch() * 0.8f
+                )
+            );
         }
     }
 

@@ -1,20 +1,23 @@
 package dev.dubhe.anvilcraft.init;
 
-import dev.anvilcraft.lib.v2.registrum.util.entry.ItemEntry;
+import com.mojang.serialization.MapCodec;
 import dev.dubhe.anvilcraft.block.storage.MagnetBlock;
 import dev.dubhe.anvilcraft.fluid.HoneyFluid;
 import dev.dubhe.anvilcraft.init.block.ModBlocks;
 import dev.dubhe.anvilcraft.init.item.ModItems;
+import dev.dubhe.anvilcraft.item.FluidTankMinecartItem;
 import dev.dubhe.anvilcraft.item.block.HasMobBlockItem;
 import dev.dubhe.anvilcraft.item.block.ResinBlockItem;
 import dev.dubhe.anvilcraft.util.CauldronIgnition;
 import dev.dubhe.anvilcraft.util.EntityUtil;
 import dev.dubhe.anvilcraft.util.PlayerUtil;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Holder;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.dispenser.BlockSource;
-import net.minecraft.core.dispenser.DefaultDispenseItemBehavior;
-import net.minecraft.core.dispenser.DispenseItemBehavior;
+import net.minecraft.core.dispenser.DispenseBehavior;
+import net.minecraft.core.dispenser.DropItemDispenseBehavior;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
@@ -25,11 +28,9 @@ import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.animal.cow.MushroomCow;
 import net.minecraft.world.entity.animal.golem.IronGolem;
 import net.minecraft.world.entity.monster.zombie.ZombieVillager;
-import net.minecraft.world.item.BucketItem;
-import net.minecraft.world.item.DispensibleContainerItem;
-import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.level.ItemLike;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.AbstractCauldronBlock;
 import net.minecraft.world.level.block.Blocks;
@@ -39,12 +40,16 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.entity.EntityTypeTest;
 import net.minecraft.world.phys.AABB;
 import net.neoforged.neoforge.capabilities.Capabilities;
-import net.neoforged.neoforge.fluids.FluidType;
+import net.neoforged.neoforge.event.ModifyDefaultComponentsEvent;
+import net.neoforged.neoforge.fluids.FluidInstance;
+import net.neoforged.neoforge.registries.DeferredRegister;
 import net.neoforged.neoforge.transfer.ResourceHandler;
 import net.neoforged.neoforge.transfer.access.ItemAccess;
 import net.neoforged.neoforge.transfer.fluid.FluidResource;
 import net.neoforged.neoforge.transfer.transaction.Transaction;
 
+import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import java.util.UUID;
 
@@ -54,12 +59,13 @@ public class ModDispenserBehavior {
     // "representing".hashcode() == 83d24bba
     // "all_players".hashcode() == 75a6b114
     public static final UUID ANVILCRAFT_DISPENSER = new UUID(0x976850D40E652AB5L, 0x83D24BBA75A6B114L);
-    private static final DefaultDispenseItemBehavior DEFAULT_BEHAVIOUR = new DefaultDispenseItemBehavior();
 
-    /// 装满的液体容器（液体桶 / 蜂蜜瓶）：尝试将容器内液体注入目标方块的流体能力，成功后返回对应空容器
-    private static final DefaultDispenseItemBehavior FLUID_BUCKET = new DefaultDispenseItemBehavior() {
+    public static final DeferredRegister<MapCodec<? extends DispenseBehavior>> DISPENSE_BEHAVIOR_TYPES =
+        DeferredRegister.create(Registries.DISPENSE_BEHAVIOR_TYPE, "anvilcraft");
+
+    public static final DispenseBehavior FLUID_BUCKET = new SimpleBehavior() {
         @Override
-        public ItemStack execute(BlockSource source, ItemStack stack) {
+        public DispenseResult execute(BlockSource source, ItemStack stack) {
             BlockPos blockpos = source.pos().relative(source.state().getValue(DispenserBlock.FACING));
             Level level = source.level();
             ResourceHandler<FluidResource> target = level.getCapability(Capabilities.Fluid.BLOCK, blockpos, null);
@@ -77,33 +83,24 @@ public class ModDispenserBehavior {
                             int filled = target.insert(resource, available, transaction);
                             if (filled < available) continue;
                             transaction.commit();
-                            return this.consumeWithRemainder(source, stack, ModDispenserBehavior.emptyContainerFor(stack));
+                            return DispenseBehavior.consumeWithRemainder(source, stack, ModDispenserBehavior.emptyContainerFor(stack));
                         }
                     }
                 }
             }
-            return ModDispenserBehavior.DEFAULT_BEHAVIOUR.dispense(source, stack);
+            return DispenseResult.failure();
         }
     };
 
-    /// 根据装满的液体容器返回其对应的空容器
-    private static ItemStack emptyContainerFor(ItemStack filled) {
-        if (filled.is(Items.HONEY_BOTTLE)) {
-            return new ItemStack(Items.GLASS_BOTTLE);
-        }
-        return new ItemStack(Items.BUCKET);
-    }
-
-    /// 空液体容器（空桶/玻璃瓶）：尝试从目标方块的流体能力抽取液体，装入对应容器
-    private static final DefaultDispenseItemBehavior EMPTY_FLUID_CONTAINER = new DefaultDispenseItemBehavior() {
+    public static final DispenseBehavior EMPTY_FLUID_CONTAINER = new SimpleBehavior() {
         @Override
-        public ItemStack execute(BlockSource source, ItemStack stack) {
+        public DispenseResult execute(BlockSource source, ItemStack stack) {
             BlockPos blockpos = source.pos().relative(source.state().getValue(DispenserBlock.FACING));
             Level level = source.level();
             ResourceHandler<FluidResource> target = level.getCapability(Capabilities.Fluid.BLOCK, blockpos, null);
             if (target != null) {
                 boolean isBottle = stack.is(Items.GLASS_BOTTLE);
-                int amount = isBottle ? FluidType.BUCKET_VOLUME / 4 : FluidType.BUCKET_VOLUME;
+                int amount = isBottle ? FluidInstance.BUCKET_VOLUME / 4 : FluidInstance.BUCKET_VOLUME;
                 for (int i = 0; i < target.size(); i++) {
                     FluidResource resource = target.getResource(i);
                     if (resource.isEmpty()) continue;
@@ -113,115 +110,179 @@ public class ModDispenserBehavior {
                         ItemStack result;
                         if (isBottle && resource.getFluid() instanceof HoneyFluid) {
                             result = new ItemStack(Items.HONEY_BOTTLE);
-                        } else if (!isBottle && resource.getFluid().getBucket() != Items.AIR) {
-                            result = new ItemStack(resource.getFluid().getBucket());
+                        } else if (!isBottle) {
+                            result = resource.getFluid().getBucket(resource.toStack(amount));
+                            if (result.isEmpty()) {
+                                continue;
+                            }
                         } else {
                             continue;
                         }
                         transaction.commit();
-                        return this.consumeWithRemainder(source, stack, result);
+                        return DispenseBehavior.consumeWithRemainder(source, stack, result);
                     }
                 }
             }
-            return ModDispenserBehavior.DEFAULT_BEHAVIOUR.dispense(source, stack);
+            return DispenseResult.failure();
         }
     };
 
-    private static final DefaultDispenseItemBehavior BUCKET = new DefaultDispenseItemBehavior() {
+    public static final DispenseBehavior CAULDRON_IGNITION = new SimpleBehavior() {
         @Override
-        public ItemStack execute(BlockSource source, ItemStack stack) {
-            DispensibleContainerItem item = (DispensibleContainerItem) stack.getItem();
-            BlockPos blockpos = source.pos().relative(source.state().getValue(DispenserBlock.FACING));
-            Level level = source.level();
-            if (item.emptyContents(null, level, blockpos, null, stack)) {
-                item.checkExtraContent(null, level, stack, blockpos);
-                return this.consumeWithRemainder(source, stack, new ItemStack(Items.BUCKET));
-            } else {
-                return ModDispenserBehavior.DEFAULT_BEHAVIOUR.dispense(source, stack);
+        public DispenseResult execute(BlockSource source, ItemStack stack) {
+            BlockPos pos = source.pos().relative(source.state().getValue(DispenserBlock.FACING));
+            if (!CauldronIgnition.dispenseIgnite(source.level(), pos)) {
+                return DispenseResult.failure();
             }
+            if (stack.is(Items.FIRE_CHARGE)) {
+                stack.shrink(1);
+            } else {
+                stack.hurtAndBreak(1, source.level(), null, ignored -> {});
+            }
+            return DispenseResult.success(stack);
         }
     };
 
-    public static void register() {
-        DispenserBlock.registerBehavior(Items.IRON_INGOT, ModDispenserBehavior::ironIngot);
-        DispenserBlock.registerBehavior(Items.BOWL, ModDispenserBehavior::bowl);
-        DispenserBlock.registerBehavior(Items.GOLDEN_APPLE, ModDispenserBehavior::goldenApple);
-        DispenserBlock.registerBehavior(ModBlocks.RESIN_BLOCK, ModDispenserBehavior::resinBlock);
-        DispenserBlock.registerBehavior(Items.MILK_BUCKET, ModDispenserBehavior.FLUID_BUCKET);
-        DispenserBlock.registerBehavior(Items.HONEY_BOTTLE, ModDispenserBehavior.FLUID_BUCKET);
-        DispenserBlock.registerBehavior(ModItems.OIL_BUCKET, ModDispenserBehavior.BUCKET);
-        DispenserBlock.registerBehavior(ModItems.MELT_GEM_BUCKET, ModDispenserBehavior.BUCKET);
-        DispenserBlock.registerBehavior(ModBlocks.MENGER_SPONGE, ModDispenserBehavior::mengerSponge);
-        for (ItemEntry<BucketItem> cementBucket : ModItems.CEMENT_BUCKETS.values()) {
-            DispenserBlock.registerBehavior(cementBucket, ModDispenserBehavior.BUCKET);
-        }
-
-        // 空桶：优先尝试从目标方块的流体能力抽取液体生成对应桶物品，未命中时降级到原版行为
-        DispenseItemBehavior originalBucket = DispenserBlock.DISPENSER_REGISTRY.get(Items.BUCKET);
-        DispenserBlock.registerBehavior(Items.BUCKET, new DefaultDispenseItemBehavior() {
-            @Override
-            public ItemStack execute(BlockSource source, ItemStack stack) {
-                BlockPos blockpos = source.pos().relative(source.state().getValue(DispenserBlock.FACING));
-                Level level = source.level();
-                ResourceHandler<FluidResource> target = level.getCapability(Capabilities.Fluid.BLOCK, blockpos, null);
-                if (target != null) {
-                    int amount = FluidType.BUCKET_VOLUME;
-                    for (int i = 0; i < target.size(); i++) {
-                        FluidResource resource = target.getResource(i);
-                        if (resource.isEmpty() || resource.getFluid().getBucket() == Items.AIR) continue;
-                        try (Transaction transaction = Transaction.openRoot()) {
-                            int drained = target.extract(i, resource, amount, transaction);
-                            if (drained < amount) continue;
-                            ItemStack bucket = new ItemStack(resource.getFluid().getBucket());
-                            transaction.commit();
-                            return this.consumeWithRemainder(source, stack, bucket);
-                        }
-                    }
-                }
-                return originalBucket.dispense(source, stack);
+    public static final DispenseBehavior MENGER_SPONGE = new SimpleBehavior() {
+        @Override
+        public DispenseResult execute(BlockSource source, ItemStack stack) {
+            ServerLevel level = source.level();
+            BlockPos pos = source.pos().relative(source.state().getValue(DispenserBlock.FACING));
+            if (level.getBlockState(pos).getBlock() instanceof AbstractCauldronBlock) {
+                level.setBlockAndUpdate(pos, Blocks.CAULDRON.defaultBlockState());
             }
-        });
-        DispenserBlock.registerBehavior(Items.GLASS_BOTTLE, ModDispenserBehavior.EMPTY_FLUID_CONTAINER);
+            return DispenseResult.success(stack);
+        }
+    };
+
+    public static final DispenseBehavior IRON_INGOT = new SimpleBehavior() {
+        @Override
+        public DispenseResult execute(BlockSource source, ItemStack stack) {
+            return ModDispenserBehavior.ironIngot(source, stack);
+        }
+    };
+
+    public static final DispenseBehavior BOWL = new SimpleBehavior() {
+        @Override
+        public DispenseResult execute(BlockSource source, ItemStack stack) {
+            return ModDispenserBehavior.bowl(source, stack);
+        }
+    };
+
+    public static final DispenseBehavior GOLDEN_APPLE = new SimpleBehavior() {
+        @Override
+        public DispenseResult execute(BlockSource source, ItemStack stack) {
+            return ModDispenserBehavior.goldenApple(source, stack);
+        }
+    };
+
+    public static final DispenseBehavior RESIN_BLOCK = new SimpleBehavior() {
+        @Override
+        public DispenseResult execute(BlockSource source, ItemStack stack) {
+            return ModDispenserBehavior.resinBlock(source, stack);
+        }
+    };
+
+    private static final MapCodec<SimpleBehavior> FLUID_BUCKET_CODEC = unitCodec(FLUID_BUCKET);
+    private static final MapCodec<SimpleBehavior> EMPTY_FLUID_CONTAINER_CODEC = unitCodec(EMPTY_FLUID_CONTAINER);
+    private static final MapCodec<SimpleBehavior> CAULDRON_IGNITION_CODEC = unitCodec(CAULDRON_IGNITION);
+    private static final MapCodec<SimpleBehavior> MENGER_SPONGE_CODEC = unitCodec(MENGER_SPONGE);
+    private static final MapCodec<SimpleBehavior> IRON_INGOT_CODEC = unitCodec(IRON_INGOT);
+    private static final MapCodec<SimpleBehavior> BOWL_CODEC = unitCodec(BOWL);
+    private static final MapCodec<SimpleBehavior> GOLDEN_APPLE_CODEC = unitCodec(GOLDEN_APPLE);
+    private static final MapCodec<SimpleBehavior> RESIN_BLOCK_CODEC = unitCodec(RESIN_BLOCK);
+
+    static {
+        ((SimpleBehavior) FLUID_BUCKET).codec = FLUID_BUCKET_CODEC;
+        ((SimpleBehavior) EMPTY_FLUID_CONTAINER).codec = EMPTY_FLUID_CONTAINER_CODEC;
+        ((SimpleBehavior) CAULDRON_IGNITION).codec = CAULDRON_IGNITION_CODEC;
+        ((SimpleBehavior) MENGER_SPONGE).codec = MENGER_SPONGE_CODEC;
+        ((SimpleBehavior) IRON_INGOT).codec = IRON_INGOT_CODEC;
+        ((SimpleBehavior) BOWL).codec = BOWL_CODEC;
+        ((SimpleBehavior) GOLDEN_APPLE).codec = GOLDEN_APPLE_CODEC;
+        ((SimpleBehavior) RESIN_BLOCK).codec = RESIN_BLOCK_CODEC;
+
+        DISPENSE_BEHAVIOR_TYPES.register("fluid_bucket", () -> FLUID_BUCKET_CODEC);
+        DISPENSE_BEHAVIOR_TYPES.register("empty_fluid_container", () -> EMPTY_FLUID_CONTAINER_CODEC);
+        DISPENSE_BEHAVIOR_TYPES.register("cauldron_ignition", () -> CAULDRON_IGNITION_CODEC);
+        DISPENSE_BEHAVIOR_TYPES.register("menger_sponge", () -> MENGER_SPONGE_CODEC);
+        DISPENSE_BEHAVIOR_TYPES.register("iron_ingot", () -> IRON_INGOT_CODEC);
+        DISPENSE_BEHAVIOR_TYPES.register("bowl", () -> BOWL_CODEC);
+        DISPENSE_BEHAVIOR_TYPES.register("golden_apple", () -> GOLDEN_APPLE_CODEC);
+        DISPENSE_BEHAVIOR_TYPES.register("resin_block", () -> RESIN_BLOCK_CODEC);
+        DISPENSE_BEHAVIOR_TYPES.register("fluid_tank_minecart", () -> FluidTankMinecartItem.FluidTankMinecartDispenseBehavior.MAP_CODEC);
+    }
+
+    private static MapCodec<SimpleBehavior> unitCodec(DispenseBehavior instance) {
+        return MapCodec.unit((SimpleBehavior) instance);
+    }
+
+    private abstract static class SimpleBehavior implements DispenseBehavior {
+        @SuppressWarnings("NotNullFieldNotInitialized")
+        MapCodec<SimpleBehavior> codec;
+
+        @Override
+        public MapCodec<? extends DispenseBehavior> codec() {
+            return this.codec;
+        }
+    }
+
+    /// 根据装满的液体容器返回其对应的空容器
+    private static ItemStack emptyContainerFor(ItemStack filled) {
+        if (filled.is(Items.HONEY_BOTTLE)) {
+            return new ItemStack(Items.GLASS_BOTTLE);
+        }
+        return new ItemStack(Items.BUCKET);
+    }
+
+    public static void onModifyDefaultComponents(ModifyDefaultComponentsEvent event) {
+        ModDispenserBehavior.prependBehavior(event, Items.IRON_INGOT, ModDispenserBehavior.IRON_INGOT);
+        ModDispenserBehavior.prependBehavior(event, Items.BOWL, ModDispenserBehavior.BOWL);
+        ModDispenserBehavior.prependBehavior(event, Items.GOLDEN_APPLE, ModDispenserBehavior.GOLDEN_APPLE);
+        ModDispenserBehavior.prependBehavior(event, ModBlocks.RESIN_BLOCK, ModDispenserBehavior.RESIN_BLOCK);
+        ModDispenserBehavior.prependBehavior(event, Items.MILK_BUCKET, ModDispenserBehavior.FLUID_BUCKET);
+        ModDispenserBehavior.prependBehavior(event, Items.HONEY_BOTTLE, ModDispenserBehavior.FLUID_BUCKET);
+        ModDispenserBehavior.setBehavior(event, ModBlocks.MENGER_SPONGE, ModDispenserBehavior.MENGER_SPONGE);
+        ModDispenserBehavior.prependBehavior(event, ModItems.FLUID_TANK_MINECART, FluidTankMinecartItem.DISPENSE_BEHAVIOR);
+
+        // 空桶与玻璃瓶：优先尝试从目标方块的流体能力抽取液体，未命中时降级到原版行为
+        ModDispenserBehavior.prependBehavior(event, Items.BUCKET, ModDispenserBehavior.EMPTY_FLUID_CONTAINER);
+        ModDispenserBehavior.prependBehavior(event, Items.GLASS_BOTTLE, ModDispenserBehavior.EMPTY_FLUID_CONTAINER);
 
         // 打火石与烈焰弹：点燃前方的原油容器，失败回退原版
-        ModDispenserBehavior.wrapCauldronIgnition(Items.FLINT_AND_STEEL);
-        ModDispenserBehavior.wrapCauldronIgnition(Items.FIRE_CHARGE);
+        ModDispenserBehavior.prependBehavior(event, Items.FLINT_AND_STEEL, ModDispenserBehavior.CAULDRON_IGNITION);
+        ModDispenserBehavior.prependBehavior(event, Items.FIRE_CHARGE, ModDispenserBehavior.CAULDRON_IGNITION);
     }
 
-    /**
-     * 对点燃物品包装一个原油容器优先的发射行为：点燃成功才损坏打火石或消耗烈焰弹。
-     */
-    private static void wrapCauldronIgnition(Item item) {
-        DispenseItemBehavior original = DispenserBlock.DISPENSER_REGISTRY.getOrDefault(item, DEFAULT_BEHAVIOUR);
-        DispenseItemBehavior consumeIgniter = new DefaultDispenseItemBehavior() {
-            @Override
-            protected ItemStack execute(BlockSource source, ItemStack stack) {
-                if (stack.is(Items.FIRE_CHARGE)) {
-                    stack.shrink(1);
-                } else {
-                    stack.hurtAndBreak(1, source.level(), null, ignored -> {});
-                }
-                return stack;
+    private static void prependBehavior(
+        ModifyDefaultComponentsEvent event,
+        ItemLike item,
+        DispenseBehavior... customBehaviors
+    ) {
+        event.modify(item, (components, context, key) -> {
+            List<DispenseBehavior> merged = new ArrayList<>();
+            Collections.addAll(merged, customBehaviors);
+            Holder<List<DispenseBehavior>> existing = components.get(DataComponents.DISPENSE_BEHAVIOR);
+            if (existing != null && !existing.value().isEmpty()) {
+                merged.addAll(existing.value());
+            } else {
+                merged.add(DropItemDispenseBehavior.INSTANCE);
             }
-        };
-        DispenserBlock.registerBehavior(item, (source, stack) -> {
-            BlockPos pos = source.pos().relative(source.state().getValue(DispenserBlock.FACING));
-            return CauldronIgnition.dispenseIgnite(source.level(), pos)
-                ? consumeIgniter.dispense(source, stack)
-                : original.dispense(source, stack);
+            components.set(DataComponents.DISPENSE_BEHAVIOR, Holder.direct(List.copyOf(merged)));
         });
     }
 
-    private static ItemStack mengerSponge(BlockSource source, ItemStack stack) {
-        ServerLevel level = source.level();
-        BlockPos pos = source.pos().relative(source.state().getValue(DispenserBlock.FACING));
-        if (level.getBlockState(pos).getBlock() instanceof AbstractCauldronBlock) {
-            level.setBlockAndUpdate(pos, Blocks.CAULDRON.defaultBlockState());
-        }
-        return stack;
+    private static void setBehavior(
+        ModifyDefaultComponentsEvent event,
+        ItemLike item,
+        DispenseBehavior... behaviors
+    ) {
+        event.modify(item, (components, context, key) ->
+            components.set(DataComponents.DISPENSE_BEHAVIOR, Holder.direct(List.of(behaviors)))
+        );
     }
 
-    private static ItemStack ironIngot(BlockSource source, ItemStack stack) {
+    private static DispenseBehavior.DispenseResult ironIngot(BlockSource source, ItemStack stack) {
         BlockPos blockPos = source.pos().relative(source.state().getValue(DispenserBlock.FACING));
         ServerLevel level = source.level();
         if (level.getBlockState(blockPos).is(ModBlocks.HOLLOW_MAGNET_BLOCK)) {
@@ -230,9 +291,8 @@ public class ModDispenserBehavior {
                 blockState = blockState.setValue(MagnetBlock.LIT, level.hasNeighborSignal(blockPos));
             }
             level.setBlockAndUpdate(blockPos, blockState);
-            ItemStack stack1 = stack.copy();
-            stack1.shrink(1);
-            return stack1;
+            stack.shrink(1);
+            return DispenseBehavior.DispenseResult.success(stack);
         }
         List<IronGolem> entities =
             level
@@ -240,27 +300,26 @@ public class ModDispenserBehavior {
                 .stream()
                 .filter(e -> e.getHealth() < e.getMaxHealth())
                 .toList();
-        if (entities.isEmpty()) return ModDispenserBehavior.DEFAULT_BEHAVIOUR.dispense(source, stack);
+        if (entities.isEmpty()) return DispenseBehavior.DispenseResult.failure();
         IronGolem ironGolem = entities.get(level.getRandom().nextInt(0, entities.size()));
         ironGolem.heal(25.0F);
         float g = 1.0F + (level.getRandom().nextFloat() - level.getRandom().nextFloat()) * 0.2F;
         ironGolem.playSound(SoundEvents.IRON_GOLEM_REPAIR, 1.0F, g);
-        ItemStack stack1 = stack.copy();
-        stack1.shrink(1);
+        stack.shrink(1);
         for (ServerPlayer player : PlayerUtil.searchPlayerByPos(level, blockPos, 5)) {
             ModCriterionTriggers.REPAIR_IRON_GOLEM.get().trigger(player);
         }
-        return stack1;
+        return DispenseBehavior.DispenseResult.success(stack);
     }
 
-    private static ItemStack bowl(BlockSource blockSource, ItemStack bowlStack) {
+    private static DispenseBehavior.DispenseResult bowl(BlockSource blockSource, ItemStack bowlStack) {
         MushroomCow mushroomCow = EntityUtil.getAnyEntityOfClass(
             blockSource.level(), MushroomCow.class,
             new AABB(blockSource.pos().relative(blockSource.state().getValue(DirectionalBlock.FACING))),
             m -> !m.isBaby()
         );
 
-        if (mushroomCow == null) return ModDispenserBehavior.DEFAULT_BEHAVIOUR.dispense(blockSource, bowlStack);
+        if (mushroomCow == null) return DispenseBehavior.DispenseResult.failure();
 
         ItemStack stewItem;
         SoundEvent sound;
@@ -274,59 +333,45 @@ public class ModDispenserBehavior {
             sound = SoundEvents.MOOSHROOM_MILK_SUSPICIOUSLY;
         }
         mushroomCow.playSound(sound, 1.0F, 1.0F);
-
-        bowlStack.shrink(1);
-
-        if (bowlStack.isEmpty()) return stewItem;
-        ItemStack remainedStewItem = blockSource.blockEntity().insertItem(stewItem);
-        if (!remainedStewItem.isEmpty()) ModDispenserBehavior.DEFAULT_BEHAVIOUR.dispense(blockSource, remainedStewItem);
-        return bowlStack;
+        return DispenseBehavior.consumeWithRemainder(blockSource, bowlStack, stewItem);
     }
 
-    private static ItemStack goldenApple(BlockSource blockSource, ItemStack stack) {
+    private static DispenseBehavior.DispenseResult goldenApple(BlockSource blockSource, ItemStack stack) {
         ZombieVillager zombieVillager = EntityUtil.getAnyEntityOfClass(
             blockSource.level(), ZombieVillager.class,
             new AABB(blockSource.pos().relative(blockSource.state().getValue(DirectionalBlock.FACING))),
             z -> z.hasEffect(MobEffects.WEAKNESS) && !z.isConverting()
         );
-        if (zombieVillager == null) return ModDispenserBehavior.DEFAULT_BEHAVIOUR.dispense(blockSource, stack);
+        if (zombieVillager == null) return DispenseBehavior.DispenseResult.failure();
         zombieVillager.startConverting(ModDispenserBehavior.ANVILCRAFT_DISPENSER, zombieVillager.getRandom().nextInt(2401) + 3600);
         stack.shrink(1);
-        return stack;
+        return DispenseBehavior.DispenseResult.success(stack);
     }
 
-    private static ItemStack resinBlock(BlockSource blockSource, ItemStack resinBlockItem) {
+    private static DispenseBehavior.DispenseResult resinBlock(BlockSource blockSource, ItemStack resinBlockItem) {
         if (ResinBlockItem.hasMob(resinBlockItem)) {
             ItemStack resin = ResinBlockItem.spawnMobFromItem(
                 blockSource.level(), blockSource.pos().relative(blockSource.state().getValue(DirectionalBlock.FACING)), resinBlockItem
             );
             if (!resin.isEmpty()) {
-                DefaultDispenseItemBehavior.spawnItem(
-                    blockSource.level(), resin, 6, blockSource.state().getValue(DispenserBlock.FACING),
-                    DispenserBlock.getDispensePosition(blockSource)
-                );
+                DropItemDispenseBehavior.spawnItem(blockSource, resin);
             }
+            return DispenseBehavior.DispenseResult.success(resinBlockItem);
         } else {
             Mob mob = EntityUtil.getAnyEntityOfClass(
                 blockSource.level(), Mob.class,
                 new AABB(blockSource.pos().relative(blockSource.state().getValue(DirectionalBlock.FACING))),
                 HasMobBlockItem::canMobBeSaved
             );
-            if (mob == null) return ModDispenserBehavior.DEFAULT_BEHAVIOUR.dispense(blockSource, resinBlockItem);
+            if (mob == null) return DispenseBehavior.DispenseResult.failure();
             ItemStack mobResin = ResinBlockItem.saveMobInItem(blockSource.level(), mob, resinBlockItem);
-
-            if (resinBlockItem.isEmpty()) return mobResin;
+            if (resinBlockItem.isEmpty()) return DispenseBehavior.DispenseResult.success(mobResin);
 
             ItemStack remainedMobResin = blockSource.blockEntity().insertItem(mobResin);
-
             if (!remainedMobResin.isEmpty()) {
-                DefaultDispenseItemBehavior.spawnItem(
-                    blockSource.level(), remainedMobResin, 6,
-                    blockSource.state().getValue(DispenserBlock.FACING),
-                    DispenserBlock.getDispensePosition(blockSource)
-                );
+                DropItemDispenseBehavior.spawnItem(blockSource, remainedMobResin);
             }
+            return DispenseBehavior.DispenseResult.success(resinBlockItem);
         }
-        return resinBlockItem;
     }
 }

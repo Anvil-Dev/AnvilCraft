@@ -46,7 +46,7 @@ public class IonoCraftBackpackClientHandler {
         }
         boolean pressed = jumpDown && !jumpWasDown;
         jumpWasDown = jumpDown;
-        if (Minecraft.getInstance().screen != null || player.onGround() || !player.isAlive()
+        if (Minecraft.getInstance().gui.screen() != null || player.onGround() || !player.isAlive()
             || player.isCreative() || player.isSpectator()
             || !player.getData(ModDataAttachments.IONOCRAFT_DESCENT_AVAILABLE)) {
             lastJumpTick = -1;

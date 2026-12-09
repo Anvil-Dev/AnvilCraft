@@ -1,7 +1,7 @@
 package dev.dubhe.anvilcraft.client.hud;
 
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.resources.Identifier;
 
 public final class AttackIndicatorProgressHUD {
@@ -27,12 +27,12 @@ public final class AttackIndicatorProgressHUD {
         int y = graphics.guiHeight() / 2 + 9 + verticalOffset;
         int progressWidth = Math.min(AttackIndicatorProgressHUD.WIDTH, (int) (clamped * 17.0F));
         graphics.blitSprite(
-            RenderPipelines.GUI_TEXTURED, AttackIndicatorProgressHUD.BACKGROUND, x, y, AttackIndicatorProgressHUD.WIDTH,
+            GuiPipeline.TEXTURED, AttackIndicatorProgressHUD.BACKGROUND, x, y, AttackIndicatorProgressHUD.WIDTH,
             AttackIndicatorProgressHUD.HEIGHT
         );
         if (progressWidth > 0) {
             graphics.blitSprite(
-                RenderPipelines.GUI_TEXTURED,
+                GuiPipeline.TEXTURED,
                 AttackIndicatorProgressHUD.PROGRESS,
                 AttackIndicatorProgressHUD.WIDTH,
                 AttackIndicatorProgressHUD.HEIGHT,

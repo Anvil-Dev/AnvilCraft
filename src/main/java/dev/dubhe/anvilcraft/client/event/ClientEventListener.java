@@ -43,10 +43,9 @@ import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
-import net.neoforged.neoforge.client.event.ContainerScreenEvent;
+import net.neoforged.neoforge.client.event.ExtractBlockScreenEffectEvent;
 import net.neoforged.neoforge.client.event.InputEvent;
 import net.neoforged.neoforge.client.event.RegisterTextureAtlasesEvent;
-import net.neoforged.neoforge.client.event.RenderBlockScreenEffectEvent;
 import net.neoforged.neoforge.client.event.RenderTooltipEvent;
 import net.neoforged.neoforge.client.event.ScreenEvent;
 import net.neoforged.neoforge.client.event.SubmitCustomGeometryEvent;
@@ -82,9 +81,9 @@ public class ClientEventListener {
     }
 
     @SubscribeEvent
-    public static void onRenderBlockOverlay(RenderBlockScreenEffectEvent event) {
-        if (event.getOverlayType() == RenderBlockScreenEffectEvent.OverlayType.BLOCK
-            && (event.getBlockState().is(ModBlocks.ACCELERATION_RING) || event.getBlockState().is(ModBlocks.DEFLECTION_RING))
+    public static void onRenderBlockOverlay(ExtractBlockScreenEffectEvent event) {
+        if (event.getOverlayType() == ExtractBlockScreenEffectEvent.OverlayType.BLOCK
+            && (event.getState().is(ModBlocks.ACCELERATION_RING) || event.getState().is(ModBlocks.DEFLECTION_RING))
         ) {
             event.setCanceled(true);
         }
@@ -133,14 +132,14 @@ public class ClientEventListener {
     @SubscribeEvent
     public static void onScreenKeyPressed(ScreenEvent.KeyPressed.Post event) {
         if (ModKeyMappings.isDebugChordActive()) return;
-        if (event.getKeyCode() == ModKeyMappings.THOUGHT.get().getKey().getValue()) {
+        if (event.getKey() == ModKeyMappings.THOUGHT.get().getKey().getValue()) {
             ThoughtManager.onThought();
         }
     }
 
     @SubscribeEvent
     public static void onScreenKeyReleased(ScreenEvent.KeyReleased.Post event) {
-        if (event.getKeyCode() == ModKeyMappings.THOUGHT.get().getKey().getValue()) {
+        if (event.getKey() == ModKeyMappings.THOUGHT.get().getKey().getValue()) {
             ThoughtManager.onEndThought();
         }
     }
@@ -162,7 +161,7 @@ public class ClientEventListener {
             return;
         }
         Minecraft minecraft = Minecraft.getInstance();
-        long curTime = minecraft.gui.getGuiTicks();
+        long curTime = minecraft.gui.hud.getGuiTicks();
         long deltaTime = curTime - lastThoughtTime;
         if (deltaTime > ThoughtManager.maxSeconds() * 20) {
             ThoughtManager.onPostThought();
@@ -228,7 +227,7 @@ public class ClientEventListener {
         if (!(event.getScreen() instanceof AbstractContainerScreen<?> containerScreen)) return;
         if (minecraft.player == null || minecraft.getConnection() == null) return;
         if (!containerScreen.getMenu().getCarried().isEmpty()) return;
-        Slot slot = containerScreen.getHoveredSlot();
+        Slot slot = containerScreen.getRawHoveredSlot();
         if (slot == null) return;
         if (containerScreen.getMenu() instanceof HammerOpenedAnvilMenu menu
             && slot.container == minecraft.player.getInventory()
@@ -243,16 +242,18 @@ public class ClientEventListener {
     }
 
     @SubscribeEvent
-    public static void renderContainerScreenEvent(ContainerScreenEvent.Render.Foreground event) {
-        Slot slot = event.getContainerScreen().getHoveredSlot();
-        ClientEventListener.updateBoxSelectors(slot == null ? ItemStack.EMPTY : slot.getItem());
+    public static void renderContainerScreenEvent(ScreenEvent.Render.Foreground event) {
+        if (event.getScreen() instanceof AbstractContainerScreen<?> containerScreen) {
+            Slot slot = containerScreen.getRawHoveredSlot();
+            ClientEventListener.updateBoxSelectors(slot == null ? ItemStack.EMPTY : slot.getItem());
+        }
     }
 
     private static void updateBoxSelectors(ItemStack tooltipStack) {
         ItemStack stack = tooltipStack;
         BoxSelectionTarget target = BoxSelectionTarget.NONE;
-        if (Minecraft.getInstance().screen instanceof AbstractContainerScreen<?> screen) {
-            Slot slot = screen.getHoveredSlot();
+        if (Minecraft.getInstance().gui.screen() instanceof AbstractContainerScreen<?> screen) {
+            Slot slot = screen.getRawHoveredSlot();
             if (slot != null && ItemStack.isSameItemSameComponents(slot.getItem(), stack)) {
                 stack = slot.getItem();
                 target = BoxSelectionTarget.of(screen, slot);
@@ -290,6 +291,6 @@ public class ClientEventListener {
 
     @SubscribeEvent
     public static void onContainerScreenRenderPost(ScreenEvent.Render.Post event) {
-        TooltipHoverWindow.render(event.getGuiGraphics(), event.getMouseX(), event.getMouseY());
+        TooltipHoverWindow.render(event.getGuiGraphics(), event.getGuiGraphics().mouseX(), event.getGuiGraphics().mouseY());
     }
 }

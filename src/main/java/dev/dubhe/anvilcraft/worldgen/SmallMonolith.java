@@ -46,7 +46,7 @@ public final class SmallMonolith {
         BlockPos spawn = level.getWorldBorderAdjustedRespawnData(level.getRespawnData()).pos();
         int x = spawn.getX() + 16;
         int z = spawn.getZ();
-        StructureTemplate template = level.getServer().getStructureManager().getOrCreate(TEMPLATE);
+        StructureTemplate template = level.getServer().getStructureTemplateManager().getOrEmpty(TEMPLATE);
         BlockPos surface = findSmallMonolithGround(level, template, new BlockPos(x, 0, z));
         if (surface == null) {
             AnvilCraft.LOGGER.warn("No open, dry monolith site found near the Overworld spawn {}", spawn);

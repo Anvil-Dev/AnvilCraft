@@ -10,6 +10,7 @@ import dev.dubhe.anvilcraft.item.property.component.StoredEnergy;
 import dev.dubhe.anvilcraft.item.utility.CrabClawItem;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.util.Prediction;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.LivingEntity;
@@ -120,7 +121,7 @@ public class BuildingRodItem extends Item implements ICapacitorChargeable {
             if (!((BuildingRodItem) rod.getItem()).charge(rod, capacitor, stack)) continue;
             ItemStack empty = capacitor.getEmpty(stack);
             stack.shrink(1);
-            player.getInventory().placeItemBackInInventory(empty);
+            player.getInventory().placeItemBackInInventory(empty, Prediction.SERVER_ONLY);
             return;
         }
     }

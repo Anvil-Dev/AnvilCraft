@@ -3,7 +3,7 @@
   "criteria": {
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:block_crush/burning_heater"
+        "recipes": "anvilcraft:block_crush/burning_heater"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

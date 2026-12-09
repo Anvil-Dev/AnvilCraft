@@ -25,6 +25,7 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.EnumProperty;
+import net.minecraft.world.phys.Vec3;
 
 public record HammerChangeBlockPacket(BlockPos pos, BlockState state) implements IServerboundPacket {
     public static final Type<HammerChangeBlockPacket> TYPE = IPacket.type(AnvilCraft.of("hammer_change_block"));
@@ -57,7 +58,7 @@ public record HammerChangeBlockPacket(BlockPos pos, BlockState state) implements
                             || player.getOffhandItem().getItem() instanceof AnvilHammerItem;
         AttributeInstance attribute = player.getAttribute(Attributes.BLOCK_INTERACTION_RANGE);
         double value = attribute == null ? 5.0 : attribute.getValue();
-        boolean distanceVerified = this.pos.getCenter().distanceToSqr(player.getEyePosition()) <= value * value + 2;
+        boolean distanceVerified = Vec3.atCenterOf(this.pos).distanceToSqr(player.getEyePosition()) <= value * value + 2;
         if (!HammerChangeBlockEvent.invoke(
             level,
             player,

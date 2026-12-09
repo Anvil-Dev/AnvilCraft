@@ -23,7 +23,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:dyson_sphere_component"
+        "recipes": "anvilcraft:dyson_sphere_component"
       },
       "trigger": "minecraft:recipe_unlocked"
     },

@@ -11,7 +11,6 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.item.crafting.SmithingTrimRecipe;
-import net.minecraft.world.level.block.entity.DecoratedPotPatterns;
 import net.neoforged.neoforge.common.Tags;
 import org.slf4j.Logger;
 
@@ -42,7 +41,7 @@ public class JewelCraftingRecipeGeneratingCache extends BaseGeneratingCache<Jewe
                 );
                 this.musicDiscs.add(holder.value());
             } else if (
-                DecoratedPotPatterns.getPatternFromItem(holder.value()) != null
+                holder.components().has(DataComponents.PROVIDES_POTTERY_PATTERN)
                 && !holder.value().equals(Items.BRICK)
             ) {
                 JewelCraftingRecipeGeneratingCache.logger.debug(

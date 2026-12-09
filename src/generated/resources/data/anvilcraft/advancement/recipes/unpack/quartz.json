@@ -3,7 +3,7 @@
   "criteria": {
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:unpack/quartz"
+        "recipes": "anvilcraft:unpack/quartz"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

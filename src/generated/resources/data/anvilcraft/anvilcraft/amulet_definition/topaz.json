@@ -7,7 +7,7 @@
     "tags": [
       {
         "expected": true,
-        "id": "anvilcraft:amulet_valid/topaz"
+        "id": "#anvilcraft:amulet_valid/topaz"
       }
     ]
   }

@@ -3,7 +3,7 @@
   "criteria": {
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:squeezing/lava_cauldron_from_magma_block"
+        "recipes": "anvilcraft:squeezing/lava_cauldron_from_magma_block"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

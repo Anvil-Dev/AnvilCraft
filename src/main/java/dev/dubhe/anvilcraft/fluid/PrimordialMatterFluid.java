@@ -1,10 +1,7 @@
 package dev.dubhe.anvilcraft.fluid;
 
-import dev.dubhe.anvilcraft.init.item.ModItems;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.sounds.SoundEvents;
-import net.minecraft.world.item.Item;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.Blocks;
@@ -13,26 +10,15 @@ import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.VoxelShape;
-import net.neoforged.neoforge.common.SoundActions;
-import net.neoforged.neoforge.fluids.FluidType;
 
 /// 原始物质流体——不可放置，可通过桶在储罐/管道间转移。
 public class PrimordialMatterFluid extends Fluid {
-
-    public static final FluidType TYPE = new FluidType(FluidType.Properties.create()
-        .descriptionId("block.anvilcraft.primordial_matter")
-        .density(-1000)
-        .sound(SoundActions.BUCKET_FILL, SoundEvents.BUCKET_FILL)
-        .sound(SoundActions.BUCKET_EMPTY, SoundEvents.BUCKET_EMPTY)
-    );
-
-    @Override
-    public Item getBucket() {
-        return ModItems.PRIMORDIAL_MATTER_BUCKET.get();
+    public PrimordialMatterFluid(Fluid.Properties properties) {
+        super(properties);
     }
 
     @Override
-    protected boolean canBeReplacedWith(FluidState state, BlockGetter level, BlockPos pos, Fluid fluid, Direction direction) {
+    protected boolean canBeReplacedWith(FluidState state, BlockGetter level, BlockPos pos, FluidState other, Direction direction) {
         return false;
     }
 
@@ -44,11 +30,6 @@ public class PrimordialMatterFluid extends Fluid {
     @Override
     public int getTickDelay(LevelReader level) {
         return 0;
-    }
-
-    @Override
-    protected float getExplosionResistance() {
-        return 100;
     }
 
     @Override
@@ -72,6 +53,11 @@ public class PrimordialMatterFluid extends Fluid {
     }
 
     @Override
+    public boolean isFalling(FluidState state) {
+        return false;
+    }
+
+    @Override
     public int getAmount(FluidState state) {
         return 8;
     }
@@ -79,10 +65,5 @@ public class PrimordialMatterFluid extends Fluid {
     @Override
     public VoxelShape getShape(FluidState state, BlockGetter level, BlockPos pos) {
         return Blocks.AIR.defaultBlockState().getShape(level, pos);
-    }
-
-    @Override
-    public FluidType getFluidType() {
-        return TYPE;
     }
 }

@@ -3,7 +3,7 @@
   "criteria": {
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:special_celestial_body/white_hole"
+        "recipes": "anvilcraft:special_celestial_body/white_hole"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

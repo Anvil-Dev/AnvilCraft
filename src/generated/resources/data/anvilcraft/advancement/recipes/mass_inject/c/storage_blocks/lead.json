@@ -12,7 +12,7 @@
   "criteria": {
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:mass_inject/c/storage_blocks/lead"
+        "recipes": "anvilcraft:mass_inject/c/storage_blocks/lead"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

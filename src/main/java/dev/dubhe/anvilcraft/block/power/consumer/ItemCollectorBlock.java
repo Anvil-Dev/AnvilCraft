@@ -1,6 +1,5 @@
 package dev.dubhe.anvilcraft.block.power.consumer;
 
-import com.mojang.serialization.MapCodec;
 import dev.dubhe.anvilcraft.api.hammer.IHammerRemovable;
 import dev.dubhe.anvilcraft.api.power.IPowerComponent;
 import dev.dubhe.anvilcraft.block.better.BetterBaseEntityBlock;
@@ -30,7 +29,6 @@ import net.minecraft.world.level.block.RenderShape;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityTicker;
 import net.minecraft.world.level.block.entity.BlockEntityType;
-import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
@@ -58,11 +56,6 @@ public class ItemCollectorBlock extends BetterBaseEntityBlock implements IHammer
     }
 
     @Override
-    protected MapCodec<? extends BaseEntityBlock> codec() {
-        return BlockBehaviour.simpleCodec(ItemCollectorBlock::new);
-    }
-
-    @Override
     public boolean hasAnalogOutputSignal(BlockState blockState) {
         return true;
     }
@@ -82,7 +75,7 @@ public class ItemCollectorBlock extends BetterBaseEntityBlock implements IHammer
     ) {
         super.affectNeighborsAfterRemoval(state, level, pos, movedByPiston);
         if (level.getBlockEntity(pos) instanceof ItemCollectorBlockEntity entity) {
-            Vec3 vec3 = entity.getBlockPos().getCenter();
+            Vec3 vec3 = Vec3.atCenterOf(entity.getBlockPos());
             ResourceHandler<ItemResource> depository = entity.getItemHandler();
             for (int slot = 0; slot < depository.size(); slot++) {
                 Containers.dropItemStack(level, vec3.x, vec3.y, vec3.z, ItemResourceHelper.getStackInSlot(depository, slot));

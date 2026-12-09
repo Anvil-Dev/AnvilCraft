@@ -74,7 +74,7 @@ public final class DrainChunkAccess {
     }
 
     public static void onFluidChanged(Level level, BlockPos pos, FluidState before, FluidState after) {
-        if (before.isSource() != after.isSource() || !before.getType().isSame(after.getType())) {
+        if (before.isSource() != after.isSource() || before.getType() != after.getType()) {
             invalidate(level, pos, before.getType(), after.getType());
         }
     }
@@ -92,7 +92,7 @@ public final class DrainChunkAccess {
         if (drains != null) {
             for (DrainChunkAccess drain : drains) {
                 if (drain.observedFluid != null && before != null && after != null
-                    && !drain.observedFluid.isSame(before) && !drain.observedFluid.isSame(after)) {
+                    && drain.observedFluid != before && drain.observedFluid != after) {
                     continue;
                 }
                 if (drain.observed.get(key).get(SectionPos.sectionRelativePos(pos))) {

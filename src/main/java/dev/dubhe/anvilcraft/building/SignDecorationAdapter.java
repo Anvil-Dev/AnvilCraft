@@ -114,7 +114,7 @@ public final class SignDecorationAdapter {
     ) {
         if (!(config.get(key) instanceof CompoundTag)) return;
         CompoundTag side = config.getCompoundOrEmpty(key);
-        SignText text = SignText.DIRECT_CODEC
+        SignText text = SignText.CODEC
             .parse(registries.createSerializationContext(NbtOps.INSTANCE), side)
             .result()
             .orElse(null);
@@ -261,7 +261,7 @@ public final class SignDecorationAdapter {
 
     private static boolean hasText(SignText text) {
         for (int line = 0; line < SignText.LINES; line++) {
-            if (!text.getMessage(line, false).getString().isEmpty()) return true;
+            if (!text.getMessages(false).get(line).getString().isEmpty()) return true;
         }
         return false;
     }
@@ -273,11 +273,11 @@ public final class SignDecorationAdapter {
      */
     private static CompoundTag flattenMessages(SignText text, HolderLookup.Provider registries) {
         DynamicOps<Tag> ops = registries.createSerializationContext(NbtOps.INSTANCE);
-        SignText flattened = new SignText();
+        SignText.Mutable flattened = SignText.EMPTY.asMutable();
         for (int line = 0; line < SignText.LINES; line++) {
-            flattened = flattened.setMessage(line, Component.literal(text.getMessage(line, false).getString()));
+            flattened.setLine(line, Component.literal(text.getMessages(false).get(line).getString()));
         }
-        Tag encoded = SignText.DIRECT_CODEC.encodeStart(ops, flattened).result().orElse(null);
+        Tag encoded = SignText.CODEC.encodeStart(ops, flattened.asImmutable()).result().orElse(null);
         CompoundTag payload = new CompoundTag();
         if (encoded instanceof CompoundTag compound) {
             Tag messages = compound.get(MESSAGES);
@@ -291,7 +291,7 @@ public final class SignDecorationAdapter {
     /** 原版空白告示牌的一面,保证 {@code messages} 必填字段一定存在。 */
     private static CompoundTag blankSide(HolderLookup.Provider registries) {
         DynamicOps<Tag> ops = registries.createSerializationContext(NbtOps.INSTANCE);
-        Tag encoded = SignText.DIRECT_CODEC.encodeStart(ops, new SignText()).result().orElse(null);
+        Tag encoded = SignText.CODEC.encodeStart(ops, SignText.EMPTY).result().orElse(null);
         return encoded instanceof CompoundTag compound ? compound : new CompoundTag();
     }
 }

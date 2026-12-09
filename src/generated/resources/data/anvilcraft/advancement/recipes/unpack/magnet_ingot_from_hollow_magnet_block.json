@@ -3,7 +3,7 @@
   "criteria": {
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:unpack/magnet_ingot_from_hollow_magnet_block"
+        "recipes": "anvilcraft:unpack/magnet_ingot_from_hollow_magnet_block"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

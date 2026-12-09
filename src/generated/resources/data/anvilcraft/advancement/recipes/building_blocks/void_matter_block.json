@@ -3,7 +3,7 @@
   "criteria": {
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:void_matter_block"
+        "recipes": "anvilcraft:void_matter_block"
       },
       "trigger": "minecraft:recipe_unlocked"
     },

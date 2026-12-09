@@ -31,7 +31,7 @@ public class ProceduralProcessStep {
     public static final Codec<ProceduralProcessStep> CODEC =
         RecordCodecBuilder.create(ins -> ins.group(
                 Codec.INT.fieldOf("index").forGetter(ProceduralProcessStep::getStepIndex),
-                Recipe.CODEC.fieldOf("content").forGetter(ProceduralProcessStep::getContent)
+                Recipe.DIRECT_CODEC.fieldOf("content").forGetter(ProceduralProcessStep::getContent)
             )
             .apply(ins, (index, recipe) -> new ProceduralProcessStep(index, recipe))
     );

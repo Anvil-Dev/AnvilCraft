@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:raw_uranium"
+        "recipes": "anvilcraft:raw_uranium"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

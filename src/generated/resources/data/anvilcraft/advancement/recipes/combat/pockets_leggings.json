@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:pockets_leggings"
+        "recipes": "anvilcraft:pockets_leggings"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

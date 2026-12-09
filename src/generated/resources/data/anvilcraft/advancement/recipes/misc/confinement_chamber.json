@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:confinement_chamber"
+        "recipes": "anvilcraft:confinement_chamber"
       },
       "trigger": "minecraft:recipe_unlocked"
     },

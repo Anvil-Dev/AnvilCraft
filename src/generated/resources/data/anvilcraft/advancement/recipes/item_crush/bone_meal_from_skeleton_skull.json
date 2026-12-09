@@ -3,7 +3,7 @@
   "criteria": {
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:item_crush/bone_meal_from_skeleton_skull"
+        "recipes": "anvilcraft:item_crush/bone_meal_from_skeleton_skull"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

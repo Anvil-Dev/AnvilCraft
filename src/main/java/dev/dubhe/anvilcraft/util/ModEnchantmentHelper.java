@@ -28,7 +28,7 @@ public class ModEnchantmentHelper {
     public static int getEnchantmentLevelForLoot(
         LootContext context, Holder<Enchantment> enchantment, int originalLevel
     ) {
-        if (context.getOptionalParameter(LootContextParams.DIRECT_ATTACKING_ENTITY)
+        if (context.getOptional(LootContextParams.DIRECT_ATTACKING_ENTITY)
             instanceof ThrownHeavyHalberdEntity heavyHalberd
         ) {
             return heavyHalberd.getWeaponItem().getEnchantmentLevel(enchantment);

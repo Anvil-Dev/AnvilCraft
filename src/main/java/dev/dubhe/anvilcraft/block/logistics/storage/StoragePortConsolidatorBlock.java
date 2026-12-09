@@ -1,13 +1,11 @@
 package dev.dubhe.anvilcraft.block.logistics.storage;
 
-import com.mojang.serialization.MapCodec;
 import dev.dubhe.anvilcraft.block.entity.StoragePortConsolidatorBlockEntity;
 import dev.dubhe.anvilcraft.init.block.ModBlockEntities;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.BaseEntityBlock;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityTicker;
 import net.minecraft.world.level.block.entity.BlockEntityType;
@@ -29,11 +27,6 @@ import java.util.List;
 public class StoragePortConsolidatorBlock extends AbstractStoragePortBlock {
     public StoragePortConsolidatorBlock(Properties properties) {
         super(properties);
-    }
-
-    @Override
-    protected MapCodec<? extends BaseEntityBlock> codec() {
-        return simpleCodec(StoragePortConsolidatorBlock::new);
     }
 
     @Override

@@ -2,23 +2,25 @@
   "type": "minecraft:chest",
   "pools": [
     {
-      "bonus_rolls": 0.0,
-      "conditions": [
-        {
-          "condition": "minecraft:location_check",
-          "predicate": {
-            "biomes": [
-              "minecraft:warm_ocean",
-              "minecraft:lukewarm_ocean",
-              "minecraft:deep_lukewarm_ocean"
-            ]
+      "condition": {
+        "type": "minecraft:all_of",
+        "terms": [
+          {
+            "type": "minecraft:location_check",
+            "predicate": {
+              "biomes": [
+                "minecraft:warm_ocean",
+                "minecraft:lukewarm_ocean",
+                "minecraft:deep_lukewarm_ocean"
+              ]
+            }
+          },
+          {
+            "type": "minecraft:random_chance",
+            "chance": 1.0
           }
-        },
-        {
-          "chance": 1.0,
-          "condition": "minecraft:random_chance"
-        }
-      ],
+        ]
+      },
       "entries": [
         {
           "type": "minecraft:item",
@@ -33,7 +35,7 @@
           "name": "minecraft:ink_sac"
         }
       ],
-      "rolls": 1.0
+      "rolls": 1
     }
   ],
   "random_sequence": "anvilcraft:gameplay/crab_trap/warm_ocean"

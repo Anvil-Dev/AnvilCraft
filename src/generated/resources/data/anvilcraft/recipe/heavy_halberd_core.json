@@ -1,6 +1,5 @@
 {
   "type": "minecraft:crafting_shaped",
-  "category": "misc",
   "key": {
     "H": "anvilcraft:heavy_iron_block",
     "M": "anvilcraft:multiphase_matter"

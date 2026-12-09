@@ -26,14 +26,14 @@ import mezz.jei.api.recipe.IFocusGroup;
 import mezz.jei.api.recipe.types.IRecipeHolderType;
 import mezz.jei.api.registration.IRecipeCatalystRegistration;
 import mezz.jei.api.registration.IRecipeRegistration;
-import net.minecraft.advancements.criterion.DataComponentMatchers;
+import net.minecraft.advancements.predicates.DataComponentMatchers;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.core.component.DataComponentExactPredicate;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.level.block.Blocks;
 import net.neoforged.neoforge.common.Tags;
@@ -119,7 +119,7 @@ public class ItemCompressCategory extends AbstractProgressCategory<ItemCompressR
     }
 
     private static ItemCompressRecipe specialSupercapacitorRecipe() {
-        ItemSavedEntityPredicate creeper = ItemSavedEntityPredicate.of(EntityType.CREEPER)
+        ItemSavedEntityPredicate creeper = ItemSavedEntityPredicate.of(EntityTypes.CREEPER)
             .predicate(p -> p.compare(NumericTagValuePredicate.ValueFunction.GREATER_OR_EQUAL).lhs("powered").rhs(1));
         return ItemCompressRecipe.builder()
             .requires(BuiltInRegistries.ITEM, Tags.Items.STORAGE_BLOCKS_COPPER, 2)

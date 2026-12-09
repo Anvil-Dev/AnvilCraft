@@ -1,6 +1,5 @@
 {
   "type": "minecraft:crafting_shaped",
-  "category": "misc",
   "key": {
     "E": "anvilcraft:earth_core_shard",
     "T": "#anvilcraft:templates",

@@ -3,7 +3,7 @@
   "criteria": {
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:super_heating/raw/tungsten_ingot"
+        "recipes": "anvilcraft:super_heating/raw/tungsten_ingot"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

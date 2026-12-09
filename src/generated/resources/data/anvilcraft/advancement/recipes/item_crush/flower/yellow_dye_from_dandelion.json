@@ -3,7 +3,7 @@
   "criteria": {
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:item_crush/flower/yellow_dye_from_dandelion"
+        "recipes": "anvilcraft:item_crush/flower/yellow_dye_from_dandelion"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

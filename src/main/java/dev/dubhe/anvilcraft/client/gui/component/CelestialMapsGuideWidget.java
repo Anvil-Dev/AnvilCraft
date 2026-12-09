@@ -8,10 +8,10 @@ import it.unimi.dsi.fastutil.ints.IntList;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.sounds.SoundManager;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
@@ -47,7 +47,7 @@ public final class CelestialMapsGuideWidget extends AbstractWidget {
         int energy
     ) {
 
-        guiGraphics.blit(RenderPipelines.GUI_TEXTURED, TEX_CELESTIAL_MAPS, 0, 0, 0, 0, MAP_SIZE, MAP_SIZE, MAP_SIZE, MAP_SIZE);
+        guiGraphics.blit(GuiPipeline.TEXTURED, TEX_CELESTIAL_MAPS, 0, 0, 0, 0, MAP_SIZE, MAP_SIZE, MAP_SIZE, MAP_SIZE);
 
         if (time > 0) {
             int x = X1 + Math.round((time - 1) * 64f / 63f);
@@ -149,7 +149,7 @@ public final class CelestialMapsGuideWidget extends AbstractWidget {
     }
 
     @Override
-    protected void extractWidgetRenderState(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTick) {
+    protected void extractWidgetRenderState(GuiGraphicsExtractor guiGraphics) {
         var poseStack = guiGraphics.pose();
         poseStack.pushMatrix();
         poseStack.translate(this.getX(), this.getY());
@@ -167,7 +167,7 @@ public final class CelestialMapsGuideWidget extends AbstractWidget {
 
     @Override
     public boolean isMouseOver(double mouseX, double mouseY) {
-        if (!super.isMouseOver(mouseX, mouseY) || !(Minecraft.getInstance().screen instanceof CelestialForgingAnvilScreen)) {
+        if (!super.isMouseOver(mouseX, mouseY) || !(Minecraft.getInstance().gui.screen() instanceof CelestialForgingAnvilScreen)) {
             return false;
         }
         var x0 = (mouseX - this.getX()) / this.getWidth() * MAP_SIZE;
@@ -183,7 +183,7 @@ public final class CelestialMapsGuideWidget extends AbstractWidget {
         double mouseY = event.y();
         var interactor = Minecraft.getInstance().gameMode;
         var player = Minecraft.getInstance().player;
-        if (interactor == null || player == null || !(Minecraft.getInstance().screen instanceof CelestialForgingAnvilScreen screen)) {
+        if (interactor == null || player == null || !(Minecraft.getInstance().gui.screen() instanceof CelestialForgingAnvilScreen screen)) {
             return;
         }
         var containerId = screen.getMenu().containerId;
@@ -210,7 +210,7 @@ public final class CelestialMapsGuideWidget extends AbstractWidget {
         if (!this.visible || !this.active) return false;
         var interactor = Minecraft.getInstance().gameMode;
         var player = Minecraft.getInstance().player;
-        if (interactor == null || player == null || !(Minecraft.getInstance().screen instanceof CelestialForgingAnvilScreen screen)) {
+        if (interactor == null || player == null || !(Minecraft.getInstance().gui.screen() instanceof CelestialForgingAnvilScreen screen)) {
             return false;
         }
         var containerId = screen.getMenu().containerId;

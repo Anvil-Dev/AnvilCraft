@@ -12,7 +12,7 @@ import dev.dubhe.anvilcraft.util.BreakBlockUtil;
 import dev.dubhe.anvilcraft.util.TriggerUtil;
 import dev.dubhe.anvilcraft.worldgen.OverworldLikeResetManager;
 import lombok.Getter;
-import net.minecraft.core.HolderLookup;
+import net.minecraft.core.HolderGetter;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.Identifier;
@@ -188,12 +188,12 @@ public class ExcavatorHandler extends BaseMegastructureHandler {
     }
 
     @Override
-    public void writeUpdateTag(CompoundTag tag, HolderLookup.Provider registries) {
+    public void writeUpdateTag(CompoundTag tag, HolderGetter.Provider registries) {
         tag.putBoolean("excavatorLaserActive", this.laserActive);
     }
 
     @Override
-    public void readUpdateTag(CompoundTag tag, HolderLookup.Provider registries) {
+    public void readUpdateTag(CompoundTag tag, HolderGetter.Provider registries) {
         this.laserActive = tag.getBooleanOr("excavatorLaserActive", false);
     }
 

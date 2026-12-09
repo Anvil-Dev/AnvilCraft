@@ -12,7 +12,7 @@
   "criteria": {
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:mass_inject/c/nuggets/brass"
+        "recipes": "anvilcraft:mass_inject/c/nuggets/brass"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

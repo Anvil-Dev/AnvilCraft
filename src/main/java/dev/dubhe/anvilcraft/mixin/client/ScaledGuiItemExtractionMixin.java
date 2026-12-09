@@ -30,7 +30,7 @@ abstract class ScaledGuiItemExtractionMixin {
         Matrix3x2f pose, TrackingItemStackRenderState state, int x, int y, @Nullable ScreenRectangle scissor,
         Operation<GuiItemRenderState> original, @Local(argsOnly = true) ItemStack stack
     ) {
-        var screen = Minecraft.getInstance().screen;
+        var screen = Minecraft.getInstance().gui.screen();
         boolean ownedItem = BuiltInRegistries.ITEM.getKey(stack.getItem()).getNamespace().equals(AnvilCraft.MOD_ID);
         if (ownedItem && stack.getItem() instanceof BlockItem) state.setOversizedInGui(true);
         if (ownedItem || screen != null && screen.getClass().getName().startsWith("dev.dubhe.anvilcraft.")) {

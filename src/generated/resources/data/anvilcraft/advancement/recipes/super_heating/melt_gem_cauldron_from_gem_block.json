@@ -3,7 +3,7 @@
   "criteria": {
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:super_heating/melt_gem_cauldron_from_gem_block"
+        "recipes": "anvilcraft:super_heating/melt_gem_cauldron_from_gem_block"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

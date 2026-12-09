@@ -4,11 +4,11 @@ import net.minecraft.client.Camera;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.fog.FogData;
 import net.minecraft.client.renderer.fog.environment.FogEnvironment;
-import net.neoforged.neoforge.client.extensions.common.IClientFluidTypeExtensions;
+import net.neoforged.neoforge.client.extensions.common.IClientFluidExtensions;
 import org.joml.Vector4f;
 import org.jspecify.annotations.Nullable;
 
-public class ModClientFluidTypeExtensionImpl implements IClientFluidTypeExtensions {
+public class ModClientFluidTypeExtensionImpl implements IClientFluidExtensions {
     public final boolean noFog;
     public final int fogColor;
     public final float fogDistance;

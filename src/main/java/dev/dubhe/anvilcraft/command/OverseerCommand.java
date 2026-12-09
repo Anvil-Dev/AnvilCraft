@@ -1,6 +1,5 @@
 package dev.dubhe.anvilcraft.command;
 
-import com.mojang.brigadier.arguments.BoolArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
@@ -10,8 +9,10 @@ import dev.dubhe.anvilcraft.block.entity.OverseerBlockEntity;
 import dev.dubhe.anvilcraft.init.block.ModBlockEntities;
 import dev.dubhe.anvilcraft.util.OverseerUtil;
 import net.minecraft.ChatFormatting;
+import net.minecraft.commands.CommandPermissionLevels;
 import net.minecraft.commands.CommandSourceStack;
-import net.minecraft.commands.Commands;  // ← 新增：普通导入
+import net.minecraft.commands.Commands;
+import net.minecraft.commands.arguments.BooleanArgument;
 import net.minecraft.commands.arguments.DimensionArgument;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.ClickEvent;
@@ -20,7 +21,6 @@ import net.minecraft.network.chat.HoverEvent;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.server.permissions.Permissions;
 import net.minecraft.world.level.Level;
 import org.slf4j.Logger;
 
@@ -32,14 +32,14 @@ public class OverseerCommand {
 
     public static void registerCommand(LiteralArgumentBuilder<CommandSourceStack> builder) {
         LiteralArgumentBuilder<CommandSourceStack> root = Commands.literal("overseer")
-            .requires(source -> source.permissions().hasPermission(Permissions.COMMANDS_GAMEMASTER));
+            .requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS));
         root.then(
             Commands.literal("list")
                 .then(
                     Commands.argument("dimension", DimensionArgument.dimension())
                         .executes(OverseerCommand::listOverseers)
                         .then(
-                            Commands.argument("includeInactive", BoolArgumentType.bool())
+                            Commands.argument("includeInactive", BooleanArgument.bool())
                                 .executes(OverseerCommand::listOverseersWithFlag)
                         )
                 )
@@ -52,7 +52,7 @@ public class OverseerCommand {
     }
 
     private static int listOverseersWithFlag(CommandContext<CommandSourceStack> ctx) {
-        boolean includeInactive = BoolArgumentType.getBool(ctx, "includeInactive");
+        boolean includeInactive = BooleanArgument.getBool(ctx, "includeInactive");
         return listOverseersInternal(ctx, includeInactive);
     }
 

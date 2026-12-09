@@ -3,7 +3,7 @@
   "criteria": {
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:item_crush/block_crush/diorite_from_polished_diorite"
+        "recipes": "anvilcraft:item_crush/block_crush/diorite_from_polished_diorite"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

@@ -12,6 +12,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.common.NeoForge;
 import org.jspecify.annotations.Nullable;
 
@@ -29,7 +30,7 @@ public class ItemStampingBehavior implements IAnvilBehavior {
         var recipes = level.getServer().getRecipeManager().recipeMap().byType(ModRecipeTypes.STAMPING_DIFF.get());
         for (RecipeHolder<StampingDiffRecipe> holder : recipes) {
             if (holder.value().getDiffInputItems().isEmpty()) continue;
-            InWorldRecipeContext context = new InWorldRecipeContext(level, hitBlockPos.above().getBottomCenter(), event.getEntity());
+            InWorldRecipeContext context = new InWorldRecipeContext(level, Vec3.atBottomCenterOf(hitBlockPos.above()), event.getEntity());
             if (!holder.value().matches(context, level)) continue;
             if (selected == null || ItemStampingBehavior.compareRecipeHolders(holder, selected.recipe()) > 0) {
                 selected = new Match(holder, context);

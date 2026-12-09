@@ -3,7 +3,7 @@
   "criteria": {
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:two_to_one_smithing/weatherproof_spacesuit_boots"
+        "recipes": "anvilcraft:two_to_one_smithing/weatherproof_spacesuit_boots"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

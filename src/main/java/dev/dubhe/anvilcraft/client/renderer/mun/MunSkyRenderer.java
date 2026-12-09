@@ -1,9 +1,7 @@
 package dev.dubhe.anvilcraft.client.renderer.mun;
 
 import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.blaze3d.vertex.DefaultVertexFormat;
-import com.mojang.blaze3d.vertex.Tesselator;
-import com.mojang.blaze3d.vertex.VertexFormat;
+import com.mojang.renderpearl.api.commands.RenderPass;
 import dev.dubhe.anvilcraft.AnvilCraft;
 import dev.dubhe.anvilcraft.config.AnvilCraftClientConfig.GraphicsSettings.MunLightingQuality;
 import dev.dubhe.anvilcraft.worldgen.MunSkyMath;
@@ -24,8 +22,9 @@ import net.neoforged.neoforge.client.CustomSkyboxRenderer;
 import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
 import net.neoforged.neoforge.client.event.ExtractLevelRenderStateEvent;
 import net.neoforged.neoforge.client.event.ModelEvent;
-import net.neoforged.neoforge.client.event.RegisterCustomEnvironmentEffectRendererEvent;
+import net.neoforged.neoforge.client.registries.NeoForgeClientRegistries;
 import net.neoforged.neoforge.event.GameShuttingDownEvent;
+import net.neoforged.neoforge.registries.RegisterEvent;
 import org.joml.Matrix4f;
 import org.joml.Matrix4fc;
 import org.joml.Vector4f;
@@ -46,8 +45,8 @@ public final class MunSkyRenderer implements CustomSkyboxRenderer {
     }
 
     @SubscribeEvent
-    public static void register(RegisterCustomEnvironmentEffectRendererEvent event) {
-        event.registerSkyboxRenderer(AnvilCraft.of("mun"), INSTANCE);
+    public static void register(RegisterEvent event) {
+        event.register(NeoForgeClientRegistries.Keys.CUSTOM_SKYBOX_RENDERER, AnvilCraft.of("mun"), () -> INSTANCE);
     }
 
     @SubscribeEvent
@@ -78,7 +77,7 @@ public final class MunSkyRenderer implements CustomSkyboxRenderer {
     public static void extract(ExtractLevelRenderStateEvent event) {
         if (event.getRenderState().customSkyboxRenderer != INSTANCE) return;
         var camera = event.getCamera();
-        if (camera.getFluidInCamera() != FogType.NONE) return;
+        if (camera.getFogType() != FogType.NONE) return;
         if (camera.entity() instanceof LivingEntity living
             && (living.hasEffect(MobEffects.BLINDNESS) || living.hasEffect(MobEffects.DARKNESS))) return;
         var client = Minecraft.getInstance();
@@ -94,42 +93,47 @@ public final class MunSkyRenderer implements CustomSkyboxRenderer {
         double partialTime = MunClientSky.partialDayTime(event.getLevel(), partialTick);
         var rotation = MunSkyMath.skyRotation(position.x, position.z, time, partialTime);
         var sunSprite = client.getAtlasManager().get(new SpriteId(Sheets.BLOCKS_MAPPER.sheet(), SUN_TEXTURE));
-        event.getRenderState().setRenderData(FRAME, new Frame(position.x, position.z, time, partialTime,
+        Frame frame = new Frame(position.x, position.z, time, partialTime,
             MunClientSky.sunlight(event.getLevel(), position), rotationMatrix(rotation), earthMatrix(time, partialTime),
             MunSkyMath.earthCenter(time, partialTime), MunSkyMath.referenceSun(time, partialTime),
             new Vector4f(sunSprite.getU0(), sunSprite.getV0(), sunSprite.getU1(), sunSprite.getV1()),
-            AnvilCraft.CLIENT_CONFIG.graphics.munLightingQuality != MunLightingQuality.OFF));
+            quality != MunLightingQuality.OFF);
+        event.getRenderState().setRenderData(FRAME, frame);
+        MunSkyDraw draw = buffers;
+        if (draw == null) buffers = draw = new MunSkyDraw();
+        if (frame.standard && !failed) {
+            draw.uploadStandard(frame);
+        } else {
+            MunVanillaSkyRenderer.prepare(frame, draw);
+        }
     }
 
     @Override
-    public boolean renderSky(LevelRenderState state, SkyRenderState sky, Matrix4fc view, Runnable setupFog) {
+    public boolean renderSky(RenderPass renderPass, LevelRenderState state, SkyRenderState sky, Matrix4fc view) {
         Frame frame = state.getRenderData(FRAME);
-        if (frame == null) return true;
         MunSkyDraw draw = buffers;
-        if (draw == null) buffers = draw = new MunSkyDraw();
-        var projection = state.cameraRenderState.projectionMatrix;
+        if (frame == null || draw == null) return true;
         if (frame.standard && !failed) {
             try {
                 if (!checked) {
                     checked = true;
-                    if (!RenderSystem.getDevice().precompilePipeline(MunSkyPipelines.STANDARD).isValid()) {
+                    if (RenderSystem.getCompiledPipelineNullable(MunSkyPipelines.STANDARD, renderPass.activeSubpass()) == null) {
                         throw new IllegalStateException("Mun sky shader did not compile");
                     }
                 }
-                draw.upload(frame, view, projection);
-                var quad = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION);
-                quad.addVertex(-1, -1, 0);
-                quad.addVertex(1, -1, 0);
-                quad.addVertex(1, 1, 0);
-                quad.addVertex(-1, 1, 0);
-                draw.draw(quad.buildOrThrow(), MunSkyPipelines.STANDARD, null, view, projection);
-                return true;
+                if (draw.drawStandard(renderPass, view)) {
+                    return true;
+                }
+                throw new IllegalStateException("Mun sky shader did not compile");
             } catch (RuntimeException exception) {
                 failed = true;
                 MunRenderPipeline.fail(exception);
+                return true;
             }
         }
-        MunVanillaSkyRenderer.render(frame.x, frame.z, frame.time, frame.partialTime, frame.daylight, view, projection, draw);
+        if (draw.hasVanilla()) {
+            draw.drawVanilla(renderPass, view);
+        }
         return true;
     }
 

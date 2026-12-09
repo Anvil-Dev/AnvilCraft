@@ -3,7 +3,7 @@
   "criteria": {
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:item_crush/capacitor"
+        "recipes": "anvilcraft:item_crush/capacitor"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

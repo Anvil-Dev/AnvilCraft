@@ -3,7 +3,7 @@
   "criteria": {
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:deformation/transcendence_workstations"
+        "recipes": "anvilcraft:deformation/transcendence_workstations"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

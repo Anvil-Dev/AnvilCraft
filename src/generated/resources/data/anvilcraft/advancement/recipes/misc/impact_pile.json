@@ -23,7 +23,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:impact_pile"
+        "recipes": "anvilcraft:impact_pile"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

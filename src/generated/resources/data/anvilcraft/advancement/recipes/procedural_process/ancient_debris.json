@@ -3,7 +3,7 @@
   "criteria": {
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:procedural_process/ancient_debris"
+        "recipes": "anvilcraft:procedural_process/ancient_debris"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

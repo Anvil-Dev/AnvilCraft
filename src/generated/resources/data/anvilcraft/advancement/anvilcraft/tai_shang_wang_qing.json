@@ -6,7 +6,7 @@
         "damage": {
           "type": {
             "source_entity": {
-              "slots": {
+              "minecraft:slots": {
                 "weapon": {
                   "items": [
                     "anvilcraft:frost_metal_sword",

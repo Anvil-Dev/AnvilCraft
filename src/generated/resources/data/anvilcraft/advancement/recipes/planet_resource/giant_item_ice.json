@@ -3,7 +3,7 @@
   "criteria": {
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:planet_resource/giant_item_ice"
+        "recipes": "anvilcraft:planet_resource/giant_item_ice"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

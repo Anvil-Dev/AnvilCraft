@@ -9,7 +9,7 @@
 		{
 			"from": [-3, -3, -3],
 			"to": [3, 3, 3],
-			"shade": false,
+			"shade_direction_override": "up",
 			"faces": {
 				"north": {"uv": [0, 0, 6, 6], "texture": "#fe"},
 				"east": {"uv": [0, 0, 6, 6], "texture": "#fe"},
@@ -23,7 +23,7 @@
 			"name": "cube_outline",
 			"from": [3.5, 3.5, 3.5],
 			"to": [-3.5, -3.5, -3.5],
-			"shade": false,
+			"shade_direction_override": "up",
 			"faces": {
 				"north": {"uv": [2.5, 2.5, 3.5, 3.5], "rotation": 180, "texture": "#fe"},
 				"east": {"uv": [2.5, 2.5, 3.5, 3.5], "rotation": 180, "texture": "#fe"},

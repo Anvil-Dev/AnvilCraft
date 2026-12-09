@@ -3,7 +3,7 @@
   "criteria": {
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:multiblock/deflection_ring"
+        "recipes": "anvilcraft:multiblock/deflection_ring"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

@@ -24,7 +24,7 @@ public class LaserBlockEntityRenderer implements BlockEntityRenderer<BaseLaserBl
     public AABB getRenderBoundingBox(BaseLaserBlockEntity blockEntity) {
         int renderDistance = Minecraft.getInstance().options.getEffectiveRenderDistance() * 16;
         return AABB.ofSize(
-            blockEntity.getBlockPos().getCenter(),
+            Vec3.atCenterOf(blockEntity.getBlockPos()),
             renderDistance * 2,
             renderDistance * 2,
             renderDistance * 2
@@ -59,7 +59,7 @@ public class LaserBlockEntityRenderer implements BlockEntityRenderer<BaseLaserBl
         if (state.blockEntity == null) return;
         poseStack.pushPose();
         poseStack.translate(0.5f, 0.5f, 0.5f);
-        poseStack.mulPose(state.rotation);
+        poseStack.rotate(state.rotation);
         LaserCompiler.submit(
             poseStack,
             state,

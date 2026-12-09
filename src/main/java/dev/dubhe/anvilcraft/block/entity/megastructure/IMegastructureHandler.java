@@ -2,7 +2,7 @@ package dev.dubhe.anvilcraft.block.entity.megastructure;
 
 import dev.dubhe.anvilcraft.api.power.PowerComponentType;
 import dev.dubhe.anvilcraft.block.entity.CelestialForgingAnvilBlockEntity;
-import net.minecraft.core.HolderLookup;
+import net.minecraft.core.HolderGetter;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
@@ -29,10 +29,10 @@ public interface IMegastructureHandler {
     void loadAdditional(ValueInput input);
 
     /** 服务端写入随锻星砧更新标签发送的同步数据。 */
-    void writeUpdateTag(CompoundTag tag, HolderLookup.Provider registries);
+    void writeUpdateTag(CompoundTag tag, HolderGetter.Provider registries);
 
     /** 客户端读取锻星砧更新标签中的同步数据。 */
-    void readUpdateTag(CompoundTag tag, HolderLookup.Provider registries);
+    void readUpdateTag(CompoundTag tag, HolderGetter.Provider registries);
 
     default void onUnload(CelestialForgingAnvilBlockEntity be) {
     }

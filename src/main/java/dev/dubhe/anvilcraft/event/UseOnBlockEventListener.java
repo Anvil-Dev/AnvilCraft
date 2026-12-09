@@ -5,6 +5,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.context.UseOnContext;
+import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.entity.player.UseItemOnBlockEvent;
@@ -24,7 +25,7 @@ public class UseOnBlockEventListener {
             context.getItemInHand(),
             player,
             context.getHand().asEquipmentSlot(),
-            context.getClickedPos().getCenter(),
+            Vec3.atCenterOf(context.getClickedPos()),
             context.getLevel().getBlockState(context.getClickedPos())
         );
     }

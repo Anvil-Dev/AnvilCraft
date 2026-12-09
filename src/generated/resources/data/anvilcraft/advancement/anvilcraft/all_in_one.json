@@ -3,13 +3,13 @@
   "criteria": {
     "anvil_hammer": {
       "conditions": {
-        "recipe_id": "anvilcraft:anvil_hammer"
+        "recipes": "anvilcraft:anvil_hammer"
       },
       "trigger": "minecraft:recipe_crafted"
     },
     "ember_anvil_hammer": {
       "conditions": {
-        "recipe_id": "anvilcraft:smithing/ember_anvil_hammer"
+        "recipes": "anvilcraft:smithing/ember_anvil_hammer"
       },
       "trigger": "minecraft:recipe_crafted"
     },
@@ -30,7 +30,7 @@
     },
     "royal_anvil_hammer": {
       "conditions": {
-        "recipe_id": "anvilcraft:smithing/royal_anvil_hammer"
+        "recipes": "anvilcraft:smithing/royal_anvil_hammer"
       },
       "trigger": "minecraft:recipe_crafted"
     },
@@ -42,7 +42,7 @@
     },
     "transcendence_anvil_hammer": {
       "conditions": {
-        "recipe_id": "anvilcraft:smithing/transcendence_anvil_hammer"
+        "recipes": "anvilcraft:two_to_one_smithing/transcendence_anvil_hammer"
       },
       "trigger": "minecraft:recipe_crafted"
     }

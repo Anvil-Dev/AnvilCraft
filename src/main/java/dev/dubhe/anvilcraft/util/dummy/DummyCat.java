@@ -4,7 +4,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.animal.feline.Cat;
 import net.minecraft.world.level.Level;
@@ -20,7 +20,7 @@ public class DummyCat extends Cat {
     private static final Map<UUID, DummyCat> CACHE = new HashMap<>();
 
     public DummyCat(Level level) {
-        super(EntityType.CAT, level);
+        super(EntityTypes.CAT, level);
     }
 
     public static @Nullable DummyCat fromEntity(@Nullable LivingEntity entity) {

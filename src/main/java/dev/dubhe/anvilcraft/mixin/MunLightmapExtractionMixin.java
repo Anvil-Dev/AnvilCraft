@@ -44,7 +44,7 @@ public class MunLightmapExtractionMixin {
         ((MunLightmapState) state).anvilcraft$setMunLighting(enabled);
         var client = Minecraft.getInstance();
         if (enabled && state.needsUpdate && client.level != null) {
-            state.skyFactor = MunClientSky.sunlight(client.level, client.gameRenderer.getMainCamera().position());
+            state.skyFactor = MunClientSky.sunlight(client.level, client.gameRenderer.mainCamera().position());
             state.blockFactor += 0.1F;
         }
     }

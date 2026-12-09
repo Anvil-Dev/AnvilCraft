@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:black_chocolate_from_block"
+        "recipes": "anvilcraft:black_chocolate_from_block"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

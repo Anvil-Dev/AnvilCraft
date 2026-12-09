@@ -1,6 +1,5 @@
 {
   "type": "minecraft:crafting_shaped",
-  "category": "misc",
   "group": "anvilcraft:energy_weapon_platform",
   "key": {
     "A": "minecraft:anvil",

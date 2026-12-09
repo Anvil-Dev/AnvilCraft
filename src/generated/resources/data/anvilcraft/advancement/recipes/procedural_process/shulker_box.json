@@ -3,7 +3,7 @@
   "criteria": {
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:procedural_process/shulker_box"
+        "recipes": "anvilcraft:procedural_process/shulker_box"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

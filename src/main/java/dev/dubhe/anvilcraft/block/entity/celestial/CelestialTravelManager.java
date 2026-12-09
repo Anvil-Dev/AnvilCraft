@@ -675,14 +675,14 @@ public final class CelestialTravelManager {
                 return null;
             }
             player.setDeltaMovement(momentum);
-            player.hurtMarked = true;
+            player.needsSync = true;
             playPortalTravelSound(player);
             return player;
         }
         if (source == destination) {
             entity.teleportTo(destination, position.x, position.y, position.z, Set.of(), targetYRot, entity.getXRot(), false);
             entity.setDeltaMovement(momentum);
-            entity.hurtMarked = true;
+            entity.needsSync = true;
             playPortalTravelSound(entity);
             return entity;
         }
@@ -696,7 +696,7 @@ public final class CelestialTravelManager {
         ));
         if (moved != null) {
             moved.setDeltaMovement(momentum);
-            moved.hurtMarked = true;
+            moved.needsSync = true;
             playPortalTravelSound(moved);
         }
         return moved;

@@ -10,7 +10,6 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.Util;
-import net.minecraft.world.level.biome.BiomeManager;
 import net.minecraft.world.level.dimension.LevelStem;
 import net.minecraft.world.level.storage.DerivedLevelData;
 import net.minecraft.world.level.storage.LevelResource;
@@ -130,7 +129,6 @@ public final class OverworldLikeGenerationBootstrap {
 
             ServerLevel replacement = createOverworldLikeLevel(server, storageAccess);
             ((MinecraftServerAccessor) server).anvilcraft$getLevels().put(CelestialTravelManager.OVERWORLD_LIKE_LEVEL, replacement);
-            server.markWorldsDirty();
             server.getPlayerList().addWorldborderListener(replacement);
             configureOverworldLikeBorder(server, replacement);
             NeoForge.EVENT_BUS.post(new LevelEvent.Load(replacement));
@@ -167,19 +165,16 @@ public final class OverworldLikeGenerationBootstrap {
             throw new IllegalStateException("Missing overworld-like level stem");
         }
         ServerLevelData levelData = new DerivedLevelData(server.getWorldData(), server.getWorldData().overworldData());
-        ServerLevel replacement = new ServerLevel(
+        return new ServerLevel(
             server,
             Util.backgroundExecutor(),
             storageAccess,
             levelData,
             CelestialTravelManager.OVERWORLD_LIKE_LEVEL,
             seededStem(server, stem),
-            server.getWorldData().isDebugWorld(),
-            BiomeManager.obfuscateSeed(getActiveSeed(server)),
             List.of(),
             false
         );
-        return replacement;
     }
 
     public static LevelStem seededStem(MinecraftServer server, LevelStem stem) {

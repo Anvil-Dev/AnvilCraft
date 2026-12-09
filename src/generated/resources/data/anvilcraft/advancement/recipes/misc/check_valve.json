@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:check_valve"
+        "recipes": "anvilcraft:check_valve"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

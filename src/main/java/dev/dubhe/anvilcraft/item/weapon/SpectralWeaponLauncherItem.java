@@ -112,7 +112,7 @@ public class SpectralWeaponLauncherItem extends SpectralSlingshotItem implements
 
     @Override
     protected SoundEvent getShootSound() {
-        return SoundEvents.WIND_CHARGE_THROW;
+        return SoundEvents.WIND_CHARGE_THROW.value();
     }
 
     @Override

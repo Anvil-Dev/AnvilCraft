@@ -4,7 +4,8 @@ import dev.dubhe.anvilcraft.init.ModCriterionTriggers;
 import dev.dubhe.anvilcraft.util.PlayerUtil;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.dispenser.BlockSource;
-import net.minecraft.core.dispenser.DefaultDispenseItemBehavior;
+import net.minecraft.core.dispenser.DispenseBehavior;
+import net.minecraft.core.dispenser.FillBucketDispenseBehavior;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
@@ -24,24 +25,22 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 import java.util.List;
 
-@Mixin(targets = "net/minecraft/core/dispenser/DispenseItemBehavior$4")
-abstract class DispenseItemEmptyBucketBehaviorMixin extends DefaultDispenseItemBehavior {
+@Mixin(FillBucketDispenseBehavior.class)
+abstract class DispenseItemEmptyBucketBehaviorMixin {
     @Inject(
         method = "execute(Lnet/minecraft/core/dispenser/BlockSource;Lnet/minecraft/world/item/ItemStack;)"
-                 + "Lnet/minecraft/world/item/ItemStack;",
-        at = @At(
-            value = "INVOKE",
-            target = "Lnet/minecraft/core/dispenser/DefaultDispenseItemBehavior;"
-                     + "execute(Lnet/minecraft/core/dispenser/BlockSource;Lnet/minecraft/world/item/ItemStack;)"
-                     + "Lnet/minecraft/world/item/ItemStack;",
-            ordinal = 1
-        ),
+                 + "Lnet/minecraft/core/dispenser/DispenseBehavior$DispenseResult;",
+        at = @At("RETURN"),
         cancellable = true
     )
-    public void takeMilkFromCow(BlockSource source, ItemStack dispensed, CallbackInfoReturnable<ItemStack> cir) {
+    public void takeMilkFromCow(
+        BlockSource source,
+        ItemStack dispensed,
+        CallbackInfoReturnable<DispenseBehavior.DispenseResult> cir
+    ) {
+        if (cir.getReturnValue().shouldStop()) return;
         BlockPos blockPos = source.pos().relative(source.state().getValue(DispenserBlock.FACING));
         ServerLevel level = source.level();
-        ServerLevel levelAccessor = source.level();
         List<AbstractCow> cows = level.getEntities(
                 EntityTypeTest.forClass(AbstractCow.class),
                 new AABB(blockPos),
@@ -53,20 +52,13 @@ abstract class DispenseItemEmptyBucketBehaviorMixin extends DefaultDispenseItemB
             level.getEntities(EntityTypeTest.forClass(Goat.class), new AABB(blockPos), Entity::isAlive).stream()
                 .toList();
         if (cows.isEmpty() && goats.isEmpty()) return;
-        levelAccessor.gameEvent(null, GameEvent.FLUID_PICKUP, blockPos);
+        level.gameEvent(null, GameEvent.FLUID_PICKUP, blockPos);
         Item item = Items.MILK_BUCKET;
         if (!level.isClientSide()) {
             for (ServerPlayer player : PlayerUtil.searchPlayerByPos(level, blockPos, 5)) {
                 ModCriterionTriggers.MILK.get().trigger(player);
             }
         }
-        cir.setReturnValue(
-            this.consumeWithRemainder(
-                source,
-                dispensed,
-                new ItemStack(item)
-            )
-        );
-        cir.cancel();
+        cir.setReturnValue(DispenseBehavior.consumeWithRemainder(source, dispensed, new ItemStack(item)));
     }
 }

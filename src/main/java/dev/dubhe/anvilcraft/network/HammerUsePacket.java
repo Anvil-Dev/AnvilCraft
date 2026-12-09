@@ -9,7 +9,6 @@ import dev.dubhe.anvilcraft.init.block.ModBlockTags;
 import dev.dubhe.anvilcraft.init.item.ModItemTags;
 import dev.dubhe.anvilcraft.item.tool.AnvilHammerItem;
 import net.minecraft.core.BlockPos;
-import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.server.level.ServerPlayer;
@@ -28,7 +27,7 @@ public record HammerUsePacket(BlockPos pos, InteractionHand hand, BlockHitResult
         HammerUsePacket::pos,
         StreamCodecUtil.enumStreamCodec(InteractionHand.class),
         HammerUsePacket::hand,
-        StreamCodec.of(FriendlyByteBuf::writeBlockHitResult, FriendlyByteBuf::readBlockHitResult),
+        BlockHitResult.STREAM_CODEC,
         HammerUsePacket::result,
         HammerUsePacket::new
     );

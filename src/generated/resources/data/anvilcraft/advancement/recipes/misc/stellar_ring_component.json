@@ -3,7 +3,7 @@
   "criteria": {
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:stellar_ring_component"
+        "recipes": "anvilcraft:stellar_ring_component"
       },
       "trigger": "minecraft:recipe_unlocked"
     },

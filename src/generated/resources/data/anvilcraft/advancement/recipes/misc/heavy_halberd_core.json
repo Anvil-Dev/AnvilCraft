@@ -23,7 +23,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:heavy_halberd_core"
+        "recipes": "anvilcraft:heavy_halberd_core"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

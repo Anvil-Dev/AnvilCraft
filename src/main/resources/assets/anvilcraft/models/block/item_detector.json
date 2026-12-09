@@ -36,7 +36,7 @@
 		{
 			"from": [5, 4, 5],
 			"to": [11, 6, 11],
-			"shade": false,
+			"shade_direction_override": "up",
 			"faces": {
 				"north": {"uv": [5, 9, 11, 11], "texture": "#0"},
 				"east": {"uv": [5, 9, 11, 11], "texture": "#0"},

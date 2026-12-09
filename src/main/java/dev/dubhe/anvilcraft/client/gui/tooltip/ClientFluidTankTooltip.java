@@ -9,8 +9,8 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipComponent;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtOps;
 import net.minecraft.network.chat.Component;
@@ -124,7 +124,7 @@ public class ClientFluidTankTooltip implements ClientTooltipComponent {
                 line.fluid().getFluid());
             var tint = model.fluidTintSource();
             int color = tint == null ? -1 : tint.colorAsStack(line.fluid());
-            graphics.blitSprite(RenderPipelines.GUI_TEXTURED, model.stillMaterial().sprite(), x, y, 16, 16, ARGB.opaque(color));
+            graphics.blitSprite(GuiPipeline.TEXTURED, model.stillMaterial().sprite(), x, y, 16, 16, ARGB.opaque(color));
             graphics.text(font, line.text(), x + 17, y + 3, -1, true);
             y += 16;
         }

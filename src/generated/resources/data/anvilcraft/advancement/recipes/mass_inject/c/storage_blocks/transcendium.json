@@ -12,7 +12,7 @@
   "criteria": {
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:mass_inject/c/storage_blocks/transcendium"
+        "recipes": "anvilcraft:mass_inject/c/storage_blocks/transcendium"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

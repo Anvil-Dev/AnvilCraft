@@ -3,7 +3,7 @@
   "criteria": {
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:block_smear/waxed_copper_bars"
+        "recipes": "anvilcraft:block_smear/waxed_copper_bars"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

@@ -12,7 +12,7 @@
 		{
 			"from": [-8, -8, 7.9],
 			"to": [24, 24, 8.1],
-			"shade": false,
+			"shade_direction_override": "up",
 			"rotation": {"angle": 0, "axis": "z", "origin": [8, 8, 8]},
 			"faces": {
 				"north": {"uv": [0, 0, 16, 16], "rotation": 180, "texture": "#4"},

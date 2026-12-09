@@ -14,6 +14,7 @@ import net.minecraft.world.entity.AnimationState;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityDimensions;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.piston.PistonMovingBlockEntity;
@@ -38,7 +39,7 @@ public class MagnetizedNodeEntity extends Entity {
     public MagnetizedNodeEntity(EntityType<?> entityType, Level level) {
         super(entityType, level);
         this.noPhysics = true;
-        this.setInvulnerable(true);
+        this.setPermanentlyInvulnerable(true);
     }
 
     public MagnetizedNodeEntity(Level level, Vec3 pos, BlockPos blockPos) {
@@ -48,7 +49,7 @@ public class MagnetizedNodeEntity extends Entity {
         this.yo = pos.y;
         this.zo = pos.z;
         this.noPhysics = true;
-        this.setInvulnerable(true);
+        this.setPermanentlyInvulnerable(true);
         this.setSupport(blockPos, level.getBlockState(blockPos));
     }
 
@@ -71,7 +72,7 @@ public class MagnetizedNodeEntity extends Entity {
             return;
         }
         this.level()
-            .getEntities(EntityType.ITEM, this.getAttractionArea(), IItemEntityExtension::anvilcraft$isAdsorbable)
+            .getEntities(EntityTypes.ITEM, this.getAttractionArea(), IItemEntityExtension::anvilcraft$isAdsorbable)
             .forEach(item -> item.anvilcraft$attachToMagnetizedNode(this));
     }
 
@@ -138,6 +139,6 @@ public class MagnetizedNodeEntity extends Entity {
 
     @Override
     public PushReaction getPistonPushReaction() {
-        return PushReaction.IGNORE;
+        return PushReaction.IGNORE_ENTITY;
     }
 }

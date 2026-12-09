@@ -3,7 +3,7 @@
   "criteria": {
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:eight_to_one_smithing/multitool"
+        "recipes": "anvilcraft:eight_to_one_smithing/multitool"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

@@ -1,5 +1,6 @@
 package dev.dubhe.anvilcraft.mixin.projectile;
 
+import com.llamalad7.mixinextras.injector.ModifyReturnValue;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import dev.dubhe.anvilcraft.block.entity.DeflectionRingBlockEntity;
@@ -15,9 +16,7 @@ import net.minecraft.world.phys.Vec3;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
-import org.spongepowered.asm.mixin.injection.Constant;
 import org.spongepowered.asm.mixin.injection.ModifyArg;
-import org.spongepowered.asm.mixin.injection.ModifyConstant;
 
 /**
  * ?????????????????
@@ -73,10 +72,10 @@ public abstract class AbstractArrowMixin extends Projectile {
     @Unique
     private Vec3 anvilcraft$clipEndAtDeflectionRing(Vec3 start, Vec3 end) {
         BlockPos ring = DeflectionRingBlockEntity.findFirstRing(this, start, end.subtract(start));
-        return ring == null ? end : ring.getCenter();
+        return ring == null ? end : Vec3.atCenterOf(ring);
     }
 
-    @ModifyConstant(method = "tick", constant = @Constant(floatValue = 0.99F))
+    @ModifyReturnValue(method = "getAirDrag", at = @At("RETURN"))
     private float anvilcraft$airDrag(float drag) {
         return AtmosphereManager.drag(this.level(), drag);
     }

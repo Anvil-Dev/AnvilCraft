@@ -55,7 +55,7 @@ public class CrushingTableBlockEntityRenderer extends ProcessingItemStackRendere
     ) {
         pose.pushPose();
         pose.translate(pivot.x, pivot.y, pivot.z);
-        pose.mulPose(Axis.XP.rotationDegrees(rotation));
+        pose.rotateDegrees(Axis.XP, rotation);
         pose.translate(-pivot.x, -pivot.y, -pivot.z);
         consumer.accept(model, pose);
         pose.popPose();

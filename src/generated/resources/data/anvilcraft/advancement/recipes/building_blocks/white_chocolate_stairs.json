@@ -3,7 +3,7 @@
   "criteria": {
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:white_chocolate_stairs"
+        "recipes": "anvilcraft:white_chocolate_stairs"
       },
       "trigger": "minecraft:recipe_unlocked"
     },

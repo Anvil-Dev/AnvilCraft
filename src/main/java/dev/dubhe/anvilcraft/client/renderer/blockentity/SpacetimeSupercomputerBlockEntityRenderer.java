@@ -63,7 +63,7 @@ public class SpacetimeSupercomputerBlockEntityRenderer
         float scale = 53F / (20 * state.width);
         pose.pushPose();
         pose.translate(x, 0.5F, z);
-        pose.mulPose(Axis.YP.rotationDegrees(rotation));
+        pose.rotateDegrees(Axis.YP, rotation);
         // Native font backgrounds use negative depth; keep them behind the outward-facing glyphs.
         pose.scale(-scale, -scale, -scale);
         collector.submitText(pose, -state.width / 2F, -state.lineHeight / 2F, state.text, false,

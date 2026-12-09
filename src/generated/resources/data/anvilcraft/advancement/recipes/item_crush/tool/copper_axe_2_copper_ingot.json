@@ -3,7 +3,7 @@
   "criteria": {
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:item_crush/tool/copper_axe_2_copper_ingot"
+        "recipes": "anvilcraft:item_crush/tool/copper_axe_2_copper_ingot"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

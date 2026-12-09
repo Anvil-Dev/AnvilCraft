@@ -10,7 +10,7 @@ import dev.anvilcraft.lib.v2.codec.StreamCodecUtil;
 import it.unimi.dsi.fastutil.ints.IntIntPair;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.HolderLookup;
+import net.minecraft.core.HolderGetter;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.core.Vec3i;
 import net.minecraft.nbt.CompoundTag;
@@ -36,8 +36,7 @@ public record SlidingBlockInfo(Vec3i offset, BlockState state, @Nullable BlockEn
             this.offsetCodec.encode(input.offset, ops, prefix);
             this.stateCodec.encode(input.state, ops, prefix);
             CompoundTag data = ops instanceof RegistryOps<?> registry
-                && registry.lookupProvider instanceof RegistryOps.HolderLookupAdapter adapter
-                ? input.beTag(adapter.lookupProvider) : input.beTag();
+                ? input.beTag(registry.getterProvider) : input.beTag();
             this.entityDataCodec.encode(data, ops, prefix);
             return prefix;
         }
@@ -53,14 +52,13 @@ public record SlidingBlockInfo(Vec3i offset, BlockState state, @Nullable BlockEn
                 return DataResult.error(() -> "No valid entity data", new SlidingBlockInfo(offset, state));
             }
             if (entityData.getOrThrow().isEmpty()) return DataResult.success(new SlidingBlockInfo(offset, state));
-            if (!(ops instanceof RegistryOps<T> registry)
-                || !(registry.lookupProvider instanceof RegistryOps.HolderLookupAdapter adapter)) {
+            if (!(ops instanceof RegistryOps<T> registry)) {
                 return DataResult.error(() -> "Cannot decode entity data when no registry", new SlidingBlockInfo(offset, state));
             }
             return DataResult.success(new SlidingBlockInfo(
                 offset,
                 state,
-                SlidingBlockInfo.fromTag(adapter.lookupProvider, state, entityData.getPartialOrThrow())
+                SlidingBlockInfo.fromTag(registry.getterProvider, state, entityData.getPartialOrThrow())
             ));
         }
 
@@ -75,7 +73,7 @@ public record SlidingBlockInfo(Vec3i offset, BlockState state, @Nullable BlockEn
         (buf, info) -> {
             StreamCodecUtil.VEC3I.encode(buf, info.offset());
             StreamCodecUtil.BLOCK_STATE.encode(buf, info.state());
-            ByteBufCodecs.COMPOUND_TAG.encode(buf, info.beTag(buf.registryAccess()));
+            ByteBufCodecs.COMPOUND_TAG.encode(buf, info.beTag(buf.registries()));
         },
         buf -> {
             Vec3i offset = StreamCodecUtil.VEC3I.decode(buf);
@@ -84,7 +82,7 @@ public record SlidingBlockInfo(Vec3i offset, BlockState state, @Nullable BlockEn
                 offset,
                 state,
                 SlidingBlockInfo.fromTag(
-                    buf.registryAccess(),
+                    buf.registries(),
                     state,
                     ByteBufCodecs.COMPOUND_TAG.decode(buf)
                 )
@@ -117,7 +115,7 @@ public record SlidingBlockInfo(Vec3i offset, BlockState state, @Nullable BlockEn
             ? this.blockEntity.getLevel().registryAccess() : RegistryAccess.EMPTY);
     }
 
-    public CompoundTag beTag(HolderLookup.Provider registries) {
+    public CompoundTag beTag(HolderGetter.Provider registries) {
         return this.blockEntity == null ? new CompoundTag() : this.blockEntity.saveWithFullMetadata(registries);
     }
 
@@ -129,7 +127,7 @@ public record SlidingBlockInfo(Vec3i offset, BlockState state, @Nullable BlockEn
         };
     }
 
-    private static @Nullable BlockEntity fromTag(HolderLookup.Provider registries, BlockState state, CompoundTag tag) {
+    private static @Nullable BlockEntity fromTag(HolderGetter.Provider registries, BlockState state, CompoundTag tag) {
         if (tag.isEmpty() || !tag.contains("id")) return null;
         BlockPos pos = new BlockPos(tag.getIntOr("x", 0), tag.getIntOr("y", 0), tag.getIntOr("z", 0));
         return BlockEntity.loadStatic(pos, state, tag, registries);

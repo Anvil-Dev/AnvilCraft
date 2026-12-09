@@ -18,6 +18,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
 @Getter
@@ -160,7 +161,7 @@ public class HeatCollectorBlockEntity extends BlockEntity implements IPowerProdu
 
     @Override
     public AABB shape() {
-        return AABB.ofSize(this.getBlockPos().getCenter(), 5, 5, 5);
+        return AABB.ofSize(Vec3.atCenterOf(this.getBlockPos()), 5, 5, 5);
     }
 
     public enum WorkResult {

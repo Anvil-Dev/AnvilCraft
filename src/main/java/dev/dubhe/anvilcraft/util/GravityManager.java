@@ -534,7 +534,7 @@ public final class GravityManager {
         }
 
         public static void addSource(Level level, BlockPos pos, GravitySourceType type) {
-            upsertSource(level, pos, pos.getCenter(), type);
+            upsertSource(level, pos, Vec3.atCenterOf(pos), type);
         }
 
         public static void upsertSource(Level level, BlockPos id, Vec3 center, GravitySourceType type) {
@@ -789,7 +789,7 @@ public final class GravityManager {
         }
 
         private static boolean isInside(BlockPos pos, @Nullable GravitySource source) {
-            return source != null && pos.getCenter().distanceToSqr(source.center()) <= source.type().radiusSqr();
+            return source != null && Vec3.atCenterOf(pos).distanceToSqr(source.center()) <= source.type().radiusSqr();
         }
     }
 

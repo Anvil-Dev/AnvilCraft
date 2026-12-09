@@ -3,7 +3,7 @@
   "criteria": {
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:solid_liquid/disintegration"
+        "recipes": "anvilcraft:solid_liquid/disintegration"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

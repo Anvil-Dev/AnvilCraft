@@ -10,12 +10,13 @@ import dev.dubhe.anvilcraft.init.registry.ModRegistryKeys;
 import dev.dubhe.anvilcraft.item.amulet.def.AbnormalAmuletDefinition;
 import dev.dubhe.anvilcraft.item.amulet.def.ComradeAmuletDefinition;
 import dev.dubhe.anvilcraft.predicate.FallingBlockPredicate;
-import net.minecraft.advancements.criterion.ItemPredicate;
+import net.minecraft.advancements.predicates.ItemPredicate;
 import net.minecraft.core.HolderGetter;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.data.worldgen.BootstrapContext;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.tags.BlockTags;
+import net.minecraft.world.damagesource.DamageType;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.inventory.SlotRanges;
 import net.minecraft.world.item.Item;
@@ -43,6 +44,7 @@ public class ModAmuletDefinitions {
         HolderGetter<Item> items = ctx.lookup(Registries.ITEM);
         HolderGetter<Block> blocks = ctx.lookup(Registries.BLOCK);
         HolderGetter<EntityType<?>> entityTypes = ctx.lookup(Registries.ENTITY_TYPE);
+        HolderGetter<DamageType> damageTypes = ctx.lookup(Registries.DAMAGE_TYPE);
         ctx.register(
             ModAmuletDefinitions.EMERALD,
             AmuletDefinition.builder(ModItems.EMERALD_AMULET)
@@ -52,19 +54,19 @@ public class ModAmuletDefinitions {
         ctx.register(
             ModAmuletDefinitions.TOPAZ,
             AmuletDefinition.builder(ModItems.TOPAZ_AMULET)
-                .obtain(ModDamageTypeTags.TOPAZ_AMULET_VALID)
+                .obtainDamageType(damageTypes, ModDamageTypeTags.TOPAZ_AMULET_VALID)
                 .build()
         );
         ctx.register(
             ModAmuletDefinitions.RUBY,
             AmuletDefinition.builder(ModItems.RUBY_AMULET)
-                .obtain(ModDamageTypeTags.RUBY_AMULET_VALID)
+                .obtainDamageType(damageTypes, ModDamageTypeTags.RUBY_AMULET_VALID)
                 .build()
         );
         ctx.register(
             ModAmuletDefinitions.SAPPHIRE,
             AmuletDefinition.builder(ModItems.SAPPHIRE_AMULET)
-                .obtain(ModDamageTypeTags.SAPPHIRE_AMULET_VALID)
+                .obtainDamageType(damageTypes, ModDamageTypeTags.SAPPHIRE_AMULET_VALID)
                 .obtainEnd()
                 .obtain(entityTypes, ModEntityTypeTags.SAPPHIRE_AMULET_VALID)
                 .build()
@@ -72,10 +74,13 @@ public class ModAmuletDefinitions {
         ctx.register(
             ModAmuletDefinitions.ANVIL,
             AmuletDefinition.builder(ModItems.ANVIL_AMULET)
-                .obtain(ModDamageTypeTags.ANVIL_AMULET_VALID)
+                .obtainDamageType(damageTypes, ModDamageTypeTags.ANVIL_AMULET_VALID)
                 .obtainEnd()
                 .obtain(entityTypes, ModEntityTypeTags.ANVIL_AMULET_VALID)
-                .obtain(new FallingBlockPredicate(BlockStatePredicate.builder().of(blocks, BlockTags.ANVIL).build()))
+                .obtain(
+                    FallingBlockPredicate.CODEC,
+                    new FallingBlockPredicate(BlockStatePredicate.builder().of(blocks, BlockTags.ANVIL).build())
+                )
                 .obtainEnd()
                 .obtainDirect(
                     Objects.requireNonNull(SlotRanges.nameToIds("weapon")),
@@ -90,7 +95,7 @@ public class ModAmuletDefinitions {
         ctx.register(
             ModAmuletDefinitions.FEATHER,
             AmuletDefinition.builder(ModItems.FEATHER_AMULET)
-                .obtain(ModDamageTypeTags.FEATHER_AMULET_VALID)
+                .obtainDamageType(damageTypes, ModDamageTypeTags.FEATHER_AMULET_VALID)
                 .build()
         );
         ctx.register(

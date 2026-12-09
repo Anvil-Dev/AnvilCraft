@@ -230,7 +230,7 @@ public class CelestialForgingAnvilLogisticsInterfaceBlockEntity extends BlockEnt
                         if (extracted > 0) {
                             tx.commit();
                             ItemStack toEject = resource.toStack(extracted);
-                            Vec3 ejectPos = worldPosition.relative(facing).getCenter();
+                            Vec3 ejectPos = Vec3.atCenterOf(worldPosition.relative(facing));
                             Vec3 velocity = new Vec3(
                                 facing.getStepX() * 0.25,
                                 facing.getStepY() * 0.25,

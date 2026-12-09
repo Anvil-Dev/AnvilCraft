@@ -3,7 +3,7 @@
   "criteria": {
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:block_smear/mossy_stone_bricks"
+        "recipes": "anvilcraft:block_smear/mossy_stone_bricks"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

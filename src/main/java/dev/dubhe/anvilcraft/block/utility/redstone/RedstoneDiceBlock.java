@@ -1,6 +1,5 @@
 package dev.dubhe.anvilcraft.block.utility.redstone;
 
-import com.mojang.serialization.MapCodec;
 import dev.dubhe.anvilcraft.block.entity.RedstoneDiceBlockEntity;
 import dev.dubhe.anvilcraft.item.tool.AnvilHammerItem;
 import net.minecraft.core.BlockPos;
@@ -28,16 +27,10 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 import org.jspecify.annotations.Nullable;
 
 public class RedstoneDiceBlock extends BaseEntityBlock {
-    public static final MapCodec<RedstoneDiceBlock> CODEC = simpleCodec(RedstoneDiceBlock::new);
     private static final VoxelShape SHAPE = Shapes.or(box(2, 0, 2, 14, 4, 14), box(3, 4, 3, 13, 10, 13));
 
     public RedstoneDiceBlock(Properties properties) {
         super(properties);
-    }
-
-    @Override
-    protected MapCodec<? extends BaseEntityBlock> codec() {
-        return CODEC;
     }
 
     @Override

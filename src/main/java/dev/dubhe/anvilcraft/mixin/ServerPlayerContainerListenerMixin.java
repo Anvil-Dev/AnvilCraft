@@ -29,7 +29,7 @@ public abstract class ServerPlayerContainerListenerMixin {
         method = "slotChanged",
         at = @At(
             value = "INVOKE",
-            target = "Lnet/minecraft/advancements/criterion/InventoryChangeTrigger;"
+            target = "Lnet/minecraft/advancements/triggers/InventoryChangeTrigger;"
                      + "trigger("
                      + "Lnet/minecraft/server/level/ServerPlayer;"
                      + "Lnet/minecraft/world/entity/player/Inventory;"
@@ -54,7 +54,7 @@ public abstract class ServerPlayerContainerListenerMixin {
         method = "slotChanged",
         at = @At(
             value = "INVOKE",
-            target = "Lnet/minecraft/advancements/criterion/InventoryChangeTrigger;"
+            target = "Lnet/minecraft/advancements/triggers/InventoryChangeTrigger;"
                      + "trigger("
                      + "Lnet/minecraft/server/level/ServerPlayer;"
                      + "Lnet/minecraft/world/entity/player/Inventory;"

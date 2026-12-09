@@ -1,6 +1,5 @@
 package dev.dubhe.anvilcraft.block.container;
 
-import com.mojang.serialization.MapCodec;
 import dev.anvilcraft.lib.v2.multiblock.dynamic.MultiblockState;
 import dev.anvilcraft.lib.v2.multiblock.dynamic.controller.IController;
 import dev.dubhe.anvilcraft.api.hammer.HammerRotateBehavior;
@@ -27,7 +26,6 @@ import net.minecraft.world.level.block.RenderShape;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityTicker;
 import net.minecraft.world.level.block.entity.BlockEntityType;
-import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.redstone.Orientation;
 import net.minecraft.world.level.storage.loot.LootParams;
@@ -72,11 +70,6 @@ public class FluidTankBlock extends BaseEntityBlock implements HammerRotateBehav
     public static Component displayName(LevelReader level, BlockPos pos) {
         return Component.translatable(hasAdjacentMengerSponge(level, pos)
             ? "block.anvilcraft.overflow_disposal_fluid_tank" : "block.anvilcraft.fluid_tank");
-    }
-
-    @Override
-    protected MapCodec<? extends BaseEntityBlock> codec() {
-        return BlockBehaviour.simpleCodec(FluidTankBlock::new);
     }
 
     @Nullable

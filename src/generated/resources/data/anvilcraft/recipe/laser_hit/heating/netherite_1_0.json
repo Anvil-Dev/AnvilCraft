@@ -7,7 +7,5 @@
   },
   "laser_strength": 1,
   "priority": -50,
-  "result_block": {
-    "Name": "anvilcraft:heated_netherite_block"
-  }
+  "result_block": "anvilcraft:heated_netherite_block"
 }

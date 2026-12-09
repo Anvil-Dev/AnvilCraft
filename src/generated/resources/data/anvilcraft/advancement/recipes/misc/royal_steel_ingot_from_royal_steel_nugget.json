@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:royal_steel_ingot_from_royal_steel_nugget"
+        "recipes": "anvilcraft:royal_steel_ingot_from_royal_steel_nugget"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

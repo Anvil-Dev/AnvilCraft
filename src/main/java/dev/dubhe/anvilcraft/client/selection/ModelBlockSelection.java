@@ -3,7 +3,6 @@ package dev.dubhe.anvilcraft.client.selection;
 import com.google.common.cache.Cache;
 import com.google.common.cache.CacheBuilder;
 import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.blaze3d.vertex.VertexConsumer;
 import dev.anvilcraft.lib.v2.cube.client.CubeSelection;
 import dev.anvilcraft.lib.v2.cube.client.OutlineRenderer;
 import dev.anvilcraft.lib.v2.cube.client.SelectionPart;
@@ -142,7 +141,7 @@ public final class ModelBlockSelection {
     /** 放置预览和准星选中导线时共用同一份外轮廓。 */
     public static List<OutlinePart> placementOutline(BlockState state, BlockPos pos, boolean includeBlockEntity) {
         if (state.getBlock() instanceof RedstoneWireBlock) {
-            Vec3 camera = Minecraft.getInstance().gameRenderer.getGameRenderState().levelRenderState.cameraRenderState.pos;
+            Vec3 camera = Minecraft.getInstance().gameRenderer.gameRenderState().levelRenderState.cameraRenderState.pos;
             return prepareWireOutline(ModelSelectionBakery.collect(snapshot.states().get(state), state.getSeed(pos)),
                 camera.subtract(Vec3.atLowerCornerOf(pos)));
         }
@@ -311,7 +310,7 @@ public final class ModelBlockSelection {
     @SubscribeEvent(priority = EventPriority.LOW)
     public static void highlight(ExtractBlockOutlineRenderStateEvent event) {
         Minecraft minecraft = Minecraft.getInstance();
-        if (minecraft.options.hideGui) return;
+        if (minecraft.gui.hud.isHidden()) return;
         if (event.getLevel().getBlockEntity(event.getBlockPos()) instanceof RuinsBlockEntity ruins) {
             try (var ignored = RuinsRenderContext.enter(event.getLevel())) {
                 RuinsSelection.prepare(ruins);
@@ -328,7 +327,7 @@ public final class ModelBlockSelection {
     private static boolean highlight(ExtractBlockOutlineRenderStateEvent event, BlockState state) {
         Minecraft minecraft = Minecraft.getInstance();
         Block block = state.getBlock();
-        if (minecraft.options.hideGui || !AnvilCraft.MOD_ID.equals(BuiltInRegistries.BLOCK.getKey(block).getNamespace())) return false;
+        if (minecraft.gui.hud.isHidden() || !AnvilCraft.MOD_ID.equals(BuiltInRegistries.BLOCK.getKey(block).getNamespace())) return false;
         if (!CubeSelection.isEnabled(block) || CubeSelection.isTargetExcluded(state)) {
             return false;
         }
@@ -379,29 +378,32 @@ public final class ModelBlockSelection {
 
     private static void submitOutline(ExtractBlockOutlineRenderStateEvent event, BlockPos pos, Vec3 offset, List<OutlinePart> prepared) {
         List<OutlinePart> drawing = List.copyOf(prepared);
-        float lineWidth = Minecraft.getInstance().gameRenderer.getGameRenderState().windowRenderState.appropriateLineWidth;
+        float lineWidth = Minecraft.getInstance().gameRenderer.gameRenderState().windowRenderState.appropriateLineWidth;
         // 回调只保留本帧提取的数据，不能在提交阶段读取世界或方块实体。
-        event.addCustomRenderer((renderState, buffer, pose, translucentPass, levelState) -> {
-            if (renderState.isTranslucent() != translucentPass) return true;
+        event.addCustomRenderer((renderState, collector, pose, levelState) -> {
             Vec3 camera = levelState.cameraRenderState.pos;
             pose.pushPose();
             pose.translate(pos.getX() - camera.x + offset.x, pos.getY() - camera.y + offset.y, pos.getZ() - camera.z + offset.z);
             for (int pass = renderState.highContrast() ? 0 : 1; pass < 2; pass++) {
                 boolean secondary = pass == 0;
-                VertexConsumer consumer = buffer.getBuffer(secondary ? RenderTypes.secondaryBlockOutline() : RenderTypes.lines());
                 int color = secondary ? 0xFF000000 : renderState.highContrast() ? 0xFF57FFE1 : 0x66000000;
                 float red = (color >> 16 & 255) / 255F;
                 float green = (color >> 8 & 255) / 255F;
                 float blue = (color & 255) / 255F;
                 float alpha = (color >>> 24) / 255F;
-                for (OutlinePart part : drawing) {
-                    pose.pushPose();
-                    part.part().apply(pose);
-                    OutlineRenderer.render(pose, consumer, part.outline(), red, green, blue, alpha,
-                        SelectionGeometry.MAX_OUTLINE_SEGMENTS, secondary ? 7.0F : lineWidth);
-                    pose.popPose();
-                }
-                buffer.endLastBatch();
+                float strokeWidth = secondary ? 7.0F : lineWidth;
+                collector.submitCustomGeometry(pose, secondary ? RenderTypes.linesTranslucent() : RenderTypes.lines(),
+                    (entry, consumer) -> {
+                        PoseStack local = new PoseStack();
+                        local.last().set(entry);
+                        for (OutlinePart part : drawing) {
+                            local.pushPose();
+                            part.part().apply(local);
+                            OutlineRenderer.render(local, consumer, part.outline(), red, green, blue, alpha,
+                                SelectionGeometry.MAX_OUTLINE_SEGMENTS, strokeWidth);
+                            local.popPose();
+                        }
+                    });
             }
             pose.popPose();
             return true;

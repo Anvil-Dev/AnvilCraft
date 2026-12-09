@@ -13,8 +13,9 @@ import net.minecraft.world.level.biome.BiomeSource;
 import net.minecraft.world.level.biome.Climate;
 import net.minecraft.world.level.biome.MultiNoiseBiomeSource;
 import net.minecraft.world.level.biome.MultiNoiseBiomeSourceParameterList;
+import net.minecraft.world.level.biome.NoiseBiomeResolver;
 
-import java.util.List;
+import java.util.function.BiConsumer;
 import java.util.stream.Stream;
 
 /** Vanilla overworld climate layout with access to the original biome data. */
@@ -48,12 +49,25 @@ public class VanillaOverworldBiomeSource extends BiomeSource {
     }
 
     @Override
-    public Holder<Biome> getNoiseBiome(int x, int y, int z, Climate.Sampler sampler) {
-        return this.delegate.getNoiseBiome(x, y, z, sampler);
+    public NoiseBiomeResolver createResolver(Climate.Sampler sampler) {
+        return this.delegate.createResolver(sampler);
     }
 
     @Override
-    public void addDebugInfo(List<String> info, BlockPos pos, Climate.Sampler sampler) {
+    public NoiseBiomeResolver createResolverForChunk(
+        Climate.Sampler sampler,
+        int minQuartX,
+        int minQuartY,
+        int minQuartZ,
+        int quartSizeX,
+        int quartSizeY,
+        int quartSizeZ
+    ) {
+        return this.delegate.createResolverForChunk(sampler, minQuartX, minQuartY, minQuartZ, quartSizeX, quartSizeY, quartSizeZ);
+    }
+
+    @Override
+    public void addDebugInfo(BiConsumer<String, String> info, BlockPos pos, Climate.Sampler sampler) {
         this.delegate.addDebugInfo(info, pos, sampler);
     }
 }

@@ -10,6 +10,7 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.util.Prediction;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
@@ -23,10 +24,11 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.component.TooltipDisplay;
+import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.sounds.BlockSoundSet;
 import net.minecraft.world.level.block.state.BlockState;
 import org.jspecify.annotations.Nullable;
 
@@ -66,14 +68,21 @@ public class HasMobBlockItem extends BlockItem implements IItemTooltipProvider {
     }
 
     @Override
-    protected boolean updateCustomBlockEntityTag(BlockPos pos, Level level, @Nullable Player player, ItemStack stack, BlockState state) {
+    public void onBlockPlacedBy(
+        BlockPlaceContext context,
+        Level level,
+        BlockPos pos,
+        BlockState state,
+        @Nullable Player player,
+        ItemStack stack
+    ) {
         if (HasMobBlockItem.hasMob(stack)) {
             BlockEntity be = level.getBlockEntity(pos);
             if (be instanceof HasMobBlockEntity hmbe) {
                 hmbe.setEntity(HasMobBlockItem.getMobFromItem(level, stack));
             }
         }
-        return super.updateCustomBlockEntityTag(pos, level, player, stack, state);
+        super.onBlockPlacedBy(context, level, pos, state, player, stack);
     }
 
     public static boolean hasMob(ItemStack stack) {
@@ -94,17 +103,19 @@ public class HasMobBlockItem extends BlockItem implements IItemTooltipProvider {
         if (level.isClientSide()) {
             if (player == null) AnvilCraft.LOGGER.warn("why a dispenser run saveMobInItem in client side???");
             Item item = stack.getItem();
-            if (item instanceof ResinBlockItem item1) {
+            if (item instanceof ResinBlockItem) {
                 BlockPos blockPos = entity.getOnPos();
-                BlockState blockState = item1.getBlock().defaultBlockState();
-                SoundType soundType = blockState.getSoundType();
-                level.playSound(
-                    player,
-                    blockPos,
-                    item1.getPlaceSound(blockState),
-                    SoundSource.BLOCKS,
-                    (soundType.getVolume() + 1.0F) / 2.0F,
-                    soundType.getPitch() * 0.8F
+                BlockState blockState = ((ResinBlockItem) item).getBlock().defaultBlockState();
+                BlockSoundSet soundSet = blockState.getSounds(level, blockPos, player);
+                soundSet.placeSound().ifPresent(
+                    sound -> level.playSound(
+                        player,
+                        blockPos,
+                        sound,
+                        SoundSource.BLOCKS,
+                        (soundSet.volume() + 1.0F) / 2.0F,
+                        soundSet.pitch() * 0.8F
+                    )
                 );
             }
             return ItemStack.EMPTY;
@@ -120,7 +131,7 @@ public class HasMobBlockItem extends BlockItem implements IItemTooltipProvider {
             villager.releasePoi(MemoryModuleType.MEETING_POINT);
         }
         entity.remove(Entity.RemovalReason.DISCARDED);
-        if (player != null) player.getInventory().placeItemBackInInventory(newStack);
+        if (player != null) player.getInventory().placeItemBackInInventory(newStack, Prediction.SERVER_ONLY);
         return newStack;
     }
 

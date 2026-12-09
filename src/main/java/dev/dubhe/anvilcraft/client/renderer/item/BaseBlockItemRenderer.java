@@ -7,7 +7,7 @@ import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.block.BlockAndTintGetter;
 import net.minecraft.client.renderer.block.BlockModelRenderState;
 import net.minecraft.client.renderer.block.dispatch.BlockStateModel;
-import net.minecraft.client.renderer.feature.ItemFeatureRenderer;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.special.SpecialModelRenderer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.util.RandomSource;
@@ -73,10 +73,9 @@ abstract class BaseBlockItemRenderer<T> implements SpecialModelRenderer<T> {
         );
         if (hasFoil) {
             this.shellRenderState.submitModel(
-                ItemFeatureRenderer.getFoilRenderType(
-                    this.translucent ? Sheets.translucentBlockItemSheet() : Sheets.cutoutBlockItemSheet(),
-                    true
-                ),
+                this.translucent
+                    ? RenderTypes.itemTranslucentGlintSpecial(Sheets.BLOCKS_MAPPER.sheet())
+                    : RenderTypes.itemCutoutGlintSpecial(Sheets.BLOCKS_MAPPER.sheet()),
                 poseStack,
                 collector,
                 lightCoords,

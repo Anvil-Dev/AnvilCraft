@@ -18,6 +18,7 @@ import net.minecraft.util.ProblemReporter;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.entity.EntitySpawnRequest;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
@@ -149,7 +150,7 @@ public record MobTransformRecipe(
         Entity newEntity = EntityType.loadEntityRecursive(
             tag,
             level,
-            EntitySpawnReason.CONVERSION,
+            new EntitySpawnRequest(EntitySpawnReason.CONVERSION, false),
             e -> {
                 e.copyPosition(livingEntity);
                 return e;

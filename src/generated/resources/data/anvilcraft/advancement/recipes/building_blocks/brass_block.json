@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:brass_block"
+        "recipes": "anvilcraft:brass_block"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

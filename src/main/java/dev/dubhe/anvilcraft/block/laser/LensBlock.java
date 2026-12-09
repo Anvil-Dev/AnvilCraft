@@ -1,6 +1,5 @@
 package dev.dubhe.anvilcraft.block.laser;
 
-import com.mojang.serialization.MapCodec;
 import dev.anvilcraft.lib.v2.piston.IMoveableEntityBlock;
 import dev.dubhe.anvilcraft.api.hammer.IHammerRemovable;
 import dev.dubhe.anvilcraft.block.entity.LensBlockEntity;
@@ -11,6 +10,7 @@ import dev.dubhe.anvilcraft.init.item.ModItemTags;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.util.Prediction;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
@@ -25,7 +25,6 @@ import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityTicker;
 import net.minecraft.world.level.block.entity.BlockEntityType;
-import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
@@ -57,11 +56,6 @@ public class LensBlock extends BaseLaserBlock implements IHammerRemovable, IMove
             .any()
             .setValue(LensBlock.AXIS, Direction.Axis.Y)
             .setValue(LensBlock.TYPE, LensType.NONE));
-    }
-
-    @Override
-    protected MapCodec<? extends BaseEntityBlock> codec() {
-        return BlockBehaviour.simpleCodec(LensBlock::new);
     }
 
     @Nullable
@@ -173,7 +167,7 @@ public class LensBlock extends BaseLaserBlock implements IHammerRemovable, IMove
         if (currentType != LensType.NONE) {
             ItemStack returnedGlass = LensBlock.getGlassItem(currentType);
             if (!player.getInventory().add(returnedGlass)) {
-                player.drop(returnedGlass, false);
+                player.drop(returnedGlass, false, Prediction.SERVER_ONLY);
             }
         }
 
@@ -206,7 +200,7 @@ public class LensBlock extends BaseLaserBlock implements IHammerRemovable, IMove
         // Remove glass and return it to the player
         ItemStack returnedGlass = LensBlock.getGlassItem(currentType);
         if (!player.getInventory().add(returnedGlass)) {
-            player.drop(returnedGlass, false);
+            player.drop(returnedGlass, false, Prediction.SERVER_ONLY);
         }
 
         level.setBlockAndUpdate(pos, state.setValue(LensBlock.TYPE, LensType.NONE));

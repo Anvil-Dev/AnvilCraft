@@ -33,7 +33,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:ionocraft"
+        "recipes": "anvilcraft:ionocraft"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

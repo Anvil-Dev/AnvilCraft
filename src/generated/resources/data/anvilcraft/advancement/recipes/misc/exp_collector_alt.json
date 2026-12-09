@@ -43,7 +43,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:exp_collector_alt"
+        "recipes": "anvilcraft:exp_collector_alt"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

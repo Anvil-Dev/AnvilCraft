@@ -3,24 +3,22 @@
   "criteria": {
     "convert_discharger": {
       "conditions": {
-        "recipe_id": "anvilcraft:charger_from_discharger"
+        "recipes": "anvilcraft:charger_from_discharger"
       },
       "trigger": "minecraft:recipe_crafted"
     },
     "craft_charger": {
       "conditions": {
-        "recipe_id": "anvilcraft:charger"
+        "recipes": "anvilcraft:charger"
       },
       "trigger": "minecraft:recipe_crafted"
     },
     "place_charger": {
       "conditions": {
-        "location": [
-          {
-            "block": "anvilcraft:charger",
-            "condition": "minecraft:block_state_property"
-          }
-        ]
+        "location": {
+          "type": "minecraft:match_block",
+          "blocks": "anvilcraft:charger"
+        }
       },
       "trigger": "minecraft:placed_block"
     }

@@ -3,7 +3,7 @@
   "criteria": {
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:stonecutting/celestial_forging_anvil_interface_placeholder"
+        "recipes": "anvilcraft:stonecutting/celestial_forging_anvil_interface_placeholder"
       },
       "trigger": "minecraft:recipe_unlocked"
     },

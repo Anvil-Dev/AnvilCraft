@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:time_warp/resentful_amber_block"
+        "recipes": "anvilcraft:time_warp/resentful_amber_block"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

@@ -73,7 +73,7 @@ public class CrabTrapBlock extends Block implements SimpleWaterloggedBlock, IHam
 
     @Override
     public FluidState getFluidState(BlockState state) {
-        return state.getValue(CrabTrapBlock.WATERLOGGED) ? Fluids.WATER.getSource(false) : super.getFluidState(state);
+        return state.getValue(CrabTrapBlock.WATERLOGGED) ? Fluids.WATER.getSource() : super.getFluidState(state);
     }
 
     @Override
@@ -126,7 +126,7 @@ public class CrabTrapBlock extends Block implements SimpleWaterloggedBlock, IHam
                 items.add(ModItems.CRAB_CLAW.asStack());
             }
         }
-        Vec3 center = pos.relative(Direction.UP).getCenter();
+        Vec3 center = Vec3.atCenterOf(pos.relative(Direction.UP));
         for (ItemStack item : items) {
             ItemEntity itemEntity = new ItemEntity(level, center.x, center.y, center.z, item, 0, 0.2, 0);
             itemEntity.setDefaultPickUpDelay();
@@ -148,7 +148,7 @@ public class CrabTrapBlock extends Block implements SimpleWaterloggedBlock, IHam
 
     public static List<ItemStack> generateLoot(ServerLevel level, BlockPos pos, ResourceKey<LootTable> loot) {
         LootParams lootParams = new LootParams.Builder(level)
-            .withParameter(LootContextParams.ORIGIN, pos.getCenter())
+            .withParameter(LootContextParams.ORIGIN, Vec3.atCenterOf(pos))
             .create(LootContextParamSets.CHEST);
 
         LootTable lootTable = level.getServer().reloadableRegistries().getLootTable(loot);

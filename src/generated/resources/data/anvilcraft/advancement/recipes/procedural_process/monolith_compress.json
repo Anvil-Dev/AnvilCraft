@@ -3,7 +3,7 @@
   "criteria": {
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:procedural_process/monolith_compress"
+        "recipes": "anvilcraft:procedural_process/monolith_compress"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

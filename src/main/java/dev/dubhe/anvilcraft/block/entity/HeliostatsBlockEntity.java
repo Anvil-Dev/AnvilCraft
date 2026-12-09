@@ -101,7 +101,7 @@ public class HeliostatsBlockEntity extends BlockEntity {
         if (this.level.isClientSide() && Minecraft.getInstance().player == null) return WorkResult.UNKNOWN;
         if (irritatePos == null) return WorkResult.UNSPECIFIED_IRRADIATION_BLOCK;
         int maxDistance = AnvilCraft.CONFIG.machines.heliostatsMaxIrradiationDistance;
-        if (this.getBlockPos().getCenter().distanceTo(irritatePos.getCenter()) > maxDistance) {
+        if (Vec3.atCenterOf(this.getBlockPos()).distanceTo(Vec3.atCenterOf(irritatePos)) > maxDistance) {
             return WorkResult.TOO_FAR;
         }
 
@@ -131,12 +131,12 @@ public class HeliostatsBlockEntity extends BlockEntity {
         ) {
             return WorkResult.NO_SUN;
         }
-        Vec3 irritateVec3 = this.getSurfaceVec3(irritatePos.getCenter(), this.getBlockPos().getCenter());
+        Vec3 irritateVec3 = this.getSurfaceVec3(Vec3.atCenterOf(irritatePos), Vec3.atCenterOf(this.getBlockPos()));
         Player player = this.level.isClientSide()
                         ? Objects.requireNonNull(Minecraft.getInstance().player)
                         : AnvilCraftFakePlayers.getBlockPlacer().offerPlayer((ServerLevel) this.level);
         BlockHitResult blockHitResult = this.level.clip(new ClipContext(
-            this.getBlockPos().getCenter().add(0F, 1.376F, 0F),
+            Vec3.atCenterOf(this.getBlockPos()).add(0F, 1.376F, 0F),
             irritateVec3,
             ClipContext.Block.COLLIDER,
             ClipContext.Fluid.NONE,
@@ -148,7 +148,7 @@ public class HeliostatsBlockEntity extends BlockEntity {
         if (!blockHitResult.getBlockPos().equals(irritatePos)) {
             return WorkResult.OBSCURED;
         }
-        double sunAngle = Util.getSunAngle(this.level, this.worldPosition.getBottomCenter());
+        double sunAngle = Util.getSunAngle(this.level, Vec3.atBottomCenterOf(this.worldPosition));
         sunAngle = sunAngle - 270;
         if (sunAngle < 0) {
             sunAngle = sunAngle + 360;

@@ -3,7 +3,7 @@
   "criteria": {
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:deformation/royal_steel_weapons_and_tools"
+        "recipes": "anvilcraft:deformation/royal_steel_weapons_and_tools"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

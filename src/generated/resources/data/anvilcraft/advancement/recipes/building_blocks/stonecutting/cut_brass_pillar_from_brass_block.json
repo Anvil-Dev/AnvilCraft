@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:stonecutting/cut_brass_pillar_from_brass_block"
+        "recipes": "anvilcraft:stonecutting/cut_brass_pillar_from_brass_block"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

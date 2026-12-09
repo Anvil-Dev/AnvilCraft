@@ -3,7 +3,7 @@
   "criteria": {
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:item_crush/flower/blue_dye_from_lapis_lazuli"
+        "recipes": "anvilcraft:item_crush/flower/blue_dye_from_lapis_lazuli"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

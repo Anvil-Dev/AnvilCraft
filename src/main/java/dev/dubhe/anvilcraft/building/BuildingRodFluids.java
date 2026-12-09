@@ -14,9 +14,11 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.MobBucketItem;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.level.material.FlowingFluid;
 import net.minecraft.world.level.material.Fluids;
+import net.neoforged.neoforge.event.EventHooks;
+import net.neoforged.neoforge.fluids.FluidInstance;
 import net.neoforged.neoforge.fluids.FluidStack;
-import net.neoforged.neoforge.fluids.FluidType;
 import net.neoforged.neoforge.transfer.fluid.FluidUtil;
 import org.jspecify.annotations.Nullable;
 
@@ -28,7 +30,7 @@ public final class BuildingRodFluids {
 
     public static boolean isWater(ItemStack stack) {
         if (!(stack.getItem() instanceof BucketItem) || stack.getItem() instanceof MobBucketItem) return false;
-        return FluidUtil.getFirstStackContained(stack).getFluid().isSame(Fluids.WATER);
+        return FluidUtil.getFirstStackContained(stack).getFluid() == Fluids.WATER;
     }
 
     static void place(ServerPlayer player, BlockPos first, BlockPos last, long seed) {
@@ -42,7 +44,7 @@ public final class BuildingRodFluids {
                 return;
             }
             if (!BuildingRodItem.ready(player, BuildingRodItem.heldRod(player)) || !materials.consume()) return;
-            plan.fluid.getFluidType().onVaporize(null, level, first, plan.fluid);
+            plan.fluid.getFluid().onVaporize(null, level, first, plan.fluid);
             level.sendParticles(ParticleTypes.LARGE_SMOKE, first.getX() + 0.5, first.getY() + 0.5, first.getZ() + 0.5,
                 8, 0.4, 0.4, 0.4, 0);
             BuildingRodService.finishPlacement(player, plan.group.cells.size(), seed, List.of());
@@ -73,9 +75,9 @@ public final class BuildingRodFluids {
         FluidStack fluid = FluidUtil.getFirstStackContained(BuildingRodItem.material(player));
         if (fluid.isEmpty()) return null;
         var level = player.level();
-        var type = fluid.getFluidType();
+        var type = fluid.getFluid();
         var fluidState = type.getStateForPlacement(level, first, fluid);
-        if (!type.canBePlacedInLevel(level, first, fluid)) return null;
+        if (fluidState.isEmpty() || fluidState.createLegacyBlock().isAir()) return null;
         boolean evaporates = level.environmentAttributes().getValue(EnvironmentAttributes.WATER_EVAPORATES, first)
             && fluidState.is(FluidTags.WATER)
             || type.isVaporizedOnPlacement(level, first, fluid);
@@ -84,13 +86,13 @@ public final class BuildingRodFluids {
             BlockPos pos = cursor.immutable();
             BlockState before = level.getBlockState(pos);
             BlockState after;
-            if (fluid.getFluid().isSame(Fluids.WATER) && before.hasProperty(BlockStateProperties.WATERLOGGED)) {
+            if (fluid.getFluid() == Fluids.WATER && before.hasProperty(BlockStateProperties.WATERLOGGED)) {
                 if (before.getValue(BlockStateProperties.WATERLOGGED)) continue;
                 after = before.setValue(BlockStateProperties.WATERLOGGED, true);
             } else {
                 if (!before.canBeReplaced()) continue;
-                if (!before.getFluidState().isEmpty() && !before.getFluidState().getType().isSame(fluid.getFluid())) continue;
-                after = type.getBlockForFluidState(level, pos, type.getStateForPlacement(level, pos, fluid));
+                if (!before.getFluidState().isEmpty() && before.getFluidState().getType() != fluid.getFluid()) continue;
+                after = type.getStateForPlacement(level, pos, fluid).createLegacyBlock();
             }
             if (before.equals(after)) continue;
             if (!BuildingRodService.canModify(player, pos)) {
@@ -98,9 +100,11 @@ public final class BuildingRodFluids {
             }
             group.cells.add(new BuildingPlan.Cell(pos, after, new CompoundTag(), List.of()));
         }
-        int buckets = level instanceof ServerLevel serverLevel && fluidState.canConvertToSource(serverLevel, first)
+        int buckets = level instanceof ServerLevel serverLevel
+            && fluidState.getType() instanceof FlowingFluid flowing
+            && EventHooks.canCreateFluidSource(flowing, serverLevel, first, fluidState.createLegacyBlock())
             ? 2 : group.cells.size();
-        group.fluids.add(fluid.copyWithAmount(buckets * FluidType.BUCKET_VOLUME));
+        group.fluids.add(fluid.copyWithAmount(buckets * FluidInstance.BUCKET_VOLUME));
         return new Plan(group, fluid, evaporates);
     }
 }

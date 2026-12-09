@@ -6,7 +6,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.block.MovingBlockRenderState;
 import net.minecraft.core.BlockPos;
-import net.minecraft.util.Mth;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.api.distmarker.Dist;
@@ -35,9 +35,11 @@ public final class MagnetAnvilAnimation {
         double time = ticks + client.getDeltaTracker().getGameTimeDeltaPartialTick(false);
         Animation previous = ANIMATIONS.get(end);
         Vec3 origin = previous == null ? start : previous.position(time);
-        ANIMATIONS.put(end.immutable(), new Animation(origin, end.getBottomCenter(), state, time, requiresMagnet));
-        client.levelRenderer.setBlockDirty(BlockPos.containing(start), true);
-        client.levelRenderer.setBlockDirty(end, true);
+        ANIMATIONS.put(end.immutable(), new Animation(origin, Vec3.atBottomCenterOf(end), state, time, requiresMagnet));
+        BlockPos startPos = BlockPos.containing(start);
+        BlockState startState = level.getBlockState(startPos);
+        level.sendBlockUpdated(startPos, startState, startState, Block.UPDATE_ALL | Block.UPDATE_IMMEDIATE);
+        level.sendBlockUpdated(end, state, state, Block.UPDATE_ALL | Block.UPDATE_IMMEDIATE);
     }
 
     // Read by chunk meshing workers; this never changes the world's block state or collision shape.
@@ -67,7 +69,7 @@ public final class MagnetAnvilAnimation {
             if (invalid || age >= animation.duration) {
                 if (animation.hidden) {
                     animation.hidden = false;
-                    client.levelRenderer.setBlockDirty(pos, true);
+                    level.sendBlockUpdated(pos, animation.state, animation.state, Block.UPDATE_ALL | Block.UPDATE_IMMEDIATE);
                 }
                 // Keep the model at its final position while the section rebuild is handed back to terrain rendering.
                 return invalid || age >= animation.duration + 2;
@@ -104,7 +106,7 @@ public final class MagnetAnvilAnimation {
             var pose = event.getPoseStack();
             pose.pushPose();
             pose.translate(position.x - camera.x - 0.5, position.y - camera.y, position.z - camera.z - 0.5);
-            event.getSubmitNodeCollector().submitMovingBlock(pose, renderState);
+            event.getSubmitNodeCollector().submitMovingBlock(pose, renderState, 0);
             pose.popPose();
         }
     }
@@ -124,11 +126,11 @@ public final class MagnetAnvilAnimation {
             this.state = state;
             this.startTime = startTime;
             this.requiresMagnet = requiresMagnet;
-            this.duration = Mth.clamp(2 + (end.y - start.y - 1) / 3, 2, 4);
+            this.duration = Math.clamp(2 + (end.y - start.y - 1) / 3, 2, 4);
         }
 
         private Vec3 position(double time) {
-            double progress = Mth.clamp((time - this.startTime) / this.duration, 0, 1);
+            double progress = Math.clamp((time - this.startTime) / this.duration, 0, 1);
             return this.start.lerp(this.end, progress);
         }
     }

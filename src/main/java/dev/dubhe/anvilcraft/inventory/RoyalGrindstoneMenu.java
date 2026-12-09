@@ -9,6 +9,7 @@ import net.minecraft.core.component.DataComponents;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.tags.EnchantmentTags;
+import net.minecraft.util.Prediction;
 import net.minecraft.world.Container;
 import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.entity.player.Inventory;
@@ -99,17 +100,17 @@ public class RoyalGrindstoneMenu extends AbstractContainerMenu {
             }
         };
         this.access = access;
-        this.addSlot(new Slot(this.repairToolSlots, 0, 15, 33) {
+        this.addSlot(new Slot(this.repairToolSlots, 0, 15, 33, Slot.Section.INPUT) {
             public boolean mayPlace(ItemStack stack) {
                 return stack.isDamageableItem() || stack.is(Items.ENCHANTED_BOOK) || stack.isEnchanted();
             }
         });
-        this.addSlot(new Slot(this.repairMaterialSlots, 0, 35, 21) {
+        this.addSlot(new Slot(this.repairMaterialSlots, 0, 35, 21, Slot.Section.SECOND_INPUT) {
             public boolean mayPlace(ItemStack stack) {
                 return RoyalGrindstoneMenu.this.isRepairMaterial(stack);
             }
         });
-        this.addSlot(new Slot(this.resultToolSlots, 2, 152, 51) {
+        this.addSlot(new Slot(this.resultToolSlots, 2, 152, 51, Slot.Section.RESULT) {
             public boolean mayPlace(ItemStack stack) {
                 return false;
             }
@@ -137,7 +138,7 @@ public class RoyalGrindstoneMenu extends AbstractContainerMenu {
                 RoyalGrindstoneMenu.this.repairToolSlots.setItem(0, ItemStack.EMPTY);
             }
         });
-        this.addSlot(new Slot(this.resultMaterialSlots, 2, 35, 45) {
+        this.addSlot(new Slot(this.resultMaterialSlots, 2, 35, 45, Slot.Section.RESULT) {
             public boolean mayPlace(ItemStack stack) {
                 return false;
             }
@@ -145,12 +146,12 @@ public class RoyalGrindstoneMenu extends AbstractContainerMenu {
         int i;
         for (i = 0; i < 3; ++i) {
             for (int j = 0; j < 9; ++j) {
-                this.addSlot(new Slot(playerInventory, j + i * 9 + 9, 8 + j * 18, 84 + i * 18));
+                this.addSlot(new Slot(playerInventory, j + i * 9 + 9, 8 + j * 18, 84 + i * 18, Slot.Section.INVENTORY));
             }
         }
 
         for (i = 0; i < 9; ++i) {
-            this.addSlot(new Slot(playerInventory, i, 8 + i * 18, 142));
+            this.addSlot(new Slot(playerInventory, i, 8 + i * 18, 142, Slot.Section.HOTBAR));
         }
     }
 
@@ -309,14 +310,14 @@ public class RoyalGrindstoneMenu extends AbstractContainerMenu {
         int i;
         if (!player.isAlive() || player instanceof ServerPlayer && ((ServerPlayer) player).hasDisconnected()) {
             for (i = 0; i < container.getContainerSize(); ++i) {
-                player.drop(container.removeItemNoUpdate(i), false);
+                player.drop(container.removeItemNoUpdate(i), false, Prediction.SERVER_ONLY);
             }
 
         } else {
             for (i = 0; i < container.getContainerSize(); ++i) {
                 Inventory inventory = player.getInventory();
                 if (inventory.player instanceof ServerPlayer) {
-                    inventory.placeItemBackInInventory(container.removeItemNoUpdate(i));
+                    inventory.placeItemBackInInventory(container.removeItemNoUpdate(i), Prediction.SERVER_ONLY);
                 }
             }
         }

@@ -1,13 +1,16 @@
 package dev.dubhe.anvilcraft.client.building;
 
-import com.mojang.blaze3d.pipeline.BlendFunction;
-import com.mojang.blaze3d.pipeline.ColorTargetState;
 import com.mojang.blaze3d.pipeline.RenderPipeline;
+import com.mojang.blaze3d.vertex.DefaultVertexFormat;
+import com.mojang.renderpearl.api.pipeline.BlendFunction;
+import com.mojang.renderpearl.api.pipeline.ColorTargetState;
 import dev.dubhe.anvilcraft.AnvilCraft;
 import dev.dubhe.anvilcraft.client.init.ModRenderPipelines;
+import dev.dubhe.anvilcraft.client.support.FeatureBufferInterceptor;
 import dev.dubhe.anvilcraft.integration.iris.IrisState;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.renderer.Sheets;
+import net.minecraft.client.renderer.pipeline.RenderPipelines;
+import net.minecraft.client.renderer.pipeline.variant.EntityRenderPipelineVariant;
 import net.minecraft.client.renderer.rendertype.RenderSetup;
 import net.minecraft.client.renderer.rendertype.RenderType;
 
@@ -28,8 +31,11 @@ final class BuildingRodRenderTypes {
     }
 
     private static RenderType blockLayer(RenderPipeline pipeline) {
-        return RenderType.create(pipeline.getLocation().toString(), RenderSetup.builder(pipeline).useLightmap().sortOnUpload()
-            .bufferSize(786432).withTexture("Sampler0", Sheets.BLOCKS_MAPPER.sheet()).createRenderSetup());
+        return RenderType.create(pipeline.getLocation().toString(), RenderSetup.nonOitBuilder(pipeline)
+            .useLightmap()
+            .sortOnUpload()
+            .withTexture("Sampler0", Sheets.BLOCKS_MAPPER.sheet())
+            .createRenderSetup());
     }
 
     static RenderType ghost(RenderType original) {
@@ -42,28 +48,32 @@ final class BuildingRodRenderTypes {
         }
         return TYPES.computeIfAbsent(original, type -> {
             var previous = type.state;
-            boolean entity = type.format() == RenderPipelines.ENTITY_TRANSLUCENT_CULL.getVertexFormat()
+            boolean entity = type.format() == DefaultVertexFormat.ENTITY
                 && previous.textures.containsKey("Sampler0");
-            var source = entity ? RenderPipelines.ENTITY_TRANSLUCENT_CULL : type.pipeline();
+            var source = entity
+                ? RenderPipelines.entity(new RenderPipelines.EntityParameters(EntityRenderPipelineVariant.TRANSLUCENT_CULL, null))
+                : type.nonOitPipeline;
             var pipeline = PIPELINES.computeIfAbsent(source, originalPipeline -> {
-                var blended = originalPipeline.toBuilder().withLocation(AnvilCraft.of("pipeline/blueprint_entity_" + PIPELINES.size()))
-                    .withColorTargetState(new ColorTargetState(BlendFunction.TRANSLUCENT)).build();
+                var blended = originalPipeline.toBuilder()
+                    .withLocation(AnvilCraft.of("pipeline/blueprint_entity_" + PIPELINES.size()))
+                    .withColorTargetState(new ColorTargetState(BlendFunction.TRANSLUCENT))
+                    .build();
                 IrisState.copyPipeline(originalPipeline, blended);
                 return blended;
             });
-            var builder = RenderSetup.builder(pipeline).sortOnUpload().bufferSize(type.bufferSize())
-                .setLayeringTransform(previous.layeringTransform).setOutputTarget(previous.outputTarget)
+            var builder = RenderSetup.nonOitBuilder(pipeline)
+                .sortOnUpload()
+                .setLayeringTransform(previous.layeringTransform)
                 .setTextureTransform(previous.textureTransform);
             previous.textures.forEach((name, binding) -> {
-                if (pipeline.getSamplers().contains(name)) {
+                if (FeatureBufferInterceptor.hasSampler(pipeline, name)) {
                     builder.withTexture(name, binding.location(), binding.sampler());
                 }
             });
-            var textures = previous.getTextures();
-            if (entity || textures.containsKey("Sampler1")) {
+            if (entity || previous.useOverlay) {
                 builder.useOverlay();
             }
-            if (entity || textures.containsKey("Sampler2")) {
+            if (entity || previous.useLightmap) {
                 builder.useLightmap();
             }
             return RenderType.create("anvilcraft:blueprint_entity", builder.createRenderSetup());

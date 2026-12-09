@@ -11,11 +11,11 @@ import dev.dubhe.anvilcraft.init.item.ModItems;
 import dev.dubhe.anvilcraft.init.recipe.ModRecipeTriggers;
 import dev.dubhe.anvilcraft.recipe.anvil.builder.ExtendInWorldRecipeBuilder;
 import dev.dubhe.anvilcraft.recipe.anvil.wrap.NeutronIrradiationRecipe;
-import net.minecraft.advancements.criterion.DataComponentMatchers;
+import net.minecraft.advancements.predicates.DataComponentMatchers;
 import net.minecraft.core.HolderGetter;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.storage.loot.providers.number.ConstantValue;
+import net.minecraft.world.level.storage.loot.providers.number.floats.ConstantValue;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.registries.holdersets.OrHolderSet;
 
@@ -43,7 +43,7 @@ public class NeutronIrradiationRecipeLoader {
                     3F,
                     false,
                     Level.ExplosionInteraction.BLOCK,
-                    ConstantValue.exactly(1F)
+                    new ConstantValue(1F)
                 ), 1F
             ))
             .group("neutron_irradiation")

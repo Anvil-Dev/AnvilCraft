@@ -3,7 +3,7 @@
   "criteria": {
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:solid_liquid/vanishing_curse"
+        "recipes": "anvilcraft:solid_liquid/vanishing_curse"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

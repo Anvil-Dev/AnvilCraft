@@ -3,7 +3,7 @@
   "criteria": {
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:wormhole_stabilizer_component"
+        "recipes": "anvilcraft:wormhole_stabilizer_component"
       },
       "trigger": "minecraft:recipe_unlocked"
     },

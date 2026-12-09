@@ -3,7 +3,7 @@
   "criteria": {
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:squeezing/powder_snow_cauldron_from_snow_block"
+        "recipes": "anvilcraft:squeezing/powder_snow_cauldron_from_snow_block"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

@@ -10,6 +10,7 @@ import dev.dubhe.anvilcraft.item.block.PipeBlockItem;
 import dev.dubhe.anvilcraft.item.tool.HeavyHalberdItem;
 import dev.dubhe.anvilcraft.item.tool.HeavyHalberdMode;
 import dev.dubhe.anvilcraft.item.weapon.EnergyWeaponItem;
+import dev.dubhe.anvilcraft.mixin.accessor.BuildingRodItemLayerAccessor;
 import dev.dubhe.anvilcraft.mixin.client.ItemStackRenderStateAccessor;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.AbstractClientPlayer;
@@ -19,7 +20,7 @@ import net.minecraft.client.renderer.item.ItemModelResolver;
 import net.minecraft.client.renderer.item.ItemStackRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.client.resources.model.cuboid.ItemTransforms;
-import net.minecraft.client.resources.model.geometry.BakedQuad;
+import net.minecraft.client.resources.model.geometry.ItemQuads;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.HumanoidArm;
@@ -99,8 +100,10 @@ public class CrabClawItemInHandRenderer extends AbstractItemInHandRenderer {
 
     private static void registerModel(ModelEvent.RegisterStandalone event, StandaloneModelKey<HoldingModel> key, String name) {
         event.register(key, new SimpleUnbakedStandaloneModel<>(AnvilCraft.of("item/" + name), (model, baker, debugName) ->
-            new HoldingModel(model.bakeTopGeometry(model.getTopTextureSlots(), baker, BlockModelRotation.IDENTITY).getAll(),
-                model.getTopTransforms())));
+            new HoldingModel(
+                ItemQuads.split(model.bakeTopGeometry(model.getTopTextureSlots(), baker, BlockModelRotation.IDENTITY).getAll()),
+                model.getTopTransforms()
+            )));
     }
 
     private float modelHeight(@Nullable BlockState state) {
@@ -111,7 +114,9 @@ public class CrabClawItemInHandRenderer extends AbstractItemInHandRenderer {
             float maximum = Float.NEGATIVE_INFINITY;
             ItemStackRenderState renderState = this.modelState;
             for (var layer : ((ItemStackRenderStateAccessor) renderState).anvilcraft$getLayers()) {
-                for (var quad : layer.prepareQuadList()) {
+                var quads = ((BuildingRodItemLayerAccessor) layer).anvilcraft$getQuads();
+                if (quads == null) continue;
+                for (var quad : quads.all()) {
                     for (int vertex = 0; vertex < 4; vertex++) {
                         float y = quad.position(vertex).y();
                         minimum = Math.min(minimum, y);
@@ -223,7 +228,7 @@ public class CrabClawItemInHandRenderer extends AbstractItemInHandRenderer {
             float pivotY = holdingTransform.translation().y();
             float pivotZ = holdingTransform.translation().z();
             pose.translate(pivotX, pivotY, pivotZ);
-            pose.mulPose(Axis.XP.rotationDegrees(90 * sign));
+            pose.rotateDegrees(Axis.XP, 90 * sign);
             pose.translate(-pivotX, -pivotY, -pivotZ);
         }
         holdingTransform.apply(left, pose.last());
@@ -232,16 +237,16 @@ public class CrabClawItemInHandRenderer extends AbstractItemInHandRenderer {
             this.offHandItem.hasFoil() ? ItemStackRenderState.FoilType.STANDARD : ItemStackRenderState.FoilType.NONE);
         pose.popPose();
         if (block) {
-            pose.mulPose(Axis.YP.rotationDegrees(60 * sign));
-            pose.mulPose(Axis.XP.rotationDegrees(panel ? 45 : 25));
+            pose.rotateDegrees(Axis.YP, 60 * sign);
+            pose.rotateDegrees(Axis.XP, panel ? 45 : 25);
             pose.scale(0.5F, 0.5F, 0.5F);
             pose.translate(0.25F * sign, panel ? 0.2F : 0.4F, panel ? -0.35F : -0.1F);
         } else {
-            pose.mulPose(Axis.ZP.rotationDegrees(5 * sign));
+            pose.rotateDegrees(Axis.ZP, 5 * sign);
             pose.scale(0.75F, 0.75F, 0.75F);
             pose.translate(0, 0.45F, 0.02F);
             if (stack.getItem() instanceof MaceItem) {
-                pose.mulPose(Axis.YP.rotationDegrees(-10 * sign));
+                pose.rotateDegrees(Axis.YP, -10 * sign);
                 pose.translate(0.08F * sign, -0.1F, 0);
             }
             if (isMaceMode(stack)) pose.translate(MACE_HOLD_X * sign, MACE_HOLD_Y, MACE_HOLD_Z);
@@ -260,7 +265,7 @@ public class CrabClawItemInHandRenderer extends AbstractItemInHandRenderer {
         return false;
     }
 
-    public record HoldingModel(List<BakedQuad> quads, ItemTransforms transforms) {
+    public record HoldingModel(ItemQuads quads, ItemTransforms transforms) {
     }
 
     private static final class ModelState extends ItemStackRenderState {

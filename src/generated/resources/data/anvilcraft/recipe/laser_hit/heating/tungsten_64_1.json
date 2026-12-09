@@ -12,7 +12,5 @@
   },
   "laser_strength": 64,
   "priority": -50,
-  "result_block": {
-    "Name": "anvilcraft:incandescent_tungsten_block"
-  }
+  "result_block": "anvilcraft:incandescent_tungsten_block"
 }

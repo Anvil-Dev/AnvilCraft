@@ -23,7 +23,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:induction_light"
+        "recipes": "anvilcraft:induction_light"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

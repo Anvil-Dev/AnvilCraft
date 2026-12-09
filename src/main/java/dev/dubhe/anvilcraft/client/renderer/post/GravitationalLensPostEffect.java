@@ -1,35 +1,37 @@
 package dev.dubhe.anvilcraft.client.renderer.post;
 
-import com.mojang.blaze3d.buffers.GpuBuffer;
 import com.mojang.blaze3d.pipeline.RenderTarget;
 import com.mojang.blaze3d.pipeline.TextureTarget;
-import com.mojang.blaze3d.systems.CommandEncoder;
-import com.mojang.blaze3d.systems.GpuDevice;
-import com.mojang.blaze3d.systems.RenderPass;
 import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.blaze3d.textures.AddressMode;
-import com.mojang.blaze3d.textures.FilterMode;
-import com.mojang.blaze3d.textures.GpuSampler;
-import com.mojang.blaze3d.textures.GpuTextureView;
 import com.mojang.blaze3d.vertex.BufferBuilder;
+import com.mojang.blaze3d.vertex.ByteBufferBuilder;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.MeshData;
-import com.mojang.blaze3d.vertex.Tesselator;
-import com.mojang.blaze3d.vertex.VertexFormat;
+import com.mojang.renderpearl.api.GpuFormat;
+import com.mojang.renderpearl.api.buffers.GpuBuffer;
+import com.mojang.renderpearl.api.commands.CommandEncoder;
+import com.mojang.renderpearl.api.commands.RenderPass;
+import com.mojang.renderpearl.api.device.GpuDevice;
+import com.mojang.renderpearl.api.pipeline.PrimitiveTopology;
+import com.mojang.renderpearl.api.textures.AddressMode;
+import com.mojang.renderpearl.api.textures.FilterMode;
+import com.mojang.renderpearl.api.textures.GpuSampler;
+import com.mojang.renderpearl.api.textures.GpuTextureView;
 import dev.anvilcraft.lib.v2.rendering.bloom.TransformsUbo;
 import dev.anvilcraft.lib.v2.rendering.foundation.buffers.layout.BufferLayout;
 import dev.dubhe.anvilcraft.client.init.ModRenderPipelines;
 import dev.dubhe.anvilcraft.client.support.GravitationalLensSupport;
 import dev.dubhe.anvilcraft.client.support.GravitationalLensSupport.HoleProjection;
 import lombok.Getter;
+import net.minecraft.client.renderer.RenderPassLayouts;
 import net.minecraft.client.renderer.state.level.LevelRenderState;
 import org.joml.Matrix4f;
 import org.lwjgl.system.MemoryStack;
 
 import java.nio.ByteBuffer;
 import java.util.List;
+import java.util.Optional;
 import java.util.OptionalDouble;
-import java.util.OptionalInt;
 
 public class GravitationalLensPostEffect {
     public static final int UNIFORM_TRANSFORM_SIZE = TransformsUbo.DEFINITION.size(BufferLayout.STD140);
@@ -43,7 +45,7 @@ public class GravitationalLensPostEffect {
         + GravitationalLensPostEffect.MAX_HOLES * GravitationalLensPostEffect.BLACK_HOLE_STRIDE;
 
     @Getter
-    private final RenderTarget lensOutputTarget = new TextureTarget("Gravitational Lens Result", 854, 480, false);
+    private final RenderTarget lensOutputTarget = new TextureTarget("Gravitational Lens Result", 854, 480, GpuFormat.RGBA8_UNORM, null);
     private final GpuDevice device = RenderSystem.getDevice();
     private final GpuBuffer transformUBO = this.device.createBuffer(
         () -> "GravitationalLensPostEffect TransformUBO",
@@ -87,7 +89,7 @@ public class GravitationalLensPostEffect {
         this.height = height;
         this.lensOutputTarget.resize(width, height);
         CommandEncoder commandEncoder = this.device.createCommandEncoder();
-        this.transform.getProjMat().setOrtho(0, width, 0, height, -10000, 10000);
+        this.transform.getProjMat().setOrtho(0, width, 0, height, -10000, 10000, this.device.getDeviceInfo().isZZeroToOne());
         this.transform.upload(commandEncoder, this.transformUBO.slice());
         this.rebuildQuad(commandEncoder, width, height);
     }
@@ -142,27 +144,34 @@ public class GravitationalLensPostEffect {
         int height,
         LevelRenderState levelRenderState
     ) {
+        if (width <= 0 || height <= 0) {
+            return;
+        }
+        if (this.width != width || this.height != height || this.indexCount == 0) {
+            this.resize(width, height);
+        }
         CommandEncoder commandEncoder = this.device.createCommandEncoder();
         if (!GravitationalLensSupport.uploadBlackHoles(this, commandEncoder, levelRenderState)) {
             return;
         }
         this.uploadSamplerInfo(commandEncoder, width, height, width, height);
 
-        RenderSystem.AutoStorageIndexBuffer buffer = RenderSystem.getSequentialBuffer(VertexFormat.Mode.QUADS);
+        RenderSystem.AutoStorageIndexBuffer buffer = RenderSystem.getSequentialBuffer(PrimitiveTopology.QUADS);
         GpuBuffer indexBuffer = buffer.getBuffer(this.indexCount);
         try (RenderPass pass = commandEncoder.createRenderPass(
             () -> "Gravitational Lens Post Pass",
+            RenderPassLayouts.COLOR_ONLY,
             this.lensOutputTarget.getColorTextureView(),
-            OptionalInt.of(0)
+            Optional.of(new org.joml.Vector4f())
         )) {
-            pass.setPipeline(ModRenderPipelines.GRAVITATIONAL_LENS);
+            pass.setPipeline(RenderSystem.getCompiledPipeline(ModRenderPipelines.GRAVITATIONAL_LENS, pass.activeSubpass()));
             pass.setUniform("Transforms", this.transformUBO);
             pass.setUniform("SamplerInfo", this.samplerInfoUBO);
             pass.setUniform("BlackHoles", this.blackHolesUBO);
-            pass.bindTexture("DiffuseSampler", input, this.sampler);
-            pass.setVertexBuffer(0, this.vertexBuffer);
+            pass.setUniform("DiffuseSampler", input, this.sampler);
+            pass.setVertexBuffer(0, this.vertexBuffer.slice());
             pass.setIndexBuffer(indexBuffer, buffer.type());
-            pass.drawIndexed(0, 0, this.indexCount, 1);
+            pass.drawIndexed(this.indexCount, 1, 0, 0, 0);
         }
         commandEncoder.copyTextureToTexture(
             this.lensOutputTarget.getColorTexture(),
@@ -178,16 +187,17 @@ public class GravitationalLensPostEffect {
     }
 
     private void rebuildQuad(CommandEncoder commandEncoder, int width, int height) {
-        Tesselator tesselator = Tesselator.getInstance();
-        BufferBuilder builder = tesselator.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX);
-        builder.addVertex(0, 0, 100).setUv(0, 0);
-        builder.addVertex(0, height, 100).setUv(0, 1);
-        builder.addVertex(width, height, 100).setUv(1, 1);
-        builder.addVertex(width, 0, 100).setUv(1, 0);
-        MeshData data = builder.buildOrThrow();
-        commandEncoder.writeToBuffer(this.vertexBuffer.slice(), data.vertexBuffer());
-        this.indexCount = data.drawState().indexCount();
-        data.close();
+        try (ByteBufferBuilder memory = new ByteBufferBuilder(256)) {
+            BufferBuilder builder = new BufferBuilder(memory, PrimitiveTopology.QUADS, DefaultVertexFormat.POSITION_TEX);
+            builder.addVertex(0, 0, 100).setUv(0, 0);
+            builder.addVertex(0, height, 100).setUv(0, 1);
+            builder.addVertex(width, height, 100).setUv(1, 1);
+            builder.addVertex(width, 0, 100).setUv(1, 0);
+            try (MeshData data = builder.buildOrThrow()) {
+                commandEncoder.writeToBuffer(this.vertexBuffer.slice(), data.vertexBuffer());
+                this.indexCount = data.drawState().indexCount();
+            }
+        }
     }
 
 }

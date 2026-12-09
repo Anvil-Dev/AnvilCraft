@@ -1,6 +1,5 @@
 {
   "type": "minecraft:crafting_shaped",
-  "category": "misc",
   "group": "anvilcraft:spectral_slingshot",
   "key": {
     "A": "minecraft:phantom_membrane",

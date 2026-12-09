@@ -3,7 +3,7 @@
   "criteria": {
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:portal_conversion/anvil"
+        "recipes": "anvilcraft:portal_conversion/anvil"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

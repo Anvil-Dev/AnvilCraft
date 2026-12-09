@@ -9,7 +9,9 @@
   "predicates": {
     "minecraft:food": {},
     "minecraft:potion_contents": {
-      "type": "neoforge:any"
+      "potions": {
+        "type": "neoforge:any"
+      }
     }
   }
 }

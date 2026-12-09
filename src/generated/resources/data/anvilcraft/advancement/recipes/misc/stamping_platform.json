@@ -23,7 +23,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:stamping_platform"
+        "recipes": "anvilcraft:stamping_platform"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

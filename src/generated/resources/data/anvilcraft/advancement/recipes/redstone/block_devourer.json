@@ -43,7 +43,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:block_devourer"
+        "recipes": "anvilcraft:block_devourer"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

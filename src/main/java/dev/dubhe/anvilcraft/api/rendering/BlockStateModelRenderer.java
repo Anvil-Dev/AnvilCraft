@@ -54,9 +54,9 @@ public class BlockStateModelRenderer {
             }
         } else {
             if (translucent) {
-                renderType = Sheets.translucentBlockSheet();
+                renderType = Sheets.translucentBlockItemSheet();
             } else {
-                renderType = Sheets.cutoutBlockSheet();
+                renderType = Sheets.cutoutBlockItemSheet();
             }
         }
         BlockStateModelTessellateState state = new BlockStateModelTessellateState(

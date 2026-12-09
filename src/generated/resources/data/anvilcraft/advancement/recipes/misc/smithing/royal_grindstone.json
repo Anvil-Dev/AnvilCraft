@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:smithing/royal_grindstone"
+        "recipes": "anvilcraft:smithing/royal_grindstone"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

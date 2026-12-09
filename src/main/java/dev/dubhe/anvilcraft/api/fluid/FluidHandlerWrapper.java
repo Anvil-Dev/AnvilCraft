@@ -10,8 +10,8 @@ import net.minecraft.world.item.alchemy.PotionContents;
 import net.minecraft.world.item.alchemy.Potions;
 import net.minecraft.world.level.material.Fluids;
 import net.neoforged.neoforge.capabilities.Capabilities;
+import net.neoforged.neoforge.fluids.FluidInstance;
 import net.neoforged.neoforge.fluids.FluidStack;
-import net.neoforged.neoforge.fluids.FluidType;
 import net.neoforged.neoforge.transfer.ResourceHandler;
 import net.neoforged.neoforge.transfer.access.ItemAccess;
 import net.neoforged.neoforge.transfer.fluid.FluidResource;
@@ -52,7 +52,7 @@ public final class FluidHandlerWrapper {
         if (!experience && (potion == null || !potion.is(Potions.WATER))) return null;
         FluidResource resource = FluidResource.of(experience ? ModFluids.EXP_FLUID.get() : Fluids.WATER);
         try (var transaction = Transaction.openRoot()) {
-            int amount = FluidType.BUCKET_VOLUME / 4;
+            int amount = FluidInstance.BUCKET_VOLUME / 4;
             if (this.handler.insert(resource, amount, transaction) != amount) return null;
             if (!simulate && (!experience || random == null || random.nextBoolean())) transaction.commit();
             return Items.GLASS_BOTTLE.getDefaultInstance();
@@ -62,7 +62,7 @@ public final class FluidHandlerWrapper {
     public @Nullable ItemStack drainToItem(ItemStack container, boolean simulate) {
         boolean bottle = container.is(Items.GLASS_BOTTLE);
         if (!bottle && !container.is(Items.BUCKET)) return null;
-        int amount = FluidType.BUCKET_VOLUME / (bottle ? 4 : 1);
+        int amount = FluidInstance.BUCKET_VOLUME / (bottle ? 4 : 1);
         for (int slot = 0; slot < this.handler.size(); slot++) {
             FluidResource resource = this.handler.getResource(slot);
             if (resource.isEmpty() || this.handler.getAmountAsLong(slot) < amount) continue;
@@ -78,7 +78,7 @@ public final class FluidHandlerWrapper {
     }
 
     public static ItemStack determineFilledContainer(FluidStack fluid, ItemStack container) {
-        if (container.is(Items.BUCKET)) return fluid.getFluid().getBucket().getDefaultInstance();
+        if (container.is(Items.BUCKET)) return fluid.getFluid().getBucket(fluid);
         if (!container.is(Items.GLASS_BOTTLE)) return ItemStack.EMPTY;
         if (fluid.getFluid() instanceof HoneyFluid) return Items.HONEY_BOTTLE.getDefaultInstance();
         if (fluid.getFluid() == Fluids.WATER) return PotionContents.createItemStack(Items.POTION, Potions.WATER);

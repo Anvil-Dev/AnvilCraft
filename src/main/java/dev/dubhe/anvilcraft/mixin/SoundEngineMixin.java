@@ -17,7 +17,7 @@ abstract class SoundEngineMixin {
     private void onSoundPlay(SoundInstance instance, CallbackInfoReturnable<SoundEngine.PlayResult> cir) {
         Minecraft minecraft = Minecraft.getInstance();
         Vec3 pos = new Vec3(instance.getX(), instance.getY(), instance.getZ());
-        if (!instance.isRelative() && minecraft.screen instanceof ActiveSilencerScreen screen) {
+        if (!instance.isRelative() && minecraft.gui.screen() instanceof ActiveSilencerScreen screen) {
             screen.recordSound(instance.getIdentifier(), pos);
         }
         if (SoundHelper.INSTANCE.shouldMute(

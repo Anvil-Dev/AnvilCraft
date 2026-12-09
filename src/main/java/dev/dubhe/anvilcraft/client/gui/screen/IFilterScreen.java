@@ -11,7 +11,10 @@ import dev.dubhe.anvilcraft.network.SlotFilterChangePacket;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
+import net.minecraft.client.gui.components.Tooltip;
+import net.minecraft.client.gui.components.inventory.SlotWidget;
+import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
@@ -21,6 +24,7 @@ import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.client.network.ClientPacketDistributor;
 import org.jspecify.annotations.Nullable;
 
+import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
 import java.util.function.BiFunction;
@@ -118,34 +122,90 @@ public interface IFilterScreen<T extends AbstractContainerMenu & IFilterMenu> ex
             this::isFilterEnabled);
     }
 
-    /// 渲染槽位
+    /// 创建用于过滤槽位的 {@link SlotWidget}
+    default SlotWidget createFilterSlotWidget(Slot slot, Minecraft minecraft, int containerWidth, int leftPos, int topPos) {
+        return new SlotWidget(slot, minecraft, containerWidth, leftPos, topPos, this.createFilterTooltipProvider(minecraft)) {
+            @Override
+            protected void extractWidgetRenderState(GuiGraphicsExtractor graphics) {
+                super.extractWidgetRenderState(graphics);
+                if (this.slot().isActive()) {
+                    IFilterScreen.this.extractSlot(graphics, this.slot(), this.getX() + 1, this.getY() + 1);
+                }
+            }
+        };
+    }
+
+    /// 创建过滤槽位提示提供器
+    default SlotWidget.TooltipProvider createFilterTooltipProvider(Minecraft minecraft) {
+        return new SlotWidget.TooltipProvider() {
+            @Override
+            public Tooltip forFilledSlot(Slot slot, ItemStack contents) {
+                List<Component> lines = new ArrayList<>(Screen.getTooltipFromItem(minecraft, contents));
+                if (
+                    slot instanceof SlotItemHandlerWithFilter filterSlot
+                    && filterSlot.isFilter()
+                ) {
+                    lines.add(IFilterScreen.SCROLL_WHEEL_TO_CHANGE_STACK_LIMIT_TOOLTIP);
+                    lines.add(IFilterScreen.SHIFT_TO_SCROLL_FASTER_TOOLTIP);
+                }
+                return Tooltip.createForItem(lines, contents);
+            }
+
+            @Override
+            public @Nullable Tooltip forEmptySlot(Slot slot) {
+                if (!(slot instanceof SlotItemHandlerWithFilter filterSlot) || !filterSlot.isFilter()) {
+                    return null;
+                }
+                int slotIndex = filterSlot.getContainerSlot();
+                if (IFilterScreen.this.isFilterEnabled() && IFilterScreen.this.isSlotDisabled(slotIndex)) {
+                    return Tooltip.create(Component.translatable("screen.anvilcraft.slot.disable.tooltip"));
+                }
+                if (!IFilterScreen.this.getFilterMenu().getCarried().isEmpty()) {
+                    return null;
+                }
+                ItemStack filter = IFilterScreen.this.getHoveredFilterItem(slot);
+                if (filter.isEmpty()) {
+                    return null;
+                }
+                List<Component> lines = new ArrayList<>(Screen.getTooltipFromItem(minecraft, filter));
+                lines.add(IFilterScreen.SCROLL_WHEEL_TO_CHANGE_STACK_LIMIT_TOOLTIP);
+                lines.add(IFilterScreen.SHIFT_TO_SCROLL_FASTER_TOOLTIP);
+                return Tooltip.createForItem(lines, filter);
+            }
+        };
+    }
+
+    /// 渲染槽位（屏幕坐标）
     ///
     /// @param graphics 画布
-    /// @param slot        槽位
-    default void extractSlot(GuiGraphicsExtractor graphics, Slot slot) {
+    /// @param slot     槽位
+    /// @param x        槽位内容左上角屏幕 X 坐标
+    /// @param y        槽位内容左上角屏幕 Y 坐标
+    default void extractSlot(GuiGraphicsExtractor graphics, Slot slot, int x, int y) {
         if (!(slot instanceof SlotItemHandlerWithFilter crafterSlot)) return;
         if (!crafterSlot.isFilter()) return;
         if (this.isSlotDisabled(slot.getContainerSlot())) {
-            this.extractDisabledSlot(graphics, crafterSlot);
+            this.extractDisabledSlot(graphics, x, y);
             return;
         }
         ItemStack filter = this.getFilter(slot.getContainerSlot());
         if (!slot.hasItem() && !filter.isEmpty()) {
-            this.extractFilterItem(graphics, slot, filter);
+            this.extractFilterItem(graphics, filter, x, y);
         }
-        this.renderSlotLimit(graphics, slot);
+        this.renderSlotLimit(graphics, slot, x, y);
     }
 
     /// 渲染禁用的槽位
     ///
     /// @param graphics 画布
-    /// @param crafterSlot 槽位
-    default void extractDisabledSlot(GuiGraphicsExtractor graphics, Slot crafterSlot) {
+    /// @param x        槽位内容左上角屏幕 X 坐标
+    /// @param y        槽位内容左上角屏幕 Y 坐标
+    default void extractDisabledSlot(GuiGraphicsExtractor graphics, int x, int y) {
         graphics.blit(
-            RenderPipelines.GUI_TEXTURED,
+            GuiPipeline.TEXTURED,
             SharedTextures.DISABLED_SLOT,
-            crafterSlot.x,
-            crafterSlot.y,
+            x,
+            y,
             0,
             0,
             16,
@@ -158,16 +218,15 @@ public interface IFilterScreen<T extends AbstractContainerMenu & IFilterMenu> ex
     /// 渲染过滤物品
     ///
     /// @param graphics 画布
-    /// @param slot        槽位
-    /// @param stack       物品堆叠
-    default void extractFilterItem(GuiGraphicsExtractor graphics, Slot slot, ItemStack stack) {
-        int i = slot.x;
-        int j = slot.y;
-        GuiRenderExtras.itemWithTransparency(graphics, stack, i, j, 0.52F);
-        graphics.fill(i, j, i + 16, j + 16, 0x60Ffaaaa);
+    /// @param stack    物品堆叠
+    /// @param x        槽位内容左上角屏幕 X 坐标
+    /// @param y        槽位内容左上角屏幕 Y 坐标
+    default void extractFilterItem(GuiGraphicsExtractor graphics, ItemStack stack, int x, int y) {
+        GuiRenderExtras.itemWithTransparency(graphics, stack, x, y, 0.52F);
+        graphics.fill(x, y, x + 16, y + 16, 0x60Ffaaaa);
     }
 
-    default void renderSlotLimit(GuiGraphicsExtractor graphics, Slot slot) {
+    default void renderSlotLimit(GuiGraphicsExtractor graphics, Slot slot, int slotX, int slotY) {
         if (!(slot instanceof SlotItemHandlerWithFilter filterSlot) || !filterSlot.isFilter()) {
             return;
         }
@@ -183,8 +242,8 @@ public interface IFilterScreen<T extends AbstractContainerMenu & IFilterMenu> ex
         graphics.pose().scale(scale, scale);
         int width = Minecraft.getInstance().font.width(text);
         int height = Minecraft.getInstance().font.lineHeight;
-        int x = (int) ((slot.x + 16.25 - width * scale) / scale);
-        int y = (int) ((slot.y + 12 - height * 2 * scale + 1) / scale);
+        int x = (int) ((slotX + 16.25 - width * scale) / scale);
+        int y = (int) ((slotY + 12 - height * 2 * scale + 1) / scale);
         graphics.text(
             Minecraft.getInstance().font,
             text,

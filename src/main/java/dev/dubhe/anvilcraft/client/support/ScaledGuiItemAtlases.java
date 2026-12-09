@@ -1,9 +1,8 @@
 package dev.dubhe.anvilcraft.client.support;
 
 import com.mojang.blaze3d.systems.RenderSystem;
+import com.mojang.renderpearl.api.GpuFormat;
 import net.minecraft.client.gui.render.GuiItemAtlas;
-import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.feature.FeatureRenderDispatcher;
 import net.minecraft.client.renderer.state.gui.GuiItemRenderState;
 import net.minecraft.client.renderer.state.gui.GuiRenderState;
@@ -25,16 +24,12 @@ public final class ScaledGuiItemAtlases implements AutoCloseable {
     private static final int IDLE_ATLASES = 2;
     private final Map<Integer, Set<Object>> requested = new HashMap<>();
     private final Map<Integer, GuiItemAtlas> atlases = new LinkedHashMap<>(8, 0.75F, true);
-    private final SubmitNodeCollector collector;
     private final FeatureRenderDispatcher dispatcher;
-    private final MultiBufferSource.BufferSource buffers;
     private int guiScale;
     private long allocations;
 
-    public ScaledGuiItemAtlases(SubmitNodeCollector collector, FeatureRenderDispatcher dispatcher, MultiBufferSource.BufferSource buffers) {
-        this.collector = collector;
+    public ScaledGuiItemAtlases(FeatureRenderDispatcher dispatcher) {
         this.dispatcher = dispatcher;
-        this.buffers = buffers;
     }
 
     public static int resolution(Matrix3x2fc pose, int guiScale, int maximum) {
@@ -53,7 +48,7 @@ public final class ScaledGuiItemAtlases implements AutoCloseable {
         if (item.oversizedItemBounds() != null) return 0;
         Object identity = item.itemStackRenderState().getModelIdentity();
         if (!(identity instanceof List<?> elements) || !elements.contains(OWNED_ITEM)) return 0;
-        return resolution(item.pose(), this.guiScale, RenderSystem.getDevice().getMaxTextureSize());
+        return resolution(item.pose(), this.guiScale, maxTextureSize());
     }
 
     public static int pipScale(GuiItemRenderState item, PictureInPictureRenderState state, int guiScale, int maximum) {
@@ -70,8 +65,12 @@ public final class ScaledGuiItemAtlases implements AutoCloseable {
         var bounds = item.oversizedItemBounds();
         if (bounds == null || !(model instanceof List<?> elements) || !elements.contains(OWNED_ITEM)) return model;
         var state = new OversizedItemRenderState(item, bounds.left(), bounds.top(), bounds.right(), bounds.bottom());
-        int scale = pipScale(item, state, guiScale, RenderSystem.getDevice().getMaxTextureSize());
+        int scale = pipScale(item, state, guiScale, maxTextureSize());
         return new OversizedKey(model, bounds.width(), bounds.height(), scale);
+    }
+
+    private static int maxTextureSize() {
+        return RenderSystem.getDevice().getDeviceInfo().limits().maxTextureSizeForFormat(GpuFormat.RGBA8_UNORM);
     }
 
     private record OversizedKey(Object model, int width, int height, int scale) {
@@ -108,7 +107,7 @@ public final class ScaledGuiItemAtlases implements AutoCloseable {
             int textureSize = GuiItemAtlas.computeTextureSizeFor(resolution, identities.size());
             if (atlas != null && atlas.textureSize() == textureSize) return null;
             if (atlas != null) atlas.close();
-            atlas = new GuiItemAtlas(this.collector, this.dispatcher, this.buffers, textureSize, resolution);
+            atlas = new GuiItemAtlas(this.dispatcher, textureSize, resolution);
             this.atlases.put(resolution, atlas);
             this.allocations++;
         }

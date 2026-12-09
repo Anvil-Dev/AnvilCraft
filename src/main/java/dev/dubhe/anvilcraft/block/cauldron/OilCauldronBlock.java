@@ -12,7 +12,7 @@ import net.minecraft.core.cauldron.CauldronInteraction;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.InsideBlockEffectApplier;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
@@ -38,7 +38,7 @@ public class OilCauldronBlock extends Layered4LevelCauldronBlock implements IHam
     ) {
         if (level.isClientSide()) return;
         if (!this.isEntityInsideContent(state, pos, entity)) return;
-        if (entity.getType().equals(EntityType.ARROW) && entity.isOnFire()) {
+        if (entity.getType().equals(EntityTypes.ARROW) && entity.isOnFire()) {
             ignite(level, pos, state);
             return;
         }

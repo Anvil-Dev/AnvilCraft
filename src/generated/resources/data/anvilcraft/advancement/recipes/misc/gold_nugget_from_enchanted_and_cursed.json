@@ -23,7 +23,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:gold_nugget_from_enchanted_and_cursed"
+        "recipes": "anvilcraft:gold_nugget_from_enchanted_and_cursed"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

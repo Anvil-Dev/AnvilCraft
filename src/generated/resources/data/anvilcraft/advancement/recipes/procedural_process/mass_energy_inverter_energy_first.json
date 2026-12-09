@@ -3,7 +3,7 @@
   "criteria": {
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:procedural_process/mass_energy_inverter_energy_first"
+        "recipes": "anvilcraft:procedural_process/mass_energy_inverter_energy_first"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

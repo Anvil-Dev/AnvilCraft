@@ -8,6 +8,7 @@ import dev.dubhe.anvilcraft.init.item.ModItems;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
+import net.minecraft.tags.BlockItemTags;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.tags.TagEntry;
 import net.minecraft.tags.TagKey;
@@ -25,7 +26,7 @@ public class ItemTagLoader {
     public static void init(RegistrumTagsProvider<Item> provider) {
         // 时移配方用的花：排除凋零玫瑰，否则凋零玫瑰会自我转化并净损失数量
         provider.rawBuilder(ModItemTags.TIME_WARP_FLOWERS)
-            .addTag(ItemTags.FLOWERS.location())
+            .addTag(BlockItemTags.FLOWERS.item().location())
             .remove(TagEntry.element(ItemTagLoader.findId(Items.WITHER_ROSE)));
 
         provider.rawBuilder(ModItemTags.AUTO_ENCHANTING_TABLE_PRIMERS)
@@ -37,15 +38,8 @@ public class ItemTagLoader {
             .addElement(ItemTagLoader.findId(Items.STONECUTTER))
             .addElement(ModBlocks.BATCH_CUTTER.getId());
 
-        provider.rawBuilder(ModItemTags.COPPER_BLOCKS)
-            .addElement(ItemTagLoader.findId(Items.COPPER_BLOCK))
-            .addElement(ItemTagLoader.findId(Items.EXPOSED_COPPER))
-            .addElement(ItemTagLoader.findId(Items.WEATHERED_COPPER))
-            .addElement(ItemTagLoader.findId(Items.OXIDIZED_COPPER))
-            .addElement(ItemTagLoader.findId(Items.WAXED_COPPER_BLOCK))
-            .addElement(ItemTagLoader.findId(Items.WAXED_EXPOSED_COPPER))
-            .addElement(ItemTagLoader.findId(Items.WAXED_WEATHERED_COPPER))
-            .addElement(ItemTagLoader.findId(Items.WAXED_OXIDIZED_COPPER));
+        var copperBlocks = provider.rawBuilder(ModItemTags.COPPER_BLOCKS);
+        Items.COPPER_BLOCK.forEach(item -> copperBlocks.addElement(ItemTagLoader.findId(item)));
         provider.rawBuilder(ModItemTags.PLATES)
             .addElement(ItemTagLoader.findId(Items.HEAVY_WEIGHTED_PRESSURE_PLATE))
             .addElement(ItemTagLoader.findId(Items.LIGHT_WEIGHTED_PRESSURE_PLATE));
@@ -258,9 +252,9 @@ public class ItemTagLoader {
             .addElement(ModItems.DOUGH.getId());
         provider.rawBuilder(Tags.Items.PLAYER_WORKSTATIONS_CRAFTING_TABLES)
             .addElement(ModBlocks.TRANSPARENT_CRAFTING_TABLE.getId());
-        provider.rawBuilder(ItemTags.SLABS).addElement(ModBlocks.PLYWOOD_SLAB.getId());
+        provider.rawBuilder(BlockItemTags.SLABS.item()).addElement(ModBlocks.PLYWOOD_SLAB.getId());
         provider.rawBuilder(ItemTags.WOODEN_SLABS).addElement(ModBlocks.PLYWOOD_SLAB.getId());
-        provider.rawBuilder(ItemTags.STAIRS).addElement(ModBlocks.PLYWOOD_STAIRS.getId());
+        provider.rawBuilder(BlockItemTags.STAIRS.item()).addElement(ModBlocks.PLYWOOD_STAIRS.getId());
         provider.rawBuilder(ItemTags.WOODEN_STAIRS).addElement(ModBlocks.PLYWOOD_STAIRS.getId());
 
         provider.rawBuilder(ItemTags.SWORDS)
@@ -296,7 +290,7 @@ public class ItemTagLoader {
             .addElement(ItemTagLoader.findId(Items.SANDSTONE))
             .addElement(ModItems.NEGATIVE_MATTER.getId())
             .addElement(ItemTagLoader.findId(Items.SNOW_BLOCK))
-            .addElement(ItemTagLoader.findId(Items.WHITE_WOOL))
+            .addElement(ItemTagLoader.findId(Items.WOOL.white()))
             .addElement(ItemTagLoader.findId(Items.MAGMA_BLOCK))
             .addElement(ItemTagLoader.findId(ModBlocks.HEAVY_IRON_BLOCK.asItem()))
             .addElement(ItemTagLoader.findId(ModBlocks.LEVITATION_POWDER_BLOCK.asItem()))

@@ -41,8 +41,9 @@ public abstract class PhantomGoalMixin {
         );
 
         for (LivingEntity living : entities) {
-            living.makeSound(CatSoundVariants.pickRandomSoundVariant(this.this$0.level().registryAccess(), this.this$0.getRandom())
-                .value().adultSounds().hissSound().value());
+            CatSoundVariants.pickRandomSoundVariant(this.this$0.level().registryAccess(), this.this$0.getRandom())
+                .value().adultSounds().hissSound()
+                .ifPresent(sound -> living.makeSound(sound.value()));
         }
 
         original.call(instance, value || !entities.isEmpty());

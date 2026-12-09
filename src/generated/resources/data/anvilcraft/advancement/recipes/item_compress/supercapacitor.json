@@ -3,7 +3,7 @@
   "criteria": {
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:item_compress/supercapacitor"
+        "recipes": "anvilcraft:item_compress/supercapacitor"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

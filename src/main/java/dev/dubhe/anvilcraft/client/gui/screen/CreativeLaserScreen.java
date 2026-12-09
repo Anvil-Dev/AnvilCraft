@@ -10,9 +10,9 @@ import dev.dubhe.anvilcraft.inventory.CreativeLaserMenu;
 import dev.dubhe.anvilcraft.network.CreativeLaserUpdatePacket;
 import dev.dubhe.anvilcraft.util.Callback;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Inventory;
@@ -224,7 +224,7 @@ public class CreativeLaserScreen extends NumberInputScreen<CreativeLaserMenu> {
     }
 
     @Override
-    protected void extractLabels(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY) {
+    protected void extractLabels(GuiGraphicsExtractor guiGraphics) {
         guiGraphics.text(this.font, this.title, this.titleLabelX, this.titleLabelY, 0xFF404040, false);
     }
 
@@ -253,11 +253,11 @@ public class CreativeLaserScreen extends NumberInputScreen<CreativeLaserMenu> {
     }
 
     @Override
-    public void extractBackground(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTick) {
+    public void extractBackground(GuiGraphicsExtractor guiGraphics) {
         int offsetX = (this.width - this.getImageWidth()) / 2;
         int offsetY = (this.height - this.getImageHeight()) / 2;
-        super.extractBackground(guiGraphics, mouseX, mouseY, partialTick);
-        guiGraphics.blit(RenderPipelines.GUI_TEXTURED, BACKGROUND, offsetX, offsetY, 0, 0,
+        super.extractBackground(guiGraphics);
+        guiGraphics.blit(GuiPipeline.TEXTURED, BACKGROUND, offsetX, offsetY, 0, 0,
             this.getImageWidth(), this.getImageHeight(), 256, 128);
     }
 

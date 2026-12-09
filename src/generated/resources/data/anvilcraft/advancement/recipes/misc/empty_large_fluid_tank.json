@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:empty_large_fluid_tank"
+        "recipes": "anvilcraft:empty_large_fluid_tank"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

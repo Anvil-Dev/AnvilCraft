@@ -1,6 +1,6 @@
 {
   "additional_wants": {
-    "count": 32.0,
+    "count": 32,
     "id": "minecraft:smooth_basalt"
   },
   "gives": {
@@ -8,8 +8,8 @@
   },
   "reputation_discount": 0.05,
   "wants": {
-    "count": 64.0,
+    "count": 64,
     "id": "minecraft:emerald"
   },
-  "xp": 30.0
+  "xp": 30
 }

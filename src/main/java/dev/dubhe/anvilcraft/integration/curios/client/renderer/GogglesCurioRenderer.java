@@ -59,16 +59,16 @@ public class GogglesCurioRenderer implements ICurioRenderer {
         // Translate and rotate with our head
         poseStack.pushPose();
         poseStack.translate(this.model.head.x / 16.0, this.model.head.y / 16.0, this.model.head.z / 16.0);
-        poseStack.mulPose(Axis.YP.rotation(this.model.head.yRot));
-        poseStack.mulPose(Axis.XP.rotation(this.model.head.xRot));
+        poseStack.rotate(Axis.YP, this.model.head.yRot);
+        poseStack.rotate(Axis.XP, this.model.head.xRot);
 
         // Translate and scale to our head
         poseStack.translate(0, -0.25, 0);
-        poseStack.mulPose(Axis.ZP.rotationDegrees(180.0f));
+        poseStack.rotateDegrees(Axis.ZP, 180.0f);
         poseStack.scale(0.625f, 0.625f, 0.625f);
 
         if (!slotContext.entity().getItemBySlot(EquipmentSlot.HEAD).isEmpty()) {
-            poseStack.mulPose(Axis.ZP.rotationDegrees(180.0f));
+            poseStack.rotateDegrees(Axis.ZP, 180.0f);
             poseStack.translate(0, -0.25, 0);
         }
 

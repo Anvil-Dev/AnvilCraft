@@ -3,7 +3,7 @@
   "criteria": {
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:block_smear/copper_chest_deoxidize"
+        "recipes": "anvilcraft:block_smear/copper_chest_deoxidize"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

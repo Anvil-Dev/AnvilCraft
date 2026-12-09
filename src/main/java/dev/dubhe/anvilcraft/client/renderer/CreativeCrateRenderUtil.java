@@ -31,8 +31,8 @@ public final class CreativeCrateRenderUtil {
             default -> throw new IllegalArgumentException("Invalid crate face: " + side);
         }
         pose.scale(0.8F, 0.8F, 0.8F);
-        if (side == 2 || side == 3) pose.mulPose(Axis.YP.rotationDegrees(90));
-        if (side == 4 || side == 5) pose.mulPose(Axis.XP.rotationDegrees(90));
-        if (side == 5) pose.mulPose(Axis.ZP.rotationDegrees(180));
+        if (side == 2 || side == 3) pose.rotateDegrees(Axis.YP, 90);
+        if (side == 4 || side == 5) pose.rotateDegrees(Axis.XP, 90);
+        if (side == 5) pose.rotateDegrees(Axis.ZP, 180);
     }
 }

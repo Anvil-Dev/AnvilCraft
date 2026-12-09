@@ -3,7 +3,7 @@ package dev.dubhe.anvilcraft.advancements.criterion;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.core.HolderSet;
-import net.minecraft.core.RegistryCodecs;
+import net.minecraft.core.registries.codec.RegistryCodecs;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.tags.TagKey;
@@ -14,7 +14,7 @@ import java.util.function.Predicate;
 
 public record BlockPredicate(Optional<HolderSet<Block>> block) implements Predicate<Block> {
     public static final Codec<BlockPredicate> CODEC = RecordCodecBuilder.create(instance -> instance.group(
-        RegistryCodecs.homogeneousList(Registries.BLOCK).optionalFieldOf("block").forGetter(BlockPredicate::block)
+        RegistryCodecs.holderSet(Registries.BLOCK).optionalFieldOf("block").forGetter(BlockPredicate::block)
     ).apply(instance, BlockPredicate::new));
 
     @Override

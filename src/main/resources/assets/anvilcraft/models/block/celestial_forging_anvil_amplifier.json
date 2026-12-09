@@ -64,7 +64,7 @@
 			"name": "cube_outline",
 			"from": [4, 29, 4],
 			"to": [-1, 23, -1],
-			"shade": false,
+			"shade_direction_override": "up",
 			"rotation": {"angle": 0, "axis": "y", "origin": [1.5, 26, 1.5]},
 			"faces": {
 				"north": {"uv": [7.25, 1, 8.25, 2.25], "rotation": 180, "texture": "#1"},
@@ -272,7 +272,7 @@
 			"name": "cube_outline",
 			"from": [-6, -5.5, -6],
 			"to": [-11, -11.5, -11],
-			"shade": false,
+			"shade_direction_override": "up",
 			"rotation": {"angle": 0, "axis": "y", "origin": [-8.5, -8.5, -8.5]},
 			"faces": {
 				"north": {"uv": [7.25, 1, 8.25, 2.25], "rotation": 180, "texture": "#1"},
@@ -311,7 +311,7 @@
 			"name": "cube_outline",
 			"from": [12.5, 24.5, 12.5],
 			"to": [3.5, 12.5, 7.5],
-			"shade": false,
+			"shade_direction_override": "up",
 			"rotation": {"angle": -45, "axis": "y", "origin": [10, 22, 10]},
 			"faces": {
 				"north": {"uv": [13, 9, 15, 12], "rotation": 180, "texture": "#1"},
@@ -325,7 +325,7 @@
 			"name": "cube_outline",
 			"from": [12.5, 12.5, 12.5],
 			"to": [-4.5, -4.5, 7.5],
-			"shade": false,
+			"shade_direction_override": "up",
 			"rotation": {"angle": -45, "axis": "y", "origin": [10, 2, 10]},
 			"faces": {
 				"north": {"uv": [11, 12, 15, 16], "rotation": 180, "texture": "#1"},
@@ -338,7 +338,7 @@
 			"name": "cube_outline",
 			"from": [-4.5, 12.5, 7.5],
 			"to": [3.5, 12.5, 12.5],
-			"shade": false,
+			"shade_direction_override": "up",
 			"rotation": {"angle": -45, "axis": "y", "origin": [10, 22, 10]},
 			"faces": {
 				"down": {"uv": [13, 8, 15, 9], "rotation": 180, "texture": "#1"}

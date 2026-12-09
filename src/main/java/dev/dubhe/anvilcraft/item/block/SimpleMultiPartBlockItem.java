@@ -44,24 +44,26 @@ public class SimpleMultiPartBlockItem<P extends Enum<P> & ISimpleMultiPartBlockS
     }
 
     @Override
-    protected boolean updateCustomBlockEntityTag(
-        BlockPos pos,
+    public void onBlockPlacedBy(
+        BlockPlaceContext context,
         Level level,
+        BlockPos pos,
+        BlockState state,
         @Nullable Player player,
-        ItemStack itemStack,
-        BlockState placedState
+        ItemStack stack
     ) {
-        pos = this.block.getMainPartPos(pos, placedState);
-        boolean b = super.updateCustomBlockEntityTag(pos, level, player, itemStack, placedState);
-
-        // From BlockItem#updateBlockEntityComponents
-        BlockEntity entity = level.getBlockEntity(pos);
-        if (entity != null) {
-            entity.applyComponentsFromItemStack(itemStack);
-            entity.setChanged();
+        BlockPos mainPos = this.block.getMainPartPos(pos, state);
+        if (!mainPos.equals(pos)) {
+            if (!level.isClientSide()) {
+                BlockItem.updateCustomBlockEntityTag(level, player, mainPos, stack);
+            }
+            BlockEntity entity = level.getBlockEntity(mainPos);
+            if (entity != null) {
+                entity.applyComponentsFromItemStack(stack);
+                entity.setChanged();
+            }
         }
-
-        return b;
+        super.onBlockPlacedBy(context, level, pos, state, player, stack);
     }
 
     public int getMaxOffsetDistance(Direction clickedFace) {

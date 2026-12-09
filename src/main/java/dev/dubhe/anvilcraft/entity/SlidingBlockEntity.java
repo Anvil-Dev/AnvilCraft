@@ -64,7 +64,7 @@ public class SlidingBlockEntity extends Entity {
         this(ModEntities.SLIDING_BLOCK.get(), level);
         this.blocksBuilding = true;
         this.section = SlidingBlockSection.create(pos, infos);
-        Vec3 bottomCenter = pos.getBottomCenter();
+        Vec3 bottomCenter = Vec3.atBottomCenterOf(pos);
         this.setPos(bottomCenter);
         this.setDeltaMovement(Vec3.ZERO);
         this.xo = bottomCenter.x;

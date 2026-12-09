@@ -153,7 +153,7 @@ public class ChutePlateRenderer<T extends BlockEntity & ChutePlates.Holder>
         }
         // 整组铁板沿视线靠前绘制，避开溜槽端面的共面深度冲突，同时保持各板接缝闭合。
         pose.pushPose();
-        pose.translate(camera.pos.subtract(state.blockPos.getCenter()).normalize().scale(1d / 1024));
+        pose.translate(camera.pos.subtract(Vec3.atCenterOf(state.blockPos)).normalize().scale(1d / 1024));
         state.plates.submit(pose, collector, state.lightCoords, OverlayTexture.NO_OVERLAY, 0);
         pose.popPose();
     }

@@ -17,17 +17,21 @@ import dev.dubhe.anvilcraft.network.SlotFilterMaxStackSizeChangePacket;
 import dev.dubhe.anvilcraft.network.multiple.TradingStationPackets;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
+import net.minecraft.client.gui.components.Tooltip;
+import net.minecraft.client.gui.components.inventory.SlotWidget;
+import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
-import net.minecraft.util.Mth;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.ContainerInput;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.client.network.ClientPacketDistributor;
+import org.jspecify.annotations.Nullable;
 
+import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
 
@@ -55,15 +59,62 @@ public class TradingStationScreen extends AbstractContainerScreen<TradingStation
     }
 
     @Override
-    protected void extractLabels(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
+    protected void updateSlotWidgets() {
+        SlotWidget.TooltipProvider baseProvider = this.createFilterTooltipProvider(this.minecraft);
+        SlotWidget.TooltipProvider tooltipProvider = new SlotWidget.TooltipProvider() {
+            @Override
+            public Tooltip forFilledSlot(Slot slot, ItemStack contents) {
+                if (slot instanceof FilterOnlySlot) {
+                    List<Component> components = new ArrayList<>(Screen.getTooltipFromItem(TradingStationScreen.this.minecraft, contents));
+                    components.add(
+                        Component.translatable("screen.anvilcraft.filter.scroll_to_change")
+                            .withStyle(ChatFormatting.ITALIC, ChatFormatting.GRAY)
+                    );
+                    components.add(
+                        Component.translatable("screen.anvilcraft.filter.shift_to_scroll_faster")
+                            .withStyle(ChatFormatting.ITALIC, ChatFormatting.GRAY)
+                    );
+                    return Tooltip.createForItem(components, contents);
+                }
+                return baseProvider.forFilledSlot(slot, contents);
+            }
+
+            @Override
+            public @Nullable Tooltip forEmptySlot(Slot slot) {
+                if (slot.index == 48 || slot.index == 49) {
+                    return Tooltip.create(Component.translatable("screen.anvilcraft.trading_station.provide"));
+                }
+                if (slot.index == 50) {
+                    return Tooltip.create(Component.translatable("screen.anvilcraft.trading_station.request"));
+                }
+                return baseProvider.forEmptySlot(slot);
+            }
+        };
+        List<SlotWidget> widgets = new ArrayList<>();
+        for (Slot slot : this.menu.slots) {
+            widgets.add(new SlotWidget(slot, this.minecraft, this.getImageWidth(), this.leftPos, this.topPos, tooltipProvider) {
+                @Override
+                protected void extractWidgetRenderState(GuiGraphicsExtractor graphics) {
+                    super.extractWidgetRenderState(graphics);
+                    if (this.slot().isActive()) {
+                        TradingStationScreen.this.extractSlot(graphics, this.slot(), this.getX() + 1, this.getY() + 1);
+                    }
+                }
+            });
+        }
+        this.setSlotWidgets(widgets);
+    }
+
+    @Override
+    protected void extractLabels(GuiGraphicsExtractor graphics) {
         graphics.text(this.font, this.title, this.titleLabelX, this.titleLabelY, 0xFF404040, false);
     }
 
     @Override
-    public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
-        super.extractBackground(graphics, mouseX, mouseY, partialTick);
+    public void extractBackground(GuiGraphicsExtractor graphics) {
+        super.extractBackground(graphics);
         graphics.blit(
-            RenderPipelines.GUI_TEXTURED,
+            GuiPipeline.TEXTURED,
             TradingStationScreen.BACKGROUND,
             this.leftPos,
             this.topPos,
@@ -74,12 +125,6 @@ public class TradingStationScreen extends AbstractContainerScreen<TradingStation
             256,
             256
         );
-    }
-
-    @Override
-    protected void extractSlot(GuiGraphicsExtractor graphics, Slot slot, int mouseX, int mouseY) {
-        super.extractSlot(graphics, slot, mouseX, mouseY);
-        IFilterScreen.super.extractSlot(graphics, slot);
     }
 
     @Override
@@ -189,32 +234,11 @@ public class TradingStationScreen extends AbstractContainerScreen<TradingStation
     }
 
     @Override
-    protected void extractTooltip(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
-        if (MathUtil.isInRange(mouseX, mouseY, this.leftPos + 8, this.topPos + 25, this.leftPos + 24, this.topPos + 41)) {
-            this.renderFilterSlotTooltip(
-                graphics,
-                this.menu.getSlot(48),
-                Component.translatable("screen.anvilcraft.trading_station.provide"),
-                mouseX,
-                mouseY
-            );
-        } else if (MathUtil.isInRange(mouseX, mouseY, this.leftPos + 26, this.topPos + 25, this.leftPos + 42, this.topPos + 41)) {
-            this.renderFilterSlotTooltip(
-                graphics,
-                this.menu.getSlot(49),
-                Component.translatable("screen.anvilcraft.trading_station.provide"),
-                mouseX,
-                mouseY
-            );
-        } else if (MathUtil.isInRange(mouseX, mouseY, this.leftPos + 67, this.topPos + 25, this.leftPos + 83, this.topPos + 41)) {
-            this.renderFilterSlotTooltip(
-                graphics,
-                this.menu.getSlot(50),
-                Component.translatable("screen.anvilcraft.trading_station.request"),
-                mouseX,
-                mouseY
-            );
-        } else if (MathUtil.isInRange(mouseX, mouseY, this.leftPos + 8, this.topPos + 50, this.leftPos + 24, this.topPos + 66)) {
+    public void extractContents(GuiGraphicsExtractor graphics) {
+        super.extractContents(graphics);
+        int mouseX = graphics.mouseX();
+        int mouseY = graphics.mouseY();
+        if (MathUtil.isInRange(mouseX, mouseY, this.leftPos + 8, this.topPos + 50, this.leftPos + 24, this.topPos + 66)) {
             graphics.setTooltipForNextFrame(
                 this.font,
                 this.playerAllowed.getCurrent() == 0
@@ -250,61 +274,12 @@ public class TradingStationScreen extends AbstractContainerScreen<TradingStation
                 mouseX,
                 mouseY
             );
-        } else {
-            super.extractTooltip(graphics, mouseX, mouseY);
-            if (this.menu.getCarried().isEmpty()) {
-                ItemStack filter = this.getHoveredFilterItem(this.hoveredSlot);
-                if (!filter.isEmpty()) {
-                    graphics.setTooltipForNextFrame(this.font, this.getTooltipFromContainerItem(filter),
-                        filter.getTooltipImage(), filter, mouseX, mouseY);
-                }
-            }
-        }
-    }
-
-    protected void renderFilterSlotTooltip(
-        GuiGraphicsExtractor graphics,
-        Slot slot,
-        Component tooltipEmpty,
-        int mouseX,
-        int mouseY
-    ) {
-        if (!slot.hasItem()) {
-            graphics.setTooltipForNextFrame(this.font, tooltipEmpty, mouseX, mouseY);
-        } else {
-            ItemStack stack = slot.getItem();
-            graphics.setTooltipForNextFrame(
-                this.font,
-                this.getTooltipFromContainerItem(stack),
-                stack.getTooltipImage(),
-                stack,
-                mouseX,
-                mouseY
-            );
         }
     }
 
     @Override
-    protected List<Component> getTooltipFromContainerItem(ItemStack stack) {
-        List<Component> components = super.getTooltipFromContainerItem(stack);
-        if (this.hoveredSlot instanceof FilterOnlySlot slot && slot.hasItem()) {
-            components.add(
-                Component.translatable("screen.anvilcraft.filter.scroll_to_change")
-                    .withStyle(ChatFormatting.ITALIC, ChatFormatting.GRAY)
-            );
-            components.add(
-                Component.translatable("screen.anvilcraft.filter.shift_to_scroll_faster")
-                    .withStyle(ChatFormatting.ITALIC, ChatFormatting.GRAY)
-            );
-        } else if (this.hoveredSlot instanceof SlotItemHandlerWithFilter filterSlot && filterSlot.isFilter()) {
-            components.add(IFilterScreen.SCROLL_WHEEL_TO_CHANGE_STACK_LIMIT_TOOLTIP);
-            components.add(IFilterScreen.SHIFT_TO_SCROLL_FASTER_TOOLTIP);
-        }
-        return components;
-    }
-
-    @Override
-    protected void slotClicked(Slot slot, int slotId, int button, ContainerInput input) {
+    protected void slotClicked(@Nullable SlotWidget slotWidget, int slotId, int button, ContainerInput input) {
+        Slot slot = slotWidget == null ? null : slotWidget.slot();
         if (slot instanceof SlotItemHandlerWithFilter filterSlot
             && filterSlot.isFilter()
             && !slot.hasItem()) {
@@ -337,17 +312,17 @@ public class TradingStationScreen extends AbstractContainerScreen<TradingStation
             filterSlot.set(filterStack);
             return;
         }
-        super.slotClicked(slot, slotId, button, input);
+        super.slotClicked(slotWidget, slotId, button, input);
     }
 
     @Override
     public boolean mouseScrolled(double mouseX, double mouseY, double scrollX, double scrollY) {
-        Slot slot = this.hoveredSlot;
+        Slot slot = this.getRawHoveredSlot();
         if (slot instanceof SlotItemHandlerWithFilter filterSlot && filterSlot.isFilter() && scrollY != 0) {
             int storageSlot = slot.getContainerSlot();
             int limitBefore = this.menu.getSlotLimit(storageSlot);
             int limitAfter = limitBefore + this.getScrollSpeed() * (scrollY > 0 ? 1 : -1);
-            limitAfter = Mth.clamp(limitAfter, 1, 64);
+            limitAfter = Math.clamp(limitAfter, 1, 64);
             if (limitAfter != limitBefore) {
                 this.menu.setSlotLimit(storageSlot, limitAfter);
                 ClientPacketDistributor.sendToServer(new SlotFilterMaxStackSizeChangePacket(storageSlot, limitAfter));
@@ -357,7 +332,7 @@ public class TradingStationScreen extends AbstractContainerScreen<TradingStation
             ItemStack item = filterSlot.getItem();
             int countBefore = item.getCount();
             int countAfter = countBefore + this.getScrollSpeed() * (scrollY > 0 ? 1 : -1);
-            countAfter = Mth.clamp(countAfter, 1, item.getMaxStackSize());
+            countAfter = Math.clamp(countAfter, 1, item.getMaxStackSize());
             ItemStack newItem = item.copyWithCount(countAfter);
             filterSlot.set(newItem);
             return true;

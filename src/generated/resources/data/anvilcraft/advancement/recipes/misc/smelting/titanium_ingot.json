@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:smelting/titanium_ingot"
+        "recipes": "anvilcraft:smelting/titanium_ingot"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

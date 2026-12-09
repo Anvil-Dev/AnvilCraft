@@ -3,7 +3,7 @@
   "criteria": {
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:block_crush/sand"
+        "recipes": "anvilcraft:block_crush/sand"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:negative_matter"
+        "recipes": "anvilcraft:negative_matter"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

@@ -3,7 +3,7 @@
   "criteria": {
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:permutation/ember_metal_sword"
+        "recipes": "anvilcraft:permutation/ember_metal_sword"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

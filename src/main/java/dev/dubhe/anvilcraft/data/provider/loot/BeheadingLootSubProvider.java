@@ -2,8 +2,7 @@ package dev.dubhe.anvilcraft.data.provider.loot;
 
 import dev.dubhe.anvilcraft.init.enchantment.ModEnchantments;
 import dev.dubhe.anvilcraft.init.loot.ModLootTables;
-import dev.dubhe.anvilcraft.util.dummy.DummyHolder;
-import net.minecraft.core.HolderLookup;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.data.loot.LootTableSubProvider;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.item.Items;
@@ -18,64 +17,53 @@ import net.minecraft.world.level.storage.loot.functions.LootItemFunction;
 import net.minecraft.world.level.storage.loot.predicates.LootItemKilledByPlayerCondition;
 import net.minecraft.world.level.storage.loot.predicates.LootItemRandomChanceCondition;
 import net.minecraft.world.level.storage.loot.predicates.LootItemRandomChanceWithEnchantedBonusCondition;
-import net.minecraft.world.level.storage.loot.providers.number.ConstantValue;
-
-import java.util.function.BiConsumer;
 
 public class BeheadingLootSubProvider implements LootTableSubProvider {
-    @SuppressWarnings({"unused", "FieldCanBeLocal"})
-    private final HolderLookup.Provider provider;
+    private final LootTableSubProvider.Context context;
 
-    public BeheadingLootSubProvider(HolderLookup.Provider provider) {
-        this.provider = provider;
+    public BeheadingLootSubProvider(LootTableSubProvider.Context context) {
+        this.context = context;
     }
 
     @Override
-    public void generate(BiConsumer<ResourceKey<LootTable>, LootTable.Builder> consumer) {
+    public void run() {
         this.generateBeheading(
-            consumer,
             ModLootTables.BEHEADING_WITHER_SKELETON,
             Items.WITHER_SKELETON_SKULL,
             0.07F,
             0.02F
         );
         this.generateBeheading(
-            consumer,
             ModLootTables.BEHEADING_ZOMBIE,
             Items.ZOMBIE_HEAD,
             0.01F,
             0.01F
         );
         this.generateBeheading(
-            consumer,
             ModLootTables.BEHEADING_SKELETON,
             Items.SKELETON_SKULL,
             0.01F,
             0.01F
         );
         this.generateBeheading(
-            consumer,
             ModLootTables.BEHEADING_CREEPER,
             Items.CREEPER_HEAD,
             0.01F,
             0.01F
         );
         this.generateBeheading(
-            consumer,
             ModLootTables.BEHEADING_PIGLIN,
             Items.PIGLIN_HEAD,
             0.01F,
             0.01F
         );
         this.generateBeheading(
-            consumer,
             ModLootTables.BEHEADING_ENDER_DRAGON,
             Items.DRAGON_HEAD,
             1.0F,
             0.0F
         );
         this.generateBeheading(
-            consumer,
             ModLootTables.BEHEADING_PLAYER,
             Items.PLAYER_HEAD,
             1.0F,
@@ -85,39 +73,37 @@ public class BeheadingLootSubProvider implements LootTableSubProvider {
     }
 
     public void generateBeheading(
-        BiConsumer<ResourceKey<LootTable>, LootTable.Builder> consumer,
         ResourceKey<LootTable> lootTableKey,
         ItemLike headItem,
         float baseChance,
         float bonusChancePerLevel
     ) {
-        consumer.accept(lootTableKey, LootTable.lootTable()
+        this.context.accept(lootTableKey, LootTable.lootTable()
             .withPool(this.generatePool(headItem, baseChance, bonusChancePerLevel))
             .withPool(
                 this.generatePool(headItem, baseChance, bonusChancePerLevel)
-                    .when(() -> new LootItemRandomChanceCondition(ConstantValue.exactly(0.25F))))
+                    .when(LootItemRandomChanceCondition.randomChance(0.25F)))
             .withPool(
                 this.generatePool(headItem, baseChance, bonusChancePerLevel)
-                    .when(() -> new LootItemRandomChanceCondition(ConstantValue.exactly(0.05F))))
+                    .when(LootItemRandomChanceCondition.randomChance(0.05F)))
         );
     }
 
     public void generateBeheading(
-        BiConsumer<ResourceKey<LootTable>, LootTable.Builder> consumer,
         ResourceKey<LootTable> lootTableKey,
         ItemLike headItem,
         float baseChance,
         float bonusChancePerLevel,
         LootItemFunction.Builder extraFunction
     ) {
-        consumer.accept(lootTableKey, LootTable.lootTable()
+        this.context.accept(lootTableKey, LootTable.lootTable()
             .withPool(this.generatePool(headItem, baseChance, bonusChancePerLevel, extraFunction))
             .withPool(
                 this.generatePool(headItem, baseChance, bonusChancePerLevel, extraFunction)
-                    .when(() -> new LootItemRandomChanceCondition(ConstantValue.exactly(0.25F))))
+                    .when(LootItemRandomChanceCondition.randomChance(0.25F)))
             .withPool(
                 this.generatePool(headItem, baseChance, bonusChancePerLevel, extraFunction)
-                    .when(() -> new LootItemRandomChanceCondition(ConstantValue.exactly(0.05F))))
+                    .when(LootItemRandomChanceCondition.randomChance(0.05F)))
         );
     }
 
@@ -127,7 +113,7 @@ public class BeheadingLootSubProvider implements LootTableSubProvider {
             .when(() -> new LootItemRandomChanceWithEnchantedBonusCondition(
                 0.0F,
                 LevelBasedValue.perLevel(baseChance, bonusChancePerLevel),
-                new DummyHolder<>(ModEnchantments.BEHEADING_KEY)
+                this.context.lookup(Registries.ENCHANTMENT).getOrThrow(ModEnchantments.BEHEADING_KEY)
             ))
             .when(LootItemKilledByPlayerCondition.killedByPlayer());
     }
@@ -140,7 +126,7 @@ public class BeheadingLootSubProvider implements LootTableSubProvider {
             .when(() -> new LootItemRandomChanceWithEnchantedBonusCondition(
                 0.0F,
                 LevelBasedValue.perLevel(baseChance, bonusChancePerLevel),
-                new DummyHolder<>(ModEnchantments.BEHEADING_KEY)
+                this.context.lookup(Registries.ENCHANTMENT).getOrThrow(ModEnchantments.BEHEADING_KEY)
             ))
             .when(LootItemKilledByPlayerCondition.killedByPlayer());
     }

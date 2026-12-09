@@ -43,7 +43,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:auto_enchanting_table"
+        "recipes": "anvilcraft:auto_enchanting_table"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

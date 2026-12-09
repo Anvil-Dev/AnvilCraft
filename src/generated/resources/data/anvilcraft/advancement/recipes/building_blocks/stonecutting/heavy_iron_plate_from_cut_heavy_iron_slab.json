@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:stonecutting/heavy_iron_plate_from_cut_heavy_iron_slab"
+        "recipes": "anvilcraft:stonecutting/heavy_iron_plate_from_cut_heavy_iron_slab"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

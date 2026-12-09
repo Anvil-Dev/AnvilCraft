@@ -1,6 +1,6 @@
 package dev.dubhe.anvilcraft.mixin;
 
-import net.minecraft.advancements.criterion.EnchantmentPredicate;
+import net.minecraft.advancements.predicates.EnchantmentPredicate;
 import net.minecraft.core.component.predicates.EnchantmentsPredicate;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;

@@ -1,6 +1,8 @@
 package dev.dubhe.anvilcraft.client.building;
 
+import com.mojang.blaze3d.vertex.PoseStack;
 import dev.anvilcraft.lib.v2.rendering.cachedber.pipeline.CachedBlockEntityRenderingPipeline;
+import dev.anvilcraft.lib.v2.rendering.foundation.FeatureRendering;
 import dev.dubhe.anvilcraft.AnvilCraft;
 import dev.dubhe.anvilcraft.building.BlueprintMultiblocks;
 import dev.dubhe.anvilcraft.building.BuildingPlan;
@@ -9,10 +11,12 @@ import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
 import it.unimi.dsi.fastutil.longs.LongSet;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.client.renderer.SubmitNodeStorage;
 import net.minecraft.client.renderer.block.FluidRenderer;
 import net.minecraft.client.renderer.block.ModelBlockRenderer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
@@ -126,7 +130,7 @@ public final class BuildingRodPlacementAnimation {
             var cell = request.cells.get(change.pos());
             if (cell != null && change.state() != cell.before && change.state().is(cell.expected.getBlock())
                 && !change.state().isAir() && (cell.expected.getFluidState().isEmpty()
-                || cell.expected.getFluidState().getType().isSame(change.state().getFluidState().getType()))) {
+                || change.state().getFluidState().is(cell.expected.getFluidState().getType()))) {
                 units.computeIfAbsent(cell.unit, ignored -> new ArrayList<>()).add(new Target(cell, change.state()));
             }
         }
@@ -247,10 +251,10 @@ public final class BuildingRodPlacementAnimation {
     }
 
     private static void refresh(ClientLevel level, Iterable<BlockPos> positions) {
-        var client = Minecraft.getInstance();
         var pipeline = CachedBlockEntityRenderingPipeline.getInstance();
         for (var pos : positions) {
-            client.levelRenderer.setBlockDirty(pos, true);
+            var state = level.getBlockState(pos);
+            level.sendBlockUpdated(pos, state, state, Block.UPDATE_ALL | Block.UPDATE_IMMEDIATE);
             var entity = level.getBlockEntity(pos);
             if (entity != null && pipeline != null) {
                 pipeline.update(entity, true);
@@ -258,22 +262,24 @@ public final class BuildingRodPlacementAnimation {
         }
     }
 
+    private static final SubmitNodeStorage PLACEMENT_NODES = new SubmitNodeStorage();
+
     static void render(ClientLevel level, RenderLevelStageEvent event) {
         final long now = System.nanoTime();
         if (batches.isEmpty()) {
             return;
         }
         var client = Minecraft.getInstance();
-        var buffers = client.renderBuffers().bufferSource();
         var camera = event.getLevelRenderState().cameraRenderState;
         var pose = event.getPoseStack();
+        var identity = new PoseStack();
         float partialTick = client.getDeltaTracker().getGameTimeDeltaPartialTick(false);
         for (var batch : batches) {
             boolean growing = batch.release < 0;
             float ease = easeOut(growing ? batch.progress(now) : 1f);
             float scale = BuildingRodRenderer.MATERIAL_SCALE + (1f - BuildingRodRenderer.MATERIAL_SCALE) * ease;
             int alpha = Math.round(BuildingRodRenderer.MATERIAL_ALPHA + (255 - BuildingRodRenderer.MATERIAL_ALPHA) * ease);
-            var vertices = buffers.getBuffer(growing ? BuildingRodRenderTypes.BLOCK_GHOST : BuildingRodRenderTypes.PLACED);
+            var renderType = growing ? BuildingRodRenderTypes.BLOCK_GHOST : BuildingRodRenderTypes.PLACED;
             double originX = batch.origin.getX() - camera.pos.x;
             double originY = batch.origin.getY() - camera.pos.y;
             double originZ = batch.origin.getZ() - camera.pos.z;
@@ -283,7 +289,11 @@ public final class BuildingRodPlacementAnimation {
                 double y = originY + part.pivot.y;
                 double z = originZ + part.pivot.z;
                 int end = growing ? part.end : part.terrainEnd;
-                batch.vertices.draw(vertices, part.first, end, (float) x, (float) y, (float) z, scale, alpha);
+                PLACEMENT_NODES.submitCustomGeometry(
+                    identity,
+                    renderType,
+                    (ignoredPose, vertices) -> batch.vertices.draw(vertices, part.first, end, (float) x, (float) y, (float) z, scale, alpha)
+                );
                 if (growing && part.state.hasBlockEntity()) {
                     var entity = level.getBlockEntity(part.pos);
                     if (entity != null) {
@@ -309,8 +319,7 @@ public final class BuildingRodPlacementAnimation {
                 features.drawPlaced(alpha);
             }
         }
-        buffers.endBatch(BuildingRodRenderTypes.BLOCK_GHOST);
-        buffers.endBatch(BuildingRodRenderTypes.PLACED);
+        FeatureRendering.draw(client.gameRenderer.featureRenderDispatcher(), PLACEMENT_NODES, client.gameRenderer.mainRenderTarget());
     }
 
     static float easeOut(float progress) {
@@ -332,6 +341,7 @@ public final class BuildingRodPlacementAnimation {
         pending.clear();
         confirmed.clear();
         batches.clear();
+        FeatureRendering.clear(PLACEMENT_NODES);
         closeFeatures();
         var level = Minecraft.getInstance().level;
         if (level != null && !positions.isEmpty()) {

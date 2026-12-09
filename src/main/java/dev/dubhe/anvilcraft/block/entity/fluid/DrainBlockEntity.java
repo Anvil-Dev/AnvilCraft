@@ -15,7 +15,7 @@ import lombok.AccessLevel;
 import lombok.Getter;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.HolderLookup;
+import net.minecraft.core.HolderGetter;
 import net.minecraft.core.SectionPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.protocol.Packet;
@@ -37,8 +37,8 @@ import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.neoforged.neoforge.event.EventHooks;
+import net.neoforged.neoforge.fluids.FluidInstance;
 import net.neoforged.neoforge.fluids.FluidStack;
-import net.neoforged.neoforge.fluids.FluidType;
 import net.neoforged.neoforge.transfer.ResourceHandler;
 import net.neoforged.neoforge.transfer.fluid.FluidResource;
 import net.neoforged.neoforge.transfer.transaction.Transaction;
@@ -46,10 +46,10 @@ import org.jspecify.annotations.Nullable;
 
 @Getter
 public class DrainBlockEntity extends BlockEntity implements IFluidResourceHandlerHolder {
-    private static final int UNIT = FluidType.BUCKET_VOLUME;
+    private static final int UNIT = FluidInstance.BUCKET_VOLUME;
     private static final Direction[] DIRECTIONS = Direction.values();
-    private static final int FILL_THRESHOLD = FluidType.BUCKET_VOLUME;
-    private static final int DRAIN_THRESHOLD = 3 * FluidType.BUCKET_VOLUME;
+    private static final int FILL_THRESHOLD = FluidInstance.BUCKET_VOLUME;
+    private static final int DRAIN_THRESHOLD = 3 * FluidInstance.BUCKET_VOLUME;
     private static final int MAX_NODES = 2048;
     private static final int FILL_BLOCKED = 0;
     private static final int FILL_TARGET = 1;
@@ -153,7 +153,7 @@ public class DrainBlockEntity extends BlockEntity implements IFluidResourceHandl
         }
         Fluid fluid = stored.getFluid();
         if (level.dimensionType().attributes().contains(EnvironmentAttributes.WATER_EVAPORATES)
-            && fluid.isSame(Fluids.WATER)) {
+            && fluid == Fluids.WATER) {
             this.fillSearch = null;
             return FillResult.NONE;
         }
@@ -225,7 +225,7 @@ public class DrainBlockEntity extends BlockEntity implements IFluidResourceHandl
         BlockState state = level.getBlockState(pos);
         FluidState fs = state.getFluidState();
         if (!fs.isEmpty()) {
-            if (!fs.getType().isSame(fluid)) return DrainBlockEntity.FILL_BLOCKED;
+            if (!fs.is(fluid)) return DrainBlockEntity.FILL_BLOCKED;
             return fs.isSource() ? DrainBlockEntity.FILL_SOURCE : DrainBlockEntity.FILL_TARGET;
         }
         return state.isAir() || state.canBeReplaced() ? DrainBlockEntity.FILL_TARGET : DrainBlockEntity.FILL_BLOCKED;
@@ -249,14 +249,14 @@ public class DrainBlockEntity extends BlockEntity implements IFluidResourceHandl
             return;
         }
         FluidState entry = level.getFluidState(pos.above());
-        if (entry.isEmpty() || !stored.isEmpty() && !entry.getType().isSame(stored.getFluid())) {
+        if (entry.isEmpty() || !stored.isEmpty() && !entry.is(stored.getFluid())) {
             this.clearFlowCleanup();
             this.drainSearch = null;
             this.drainChunks.release(level);
             return;
         }
         Fluid fluid = entry.getType();
-        if (this.drainSearch == null || !this.drainSearch.fluid.isSame(fluid) || !this.drainChunks.isValid()) {
+        if (this.drainSearch == null || this.drainSearch.fluid != fluid || !this.drainChunks.isValid()) {
             this.drainChunks.beginSearch(level, fluid);
             this.drainSearch = new DrainSearch(
                 pos, fluid, level.getGameTime() / AnvilCraft.CONFIG.machines.drainInterval, this.drainChunks
@@ -280,7 +280,7 @@ public class DrainBlockEntity extends BlockEntity implements IFluidResourceHandl
             return;
         }
         FluidState targetFluid = targetState.getFluidState();
-        if (targetFluid.isEmpty() || !targetFluid.getType().isSame(fluid)) {
+        if (targetFluid.isEmpty() || !targetFluid.is(fluid)) {
             this.drainSearch = null;
             return;
         }
@@ -290,7 +290,9 @@ public class DrainBlockEntity extends BlockEntity implements IFluidResourceHandl
             this.cleaningFlows = true;
             this.drainSearch = null;
         } else {
-            Fluid source = targetFluid.getType() instanceof FlowingFluid flowing ? flowing.getSource() : targetFluid.getType();
+            Fluid source = targetFluid.getType() instanceof FlowingFluid flowing
+                ? flowing.getSource().getType()
+                : targetFluid.getType();
             if (!this.canInsert(source, DrainBlockEntity.UNIT)) {
                 this.drainSearch = null;
                 this.drainChunks.release(level);
@@ -327,7 +329,7 @@ public class DrainBlockEntity extends BlockEntity implements IFluidResourceHandl
             FluidState fs = level.getFluidState(n);
             if (fs.isEmpty() || !fs.isSource() || !(fs.getType() instanceof FlowingFluid flowing)) continue;
             if (!DrainBlockEntity.canFormInfiniteSource(serverLevel, n, flowing)) continue;
-            Fluid source = flowing.getSource();
+            Fluid source = flowing.getSource().getType();
             if (!this.canInsert(source, DrainBlockEntity.UNIT)) continue;
             this.insert(source, DrainBlockEntity.UNIT);
             return;
@@ -361,15 +363,15 @@ public class DrainBlockEntity extends BlockEntity implements IFluidResourceHandl
             }
             BlockState relState = level.getBlockState(rel);
             FluidState relFs = relState.getFluidState();
-            if (relFs.isSource() && relFs.getType().isSame(fluid)
-                && EventHooks.canCreateFluidSource(level, rel, relState)) {
+            if (relFs.isSource() && relFs.is(fluid)
+                && EventHooks.canCreateFluidSource(fluid, level, rel, relState)) {
                 neighbourSources++;
             }
         }
         if (neighbourSources < 2) return false;
         BlockState below = level.getBlockState(pos.below());
         FluidState belowFs = below.getFluidState();
-        return below.isSolid() || (belowFs.isSource() && belowFs.getType().isSame(fluid));
+        return below.isSolid() || (belowFs.isSource() && belowFs.is(fluid));
     }
 
     private static boolean removeFluidSilently(ServerLevel level, BlockPos target, BlockState state) {
@@ -380,7 +382,7 @@ public class DrainBlockEntity extends BlockEntity implements IFluidResourceHandl
     }
 
     private void prepareFlowCleanup(Fluid fluid) {
-        if (this.flowCleanupFluid != null && !this.flowCleanupFluid.isSame(fluid)) this.clearFlowCleanup();
+        if (this.flowCleanupFluid != null && this.flowCleanupFluid != fluid) this.clearFlowCleanup();
         this.flowCleanupFluid = fluid;
     }
 
@@ -407,7 +409,7 @@ public class DrainBlockEntity extends BlockEntity implements IFluidResourceHandl
             this.flowCleanupQueue.dequeueLong();
             budget--;
             FluidState fluidState = state.getFluidState();
-            if (fluidState.isEmpty() || fluidState.isSource() || !fluidState.getType().isSame(this.flowCleanupFluid)) continue;
+            if (fluidState.isEmpty() || fluidState.isSource() || !fluidState.is(this.flowCleanupFluid)) continue;
             if (DrainBlockEntity.removeFluidSilently(level, cursor, state)) {
                 this.drainChunks.acceptRemoval(cursor);
             }
@@ -501,7 +503,7 @@ public class DrainBlockEntity extends BlockEntity implements IFluidResourceHandl
 
         private boolean matches(BlockPos drainPos, Fluid fluid, int bottomY, int topY, long gameTime) {
             return this.drainPos == drainPos.asLong()
-                && this.fluid.isSame(fluid)
+                && this.fluid == fluid
                 && this.bottomY == bottomY
                 && this.topY == topY
                 && (this.exhaustedAt == Long.MIN_VALUE || gameTime - this.exhaustedAt < DrainBlockEntity.EXHAUSTED_SEARCH_TTL);
@@ -741,7 +743,7 @@ public class DrainBlockEntity extends BlockEntity implements IFluidResourceHandl
                     break;
                 }
                 FluidState fluidState = state.getFluidState();
-                if (fluidState.isEmpty() || !fluidState.getType().isSame(this.fluid)) {
+                if (fluidState.isEmpty() || !fluidState.is(this.fluid)) {
                     this.queue.dequeueLong();
                     continue;
                 }
@@ -757,7 +759,7 @@ public class DrainBlockEntity extends BlockEntity implements IFluidResourceHandl
                     }
                     FluidState nextFluid = next.getFluidState();
                     neighbors[direction.ordinal()] = nextFluid;
-                    if (direction.getAxis().isHorizontal() && nextFluid.isSource() && nextFluid.getType().isSame(this.fluid)) {
+                    if (direction.getAxis().isHorizontal() && nextFluid.isSource() && nextFluid.is(this.fluid)) {
                         sourceNeighbors++;
                     }
                 }
@@ -770,7 +772,7 @@ public class DrainBlockEntity extends BlockEntity implements IFluidResourceHandl
                 }
                 for (Direction direction : DrainBlockEntity.DIRECTIONS) {
                     FluidState next = neighbors[direction.ordinal()];
-                    if (next.isEmpty() || !next.getType().isSame(this.fluid)) {
+                    if (next.isEmpty() || !next.is(this.fluid)) {
                         continue;
                     }
                     long adjacent = DrainBlockEntity.offset(cursor, direction);
@@ -879,7 +881,7 @@ public class DrainBlockEntity extends BlockEntity implements IFluidResourceHandl
             if (state == null) {
                 return 0;
             }
-            if (!state.getFluidState().isSource() || !state.getFluidState().getType().isSame(this.fluid)) {
+            if (!state.getFluidState().isSource() || !state.getFluidState().is(this.fluid)) {
                 return -1;
             }
             int neighbors = 0;
@@ -889,7 +891,7 @@ public class DrainBlockEntity extends BlockEntity implements IFluidResourceHandl
                     return 0;
                 }
                 FluidState fluidState = neighbor.getFluidState();
-                if (fluidState.isSource() && fluidState.getType().isSame(this.fluid)) {
+                if (fluidState.isSource() && fluidState.is(this.fluid)) {
                     neighbors++;
                 }
             }
@@ -1054,7 +1056,7 @@ public class DrainBlockEntity extends BlockEntity implements IFluidResourceHandl
     }
 
     @Override
-    public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
+    public CompoundTag getUpdateTag(HolderGetter.Provider registries) {
         return this.saveWithoutMetadata(registries);
     }
 

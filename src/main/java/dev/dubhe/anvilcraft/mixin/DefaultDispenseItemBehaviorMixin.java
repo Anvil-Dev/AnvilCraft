@@ -5,9 +5,9 @@ import dev.dubhe.anvilcraft.block.entity.FishTankBlockEntity;
 import dev.dubhe.anvilcraft.init.block.ModBlockEntities;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.Position;
 import net.minecraft.core.dispenser.BlockSource;
-import net.minecraft.core.dispenser.DefaultDispenseItemBehavior;
+import net.minecraft.core.dispenser.DispenseBehavior;
+import net.minecraft.core.dispenser.DropItemDispenseBehavior;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.item.BucketItem;
@@ -21,14 +21,18 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
-@Mixin(DefaultDispenseItemBehavior.class)
+@Mixin(DropItemDispenseBehavior.class)
 public abstract class DefaultDispenseItemBehaviorMixin {
     @Inject(
         method = "execute",
         at = @At(value = "INVOKE", target = "Lnet/minecraft/world/item/ItemStack;split(I)Lnet/minecraft/world/item/ItemStack;"),
         cancellable = true
     )
-    public void dispenseToCauldron(BlockSource source, ItemStack dispensed, CallbackInfoReturnable<ItemStack> cir) {
+    public void dispenseToCauldron(
+        BlockSource source,
+        ItemStack dispensed,
+        CallbackInfoReturnable<DispenseBehavior.DispenseResult> cir
+    ) {
         if (
             !(dispensed.getItem() instanceof BucketItem)
             && !dispensed.is(Items.POWDER_SNOW_BUCKET)
@@ -53,19 +57,7 @@ public abstract class DefaultDispenseItemBehaviorMixin {
             AnvilCraftFakePlayers.getBlockPlacer().disable(player);
             return;
         }
-        ItemStack out;
-        if (dispensed.getCount() == 1) {
-            out = result;
-        } else {
-            out = dispensed;
-            out.split(1);
-            ItemStack insertResult = source.blockEntity().insertItem(result);
-            if (!insertResult.isEmpty()) {
-                Position position = DispenserBlock.getDispensePosition(source);
-                DefaultDispenseItemBehavior.spawnItem(source.level(), insertResult, 6, direction, position);
-            }
-        }
-        cir.setReturnValue(out);
+        cir.setReturnValue(DispenseBehavior.consumeWithRemainder(source, dispensed, result));
         AnvilCraftFakePlayers.getBlockPlacer().disable(player);
     }
 
@@ -74,7 +66,11 @@ public abstract class DefaultDispenseItemBehaviorMixin {
         at = @At(value = "INVOKE", target = "Lnet/minecraft/world/item/ItemStack;split(I)Lnet/minecraft/world/item/ItemStack;"),
         cancellable = true
     )
-    public void dispenseToFishTank(BlockSource source, ItemStack dispensed, CallbackInfoReturnable<ItemStack> cir) {
+    public void dispenseToFishTank(
+        BlockSource source,
+        ItemStack dispensed,
+        CallbackInfoReturnable<DispenseBehavior.DispenseResult> cir
+    ) {
         Direction direction = source.state().getValue(DispenserBlock.FACING);
         BlockPos targetBlockPos = source.pos().relative(direction);
         FishTankBlockEntity targetBE = source.level().getBlockEntity(targetBlockPos, ModBlockEntities.FISH_TANK.get()).orElse(null);
@@ -90,19 +86,7 @@ public abstract class DefaultDispenseItemBehaviorMixin {
             AnvilCraftFakePlayers.getBlockPlacer().disable(player);
             return;
         }
-        ItemStack out;
-        if (dispensed.getCount() == 1) {
-            out = result;
-        } else {
-            out = dispensed;
-            out.split(1);
-            ItemStack insertResult = source.blockEntity().insertItem(result);
-            if (!insertResult.isEmpty()) {
-                Position position = DispenserBlock.getDispensePosition(source);
-                DefaultDispenseItemBehavior.spawnItem(source.level(), insertResult, 6, direction, position);
-            }
-        }
-        cir.setReturnValue(out);
+        cir.setReturnValue(DispenseBehavior.consumeWithRemainder(source, dispensed, result));
         AnvilCraftFakePlayers.getBlockPlacer().disable(player);
     }
 }

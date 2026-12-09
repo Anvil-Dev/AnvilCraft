@@ -5,7 +5,7 @@ import dev.dubhe.anvilcraft.init.item.ModItems;
 import dev.dubhe.anvilcraft.util.EntityUtil;
 import dev.dubhe.anvilcraft.util.MagnetUtil;
 import dev.dubhe.anvilcraft.util.Util;
-import net.minecraft.advancements.CriteriaTriggers;
+import net.minecraft.advancements.triggers.CriteriaTriggers;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderOwner;
@@ -22,7 +22,7 @@ import net.minecraft.tags.TagKey;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.ItemSteerable;
 import net.minecraft.world.entity.LivingEntity;
@@ -238,7 +238,7 @@ public class MultitoolItem extends Item {
         if (!level.isClientSide()) {
             Entity entity = player.getControlledVehicle();
             if (player.isPassenger() && entity instanceof ItemSteerable itemSteerable) {
-                if (entity.getType() == EntityType.PIG && itemSteerable.boost()) {
+                if (entity.getType() == EntityTypes.PIG && itemSteerable.boost()) {
                     itemStack.hurtAndBreak(7, player, usedHand);
                     return InteractionResult.SUCCESS;
                 }
@@ -253,7 +253,7 @@ public class MultitoolItem extends Item {
         if (!level.isClientSide()) {
             Entity entity = player.getControlledVehicle();
             if (player.isPassenger() && entity instanceof ItemSteerable itemSteerable) {
-                if (entity.getType() == EntityType.STRIDER && itemSteerable.boost()) {
+                if (entity.getType() == EntityTypes.STRIDER && itemSteerable.boost()) {
                     itemStack.hurtAndBreak(1, player, usedHand);
                     return InteractionResult.SUCCESS;
                 }

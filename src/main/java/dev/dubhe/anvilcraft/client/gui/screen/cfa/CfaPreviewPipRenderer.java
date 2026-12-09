@@ -2,7 +2,7 @@ package dev.dubhe.anvilcraft.client.gui.screen.cfa;
 
 import com.mojang.blaze3d.platform.Lighting;
 import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.blaze3d.textures.FilterMode;
+import com.mojang.renderpearl.api.textures.FilterMode;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import dev.dubhe.anvilcraft.api.rendering.BlockStateModelTessellateState;
@@ -27,17 +27,12 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.navigation.ScreenRectangle;
 import net.minecraft.client.gui.render.pip.PictureInPictureRenderer;
 import net.minecraft.client.model.object.skull.SkullModelBase;
-import net.minecraft.client.renderer.GameRenderer;
-import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.RenderBuffers;
 import net.minecraft.client.renderer.Sheets;
 import net.minecraft.client.renderer.SubmitNodeCollector;
-import net.minecraft.client.renderer.SubmitNodeStorage;
 import net.minecraft.client.renderer.block.BlockAndTintGetter;
 import net.minecraft.client.renderer.block.BlockModelRenderState;
 import net.minecraft.client.renderer.block.dispatch.BlockStateModel;
 import net.minecraft.client.renderer.blockentity.SkullBlockRenderer;
-import net.minecraft.client.renderer.feature.FeatureRenderDispatcher;
 import net.minecraft.client.renderer.rendertype.RenderSetup;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.state.gui.pip.PictureInPictureRenderState;
@@ -63,8 +58,8 @@ public final class CfaPreviewPipRenderer extends PictureInPictureRenderer<CfaPre
     private static final float UI_AXIAL_TILT = 25.0f;
     private final @Nullable SkullModelBase playerHeadModel;
 
-    public CfaPreviewPipRenderer(MultiBufferSource.BufferSource bufferSource) {
-        super(bufferSource);
+    public CfaPreviewPipRenderer() {
+        super();
         this.playerHeadModel = SkullBlockRenderer.createModel(
             Minecraft.getInstance().getEntityModels(),
             SkullBlock.Types.PLAYER
@@ -77,29 +72,27 @@ public final class CfaPreviewPipRenderer extends PictureInPictureRenderer<CfaPre
     }
 
     @Override
-    protected void renderToTexture(State state, PoseStack poseStack) {
+    protected void renderToTexture(State state, PoseStack poseStack, SubmitNodeCollector submitNodeCollector) {
         Minecraft minecraft = Minecraft.getInstance();
-        minecraft.gameRenderer.getLighting().setupFor(Lighting.Entry.ENTITY_IN_UI);
+        minecraft.gameRenderer.lighting().setupFor(Lighting.Entry.ENTITY_IN_UI);
 
-        SubmitNodeStorage nodes = new SubmitNodeStorage();
         switch (state.content()) {
             case BodyContent body -> {
                 poseStack.translate(-((state.x1() - state.x0()) % 2) / (2.0F * state.scale()),
                     -((state.y1() - state.y0()) % 2) / (2.0F * state.scale()), 0);
-                this.submitBody(body, poseStack, nodes, new Vector3f(
+                this.submitBody(body, poseStack, submitNodeCollector, new Vector3f(
                     -(state.x0() + (state.x1() - state.x0()) / 2),
                     -(state.y0() + (state.y1() - state.y0()) / 2), -100).normalize(), state);
             }
-            case ModelContent model -> this.submitModelPreview(model, poseStack, nodes);
+            case ModelContent model -> this.submitModelPreview(model, poseStack, submitNodeCollector);
         }
-        this.renderSubmittedFeatures(minecraft, nodes);
     }
 
     private void submitModelPreview(ModelContent content, PoseStack poseStack, SubmitNodeCollector collector) {
         // PIP 基类已经翻转 Z 轴，此处与原版物品预览保持一致，恢复模型的正确朝向和绕序。
         poseStack.scale(1.0f, -1.0f, -1.0f);
-        poseStack.mulPose(Axis.XP.rotationDegrees(30.0f));
-        poseStack.mulPose(Axis.YP.rotationDegrees(content.rotationDegrees()));
+        poseStack.rotateDegrees(Axis.XP, 30.0f);
+        poseStack.rotateDegrees(Axis.YP, content.rotationDegrees());
         // 束星环模型以原点为几何中心，不能按普通方块模型平移半格。
         this.submitStandalone(content.model(), false, content.seed(), poseStack, collector, true);
     }
@@ -119,8 +112,8 @@ public final class CfaPreviewPipRenderer extends PictureInPictureRenderer<CfaPre
         float rotation = content.animationTick()
             * CelestialBodyData.getVisualRotationSpeed(body.rotationSpeed());
         poseStack.pushPose();
-        poseStack.mulPose(Axis.XP.rotationDegrees(CfaPreviewPipRenderer.UI_AXIAL_TILT));
-        poseStack.mulPose(Axis.YP.rotationDegrees(rotation));
+        poseStack.rotateDegrees(Axis.XP, CfaPreviewPipRenderer.UI_AXIAL_TILT);
+        poseStack.rotateDegrees(Axis.YP, rotation);
         poseStack.translate(-0.5f, -0.5f, -0.5f);
 
         if (body instanceof SpecialCelestialBodyData gateway && gateway.usesEndGatewayModel()) {
@@ -202,7 +195,7 @@ public final class CfaPreviewPipRenderer extends PictureInPictureRenderer<CfaPre
             poseStack.pushPose();
             poseStack.translate(0.5f, 0.5f, 0.5f);
             float magneticTilt = star.magneticFieldStrength() >= 5 ? 15.0f : 10.0f;
-            poseStack.mulPose(Axis.XP.rotationDegrees(magneticTilt));
+            poseStack.rotateDegrees(Axis.XP, magneticTilt);
             poseStack.translate(-0.5f, -0.5f, -0.5f);
             this.submitStandalone(CFARenderer.BODY_NEUTRON_STAR_JET, true, seed, poseStack, collector, true);
             poseStack.popPose();
@@ -281,8 +274,8 @@ public final class CfaPreviewPipRenderer extends PictureInPictureRenderer<CfaPre
         float ringScale = 1.2F;
         poseStack.pushPose();
         poseStack.scale(ringScale, ringScale, ringScale);
-        poseStack.mulPose(Axis.XP.rotationDegrees(CfaPreviewPipRenderer.UI_AXIAL_TILT));
-        poseStack.mulPose(Axis.YP.rotationDegrees(rotation));
+        poseStack.rotateDegrees(Axis.XP, CfaPreviewPipRenderer.UI_AXIAL_TILT);
+        poseStack.rotateDegrees(Axis.YP, rotation);
         poseStack.translate(-0.5f, -0.5f, -0.5f);
         collector.order(3).submitCustomGeometry(
             poseStack,
@@ -358,29 +351,6 @@ public final class CfaPreviewPipRenderer extends PictureInPictureRenderer<CfaPre
         }
     }
 
-    private void renderSubmittedFeatures(Minecraft minecraft, SubmitNodeStorage nodes) {
-        RenderBuffers renderBuffers = minecraft.renderBuffers();
-        GameRenderer gameRenderer = minecraft.gameRenderer;
-        FeatureRenderDispatcher dispatcher = new FeatureRenderDispatcher(
-            nodes,
-            minecraft.getModelManager(),
-            this.bufferSource,
-            minecraft.getAtlasManager(),
-            renderBuffers.outlineBufferSource(),
-            renderBuffers.crumblingBufferSource(),
-            minecraft.font,
-            gameRenderer.getGameRenderState()
-        );
-        dispatcher.renderSolidFeatures();
-        this.bufferSource.endBatch();
-        dispatcher.renderTranslucentFeatures();
-        this.bufferSource.endBatch();
-        dispatcher.renderTranslucentParticles();
-        nodes.clear();
-        dispatcher.endFrame();
-        dispatcher.close();
-    }
-
     @Override
     protected float getTranslateY(int height, int guiScale) {
         return height / 2.0f;
@@ -398,10 +368,10 @@ public final class CfaPreviewPipRenderer extends PictureInPictureRenderer<CfaPre
 
     private static final class PreviewLayers {
         private static final RenderType CUTOUT = RenderType.create("anvilcraft:cfa_preview_cutout",
-            RenderSetup.builder(ModRenderPipelines.CFA_PREVIEW_CUTOUT)
+            RenderSetup.nonOitBuilder(ModRenderPipelines.CFA_PREVIEW_CUTOUT)
                 .withTexture("Sampler0", Sheets.BLOCKS_MAPPER.sheet()).useLightmap().createRenderSetup());
         private static final RenderType TRANSLUCENT = RenderType.create("anvilcraft:cfa_preview_translucent",
-            RenderSetup.builder(ModRenderPipelines.CFA_PREVIEW_TRANSLUCENT)
+            RenderSetup.nonOitBuilder(ModRenderPipelines.CFA_PREVIEW_TRANSLUCENT)
                 .withTexture("Sampler0", Sheets.BLOCKS_MAPPER.sheet(),
                     () -> RenderSystem.getSamplerCache().getClampToEdge(FilterMode.NEAREST, true))
                 .useLightmap().sortOnUpload().createRenderSetup());

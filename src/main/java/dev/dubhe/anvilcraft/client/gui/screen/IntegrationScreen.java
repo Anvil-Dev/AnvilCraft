@@ -2,6 +2,7 @@ package dev.dubhe.anvilcraft.client.gui.screen;
 
 import com.google.common.collect.ImmutableList;
 import com.google.common.collect.Lists;
+import com.mojang.blaze3d.Blaze3D;
 import dev.dubhe.anvilcraft.AnvilCraft;
 import dev.dubhe.anvilcraft.client.gui.component.TexturedButton;
 import dev.dubhe.anvilcraft.constant.SharedTextures;
@@ -19,6 +20,7 @@ import net.minecraft.client.gui.layouts.LinearLayout;
 import net.minecraft.client.gui.narration.NarratableEntry;
 import net.minecraft.client.gui.narration.NarratedElementType;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
+import net.minecraft.client.gui.narration.NarrationTrigger;
 import net.minecraft.client.gui.screens.ConfirmLinkScreen;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
@@ -71,7 +73,7 @@ public class IntegrationScreen extends Screen {
 
     @Override
     protected void init() {
-        this.minecraft.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.BOOK_PAGE_TURN, 1.0F));
+        this.minecraft.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.BOOK_PAGE_TURN));
         this.layout.addTitleHeader(IntegrationScreen.TITLE, this.font);
         this.integrationList = this.layout.addToContents(new IntegrationList());
         LinearLayout linearlayout = this.layout.addToFooter(LinearLayout.horizontal().spacing(8));
@@ -91,7 +93,7 @@ public class IntegrationScreen extends Screen {
     @Override
     public void onClose() {
         if (this.lastScreen != null) {
-            this.minecraft.setScreen(this.lastScreen);
+            this.minecraft.gui.setScreen(this.lastScreen);
         } else {
             super.onClose();
         }
@@ -187,16 +189,16 @@ public class IntegrationScreen extends Screen {
                     try {
                         URI uri = Util.parseAndValidateUntrustedUri(url);
                         if (Minecraft.getInstance().options.chatLinksPrompt().get()) {
-                            Minecraft.getInstance().setScreen(new ConfirmLinkScreen(
+                            Minecraft.getInstance().gui.setScreen(new ConfirmLinkScreen(
                                 flag -> {
                                     if (flag) {
-                                        Util.getPlatform().openUri(uri);
+                                        Blaze3D.openUri(uri);
                                     }
-                                    Minecraft.getInstance().setScreen(IntegrationScreen.this);
-                                }, url, false
+                                    Minecraft.getInstance().gui.setScreen(IntegrationScreen.this);
+                                }, uri, false
                             ));
                         } else {
-                            Util.getPlatform().openUri(uri);
+                            Blaze3D.openUri(uri);
                         }
                     } catch (Exception e) {
                         AnvilCraft.LOGGER.error(e.getMessage(), e);
@@ -209,7 +211,7 @@ public class IntegrationScreen extends Screen {
         }
 
         @Override
-        public void extractContent(GuiGraphicsExtractor graphics, int mouseX, int mouseY, boolean hovered, float a) {
+        public void extractContent(GuiGraphicsExtractor graphics, boolean hovered) {
             this.extractLabel(graphics, this.getContentX(), this.getContentY(), this.getContentWidth());
             int offsetY = this.hasExtra ? 24 : 36;
             graphics.text(
@@ -224,7 +226,7 @@ public class IntegrationScreen extends Screen {
                 TexturedButton button = this.targetButtons.get(i - 1);
                 button.setX(this.getContentX() + this.getContentWidth() - 19 * (i));
                 button.setY(this.getContentY() + offsetY - 9);
-                button.renderContents(graphics, mouseX, mouseY, a);
+                button.extractRenderState(graphics);
             }
             if (!this.hasExtra) return;
             graphics.text(
@@ -239,7 +241,7 @@ public class IntegrationScreen extends Screen {
                 TexturedButton button = this.extraButtons.get(i - 1);
                 button.setX(this.getContentX() + this.getContentWidth() - 19 * (i));
                 button.setY(this.getContentY() + 48 - 9);
-                button.renderContents(graphics, mouseX, mouseY, a);
+                button.extractRenderState(graphics);
             }
         }
 
@@ -263,7 +265,7 @@ public class IntegrationScreen extends Screen {
         }
 
         @Override
-        public void extractContent(GuiGraphicsExtractor graphics, int mouseX, int mouseY, boolean hovered, float a) {
+        public void extractContent(GuiGraphicsExtractor graphics, boolean hovered) {
             Matrix3x2fStack pose = graphics.pose();
             pose.pushMatrix();
             pose.translate(this.getContentX(), this.getContentY());
@@ -282,7 +284,7 @@ public class IntegrationScreen extends Screen {
         public List<? extends NarratableEntry> narratables() {
             return ImmutableList.of(new NarratableEntry() {
                 @Override
-                public NarrationPriority narrationPriority() {
+                public NarrationPriority narrationPriority(NarrationTrigger trigger) {
                     return NarrationPriority.FOCUSED;
                 }
 
@@ -303,7 +305,7 @@ public class IntegrationScreen extends Screen {
         }
 
         @Override
-        public void extractContent(GuiGraphicsExtractor graphics, int mouseX, int mouseY, boolean hovered, float a) {
+        public void extractContent(GuiGraphicsExtractor graphics, boolean hovered) {
             Matrix3x2fStack pose = graphics.pose();
             pose.pushMatrix();
             pose.translate(this.getContentX() + this.getContentWidth() / 2.0F, this.getContentY() + this.getContentHeight() - 36.0F);
@@ -321,7 +323,7 @@ public class IntegrationScreen extends Screen {
         public List<? extends NarratableEntry> narratables() {
             return ImmutableList.of(new NarratableEntry() {
                 @Override
-                public NarrationPriority narrationPriority() {
+                public NarrationPriority narrationPriority(NarrationTrigger trigger) {
                     return NarrationPriority.HOVERED;
                 }
 
@@ -379,11 +381,11 @@ public class IntegrationScreen extends Screen {
         }
 
         @Override
-        public void extractWidgetRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
-            super.extractWidgetRenderState(graphics, mouseX, mouseY, a);
+        public void extractWidgetRenderState(GuiGraphicsExtractor graphics) {
+            super.extractWidgetRenderState(graphics);
             AbstractIntegrationEntry entry = this.getHovered();
             if (entry == null || entry.tooltip == null) return;
-            entry.extractToolTip(graphics, mouseX, mouseY);
+            entry.extractToolTip(graphics, graphics.mouseX(), graphics.mouseY());
         }
     }
 }

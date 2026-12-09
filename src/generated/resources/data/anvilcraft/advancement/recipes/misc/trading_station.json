@@ -33,7 +33,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:trading_station"
+        "recipes": "anvilcraft:trading_station"
       },
       "trigger": "minecraft:recipe_unlocked"
     },

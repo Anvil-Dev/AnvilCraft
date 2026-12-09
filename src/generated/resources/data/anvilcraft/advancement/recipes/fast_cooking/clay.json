@@ -3,7 +3,7 @@
   "criteria": {
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:fast_cooking/clay"
+        "recipes": "anvilcraft:fast_cooking/clay"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

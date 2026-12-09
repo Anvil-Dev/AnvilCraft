@@ -24,8 +24,9 @@ public class LitBlockRenderState extends BlockEntityRenderState {
 
     public void addQuad(float x, float y, float z, BakedQuad quad, QuadInstance instance) {
         QuadInstance copy = new QuadInstance();
+        copy.setColor(instance.getColor());
         for (int vertex = 0; vertex < 4; vertex++) {
-            copy.setColor(vertex, instance.getColor(vertex));
+            copy.setBrightness(vertex, instance.getBrightness(vertex));
             copy.setLightCoords(vertex, instance.getLightCoords(vertex));
         }
         copy.setOverlayCoords(instance.overlayCoords());

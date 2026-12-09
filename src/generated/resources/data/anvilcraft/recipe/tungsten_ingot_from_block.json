@@ -1,6 +1,5 @@
 {
   "type": "minecraft:crafting_shapeless",
-  "category": "misc",
   "group": "anvilcraft:tungsten_ingot",
   "ingredients": [
     "#c:storage_blocks/tungsten"

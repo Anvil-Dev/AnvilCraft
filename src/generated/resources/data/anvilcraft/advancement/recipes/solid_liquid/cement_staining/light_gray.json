@@ -3,7 +3,7 @@
   "criteria": {
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:solid_liquid/cement_staining/light_gray"
+        "recipes": "anvilcraft:solid_liquid/cement_staining/light_gray"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

@@ -3,7 +3,7 @@
   "criteria": {
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:mesh/soul_sand"
+        "recipes": "anvilcraft:mesh/soul_sand"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

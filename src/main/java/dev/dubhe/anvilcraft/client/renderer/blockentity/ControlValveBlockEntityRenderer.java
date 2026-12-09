@@ -11,7 +11,6 @@ import dev.dubhe.anvilcraft.client.selection.ModelSelectionRenderer;
 import dev.dubhe.anvilcraft.client.support.FeatureRendererSupport;
 import dev.dubhe.anvilcraft.client.support.FluidRenderHelper;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.block.BlockModelRenderState;
 import net.minecraft.client.renderer.block.FluidModel;
@@ -19,6 +18,8 @@ import net.minecraft.client.renderer.block.dispatch.BlockStateModel;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.client.renderer.feature.ModelFeatureRenderer;
+import net.minecraft.client.renderer.pipeline.RenderPipelines;
+import net.minecraft.client.renderer.pipeline.variant.BlockRenderPipelineVariant;
 import net.minecraft.client.renderer.rendertype.RenderSetup;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.state.level.CameraRenderState;
@@ -51,7 +52,7 @@ public class ControlValveBlockEntityRenderer
     @SuppressWarnings("deprecation")
     private static final RenderType FLUID_RENDER_TYPE = RenderType.create(
         AnvilCraft.of("control_valve_filter").toString(),
-        RenderSetup.builder(RenderPipelines.TRANSLUCENT_BLOCK)
+        RenderSetup.nonOitBuilder(RenderPipelines.block(new RenderPipelines.BlockParameters(BlockRenderPipelineVariant.TRANSLUCENT, null)))
             .withTexture("Sampler0", TextureAtlas.LOCATION_BLOCKS)
             .useLightmap()
             .sortOnUpload()
@@ -140,7 +141,7 @@ public class ControlValveBlockEntityRenderer
 
         poseStack.translate(0.5, 0.5, 0.5);
         ControlValveBlockEntityRenderer.applyUpToFacing(poseStack, facing);
-        poseStack.mulPose(Axis.YP.rotationDegrees(spinDeg));
+        poseStack.rotateDegrees(Axis.YP, spinDeg);
         poseStack.translate(-0.5, -0.5, -0.5);
     }
 
@@ -218,17 +219,17 @@ public class ControlValveBlockEntityRenderer
 
     @Override
     public AABB getRenderBoundingBox(ControlValveBlockEntity blockEntity) {
-        return AABB.ofSize(blockEntity.getBlockPos().getCenter(), 2, 2, 2);
+        return AABB.ofSize(Vec3.atCenterOf(blockEntity.getBlockPos()), 2, 2, 2);
     }
 
     private static void applyUpToFacing(PoseStack poseStack, Direction facing) {
         switch (facing) {
-            case DOWN -> poseStack.mulPose(Axis.XP.rotationDegrees(180));
-            case NORTH -> poseStack.mulPose(Axis.XP.rotationDegrees(-90));
-            case SOUTH -> poseStack.mulPose(Axis.XP.rotationDegrees(90));
-            case WEST -> poseStack.mulPose(Axis.ZP.rotationDegrees(90));
-            case EAST -> poseStack.mulPose(Axis.ZP.rotationDegrees(-90));
-            default -> poseStack.mulPose(Axis.XP.rotationDegrees(0));
+            case DOWN -> poseStack.rotateDegrees(Axis.XP, 180);
+            case NORTH -> poseStack.rotateDegrees(Axis.XP, -90);
+            case SOUTH -> poseStack.rotateDegrees(Axis.XP, 90);
+            case WEST -> poseStack.rotateDegrees(Axis.ZP, 90);
+            case EAST -> poseStack.rotateDegrees(Axis.ZP, -90);
+            default -> poseStack.rotateDegrees(Axis.XP, 0);
         }
     }
 }

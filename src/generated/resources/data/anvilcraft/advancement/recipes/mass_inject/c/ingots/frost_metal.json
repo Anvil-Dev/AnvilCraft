@@ -12,7 +12,7 @@
   "criteria": {
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:mass_inject/c/ingots/frost_metal"
+        "recipes": "anvilcraft:mass_inject/c/ingots/frost_metal"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

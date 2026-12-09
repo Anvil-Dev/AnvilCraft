@@ -3,7 +3,7 @@
   "criteria": {
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:permutation/ember_smithing_table"
+        "recipes": "anvilcraft:permutation/ember_smithing_table"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

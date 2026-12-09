@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:smithing/ember_grindstone"
+        "recipes": "anvilcraft:smithing/ember_grindstone"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

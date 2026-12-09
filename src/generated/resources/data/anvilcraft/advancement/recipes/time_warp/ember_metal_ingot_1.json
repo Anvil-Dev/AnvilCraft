@@ -3,7 +3,7 @@
   "criteria": {
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:time_warp/ember_metal_ingot_1"
+        "recipes": "anvilcraft:time_warp/ember_metal_ingot_1"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

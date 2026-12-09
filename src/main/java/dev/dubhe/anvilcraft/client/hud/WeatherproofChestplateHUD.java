@@ -5,12 +5,11 @@ import dev.dubhe.anvilcraft.constant.SharedTextures;
 import dev.dubhe.anvilcraft.init.item.ModItems;
 import dev.dubhe.anvilcraft.inventory.PocketInventory;
 import dev.dubhe.anvilcraft.item.armor.WeatherproofChestplateItem;
-import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.player.LocalPlayer;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStack;
@@ -24,12 +23,12 @@ public class WeatherproofChestplateHUD {
     private static final Identifier BATTERY_EMPTY = SharedTextures.textureGui("misc/battery_display/battery_empty");
     private static final Identifier BATTERY_FULL = SharedTextures.textureGui("misc/battery_display/battery_full");
 
-    public static void render(GuiGraphicsExtractor graphics, DeltaTracker partialTick) {
+    public static void render(GuiGraphicsExtractor graphics) {
         var config = AnvilCraftClient.CONFIG.ui.weatherproofChestplateHud;
         boolean renderCapacitors = AnvilCraftClient.CONFIG.ui.displayCapacitorCountInHud;
         if (!config.enabled && !renderCapacitors) return;
         Minecraft mc = Minecraft.getInstance();
-        if (mc.options.hideGui) return;
+        if (mc.gui.hud.isHidden()) return;
         LocalPlayer player = mc.player;
         if (player == null) return;
 
@@ -74,7 +73,7 @@ public class WeatherproofChestplateHUD {
 
         pose.translate(textWidth + 4, -4);
         graphics.blit(
-            RenderPipelines.GUI_TEXTURED,
+            GuiPipeline.TEXTURED,
             WeatherproofChestplateHUD.BATTERY_EMPTY,
             0,
             0,
@@ -87,7 +86,7 @@ public class WeatherproofChestplateHUD {
         );
 
         graphics.blit(
-            RenderPipelines.GUI_TEXTURED,
+            GuiPipeline.TEXTURED,
             WeatherproofChestplateHUD.BATTERY_FULL,
             0,
             16 - batteryHeight,

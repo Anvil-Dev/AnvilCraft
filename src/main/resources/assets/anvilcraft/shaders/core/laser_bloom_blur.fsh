@@ -1,12 +1,13 @@
 #version 330
+#extension GL_ARB_separate_shader_objects : require
 
 uniform sampler2D DiffuseSampler;
 layout(std140) uniform BlurDirection {
     vec2 BlurDir;
 };
 
-in vec2 texCoord;
-out vec4 fragColor;
+layout(location = 0) in vec2 texCoord;
+layout(location = 0) out vec4 fragColor;
 
 const float weight[7] = float[](0.227027, 0.1945946, 0.1516216, 0.124054, 0.016216, 0.0111, 0.0100);
 

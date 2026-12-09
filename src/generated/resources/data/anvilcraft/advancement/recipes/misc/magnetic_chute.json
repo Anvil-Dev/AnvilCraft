@@ -23,7 +23,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:magnetic_chute"
+        "recipes": "anvilcraft:magnetic_chute"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

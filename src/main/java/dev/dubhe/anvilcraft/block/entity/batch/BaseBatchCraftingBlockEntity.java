@@ -16,7 +16,7 @@ import lombok.Getter;
 import lombok.Setter;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.HolderLookup;
+import net.minecraft.core.HolderGetter;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.Packet;
@@ -116,7 +116,7 @@ public abstract class BaseBatchCraftingBlockEntity extends BaseMachineBlockEntit
             }
         } else {
             // 尝试向世界喷出物品
-            Vec3 center = this.getBlockPos().relative(this.getDirection()).getCenter();
+            Vec3 center = Vec3.atCenterOf(this.getBlockPos().relative(this.getDirection()));
             AABB aabb = new AABB(center.add(-0.125, -0.125, -0.125), center.add(0.125, 0.125, 0.125));
             if (!this.getLevel().noCollision(aabb)) return true;
 
@@ -140,7 +140,7 @@ public abstract class BaseBatchCraftingBlockEntity extends BaseMachineBlockEntit
     }
 
     private void ejectItemEntity(ItemStack stack) {
-        Vec3 center = this.getBlockPos().relative(this.getDirection()).getCenter();
+        Vec3 center = Vec3.atCenterOf(this.getBlockPos().relative(this.getDirection()));
         Vector3f step = this.getDirection().step();
         Level level = this.getLevel();
         if (level == null) return;
@@ -162,7 +162,7 @@ public abstract class BaseBatchCraftingBlockEntity extends BaseMachineBlockEntit
     public void preRemoveSideEffects(BlockPos pos, BlockState state) {
         Level level = this.level;
         if (level != null) {
-            ItemHandlerUtil.dropAllToPos(this.getItemHandler(), level, pos.getCenter());
+            ItemHandlerUtil.dropAllToPos(this.getItemHandler(), level, Vec3.atCenterOf(pos));
         }
     }
 
@@ -173,7 +173,7 @@ public abstract class BaseBatchCraftingBlockEntity extends BaseMachineBlockEntit
     }
 
     @Override
-    public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
+    public CompoundTag getUpdateTag(HolderGetter.Provider registries) {
         return this.saveWithoutMetadata(registries);
     }
 

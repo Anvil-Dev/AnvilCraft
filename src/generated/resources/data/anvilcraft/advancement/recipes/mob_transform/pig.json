@@ -3,7 +3,7 @@
   "criteria": {
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:mob_transform/pig"
+        "recipes": "anvilcraft:mob_transform/pig"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

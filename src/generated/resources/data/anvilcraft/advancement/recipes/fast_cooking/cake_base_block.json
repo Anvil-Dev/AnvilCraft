@@ -3,7 +3,7 @@
   "criteria": {
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:fast_cooking/cake_base_block"
+        "recipes": "anvilcraft:fast_cooking/cake_base_block"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

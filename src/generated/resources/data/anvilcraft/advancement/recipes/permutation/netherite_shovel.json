@@ -3,7 +3,7 @@
   "criteria": {
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:permutation/netherite_shovel"
+        "recipes": "anvilcraft:permutation/netherite_shovel"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

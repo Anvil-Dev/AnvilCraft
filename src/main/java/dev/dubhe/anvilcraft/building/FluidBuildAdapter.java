@@ -80,11 +80,7 @@ public final class FluidBuildAdapter {
         if (fluid.isEmpty() || fluid.getAmount() != BUCKET_AMOUNT) {
             return ItemStack.EMPTY;
         }
-        Item bucket = fluid.getFluid().getBucket();
-        if (bucket == Items.AIR) {
-            return ItemStack.EMPTY;
-        }
-        return new ItemStack(bucket);
+        return fluid.getFluid().getBucket(fluid);
     }
 
     public static ItemStack emptyBucket() {

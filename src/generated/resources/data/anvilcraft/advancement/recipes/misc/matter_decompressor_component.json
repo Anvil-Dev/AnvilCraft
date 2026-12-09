@@ -3,7 +3,7 @@
   "criteria": {
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:matter_decompressor_component"
+        "recipes": "anvilcraft:matter_decompressor_component"
       },
       "trigger": "minecraft:recipe_unlocked"
     },

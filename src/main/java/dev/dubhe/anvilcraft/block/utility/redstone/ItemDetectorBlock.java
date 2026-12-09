@@ -1,6 +1,5 @@
 package dev.dubhe.anvilcraft.block.utility.redstone;
 
-import com.mojang.serialization.MapCodec;
 import dev.anvilcraft.lib.v2.piston.IMoveableEntityBlock;
 import dev.dubhe.anvilcraft.api.hammer.IHammerRemovable;
 import dev.dubhe.anvilcraft.block.better.BetterBaseEntityBlock;
@@ -27,7 +26,6 @@ import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityTicker;
 import net.minecraft.world.level.block.entity.BlockEntityType;
-import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
@@ -47,7 +45,6 @@ import java.util.Map;
 public class ItemDetectorBlock extends BetterBaseEntityBlock implements IMoveableEntityBlock, MountedRedstone, IHammerRemovable {
     public static final EnumProperty<Direction> FACING = HorizontalDirectionalBlock.FACING;
     public static final BooleanProperty POWERED = BlockStateProperties.POWERED;
-    public static final MapCodec<ItemDetectorBlock> CODEC = BlockBehaviour.simpleCodec(ItemDetectorBlock::new);
     private static final Map<Direction, VoxelShape> SHAPES = Shapes.rotateAll(Block.box(0, 0, 0, 16, 16, 4));
     public static final VoxelShape SHAPE = SHAPES.get(Direction.DOWN);
 
@@ -65,11 +62,6 @@ public class ItemDetectorBlock extends BetterBaseEntityBlock implements IMoveabl
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
         builder.add(FACING, ATTACHMENT, POWERED);
-    }
-
-    @Override
-    protected MapCodec<? extends BaseEntityBlock> codec() {
-        return ItemDetectorBlock.CODEC;
     }
 
     @Override
@@ -150,7 +142,7 @@ public class ItemDetectorBlock extends BetterBaseEntityBlock implements IMoveabl
     }
 
     @Override
-    public boolean canConnectRedstone(BlockState state, BlockGetter level, BlockPos pos, @Nullable Direction direction) {
+    protected boolean shouldRedstoneWireConnectTo(BlockState state, BlockGetter level, BlockPos pos, @Nullable Direction direction) {
         return direction == MountedRedstone.inputDirection(state);
     }
 

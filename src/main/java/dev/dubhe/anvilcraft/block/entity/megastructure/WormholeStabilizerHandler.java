@@ -15,7 +15,7 @@ import dev.dubhe.anvilcraft.saved.WormholeInterfaceStates;
 import dev.dubhe.anvilcraft.saved.WormholeNetwork;
 import dev.dubhe.anvilcraft.util.TriggerUtil;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.HolderLookup;
+import net.minecraft.core.HolderGetter;
 import net.minecraft.core.UUIDUtil;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
@@ -607,14 +607,14 @@ public class WormholeStabilizerHandler extends BaseMegastructureHandler {
     }
 
     @Override
-    public void writeUpdateTag(CompoundTag tag, HolderLookup.Provider registries) {
+    public void writeUpdateTag(CompoundTag tag, HolderGetter.Provider registries) {
         if (this.bodyUuid != null) {
             tag.store("wormholeBodyUuid", UUIDUtil.CODEC, this.bodyUuid);
         }
     }
 
     @Override
-    public void readUpdateTag(CompoundTag tag, HolderLookup.Provider registries) {
+    public void readUpdateTag(CompoundTag tag, HolderGetter.Provider registries) {
         this.bodyUuid = tag.read("wormholeBodyUuid", UUIDUtil.CODEC).orElse(null);
     }
 }

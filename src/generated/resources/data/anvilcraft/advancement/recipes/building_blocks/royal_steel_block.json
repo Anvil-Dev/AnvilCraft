@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:royal_steel_block"
+        "recipes": "anvilcraft:royal_steel_block"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

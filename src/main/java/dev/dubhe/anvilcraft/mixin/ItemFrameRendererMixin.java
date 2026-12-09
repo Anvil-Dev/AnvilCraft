@@ -31,9 +31,9 @@ abstract class ItemFrameRendererMixin {
     ) {
         if (!AnvilCraftClient.CONFIG.graphics.renderVerticalModelsInHorizontalItemFrame) return;
         if (state.direction == Direction.UP) {
-            poseStack.mulPose(Axis.XP.rotationDegrees(-90.0F));
+            poseStack.rotateDegrees(Axis.XP, -90.0F);
         } else if (state.direction == Direction.DOWN) {
-            poseStack.mulPose(Axis.XP.rotationDegrees(90.0F));
+            poseStack.rotateDegrees(Axis.XP, 90.0F);
         }
     }
 }

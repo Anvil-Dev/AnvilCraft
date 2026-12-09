@@ -3,7 +3,7 @@
   "criteria": {
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:block_crush/gravel"
+        "recipes": "anvilcraft:block_crush/gravel"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

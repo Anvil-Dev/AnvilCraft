@@ -1,6 +1,5 @@
 package dev.dubhe.anvilcraft.block.workstation;
 
-import com.mojang.serialization.MapCodec;
 import dev.dubhe.anvilcraft.AnvilCraft;
 import dev.dubhe.anvilcraft.block.better.BetterAnvilBlock;
 import dev.dubhe.anvilcraft.init.ModMenuTypes;
@@ -19,7 +18,7 @@ import net.minecraft.world.MenuProvider;
 import net.minecraft.world.SimpleMenuProvider;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySpawnReason;
-import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.item.FallingBlockEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.ContainerLevelAccess;
@@ -28,7 +27,6 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.AnvilBlock;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.phys.BlockHitResult;
@@ -46,11 +44,6 @@ public class NeoforgeBlock extends BetterAnvilBlock {
     private static final VoxelShape X_AXIS_AABB = Shapes.or(NeoforgeBlock.BASE, NeoforgeBlock.X_LEG1, NeoforgeBlock.X_TOP);
     private static final VoxelShape Z_AXIS_AABB = Shapes.or(NeoforgeBlock.BASE, NeoforgeBlock.Z_LEG1, NeoforgeBlock.Z_TOP);
     public static final Component CONTAINER_TITLE = Component.translatable("container.repair");
-
-    @Override
-    public MapCodec<AnvilBlock> codec() {
-        return BlockBehaviour.simpleCodec(NeoforgeBlock::new);
-    }
 
     public NeoforgeBlock(Properties properties) {
         super(properties);
@@ -110,7 +103,7 @@ public class NeoforgeBlock extends BetterAnvilBlock {
     public static void damage(Level level, BlockPos pos) {
         level.setBlockAndUpdate(pos, Blocks.AIR.defaultBlockState());
         level.levelEvent(1029, pos, 0);
-        if (EntityType.FOX.spawn(
+        if (EntityTypes.FOX.spawn(
             (ServerLevel) level,
             null, null,
             pos,

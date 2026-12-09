@@ -3,7 +3,7 @@
   "criteria": {
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:permutation/ember_grindstone"
+        "recipes": "anvilcraft:permutation/ember_grindstone"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

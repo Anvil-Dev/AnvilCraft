@@ -127,7 +127,7 @@ public record NumericTagValuePredicate(String tagKeyPath, ValueFunction requirem
     public boolean test(CompoundTag tag) {
         try {
             StringReader reader = new StringReader(this.tagKeyPath);
-            NbtPathArgument argument = new NbtPathArgument();
+            NbtPathArgument argument = NbtPathArgument.INSTANCE;
             NbtPathArgument.NbtPath path = argument.parse(reader);
             List<Tag> contract = path.get(tag);
             if (contract.size() >= 2) {

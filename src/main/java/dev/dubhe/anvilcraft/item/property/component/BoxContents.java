@@ -6,7 +6,6 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import dev.dubhe.anvilcraft.AnvilCraft;
 import dev.dubhe.anvilcraft.init.item.ModComponents;
 import dev.dubhe.anvilcraft.init.item.ModItemTags;
-import lombok.Getter;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.component.DataComponentGetter;
 import net.minecraft.network.RegistryFriendlyByteBuf;
@@ -93,9 +92,9 @@ public record BoxContents(List<ItemStack> amulets, List<ItemStack> totems, int s
     }
 
     public static class Mutable {
-        @Getter
+        @lombok.Getter
         private final List<ItemStack> amulets;
-        @Getter
+        @lombok.Getter
         private final List<ItemStack> totems;
         private int selection;
         private int usage;

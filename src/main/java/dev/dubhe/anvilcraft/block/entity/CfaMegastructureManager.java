@@ -14,9 +14,10 @@ import dev.dubhe.anvilcraft.block.entity.megastructure.WormholeStabilizerHandler
 import dev.dubhe.anvilcraft.init.ModMegastructures;
 import dev.dubhe.anvilcraft.init.registry.ModRegistries;
 import lombok.Getter;
-import net.minecraft.core.HolderLookup;
+import net.minecraft.core.HolderGetter;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.Identifier;
+import net.minecraft.util.Prediction;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.storage.ValueInput;
@@ -321,7 +322,7 @@ public class CfaMegastructureManager {
         if (materials.isEmpty()) return;
         this.builtMaterials.put(id, ItemStack.EMPTY);
         ItemStack refund = materials.copyWithCount(materials.getCount() / 2);
-        if (!refund.isEmpty() && !player.getInventory().add(refund)) player.drop(refund, false);
+        if (!refund.isEmpty() && !player.getInventory().add(refund)) player.drop(refund, false, Prediction.SERVER_ONLY);
     }
 
     private static ItemStack legacyMaterials(Identifier id) {
@@ -367,7 +368,7 @@ public class CfaMegastructureManager {
         }
     }
 
-    public void writeUpdateTag(CompoundTag tag, HolderLookup.Provider registries) {
+    public void writeUpdateTag(CompoundTag tag, HolderGetter.Provider registries) {
         if (this.activeMegastructureId != null) {
             tag.putString("activeMegastructureId", this.activeMegastructureId.toString());
         }
@@ -376,7 +377,7 @@ public class CfaMegastructureManager {
         }
     }
 
-    public void readUpdateTag(CompoundTag tag, HolderLookup.Provider registries) {
+    public void readUpdateTag(CompoundTag tag, HolderGetter.Provider registries) {
         this.loadActiveIdentity(
             tag.getStringOr("activeMegastructureId", ""),
             tag.getStringOr("activeMegastructureName", ""),

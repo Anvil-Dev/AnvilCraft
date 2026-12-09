@@ -19,6 +19,7 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.SpawnEggItem;
+import net.minecraft.world.item.component.TypedEntityData;
 import net.minecraft.world.level.storage.TagValueInput;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
@@ -47,7 +48,7 @@ final class BlueprintEntities {
                 if (entity instanceof Mob mob) mob.setPersistenceRequired();
             }
         } else if (material.getItem() instanceof SpawnEggItem) {
-            EntityType<?> type = SpawnEggItem.getType(material);
+            EntityType<?> type = TypedEntityData.getType(material);
             if (type == null) return null;
             entity = type.create(player.level(), EntitySpawnReason.SPAWN_ITEM_USE);
             if (entity instanceof Mob mob) {
@@ -57,7 +58,7 @@ final class BlueprintEntities {
                     EntitySpawnReason.SPAWN_ITEM_USE, null);
                 if (mob.isSpawnCancelled()) return null;
             }
-            if (entity != null) EntityType.createDefaultStackConfig(player.level(), material, player).accept(entity);
+            if (entity != null) EntityType.createDefaultStackConfig(player.level(), material, player).apply(entity);
         } else {
             return null;
         }

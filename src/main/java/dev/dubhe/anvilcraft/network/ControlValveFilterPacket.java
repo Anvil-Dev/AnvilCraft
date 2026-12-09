@@ -31,7 +31,7 @@ public record ControlValveFilterPacket(int index, FluidStack fluid) implements I
 
     @Override
     public void handleOnClient(Player player) {
-        if (Minecraft.getInstance().screen instanceof ControlValveScreen screen) {
+        if (Minecraft.getInstance().gui.screen() instanceof ControlValveScreen screen) {
             screen.setFilter(this.index, this.fluid);
         }
     }

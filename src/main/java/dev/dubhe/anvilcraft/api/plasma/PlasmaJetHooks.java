@@ -8,7 +8,7 @@ import com.mojang.serialization.RecordBuilder;
 import dev.dubhe.anvilcraft.api.heat.HeaterInfo;
 import dev.dubhe.anvilcraft.block.entity.PlasmaJetsBlockEntity;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.HolderLookup;
+import net.minecraft.core.HolderGetter;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.RegistryOps;
@@ -34,11 +34,10 @@ public final class PlasmaJetHooks {
         public <T> RecordBuilder<T> encode(PlasmaJetsBlockEntity jet, DynamicOps<T> ops, RecordBuilder<T> prefix) {
             CompoundTag tag = jet.getAddonData();
             if (!BEHAVIORS.isEmpty()) {
-                if (!(ops instanceof RegistryOps<?> registryOps)
-                    || !(registryOps.lookupProvider instanceof RegistryOps.HolderLookupAdapter adapter)) {
+                if (!(ops instanceof RegistryOps<?> registryOps)) {
                     return prefix.withErrorsFrom(DataResult.error(() -> "Plasma addon serialization requires registry context"));
                 }
-                PlasmaJetHooks.save(jet, tag, adapter.lookupProvider);
+                PlasmaJetHooks.save(jet, tag, registryOps.getterProvider);
             }
             if (!tag.isEmpty()) prefix.add("addon", CompoundTag.CODEC.encodeStart(ops, tag));
             return prefix;
@@ -192,7 +191,7 @@ public final class PlasmaJetHooks {
         }
     }
 
-    public static void save(PlasmaJetsBlockEntity jet, CompoundTag tag, HolderLookup.Provider registries) {
+    public static void save(PlasmaJetsBlockEntity jet, CompoundTag tag, HolderGetter.Provider registries) {
         for (PlasmaJetBehavior behavior : BEHAVIORS) {
             behavior.save(jet, tag, registries);
         }
@@ -202,7 +201,7 @@ public final class PlasmaJetHooks {
         output.store(ADDON_WRITER, jet);
     }
 
-    public static void load(PlasmaJetsBlockEntity jet, CompoundTag tag, HolderLookup.Provider registries) {
+    public static void load(PlasmaJetsBlockEntity jet, CompoundTag tag, HolderGetter.Provider registries) {
         for (PlasmaJetBehavior behavior : BEHAVIORS) {
             behavior.load(jet, tag, registries);
         }

@@ -67,7 +67,8 @@ public class AutoEnchantingTableMenu extends AbstractContainerMenu {
             },
             AutoEnchantingTableBlockEntity.SLOT_INPUT,
             7,
-            18
+            18,
+            Slot.Section.INPUT
         ));
         this.addSlot(new ResourceHandlerSlot(
             this.blockEntity.getItemHandler(), (slot, resource, count) -> {
@@ -76,7 +77,8 @@ public class AutoEnchantingTableMenu extends AbstractContainerMenu {
             },
             AutoEnchantingTableBlockEntity.SLOT_OUTPUT,
             7,
-            52
+            52,
+            Slot.Section.RESULT
         ) {
             @Override
             public boolean mayPlace(ItemStack stack) {
@@ -90,16 +92,17 @@ public class AutoEnchantingTableMenu extends AbstractContainerMenu {
             },
             AutoEnchantingTableBlockEntity.SLOT_PRIMER,
             27,
-            18
+            18,
+            Slot.Section.SECOND_INPUT
         ));
 
         for (int row = 0; row < 3; row++) {
             for (int col = 0; col < 9; col++) {
-                this.addSlot(new Slot(inventory, col + row * 9 + 9, 8 + col * 18, 84 + row * 18));
+                this.addSlot(new Slot(inventory, col + row * 9 + 9, 8 + col * 18, 84 + row * 18, Slot.Section.INVENTORY));
             }
         }
         for (int col = 0; col < 9; col++) {
-            this.addSlot(new Slot(inventory, col, 8 + col * 18, 142));
+            this.addSlot(new Slot(inventory, col, 8 + col * 18, 142, Slot.Section.HOTBAR));
         }
 
         this.refreshEnchantments();

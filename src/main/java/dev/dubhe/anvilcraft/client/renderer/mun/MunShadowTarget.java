@@ -1,107 +1,258 @@
 package dev.dubhe.anvilcraft.client.renderer.mun;
 
-import com.mojang.blaze3d.opengl.GlStateManager;
 import com.mojang.blaze3d.systems.RenderSystem;
-import org.lwjgl.opengl.GL11C;
-import org.lwjgl.opengl.GL30C;
+import com.mojang.renderpearl.api.GpuFormat;
+import com.mojang.renderpearl.api.commands.CommandEncoder;
+import com.mojang.renderpearl.api.device.GpuDevice;
+import com.mojang.renderpearl.api.textures.GpuTexture;
+import com.mojang.renderpearl.api.textures.GpuTextureView;
+import org.jspecify.annotations.Nullable;
 
-import java.nio.ByteBuffer;
+import java.util.Objects;
 
-/** Exact source depth/transmission formats which are absent from the native texture-format enum. */
+/** Native RenderPearl packed cascade depth and integer transmission atlases for Mun shadows. */
 final class MunShadowTarget implements AutoCloseable {
-    private final int size;
-    private int framebuffer;
-    private int depth;
-    private int transmission;
+    private static final int DEPTH_USAGE = GpuTexture.USAGE_RENDER_ATTACHMENT | GpuTexture.USAGE_TEXTURE_BINDING;
+    private static final int DEPTH_COPY_USAGE = DEPTH_USAGE | GpuTexture.USAGE_COPY_SRC | GpuTexture.USAGE_COPY_DST;
 
-    MunShadowTarget(int size) {
-        this(size, false);
-    }
+    private final int cascades;
+    private final int atlasWidth;
+    private final int atlasHeight;
+    private final Rect[] rects;
+    private final GpuTexture staticDepth;
+    private final GpuTextureView staticDepthView;
+    private @Nullable GpuTexture dynamicDepth;
+    private @Nullable GpuTextureView dynamicDepthView;
+    private @Nullable GpuTexture translucentDepth;
+    private @Nullable GpuTextureView translucentDepthView;
+    private @Nullable GpuTexture translucentColor;
+    private @Nullable GpuTextureView translucentColorView;
+    private @Nullable GpuTexture dummyDepth;
+    private @Nullable GpuTextureView dummyDepthView;
+    private @Nullable GpuTexture dummyTranslucent;
+    private @Nullable GpuTextureView dummyTranslucentView;
+    private boolean closed;
 
-    MunShadowTarget(int size, boolean translucent) {
+    MunShadowTarget(MunLightingProfile profile) {
         RenderSystem.assertOnRenderThread();
-        if (size <= 0 || size > RenderSystem.getDevice().getMaxTextureSize()) {
-            throw new IllegalArgumentException("Invalid Mun shadow target size: " + size);
+        GpuDevice device = RenderSystem.getDevice();
+        int maxSize = device.getDeviceInfo().limits().maxTextureSize();
+        this.cascades = Math.max(1, Math.min(3, profile.cascades()));
+        int res0 = Math.min(profile.resolution(0), Math.max(1, maxSize / 2));
+        int res1 = this.cascades > 1 ? Math.min(profile.resolution(1), Math.max(1, maxSize - res0)) : 0;
+        int res2 = this.cascades > 2 ? Math.min(profile.resolution(2), Math.max(1, maxSize - res0)) : 0;
+        this.atlasWidth = Math.max(1, res0 + res1);
+        this.atlasHeight = Math.max(1, Math.max(res0, res1) + res2);
+        this.rects = new Rect[]{
+            new Rect(0, 0, res0),
+            new Rect(res0, 0, res1),
+            new Rect(0, Math.max(res0, res1), res2)
+        };
+        this.staticDepth = device.createTexture(
+            () -> "Mun static shadow atlas",
+            DEPTH_COPY_USAGE,
+            GpuFormat.D32_FLOAT,
+            this.atlasWidth,
+            this.atlasHeight,
+            1,
+            1
+        );
+        this.staticDepthView = device.createTextureView(this.staticDepth);
+        device.createCommandEncoder().clearDepthTexture(this.staticDepth, 1.0);
+    }
+
+    int atlasWidth() {
+        return this.atlasWidth;
+    }
+
+    int atlasHeight() {
+        return this.atlasHeight;
+    }
+
+    Rect rect(int index) {
+        return index >= 0 && index < this.cascades ? this.rects[index] : Rect.EMPTY;
+    }
+
+    int resolution(int index) {
+        return this.rect(index).size();
+    }
+
+    GpuTexture staticDepth() {
+        this.checkOpen();
+        return this.staticDepth;
+    }
+
+    GpuTextureView staticDepthView() {
+        this.checkOpen();
+        return this.staticDepthView;
+    }
+
+    GpuTexture dynamicDepth() {
+        this.checkOpen();
+        if (this.dynamicDepth == null) {
+            GpuDevice device = RenderSystem.getDevice();
+            this.dynamicDepth = device.createTexture(
+                () -> "Mun dynamic shadow atlas",
+                DEPTH_COPY_USAGE,
+                GpuFormat.D32_FLOAT,
+                this.atlasWidth,
+                this.atlasHeight,
+                1,
+                1
+            );
+            this.dynamicDepthView = device.createTextureView(this.dynamicDepth);
+            device.createCommandEncoder().clearDepthTexture(this.dynamicDepth, 1.0);
         }
-        this.size = size;
-        try (var ignored = new MunShadowGlScope()) {
-            this.framebuffer = GlStateManager.glGenFramebuffers();
-            this.depth = this.createTexture(GL30C.GL_DEPTH_COMPONENT24, GL30C.GL_DEPTH_COMPONENT);
-            GlStateManager._glBindFramebuffer(GL30C.GL_FRAMEBUFFER, this.framebuffer);
-            GlStateManager._glFramebufferTexture2D(GL30C.GL_FRAMEBUFFER, GL30C.GL_DEPTH_ATTACHMENT,
-                GL30C.GL_TEXTURE_2D, this.depth, 0);
-            GL30C.glDrawBuffer(GL30C.GL_NONE);
-            GL30C.glReadBuffer(GL30C.GL_NONE);
-            if (translucent) {
-                this.transmission = this.createTexture(GL30C.GL_RG32UI, GL30C.GL_RG_INTEGER);
-                GlStateManager._glFramebufferTexture2D(GL30C.GL_FRAMEBUFFER, GL30C.GL_COLOR_ATTACHMENT0,
-                    GL30C.GL_TEXTURE_2D, this.transmission, 0);
-                GL30C.glDrawBuffer(GL30C.GL_COLOR_ATTACHMENT0);
-            }
-            if (GL30C.glCheckFramebufferStatus(GL30C.GL_FRAMEBUFFER) != GL30C.GL_FRAMEBUFFER_COMPLETE) {
-                throw new IllegalStateException("Incomplete Mun shadow framebuffer");
-            }
-        } catch (RuntimeException exception) {
-            this.close();
-            throw exception;
+        return this.dynamicDepth;
+    }
+
+    GpuTextureView dynamicDepthView() {
+        this.dynamicDepth();
+        return Objects.requireNonNull(this.dynamicDepthView);
+    }
+
+    void ensureTranslucent(MunShadowProgram program, CommandEncoder encoder) {
+        this.checkOpen();
+        if (this.translucentColor == null) {
+            GpuDevice device = RenderSystem.getDevice();
+            this.translucentColor = device.createTexture(
+                () -> "Mun translucent shadow atlas",
+                DEPTH_USAGE,
+                GpuFormat.RG32_UINT,
+                this.atlasWidth,
+                this.atlasHeight,
+                1,
+                1
+            );
+            this.translucentColorView = device.createTextureView(this.translucentColor);
+            this.translucentDepth = device.createTexture(
+                () -> "Mun translucent shadow depth",
+                DEPTH_USAGE,
+                GpuFormat.D32_FLOAT,
+                this.atlasWidth,
+                this.atlasHeight,
+                1,
+                1
+            );
+            this.translucentDepthView = device.createTextureView(this.translucentDepth);
+            program.clearTranslucent(
+                encoder,
+                this.translucentColorView,
+                this.translucentDepthView,
+                0,
+                0,
+                this.atlasWidth,
+                this.atlasHeight
+            );
         }
     }
 
-    private int createTexture(int internalFormat, int format) {
-        int id = GlStateManager._genTexture();
-        GlStateManager._bindTexture(id);
-        GL11C.glTexImage2D(GL11C.GL_TEXTURE_2D, 0, internalFormat, this.size, this.size, 0,
-            format, GL11C.GL_UNSIGNED_INT, (ByteBuffer) null);
-        GlStateManager._texParameter(GL11C.GL_TEXTURE_2D, GL11C.GL_TEXTURE_MIN_FILTER, GL11C.GL_NEAREST);
-        GlStateManager._texParameter(GL11C.GL_TEXTURE_2D, GL11C.GL_TEXTURE_MAG_FILTER, GL11C.GL_NEAREST);
-        GlStateManager._texParameter(GL11C.GL_TEXTURE_2D, GL11C.GL_TEXTURE_WRAP_S, GL30C.GL_CLAMP_TO_EDGE);
-        GlStateManager._texParameter(GL11C.GL_TEXTURE_2D, GL11C.GL_TEXTURE_WRAP_T, GL30C.GL_CLAMP_TO_EDGE);
-        return id;
+    GpuTextureView translucentColorView() {
+        this.checkOpen();
+        return Objects.requireNonNull(this.translucentColorView);
     }
 
-    void bind() {
-        if (this.framebuffer == 0) throw new IllegalStateException("Mun shadow target is closed");
-        GlStateManager._glBindFramebuffer(GL30C.GL_FRAMEBUFFER, this.framebuffer);
-        GlStateManager._viewport(0, 0, this.size, this.size);
-        GlStateManager._disableScissorTest();
-        GlStateManager._depthMask(true);
-        GL11C.glClearDepth(1);
-        GL11C.glClear(GL11C.GL_DEPTH_BUFFER_BIT);
-        if (this.transmission != 0) {
-            GlStateManager._colorMask(15);
-            GL30C.glClearBufferuiv(GL11C.GL_COLOR, 0, new int[]{0xFFFFFF, 0xFFFFFF, 0, 0});
+    GpuTextureView translucentDepthView() {
+        this.checkOpen();
+        return Objects.requireNonNull(this.translucentDepthView);
+    }
+
+    GpuTextureView dummyDepthView(CommandEncoder encoder) {
+        this.checkOpen();
+        if (this.dummyDepth == null) {
+            GpuDevice device = RenderSystem.getDevice();
+            this.dummyDepth = device.createTexture(
+                () -> "Mun dummy shadow depth",
+                DEPTH_USAGE,
+                GpuFormat.D32_FLOAT,
+                1,
+                1,
+                1,
+                1
+            );
+            this.dummyDepthView = device.createTextureView(this.dummyDepth);
+            encoder.clearDepthTexture(this.dummyDepth, 1.0);
         }
+        return Objects.requireNonNull(this.dummyDepthView);
     }
 
-    void copyDepthFrom(MunShadowTarget source) {
-        if (source.framebuffer == 0 || this.framebuffer == 0) throw new IllegalStateException("Closed shadow depth copy");
-        GlStateManager._glBindFramebuffer(GL30C.GL_READ_FRAMEBUFFER, source.framebuffer);
-        GlStateManager._glBindFramebuffer(GL30C.GL_DRAW_FRAMEBUFFER, this.framebuffer);
-        GlStateManager._glBlitFrameBuffer(0, 0, source.size, source.size, 0, 0, this.size, this.size,
-            GL11C.GL_DEPTH_BUFFER_BIT, GL11C.GL_NEAREST);
-        GlStateManager._glBindFramebuffer(GL30C.GL_FRAMEBUFFER, this.framebuffer);
-        GlStateManager._viewport(0, 0, this.size, this.size);
+    GpuTextureView dummyTranslucentView(MunShadowProgram program, CommandEncoder encoder) {
+        this.checkOpen();
+        if (this.dummyTranslucent == null) {
+            GpuDevice device = RenderSystem.getDevice();
+            GpuTextureView depth = this.dummyDepthView(encoder);
+            this.dummyTranslucent = device.createTexture(
+                () -> "Mun dummy translucent shadow",
+                DEPTH_USAGE,
+                GpuFormat.RG32_UINT,
+                1,
+                1,
+                1,
+                1
+            );
+            this.dummyTranslucentView = device.createTextureView(this.dummyTranslucent);
+            program.clearTranslucent(encoder, this.dummyTranslucentView, depth, 0, 0, 1, 1);
+        }
+        return Objects.requireNonNull(this.dummyTranslucentView);
     }
 
-    int size() {
-        return this.size;
-    }
-
-    int texture() {
-        return this.depth;
-    }
-
-    int transmission() {
-        return this.transmission;
+    private void checkOpen() {
+        if (this.closed) {
+            throw new IllegalStateException("Mun shadow target is closed");
+        }
     }
 
     @Override
     public void close() {
-        if (this.depth != 0) GlStateManager._deleteTexture(this.depth);
-        if (this.transmission != 0) GlStateManager._deleteTexture(this.transmission);
-        if (this.framebuffer != 0) GlStateManager._glDeleteFramebuffers(this.framebuffer);
-        this.depth = 0;
-        this.transmission = 0;
-        this.framebuffer = 0;
+        if (this.closed) {
+            return;
+        }
+        this.closed = true;
+        this.staticDepthView.close();
+        this.staticDepth.close();
+        if (this.dynamicDepthView != null) {
+            this.dynamicDepthView.close();
+        }
+        if (this.dynamicDepth != null) {
+            this.dynamicDepth.close();
+        }
+        if (this.translucentDepthView != null) {
+            this.translucentDepthView.close();
+        }
+        if (this.translucentDepth != null) {
+            this.translucentDepth.close();
+        }
+        if (this.translucentColorView != null) {
+            this.translucentColorView.close();
+        }
+        if (this.translucentColor != null) {
+            this.translucentColor.close();
+        }
+        if (this.dummyDepthView != null) {
+            this.dummyDepthView.close();
+        }
+        if (this.dummyDepth != null) {
+            this.dummyDepth.close();
+        }
+        if (this.dummyTranslucentView != null) {
+            this.dummyTranslucentView.close();
+        }
+        if (this.dummyTranslucent != null) {
+            this.dummyTranslucent.close();
+        }
+        this.dynamicDepthView = null;
+        this.dynamicDepth = null;
+        this.translucentDepthView = null;
+        this.translucentDepth = null;
+        this.translucentColorView = null;
+        this.translucentColor = null;
+        this.dummyDepthView = null;
+        this.dummyDepth = null;
+        this.dummyTranslucentView = null;
+        this.dummyTranslucent = null;
+    }
+
+    record Rect(int x, int y, int size) {
+        static final Rect EMPTY = new Rect(0, 0, 0);
     }
 }

@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:shapeless/permut_to_deform"
+        "recipes": "anvilcraft:shapeless/permut_to_deform"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

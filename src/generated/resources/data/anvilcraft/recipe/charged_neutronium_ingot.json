@@ -1,6 +1,5 @@
 {
   "type": "anvilcraft:neutronium_charging",
-  "category": "misc",
   "key": {
     "N": "#anvilcraft:uncharged_neutronium_ingots",
     "S": "anvilcraft:supercapacitor"

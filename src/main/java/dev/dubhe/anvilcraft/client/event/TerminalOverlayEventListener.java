@@ -20,7 +20,6 @@ import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
-import net.neoforged.neoforge.client.event.ContainerScreenEvent;
 import net.neoforged.neoforge.client.event.RenderTooltipEvent;
 import net.neoforged.neoforge.client.event.ScreenEvent;
 import org.jspecify.annotations.Nullable;
@@ -66,14 +65,16 @@ public final class TerminalOverlayEventListener {
     }
 
     @SubscribeEvent
-    public static void onContainer(ContainerScreenEvent.Render.Foreground event) {
-        if (!eligible(event.getContainerScreen())) return;
-        Slot slot = event.getContainerScreen().getHoveredSlot();
+    public static void onContainer(ScreenEvent.Render.Foreground event) {
+        if (!(event.getScreen() instanceof AbstractContainerScreen<?> containerScreen) || !eligible(containerScreen)) {
+            return;
+        }
+        Slot slot = containerScreen.getRawHoveredSlot();
         ItemStack item = slot == null ? ItemStack.EMPTY : slot.getItem();
         boolean terminal = TerminalRemoteOverlay.isBoundTerminal(item);
         if (terminal && !TerminalRemoteOverlay.isDismissed()) {
             TerminalRemoteOverlay.setHovering(item);
-            TerminalRemoteOverlay.updateForTooltip(event.getMouseX(), event.getMouseY());
+            TerminalRemoteOverlay.updateForTooltip(event.getGuiGraphics().mouseX(), event.getGuiGraphics().mouseY());
         } else if (!terminal) {
             TerminalRemoteOverlay.setDismissed(false);
             TerminalRemoteOverlay.setHovering(ItemStack.EMPTY);
@@ -89,7 +90,7 @@ public final class TerminalOverlayEventListener {
     public static void onRender(ScreenEvent.Render.Post event) {
         if (!eligible(event.getScreen())) return;
         TerminalRemoteOverlay.tick();
-        TerminalRemoteOverlay.render(event.getGuiGraphics(), Minecraft.getInstance().font, event.getPartialTick());
+        TerminalRemoteOverlay.render(event.getGuiGraphics(), Minecraft.getInstance().font, event.getGuiGraphics().partialTicks());
     }
 
     @SubscribeEvent(priority = EventPriority.HIGHEST)
@@ -131,7 +132,7 @@ public final class TerminalOverlayEventListener {
                 StorageTerminalClientStub.insert(target, carried.copy()).whenCompleteAsync((result, error) -> {
                     if (requestGeneration != generation) return;
                     inserting = false;
-                    if (error == null && result.changed() && client.screen == screen && client.player == actor) {
+                    if (error == null && result.changed() && client.gui.screen() == screen && client.player == actor) {
                         TerminalRemoteOverlay.applyCarriedIfCreative(result.carried());
                     }
                 }, client);
@@ -168,7 +169,7 @@ public final class TerminalOverlayEventListener {
             .whenCompleteAsync((result, error) -> {
                 if (requestGeneration != generation) return;
                 creativePending = false;
-                if (error != null || client.screen != screen || client.player != actor) return;
+                if (error != null || client.gui.screen() != screen || client.player != actor) return;
                 if (ItemStack.matches(screen.getMenu().getCarried(), terminalSnapshot)) screen.getMenu().setCarried(result.carried());
                 if (result.changed() || !extract) playTerminalSound(terminal, extract);
             }, client);

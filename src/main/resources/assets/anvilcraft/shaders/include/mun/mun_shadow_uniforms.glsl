@@ -1,24 +1,21 @@
-uniform vec3 SolarReference;
-uniform vec3 SolarOrigin;
-uniform int SolarEclipseCount;
-uniform float SolarEclipseCoverage;
-uniform vec2 SolarHorizon0;
-uniform vec2 SolarHorizon1;
-uniform vec2 SolarHorizon2;
-uniform vec2 SolarHorizon3;
-uniform vec2 SolarHorizon4;
-uniform vec2 SolarHorizon5;
-uniform vec2 SolarHorizon6;
-uniform vec2 SolarHorizon7;
-uniform vec2 SolarEclipse0;
-uniform vec2 SolarEclipse1;
-uniform vec2 SolarEclipse2;
-uniform vec2 SolarEclipse3;
-uniform vec2 SolarEclipse4;
-uniform vec2 SolarEclipse5;
-uniform vec2 SolarEclipse6;
-uniform vec2 SolarEclipse7;
-uniform vec2 SolarEclipse8;
-uniform vec2 SolarEclipse9;
-uniform vec2 SolarEclipse10;
-uniform vec2 SolarEclipse11;
+layout(std140) uniform MunShadowGlobal {
+    vec4 SolarReferenceData;
+    vec4 ShadowScaleData;
+    vec4 SolarHorizons[8];
+};
+layout(push_constant) uniform MunShadowChunk {
+    vec4 SolarOriginData;
+    vec4 ChunkOffsetData;
+};
+#define SolarReference SolarReferenceData.xyz
+#define ShadowScale ShadowScaleData.xyz
+#define SolarOrigin SolarOriginData.xyz
+#define ChunkOffset ChunkOffsetData.xyz
+#define SolarHorizon0 SolarHorizons[0].xy
+#define SolarHorizon1 SolarHorizons[1].xy
+#define SolarHorizon2 SolarHorizons[2].xy
+#define SolarHorizon3 SolarHorizons[3].xy
+#define SolarHorizon4 SolarHorizons[4].xy
+#define SolarHorizon5 SolarHorizons[5].xy
+#define SolarHorizon6 SolarHorizons[6].xy
+#define SolarHorizon7 SolarHorizons[7].xy

@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:brass_pressure_plate_from_ingots_brass"
+        "recipes": "anvilcraft:brass_pressure_plate_from_ingots_brass"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

@@ -3,18 +3,16 @@
   "criteria": {
     "craft_ruby_laser": {
       "conditions": {
-        "recipe_id": "anvilcraft:ruby_laser"
+        "recipes": "anvilcraft:ruby_laser"
       },
       "trigger": "minecraft:recipe_crafted"
     },
     "place_ruby_laser": {
       "conditions": {
-        "location": [
-          {
-            "block": "anvilcraft:ruby_laser",
-            "condition": "minecraft:block_state_property"
-          }
-        ]
+        "location": {
+          "type": "minecraft:match_block",
+          "blocks": "anvilcraft:ruby_laser"
+        }
       },
       "trigger": "minecraft:placed_block"
     }

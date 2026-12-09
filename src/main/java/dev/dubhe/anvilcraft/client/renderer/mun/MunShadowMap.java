@@ -1,10 +1,15 @@
 package dev.dubhe.anvilcraft.client.renderer.mun;
 
-import com.mojang.blaze3d.opengl.GlStateManager;
-import com.mojang.blaze3d.opengl.GlTexture;
 import com.mojang.blaze3d.systems.RenderSystem;
+import com.mojang.renderpearl.api.commands.CommandEncoder;
+import com.mojang.renderpearl.api.commands.RenderPass;
+import com.mojang.renderpearl.api.commands.RenderPassDescriptor;
+import com.mojang.renderpearl.api.textures.FilterMode;
+import com.mojang.renderpearl.api.textures.GpuSampler;
+import com.mojang.renderpearl.api.textures.GpuTextureView;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.client.renderer.RenderPassLayouts;
 import net.minecraft.core.BlockPos;
 import net.minecraft.data.AtlasIds;
 import net.minecraft.world.level.ChunkPos;
@@ -18,12 +23,7 @@ import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Matrix4f;
-import org.joml.Vector3f;
 import org.jspecify.annotations.Nullable;
-import org.lwjgl.opengl.GL11C;
-import org.lwjgl.opengl.GL13C;
-import org.lwjgl.opengl.GL30C;
-import org.lwjgl.opengl.GL33C;
 
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -41,9 +41,9 @@ public final class MunShadowMap implements AutoCloseable {
     private List<ChunkPos> updateOrder = List.of();
     private final List<BlockEntity> dynamicCandidates = new ArrayList<>();
     private final MunEntityShadows entities = new MunEntityShadows();
-    private final MunShadowProgram shader = new MunShadowProgram(false);
-    private final MunShadowProgram translucentShader = new MunShadowProgram(true);
+    private final MunShadowProgram program = new MunShadowProgram();
     private final Cascade[] cascades = {new Cascade(), new Cascade(), new Cascade()};
+    private @Nullable MunShadowTarget target;
     private @Nullable ClientLevel level;
     private @Nullable MunLightingProfile profile;
     private @Nullable BuildJob building;
@@ -61,13 +61,23 @@ public final class MunShadowMap implements AutoCloseable {
     private long lastChunkCheck = Long.MIN_VALUE;
     private long lastDynamicScan = Long.MIN_VALUE;
 
-    void prepare(ClientLevel level, Vec3 anchor, Vec3 renderOrigin, MunSolarLighting solar,
-                 float partialTick, MunLightingProfile profile) {
+    void prepare(
+        ClientLevel level,
+        Vec3 anchor,
+        Vec3 renderOrigin,
+        MunSolarLighting solar,
+        float partialTick,
+        MunLightingProfile profile
+    ) {
         if (this.level != level || this.profile != profile) {
             this.close();
             this.level = level;
             this.profile = profile;
             this.originY = level.getMinY();
+        }
+        this.program.validate();
+        if (this.target == null) {
+            this.target = new MunShadowTarget(profile);
         }
         this.anchor = anchor;
         this.renderOrigin = renderOrigin;
@@ -238,82 +248,170 @@ public final class MunShadowMap implements AutoCloseable {
     }
 
     private void render(MunSolarLighting solar, Vec3 center, MunLightingProfile profile, long gameTime) {
+        MunShadowTarget target = this.target;
+        if (target == null) {
+            return;
+        }
         Vec3 projectedCenter = solar.project(center);
         boolean select = false;
-        for (int index = 0; index < profile.cascades(); index++) {
-            Cascade cascade = this.cascades[index];
-            cascade.span = (index == 2 ? this.farRadius : profile.radius(index)) * 2;
-            cascade.resolution = Math.min(profile.resolution(index), RenderSystem.getDevice().getMaxTextureSize());
-            boolean moved = cascade.projection.update(projectedCenter, this.renderOrigin, cascade.span, cascade.resolution);
-            cascade.dirty = cascade.target == null || moved || cascade.geometryRevision != this.geometryRevision
-                || cascade.solarRevision != solar.shadowRevision();
-            select |= cascade.dirty;
-        }
-        if (select) this.selectMeshes(solar, profile);
+        boolean hasDynamic = this.hasDynamic();
         boolean dirty = false;
         for (int index = 0; index < profile.cascades(); index++) {
             Cascade cascade = this.cascades[index];
-            cascade.dynamicDirty = this.hasDynamic();
-            cascade.translucentDirty = profile.translucentShadows() && (cascade.translucentTarget == null
+            cascade.span = (index == 2 ? this.farRadius : profile.radius(index)) * 2;
+            cascade.rect = target.rect(index);
+            int resolution = cascade.rect.size();
+            if (resolution <= 0) {
+                cascade.dirty = false;
+                cascade.dynamicDirty = false;
+                cascade.translucentDirty = false;
+                continue;
+            }
+            boolean moved = cascade.projection.update(projectedCenter, this.renderOrigin, cascade.span, resolution);
+            cascade.dirty = moved || !cascade.rendered
+                || cascade.geometryRevision != this.geometryRevision
+                || cascade.solarRevision != solar.shadowRevision();
+            select |= cascade.dirty;
+        }
+        if (select) {
+            this.selectMeshes(solar, profile);
+        }
+        for (int index = 0; index < profile.cascades(); index++) {
+            Cascade cascade = this.cascades[index];
+            if (cascade.rect.size() <= 0) {
+                continue;
+            }
+            cascade.dynamicDirty = hasDynamic;
+            cascade.translucentDirty = profile.translucentShadows() && (!cascade.translucentInitialized
                 || (cascade.translucentMeshes.isEmpty() ? !cascade.translucentEmpty
                     : cascade.dirty || cascade.translucentTick != gameTime));
             dirty |= cascade.dirty || cascade.dynamicDirty || cascade.translucentDirty;
         }
-        if (!dirty) return;
-        try (var outer = new MunShadowGlScope()) {
-            GlStateManager._activeTexture(GL13C.GL_TEXTURE0);
-            try (var ignored = new MunShadowGlScope()) {
-                int sampler = GL30C.glGetIntegeri(GL33C.GL_SAMPLER_BINDING, 0);
-                GL33C.glBindSampler(0, 0);
-                try {
-                    GlStateManager._enableDepthTest();
-                    GlStateManager._depthFunc(GL11C.GL_LEQUAL);
-                    GlStateManager._depthMask(true);
-                    GlStateManager._disableBlend();
-                    GlStateManager._disableCull();
-                    GlStateManager._disableScissorTest();
-                    GlStateManager._colorMask(15);
-                    GL11C.glDepthRange(0, 1);
-                    var atlas = Minecraft.getInstance().getAtlasManager().getAtlasOrThrow(AtlasIds.BLOCKS).getTexture();
-                    if (!(atlas instanceof GlTexture texture)) throw new IllegalStateException("Mun shadows require an OpenGL atlas");
-                    GlStateManager._bindTexture(texture.glId());
-                    for (int index = 0; index < profile.cascades(); index++) {
-                        Cascade cascade = this.cascades[index];
-                        if (!cascade.dirty && !cascade.dynamicDirty && !cascade.translucentDirty) continue;
-                        if (cascade.target == null) cascade.target = new MunShadowTarget(cascade.resolution);
-                        if (cascade.dynamicDirty && cascade.dynamicTarget == null) {
-                            cascade.dynamicTarget = new MunShadowTarget(cascade.resolution);
+        if (!dirty) {
+            return;
+        }
+        CommandEncoder encoder = RenderSystem.getDevice().createCommandEncoder();
+        GpuSampler sampler = RenderSystem.getSamplerCache().getClampToEdge(FilterMode.NEAREST);
+        GpuTextureView atlasView = Minecraft.getInstance().getAtlasManager().getAtlasOrThrow(AtlasIds.BLOCKS)
+            .getTexture().textureView();
+        for (int index = 0; index < profile.cascades(); index++) {
+            Cascade cascade = this.cascades[index];
+            MunShadowTarget.Rect rect = cascade.rect;
+            if (rect.size() <= 0) {
+                continue;
+            }
+            RenderPass.RenderArea area = new RenderPass.RenderArea(rect.x(), rect.y(), rect.size(), rect.size());
+            if (cascade.dirty) {
+                this.program.uploadGlobal(encoder, solar, cascade.span, rect.size());
+                RenderPassDescriptor.Builder builder = RenderPassDescriptor.builder(
+                    () -> "Mun static shadow",
+                    RenderPassLayouts.DEPTH_ONLY
+                );
+                builder.withAttachment(target.staticDepthView(), 1.0F);
+                RenderPassDescriptor descriptor = builder.build(area);
+                try (RenderPass pass = encoder.createRenderPass(descriptor)) {
+                    pass.setViewport(rect.x(), rect.y(), rect.size(), rect.size());
+                    pass.setPipeline(this.program.opaquePipeline(pass));
+                    pass.setUniform("MunShadowGlobal", this.program.globalUniforms());
+                    pass.setUniform("Sampler0", atlasView, sampler);
+                    for (ChunkMesh chunk : cascade.opaqueMeshes) {
+                        if (chunk.mesh == null) {
+                            continue;
                         }
-                        this.shader.apply(solar, cascade.span, cascade.resolution, false);
-                        if (cascade.dirty) {
-                            cascade.target.bind();
-                            for (ChunkMesh chunk : cascade.opaqueMeshes) {
-                                if (chunk.mesh == null) continue;
-                                Vec3 origin = new Vec3(chunk.chunk.getPos().getMinBlockX(), this.originY,
-                                    chunk.chunk.getPos().getMinBlockZ());
-                                this.draw(chunk.mesh, origin, cascade, this.shader);
+                        Vec3 origin = new Vec3(
+                            chunk.chunk.getPos().getMinBlockX(),
+                            this.originY,
+                            chunk.chunk.getPos().getMinBlockZ()
+                        );
+                        this.program.pushChunk(pass, origin, cascade.projection.offset(origin));
+                        chunk.mesh.draw(pass);
+                    }
+                    if (profile.translucentShadows() && !cascade.translucentMeshes.isEmpty()) {
+                        pass.setPipeline(this.program.translucentOpaquePipeline(pass));
+                        pass.setUniform("MunShadowGlobal", this.program.globalUniforms());
+                        pass.setUniform("Sampler0", atlasView, sampler);
+                        for (ChunkMesh chunk : cascade.translucentMeshes) {
+                            if (chunk.translucent == null) {
+                                continue;
                             }
-                            if (profile.translucentShadows() && !cascade.translucentMeshes.isEmpty()) {
-                                this.drawTranslucent(cascade, solar, true);
-                                this.shader.apply(solar, cascade.span, cascade.resolution, false);
-                            }
-                            cascade.geometryRevision = this.geometryRevision;
-                            cascade.solarRevision = solar.shadowRevision();
-                        }
-                        if (cascade.dynamicDirty && cascade.dynamicTarget != null) {
-                            cascade.dynamicTarget.copyDepthFrom(cascade.target);
-                            this.shader.origin(this.renderOrigin, cascade.projection.offset(this.renderOrigin));
-                            this.entities.draw();
-                        }
-                        if (cascade.translucentDirty) {
-                            this.drawTranslucent(cascade, solar, false);
-                            cascade.translucentTick = gameTime;
-                            cascade.translucentEmpty = cascade.translucentMeshes.isEmpty();
+                            Vec3 origin = new Vec3(
+                                chunk.chunk.getPos().getMinBlockX(),
+                                this.originY,
+                                chunk.chunk.getPos().getMinBlockZ()
+                            );
+                            this.program.pushChunk(pass, origin, cascade.projection.offset(origin));
+                            chunk.translucent.draw(pass);
                         }
                     }
-                } finally {
-                    GL33C.glBindSampler(0, sampler);
                 }
+                cascade.rendered = true;
+                cascade.geometryRevision = this.geometryRevision;
+                cascade.solarRevision = solar.shadowRevision();
+            }
+            if (cascade.dynamicDirty) {
+                encoder.copyTextureToTexture(
+                    target.staticDepth(),
+                    target.dynamicDepth(),
+                    0,
+                    rect.x(),
+                    rect.y(),
+                    rect.x(),
+                    rect.y(),
+                    rect.size(),
+                    rect.size()
+                );
+                this.program.uploadGlobal(encoder, solar, cascade.span, rect.size());
+                RenderPassDescriptor.Builder builder = RenderPassDescriptor.builder(
+                    () -> "Mun dynamic shadow",
+                    RenderPassLayouts.DEPTH_ONLY
+                );
+                builder.withAttachment(target.dynamicDepthView());
+                RenderPassDescriptor descriptor = builder.build(area);
+                try (RenderPass pass = encoder.createRenderPass(descriptor)) {
+                    pass.setViewport(rect.x(), rect.y(), rect.size(), rect.size());
+                    pass.setPipeline(this.program.opaquePipeline(pass));
+                    pass.setUniform("MunShadowGlobal", this.program.globalUniforms());
+                    this.program.pushChunk(pass, this.renderOrigin, cascade.projection.offset(this.renderOrigin));
+                    this.entities.draw(pass, sampler);
+                }
+            }
+            if (cascade.translucentDirty) {
+                target.ensureTranslucent(this.program, encoder);
+                if (!cascade.translucentMeshes.isEmpty()) {
+                    this.program.uploadGlobal(encoder, solar, cascade.span, rect.size());
+                }
+                RenderPassDescriptor.Builder builder = RenderPassDescriptor.builder(
+                    () -> "Mun translucent shadow",
+                    MunShadowProgram.TRANSLUCENT_LAYOUT
+                );
+                builder.withAttachment(target.translucentColorView());
+                builder.withAttachment(target.translucentDepthView(), 1.0F);
+                RenderPassDescriptor descriptor = builder.build(area);
+                try (RenderPass pass = encoder.createRenderPass(descriptor)) {
+                    pass.setViewport(rect.x(), rect.y(), rect.size(), rect.size());
+                    pass.setPipeline(this.program.translucentClearPipeline(pass));
+                    pass.draw(3, 1, 0, 0);
+                    if (!cascade.translucentMeshes.isEmpty()) {
+                        pass.setPipeline(this.program.translucentPipeline(pass));
+                        pass.setUniform("MunShadowGlobal", this.program.globalUniforms());
+                        pass.setUniform("Sampler0", atlasView, sampler);
+                        for (ChunkMesh chunk : cascade.translucentMeshes) {
+                            if (chunk.translucent == null) {
+                                continue;
+                            }
+                            Vec3 origin = new Vec3(
+                                chunk.chunk.getPos().getMinBlockX(),
+                                this.originY,
+                                chunk.chunk.getPos().getMinBlockZ()
+                            );
+                            this.program.pushChunk(pass, origin, cascade.projection.offset(origin));
+                            chunk.translucent.draw(pass);
+                        }
+                    }
+                }
+                cascade.translucentInitialized = true;
+                cascade.translucentTick = gameTime;
+                cascade.translucentEmpty = cascade.translucentMeshes.isEmpty();
             }
         }
     }
@@ -321,7 +419,9 @@ public final class MunShadowMap implements AutoCloseable {
     private void selectMeshes(MunSolarLighting solar, MunLightingProfile profile) {
         for (int index = 0; index < profile.cascades(); index++) {
             Cascade cascade = this.cascades[index];
-            if (!cascade.dirty) continue;
+            if (!cascade.dirty) {
+                continue;
+            }
             cascade.opaqueMeshes.clear();
             cascade.translucentMeshes.clear();
         }
@@ -331,30 +431,17 @@ public final class MunShadowMap implements AutoCloseable {
             AABB translucent = chunk.translucent == null ? null : solar.projectBounds(chunk.translucent.bounds().move(origin));
             for (int index = 0; index < profile.cascades(); index++) {
                 Cascade cascade = this.cascades[index];
-                if (!cascade.dirty) continue;
-                if (opaque != null && cascade.projection.intersects(opaque)) cascade.opaqueMeshes.add(chunk);
-                if (translucent != null && cascade.projection.intersects(translucent)) cascade.translucentMeshes.add(chunk);
+                if (!cascade.dirty) {
+                    continue;
+                }
+                if (opaque != null && cascade.projection.intersects(opaque)) {
+                    cascade.opaqueMeshes.add(chunk);
+                }
+                if (translucent != null && cascade.projection.intersects(translucent)) {
+                    cascade.translucentMeshes.add(chunk);
+                }
             }
         }
-    }
-
-    private void drawTranslucent(Cascade cascade, MunSolarLighting solar, boolean opaque) {
-        if (!opaque) {
-            if (cascade.translucentTarget == null) cascade.translucentTarget = new MunShadowTarget(cascade.resolution, true);
-            cascade.translucentTarget.bind();
-        }
-        if (cascade.translucentMeshes.isEmpty()) return;
-        this.translucentShader.apply(solar, cascade.span, cascade.resolution, opaque);
-        for (ChunkMesh chunk : cascade.translucentMeshes) {
-            if (chunk.translucent == null) continue;
-            Vec3 origin = new Vec3(chunk.chunk.getPos().getMinBlockX(), this.originY, chunk.chunk.getPos().getMinBlockZ());
-            this.draw(chunk.translucent, origin, cascade, this.translucentShader);
-        }
-    }
-
-    private void draw(MunShadowMesh mesh, Vec3 origin, Cascade cascade, MunShadowProgram program) {
-        program.origin(origin, cascade.projection.offset(origin));
-        mesh.draw();
     }
 
     private boolean hasDynamic() {
@@ -362,8 +449,12 @@ public final class MunShadowMap implements AutoCloseable {
     }
 
     public void blockChanged(ClientLevel level, BlockPos pos, BlockState previous, BlockState state) {
-        if (this.level != level) return;
-        if (MunShadowMesh.fullCube(previous, level, pos) && MunShadowMesh.fullCube(state, level, pos)) return;
+        if (this.level != level) {
+            return;
+        }
+        if (MunShadowMesh.fullCube(previous, level, pos) && MunShadowMesh.fullCube(state, level, pos)) {
+            return;
+        }
         this.chunkChanged(ChunkPos.containing(pos));
     }
 
@@ -391,32 +482,30 @@ public final class MunShadowMap implements AutoCloseable {
         return this.geometryRevision;
     }
 
-    int staticTextureId(int index) {
-        MunShadowTarget target = this.cascades[index].target;
-        return index < this.readyCascades && target != null ? target.texture() : 0;
+    GpuTextureView depthAtlasView(CommandEncoder encoder) {
+        if (this.target == null) {
+            throw new IllegalStateException("Mun shadow target not initialized");
+        }
+        return this.hasDynamic() ? this.target.dynamicDepthView() : this.target.staticDepthView();
     }
 
-    public int textureId(int index) {
-        Cascade cascade = this.cascades[index];
-        MunShadowTarget target = this.hasDynamic() ? cascade.dynamicTarget : cascade.target;
-        return index < this.readyCascades && target != null ? target.texture() : 0;
+    GpuTextureView translucentAtlasView(CommandEncoder encoder) {
+        if (this.target == null) {
+            throw new IllegalStateException("Mun shadow target not initialized");
+        }
+        if (this.profile != null && this.profile.translucentShadows()) {
+            this.target.ensureTranslucent(this.program, encoder);
+            return this.target.translucentColorView();
+        }
+        return this.target.dummyTranslucentView(this.program, encoder);
     }
 
-    int translucentTextureId(int index) {
-        MunShadowTarget target = this.cascades[index].translucentTarget;
-        return index < this.readyCascades && target != null ? target.transmission() : 0;
+    MunShadowTarget.Rect rect(int index) {
+        return this.target == null ? MunShadowTarget.Rect.EMPTY : this.target.rect(index);
     }
 
     public Matrix4f matrix(int index) {
         return this.cascades[index].projection.matrix();
-    }
-
-    public Vector3f right() {
-        return this.cascades[0].projection.right();
-    }
-
-    public Vector3f up() {
-        return this.cascades[0].projection.up();
     }
 
     public float span(int index) {
@@ -426,17 +515,21 @@ public final class MunShadowMap implements AutoCloseable {
     @Override
     public void close() {
         for (Cascade cascade : this.cascades) {
-            if (cascade.target != null) cascade.target.close();
-            if (cascade.dynamicTarget != null) cascade.dynamicTarget.close();
-            if (cascade.translucentTarget != null) cascade.translucentTarget.close();
-            cascade.target = null;
-            cascade.dynamicTarget = null;
-            cascade.translucentTarget = null;
+            cascade.rect = MunShadowTarget.Rect.EMPTY;
+            cascade.rendered = false;
+            cascade.translucentInitialized = false;
+            cascade.translucentEmpty = true;
             cascade.opaqueMeshes.clear();
             cascade.translucentMeshes.clear();
-            cascade.translucentEmpty = true;
         }
-        if (this.building != null) this.building.close();
+        if (this.target != null) {
+            this.target.close();
+        }
+        this.target = null;
+        this.program.close();
+        if (this.building != null) {
+            this.building.close();
+        }
         this.building = null;
         this.entities.close();
         this.chunks.values().forEach(ChunkMesh::close);
@@ -463,16 +556,15 @@ public final class MunShadowMap implements AutoCloseable {
         private final MunShadowProjection projection = new MunShadowProjection();
         private final List<ChunkMesh> opaqueMeshes = new ArrayList<>();
         private final List<ChunkMesh> translucentMeshes = new ArrayList<>();
-        private @Nullable MunShadowTarget target;
-        private @Nullable MunShadowTarget dynamicTarget;
-        private @Nullable MunShadowTarget translucentTarget;
+        private MunShadowTarget.Rect rect = MunShadowTarget.Rect.EMPTY;
         private float span;
-        private int resolution;
         private long geometryRevision;
         private long solarRevision;
+        private boolean rendered;
         private boolean dirty;
         private boolean dynamicDirty;
         private boolean translucentDirty;
+        private boolean translucentInitialized;
         private boolean translucentEmpty = true;
         private long translucentTick;
     }

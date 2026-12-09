@@ -3,7 +3,7 @@
   "criteria": {
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:multiblock/large_cake"
+        "recipes": "anvilcraft:multiblock/large_cake"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

@@ -53,7 +53,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:local_terminal"
+        "recipes": "anvilcraft:local_terminal"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

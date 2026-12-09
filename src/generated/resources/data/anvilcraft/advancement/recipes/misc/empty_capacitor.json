@@ -23,7 +23,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:empty_capacitor"
+        "recipes": "anvilcraft:empty_capacitor"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

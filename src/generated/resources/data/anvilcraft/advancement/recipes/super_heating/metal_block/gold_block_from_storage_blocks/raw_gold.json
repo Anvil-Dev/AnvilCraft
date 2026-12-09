@@ -3,7 +3,7 @@
   "criteria": {
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:super_heating/metal_block/gold_block_from_storage_blocks/raw_gold"
+        "recipes": "anvilcraft:super_heating/metal_block/gold_block_from_storage_blocks/raw_gold"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

@@ -35,7 +35,7 @@ public abstract class HeatableBlock extends Block {
         for (Direction direction : directions) {
             BlockState tnt = level.getBlockState(pos.relative(direction));
             if (tnt.is(Blocks.TNT)) {
-                tnt.onCaughtFire(level, pos.relative(direction), direction.getOpposite(), null);
+                tnt.onCaughtFire(level, pos.relative(direction), direction.getOpposite(), null, ItemStack.EMPTY);
                 level.removeBlock(pos.relative(direction), false);
             }
         }
@@ -100,7 +100,7 @@ public abstract class HeatableBlock extends Block {
             BlockPos neighbourPos = pos.relative(direction);
             BlockState tnt = level.getBlockState(neighbourPos);
             if (tnt.is(Blocks.TNT)) {
-                tnt.onCaughtFire(level, neighbourPos, direction.getOpposite(), null);
+                tnt.onCaughtFire(level, neighbourPos, direction.getOpposite(), null, ItemStack.EMPTY);
                 level.removeBlock(neighbourPos, false);
             }
         }

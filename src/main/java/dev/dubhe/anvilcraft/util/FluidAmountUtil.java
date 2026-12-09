@@ -1,7 +1,7 @@
 package dev.dubhe.anvilcraft.util;
 
 import lombok.experimental.UtilityClass;
-import net.neoforged.neoforge.fluids.FluidType;
+import net.neoforged.neoforge.fluids.FluidInstance;
 
 import java.math.BigDecimal;
 import java.math.MathContext;
@@ -27,10 +27,10 @@ public class FluidAmountUtil {
         if (amountMb == Integer.MAX_VALUE) {
             return "∞";
         }
-        if (amountMb < FluidType.BUCKET_VOLUME) {
+        if (amountMb < FluidInstance.BUCKET_VOLUME) {
             return amountMb + " mB";
         }
-        double buckets = (double) amountMb / FluidType.BUCKET_VOLUME;
+        double buckets = (double) amountMb / FluidInstance.BUCKET_VOLUME;
         if (buckets >= FluidAmountUtil.ABBR_THRESHOLD) {
             // 与物品数量一致：K/M/B/T 等缩写，保留一位小数
             return FormattingUtil.toAbbrNum((int) buckets) + " B";
@@ -55,7 +55,7 @@ public class FluidAmountUtil {
         if (amountMb == Integer.MAX_VALUE) {
             return "∞";
         }
-        if (amountMb < FluidType.BUCKET_VOLUME) {
+        if (amountMb < FluidInstance.BUCKET_VOLUME) {
             return amountMb + " mB";
         }
         BigDecimal exact = BigDecimal.valueOf(amountMb, 3).stripTrailingZeros();

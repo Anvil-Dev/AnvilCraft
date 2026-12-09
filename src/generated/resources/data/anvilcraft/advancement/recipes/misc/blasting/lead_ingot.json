@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:blasting/lead_ingot"
+        "recipes": "anvilcraft:blasting/lead_ingot"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

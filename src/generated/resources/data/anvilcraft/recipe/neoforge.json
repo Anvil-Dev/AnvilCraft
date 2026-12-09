@@ -1,6 +1,5 @@
 {
   "type": "minecraft:crafting_shaped",
-  "category": "misc",
   "key": {
     "A": "anvilcraft:cake_block",
     "B": "anvilcraft:creamy_bread_roll"

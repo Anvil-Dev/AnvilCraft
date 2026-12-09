@@ -1,7 +1,7 @@
 package dev.dubhe.anvilcraft.client.support;
 
 import dev.dubhe.anvilcraft.AnvilCraft;
-import net.minecraft.client.resources.language.I18n;
+import net.minecraft.locale.Language;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 
@@ -11,9 +11,10 @@ public final class DimensionNameSupport {
 
     public static Component getName(Identifier dimension) {
         String key = dimension.toLanguageKey("dimension");
-        if (!I18n.exists(key) && AnvilCraft.MOD_ID.equals(dimension.getNamespace())) {
+        Language language = Language.getInstance();
+        if (!language.has(key) && AnvilCraft.MOD_ID.equals(dimension.getNamespace())) {
             String celestialKey = "screen.anvilcraft.cfa.class.special." + dimension.getPath();
-            if (I18n.exists(celestialKey)) {
+            if (language.has(celestialKey)) {
                 key = celestialKey;
             }
         }

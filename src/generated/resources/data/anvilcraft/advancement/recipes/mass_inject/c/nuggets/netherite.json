@@ -12,7 +12,7 @@
   "criteria": {
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:mass_inject/c/nuggets/netherite"
+        "recipes": "anvilcraft:mass_inject/c/nuggets/netherite"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:celestial_forging_anvil_portal"
+        "recipes": "anvilcraft:celestial_forging_anvil_portal"
       },
       "trigger": "minecraft:recipe_unlocked"
     },

@@ -3,7 +3,7 @@
   "criteria": {
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:item_crush/wind_charge"
+        "recipes": "anvilcraft:item_crush/wind_charge"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

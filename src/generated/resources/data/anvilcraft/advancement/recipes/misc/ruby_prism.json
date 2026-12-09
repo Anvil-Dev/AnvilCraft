@@ -33,7 +33,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:ruby_prism"
+        "recipes": "anvilcraft:ruby_prism"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

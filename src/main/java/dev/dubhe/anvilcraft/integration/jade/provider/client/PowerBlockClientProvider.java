@@ -11,7 +11,6 @@ import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
-import net.minecraft.util.Mth;
 import snownee.jade.api.BlockAccessor;
 import snownee.jade.api.IBlockComponentProvider;
 import snownee.jade.api.ITooltip;
@@ -42,7 +41,7 @@ public enum PowerBlockClientProvider implements IBlockComponentProvider {
                 return;
             }
 
-            float percent = Mth.clamp(MathUtil.safeDiv(consume, generate == 0 ? consume : generate), 0, 1);
+            float percent = Math.clamp(MathUtil.safeDiv(consume, generate == 0 ? consume : generate), 0, 1);
             int color;
             if (percent < 0.75) {
                 color = 0xFFFFD700;

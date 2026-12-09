@@ -3,7 +3,7 @@
   "criteria": {
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:item_crush/blaze_powder"
+        "recipes": "anvilcraft:item_crush/blaze_powder"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

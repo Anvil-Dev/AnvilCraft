@@ -34,7 +34,7 @@ public class JewelCraftingRecipeLoader {
 
         JewelCraftingRecipe.builder(provider.getItems())
             .requires(Items.POLISHED_TUFF, 3)
-            .requires(Items.OXIDIZED_COPPER)
+            .requires(Items.COPPER_BLOCK.weathering().oxidized())
             .requires(Items.OMINOUS_BOTTLE)
             .result(Items.OMINOUS_TRIAL_KEY)
             .hasVanishingCurse(false)

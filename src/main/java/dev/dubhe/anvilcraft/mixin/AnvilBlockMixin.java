@@ -16,6 +16,7 @@ import net.minecraft.world.level.block.FallingBlock;
 import net.minecraft.world.level.block.LiquidBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.redstone.Orientation;
+import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
@@ -88,7 +89,7 @@ abstract class AnvilBlockMixin extends FallingBlock {
             level.destroyBlock(magnet.below(), true);
             level.setBlockAndUpdate(magnet.below(), state);
             level.setBlockAndUpdate(anvil, Blocks.AIR.defaultBlockState());
-            MagnetUtil.animateAnvilFromMagnet(level, anvil.getBottomCenter(), state, magnet);
+            MagnetUtil.animateAnvilFromMagnet(level, Vec3.atBottomCenterOf(anvil), state, magnet);
             TriggerUtil.liftingAnvil(level, magnet.below());
             return;
         }

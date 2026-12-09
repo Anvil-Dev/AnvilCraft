@@ -1,6 +1,5 @@
 package dev.dubhe.anvilcraft.block.utility;
 
-import com.mojang.serialization.MapCodec;
 import dev.dubhe.anvilcraft.AnvilCraft;
 import dev.dubhe.anvilcraft.api.entity.fakeplayer.AnvilCraftFakePlayers;
 import dev.dubhe.anvilcraft.api.hammer.HammerRotateBehavior;
@@ -30,7 +29,6 @@ import net.minecraft.world.level.block.Mirror;
 import net.minecraft.world.level.block.RenderShape;
 import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.entity.LecternBlockEntity;
-import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
@@ -68,11 +66,6 @@ public class BlockDevourerBlock extends DirectionalBlock implements HammerRotate
                 .setValue(BlockDevourerBlock.FACING, Direction.NORTH)
                 .setValue(BlockDevourerBlock.TRIGGERED, false)
         );
-    }
-
-    @Override
-    protected MapCodec<? extends DirectionalBlock> codec() {
-        return BlockBehaviour.simpleCodec(BlockDevourerBlock::new);
     }
 
     @Override
@@ -209,7 +202,7 @@ public class BlockDevourerBlock extends DirectionalBlock implements HammerRotate
             devourerDirection,
             level
         );
-        Vec3 center = outputPos.getCenter();
+        Vec3 center = Vec3.atCenterOf(outputPos);
         int chainCount = AnvilCraft.CONFIG.world.blockDevourerUpwardChainDevouring
             ? AnvilCraft.CONFIG.world.blockDevourerUpwardChainDevouringDistance : 0;
         for (BlockPos pos : DevourUtil.getDevourPosList(level, devourCenterPos, devourerDirection, range, chainCount)) {

@@ -3,7 +3,7 @@
   "criteria": {
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:block_smear/waxed_copper_golem_statue"
+        "recipes": "anvilcraft:block_smear/waxed_copper_golem_statue"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

@@ -3,7 +3,7 @@
   "criteria": {
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:item_crush/flower/black_dye_from_wither_rose"
+        "recipes": "anvilcraft:item_crush/flower/black_dye_from_wither_rose"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

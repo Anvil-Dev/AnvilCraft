@@ -82,7 +82,7 @@ public class PipeCheckValveBERenderer<T extends AbstractPipeBlockEntity>
             PipeCheckValveBERenderer.applyUpToFacing(poseStack, face);
             Direction flowOut = entry.getValue();
             if (flowOut == face.getOpposite()) {
-                poseStack.mulPose(Axis.XP.rotationDegrees(180));
+                poseStack.rotateDegrees(Axis.XP, 180);
             }
             poseStack.translate(-0.5, -0.5, -0.5);
             consumer.accept(ARM, poseStack);
@@ -92,17 +92,17 @@ public class PipeCheckValveBERenderer<T extends AbstractPipeBlockEntity>
 
     @Override
     public AABB getRenderBoundingBox(T blockEntity) {
-        return AABB.ofSize(blockEntity.getBlockPos().getCenter(), 2, 2, 2);
+        return AABB.ofSize(Vec3.atCenterOf(blockEntity.getBlockPos()), 2, 2, 2);
     }
 
     private static void applyUpToFacing(PoseStack poseStack, Direction facing) {
         switch (facing) {
-            case DOWN -> poseStack.mulPose(Axis.XP.rotationDegrees(180));
-            case NORTH -> poseStack.mulPose(Axis.XP.rotationDegrees(-90));
-            case SOUTH -> poseStack.mulPose(Axis.XP.rotationDegrees(90));
-            case WEST -> poseStack.mulPose(Axis.ZP.rotationDegrees(90));
-            case EAST -> poseStack.mulPose(Axis.ZP.rotationDegrees(-90));
-            default -> poseStack.mulPose(Axis.XP.rotationDegrees(0));
+            case DOWN -> poseStack.rotateDegrees(Axis.XP, 180);
+            case NORTH -> poseStack.rotateDegrees(Axis.XP, -90);
+            case SOUTH -> poseStack.rotateDegrees(Axis.XP, 90);
+            case WEST -> poseStack.rotateDegrees(Axis.ZP, 90);
+            case EAST -> poseStack.rotateDegrees(Axis.ZP, -90);
+            default -> poseStack.rotateDegrees(Axis.XP, 0);
         }
     }
 }

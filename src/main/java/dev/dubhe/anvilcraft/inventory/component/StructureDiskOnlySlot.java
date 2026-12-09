@@ -54,7 +54,7 @@ public class StructureDiskOnlySlot extends Slot {
         boolean enforceSizeLimit,
         @Nullable BooleanSupplier canExtractCondition
     ) {
-        super(container, slot, x, y);
+        super(container, slot, x, y, Slot.Section.CONTAINER);
         this.canExtractCondition = canExtractCondition;
         this.enforceSizeLimit = enforceSizeLimit;
     }

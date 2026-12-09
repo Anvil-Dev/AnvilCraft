@@ -23,15 +23,17 @@ import dev.dubhe.anvilcraft.inventory.CelestialForgingAnvilMenu;
 import it.unimi.dsi.fastutil.ints.AbstractIntList;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
+import net.minecraft.client.gui.components.Tooltip;
+import net.minecraft.client.gui.components.inventory.SlotWidget;
+import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.game.ServerboundContainerButtonClickPacket;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.FormattedCharSequence;
-import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.Slot;
@@ -259,8 +261,8 @@ public class CelestialForgingAnvilScreen extends AbstractContainerScreen<Celesti
         var body = this.getMenu().getBlockEntity().getCelestialBodyData();
         boolean missingAmplifier = this.missingAmplifierBlocked
             || body instanceof StarData star && !star.specialRedDwarf() && !this.getMenu().getBlockEntity().isAmplifierPresent();
-        this.mapsGuide.visible = !missingAmplifier && !this.isLocked()
-            && Boolean.TRUE.equals(this.guideTriggered) && this.searchState != SearchState.LOADING;
+        this.mapsGuide.setVisible(!missingAmplifier && !this.isLocked()
+            && Boolean.TRUE.equals(this.guideTriggered) && this.searchState != SearchState.LOADING);
     }
 
     @Override
@@ -318,17 +320,96 @@ public class CelestialForgingAnvilScreen extends AbstractContainerScreen<Celesti
     // ==================== 26.1 提取式界面渲染 ====================
 
     @Override
-    public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
-        super.extractBackground(graphics, mouseX, mouseY, partialTick);
-        graphics.blit(RenderPipelines.GUI_TEXTURED, BACKGROUND,
+    protected void updateSlotWidgets() {
+        SlotWidget.TooltipProvider tooltipProvider = new SlotWidget.TooltipProvider() {
+            @Override
+            public @Nullable Tooltip forFilledSlot(Slot slot, ItemStack contents) {
+                Tooltip custom = this.customSlotTooltip(slot);
+                if (custom != null) return custom;
+                return Tooltip.createForItem(
+                    Screen.getTooltipFromItem(CelestialForgingAnvilScreen.this.minecraft, contents),
+                    contents
+                );
+            }
+
+            @Override
+            public @Nullable Tooltip forEmptySlot(Slot slot) {
+                return this.customSlotTooltip(slot);
+            }
+
+            @Override
+            public @Nullable Tooltip forSlot(Slot slot) {
+                if (
+                    slot instanceof CelestialForgingAnvilMenu.CFAAnvilSlot
+                    || slot instanceof CelestialForgingAnvilMenu.SeedSlot
+                ) {
+                    return this.customSlotTooltip(slot);
+                }
+                return SlotWidget.TooltipProvider.super.forSlot(slot);
+            }
+
+            private @Nullable Tooltip customSlotTooltip(Slot slot) {
+                if (
+                    CelestialForgingAnvilScreen.this.isLocked()
+                    && CelestialForgingAnvilScreen.this.searchState == SearchState.DONE
+                    && slot instanceof CelestialForgingAnvilMenu.CFAMaterialSlot
+                ) {
+                    return Tooltip.create(Component.translatable("screen.anvilcraft.cfa.refactor_materials"));
+                }
+                if (slot instanceof CelestialForgingAnvilMenu.SeedSlot) {
+                    List<Component> seedTooltip = new ArrayList<>();
+                    seedTooltip.add(Component.translatable("screen.anvilcraft.cfa.seed_slot.title"));
+                    if (CelestialForgingAnvilScreen.this.minecraft.hasShiftDown()) {
+                        seedTooltip.add(Component.translatable("screen.anvilcraft.cfa.seed_slot.description")
+                            .withStyle(ChatFormatting.DARK_GRAY));
+                    } else {
+                        seedTooltip.add(Component.translatable(
+                            "tooltip.anvilcraft.press_key",
+                            Component.translatable("tooltip.anvilcraft.key", Component.translatable("key.keyboard.left.shift"))
+                                .withStyle(ChatFormatting.DARK_GRAY)
+                        ).withStyle(ChatFormatting.DARK_GRAY));
+                    }
+                    return Tooltip.createForItem(seedTooltip, ItemStack.EMPTY);
+                }
+                if (slot instanceof CelestialForgingAnvilMenu.CFAAnvilSlot cfaSlot) {
+                    var be = CelestialForgingAnvilScreen.this.getMenu().getBlockEntity();
+                    int[] range = CelestialBodyMatcher.getValidRange(
+                        be.getAnvilCount(0),
+                        be.getAnvilCount(1),
+                        be.getAnvilCount(2),
+                        be.getAnvilCount(3),
+                        be.isAmplify(),
+                        cfaSlot.getSlotIndex()
+                    );
+                    if (range != null) {
+                        String text = range[0] == range[1] ? String.valueOf(range[0]) : range[0] + " - " + range[1];
+                        return Tooltip.create(Component.literal(text));
+                    }
+                }
+                return null;
+            }
+        };
+        List<SlotWidget> widgets = new ArrayList<>();
+        for (Slot slot : this.menu.slots) {
+            widgets.add(new SlotWidget(slot, this.minecraft, this.imageWidth, this.leftPos, this.topPos, tooltipProvider));
+        }
+        this.setSlotWidgets(widgets);
+    }
+
+    @Override
+    public void extractBackground(GuiGraphicsExtractor graphics) {
+        super.extractBackground(graphics);
+        graphics.blit(GuiPipeline.TEXTURED, BACKGROUND,
             this.leftPos, this.topPos, 0, 0,
             this.imageWidth, this.imageHeight, TEX_WIDTH, TEX_HEIGHT);
     }
 
     @Override
-    public void extractContents(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
+    public void extractContents(GuiGraphicsExtractor graphics) {
         this.updateGuideVisibility();
-        super.extractContents(graphics, mouseX, mouseY, partialTick);
+        super.extractContents(graphics);
+        int mouseX = graphics.mouseX();
+        int mouseY = graphics.mouseY();
         int guiLeft = this.leftPos;
         int guiTop = this.topPos;
         int relX = mouseX - guiLeft;
@@ -348,7 +429,7 @@ public class CelestialForgingAnvilScreen extends AbstractContainerScreen<Celesti
 
         // 引导已触发、界面未锁定且未搜索时显示星图。
         // 指南显示时完全取代天体预览/信息/资源框——不再叠加渲染，避免混乱（对齐 1.21：指南分支 return）。
-        boolean showGuide = this.mapsGuide.visible;
+        boolean showGuide = this.mapsGuide.isVisible();
         if (showGuide) {
             // 在星图上层重新绘制预览按钮。
             this.renderPreviewBottomButtons(graphics, guiLeft, guiTop, relX, relY);
@@ -362,6 +443,8 @@ public class CelestialForgingAnvilScreen extends AbstractContainerScreen<Celesti
 
         // 状态提示消息。
         this.renderStatusMessages(graphics, guiLeft, guiTop);
+
+        this.extractExtraTooltips(graphics, mouseX, mouseY);
     }
 
     /**
@@ -423,7 +506,7 @@ public class CelestialForgingAnvilScreen extends AbstractContainerScreen<Celesti
     }
 
     @Override
-    protected void extractLabels(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
+    protected void extractLabels(GuiGraphicsExtractor graphics) {
         graphics.text(this.font, this.displayTitle, this.titleLabelX, this.titleLabelY, 0xFF404040, false);
 
         Component paramsLabel = Component.translatable("screen.anvilcraft.cfa.celestial_params");
@@ -441,15 +524,7 @@ public class CelestialForgingAnvilScreen extends AbstractContainerScreen<Celesti
         this.drawParamText(graphics, CelestialForgingAnvilMenu.formatTemperature(menu.getBlockEntity().getAnvilCount(3)), 33, 97, 58);
     }
 
-    @Override
-    protected void extractTooltip(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
-        // 锻星砧专用槽位使用自定义提示，不提交原版物品提示。
-        boolean isCfaSlot = this.hoveredSlot instanceof CelestialForgingAnvilMenu.CFAAnvilSlot
-            || this.hoveredSlot instanceof CelestialForgingAnvilMenu.SeedSlot;
-        if (!isCfaSlot) {
-            super.extractTooltip(graphics, mouseX, mouseY);
-        }
-
+    private void extractExtraTooltips(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
         int rx = mouseX - this.leftPos;
         int ry = mouseY - this.topPos;
 
@@ -509,52 +584,11 @@ public class CelestialForgingAnvilScreen extends AbstractContainerScreen<Celesti
             }
         }
 
-        // 建材槽位提示。
-        if (this.isLocked() && this.searchState == SearchState.DONE
-            && this.hoveredSlot instanceof CelestialForgingAnvilMenu.CFAMaterialSlot) {
-            graphics.setTooltipForNextFrame(
-                Component.translatable("screen.anvilcraft.cfa.refactor_materials"), mouseX, mouseY);
-        }
-
         // 开始重构按钮提示。
         if (this.isLocked() && this.searchState == SearchState.DONE
             && this.isRefactorStartVisible() && this.isOverRefactorStart(rx, ry)) {
             graphics.setTooltipForNextFrame(
                 Component.translatable("screen.anvilcraft.cfa.refactor_start_tooltip"), mouseX, mouseY);
-        }
-
-        // 种子槽位提示。
-        if (this.hoveredSlot instanceof CelestialForgingAnvilMenu.SeedSlot) {
-            List<Component> seedTooltip = new ArrayList<>();
-            seedTooltip.add(Component.translatable("screen.anvilcraft.cfa.seed_slot.title"));
-            if (this.minecraft.hasShiftDown()) {
-                seedTooltip.add(Component.translatable("screen.anvilcraft.cfa.seed_slot.description")
-                    .withStyle(ChatFormatting.DARK_GRAY));
-            } else {
-                seedTooltip.add(Component.translatable(
-                    "tooltip.anvilcraft.press_key",
-                    Component.translatable("tooltip.anvilcraft.key", Component.translatable("key.keyboard.left.shift"))
-                        .withStyle(ChatFormatting.DARK_GRAY)
-                ).withStyle(ChatFormatting.DARK_GRAY));
-            }
-            graphics.setTooltipForNextFrame(this.font, seedTooltip, Optional.empty(), mouseX, mouseY);
-        }
-
-        // 砧子槽位的有效数量范围提示。
-        if (this.hoveredSlot instanceof CelestialForgingAnvilMenu.CFAAnvilSlot cfaSlot) {
-            var be = getMenu().getBlockEntity();
-            int[] range = CelestialBodyMatcher.getValidRange(
-                be.getAnvilCount(0),
-                be.getAnvilCount(1),
-                be.getAnvilCount(2),
-                be.getAnvilCount(3),
-                be.isAmplify(),
-                cfaSlot.getSlotIndex()
-            );
-            if (range != null) {
-                String text = range[0] == range[1] ? String.valueOf(range[0]) : range[0] + " - " + range[1];
-                graphics.setTooltipForNextFrame(Component.literal(text), mouseX, mouseY);
-            }
         }
     }
 
@@ -735,7 +769,7 @@ public class CelestialForgingAnvilScreen extends AbstractContainerScreen<Celesti
         final int contentX = guiLeft + PV_X + 4;
         int contentW = PV_W - 8;
         int maxScroll = Math.max(0, totalW - contentW);
-        this.resourceScrollOffset = Mth.clamp(this.resourceScrollOffset, 0, maxScroll);
+        this.resourceScrollOffset = Math.clamp(this.resourceScrollOffset, 0, maxScroll);
 
         int ax = guiLeft + PV_X;
         int ay = guiTop + PV_RES_Y;
@@ -818,7 +852,7 @@ public class CelestialForgingAnvilScreen extends AbstractContainerScreen<Celesti
             .forEach(entry -> {
                 var fluidHolder = BuiltInRegistries.FLUID.get(entry.fluidId());
                 String name = fluidHolder
-                    .map(holder -> holder.value().getFluidType().getDescription().getString())
+                    .map(holder -> holder.value().getDescription().getString())
                     .orElse("???");
                 out.add(new ColoredEntry(name, color, false));
             });
@@ -869,7 +903,7 @@ public class CelestialForgingAnvilScreen extends AbstractContainerScreen<Celesti
 
     private void renderButton(GuiGraphicsExtractor g, Identifier tex, int x, int y, int w, int h, boolean hovered) {
         int v = hovered ? h : 0;
-        g.blit(RenderPipelines.GUI_TEXTURED, tex, x, y, 0, v, w, h, w, h * 2);
+        g.blit(GuiPipeline.TEXTURED, tex, x, y, 0, v, w, h, w, h * 2);
     }
 
     private void renderPreviewBottomButtons(GuiGraphicsExtractor graphics, int guiLeft, int guiTop,
@@ -1088,8 +1122,8 @@ public class CelestialForgingAnvilScreen extends AbstractContainerScreen<Celesti
         int scrollX = guiLeft + RF_SCROLL_X;
         int maxY = RF_SCROLL_Y + RF_SCROLL_H - RF_SCROLL_THUMB_H;
         int scrollY = RF_SCROLL_Y + (this.rfScrollRow * (RF_SCROLL_H - RF_SCROLL_THUMB_H) / maxScroll);
-        scrollY = Mth.clamp(scrollY, RF_SCROLL_Y, maxY);
-        g.blit(RenderPipelines.GUI_TEXTURED, SharedTextures.SWITCH_TABLE_SLIDER,
+        scrollY = Math.clamp(scrollY, RF_SCROLL_Y, maxY);
+        g.blit(GuiPipeline.TEXTURED, SharedTextures.SWITCH_TABLE_SLIDER,
             scrollX, guiTop + scrollY, 0, 0, RF_SCROLL_W, RF_SCROLL_THUMB_H, 8, 12);
     }
 
@@ -1223,7 +1257,7 @@ public class CelestialForgingAnvilScreen extends AbstractContainerScreen<Celesti
             if (maxScroll > 0) {
                 float scroll = (ry - RF_SCROLL_Y - RF_SCROLL_THUMB_H / 2f)
                     / (RF_SCROLL_H - RF_SCROLL_THUMB_H);
-                this.rfScrollRow = Mth.clamp((int) (scroll * maxScroll + 0.5f), 0, maxScroll);
+                this.rfScrollRow = Math.clamp((int) (scroll * maxScroll + 0.5f), 0, maxScroll);
             }
             return true;
         }
@@ -1257,14 +1291,14 @@ public class CelestialForgingAnvilScreen extends AbstractContainerScreen<Celesti
         }
 
         // 在信息区域滚动文本。
-        if (!this.mapsGuide.visible && relX >= PV_INFO_X && relX < PV_INFO_X + PV_INFO_W
+        if (!this.mapsGuide.isVisible() && relX >= PV_INFO_X && relX < PV_INFO_X + PV_INFO_W
             && relY >= PV_INFO_Y && relY < PV_INFO_Y + PV_INFO_H) {
             this.scrollOffset -= (int) scrollY;
             return true;
         }
 
         // 在资源条上按像素横向滚动。
-        if (!this.mapsGuide.visible && relX >= PV_X && relX < PV_X + PV_W && relY >= PV_RES_Y && relY < PV_RES_Y + PV_RES_H) {
+        if (!this.mapsGuide.isVisible() && relX >= PV_X && relX < PV_X + PV_W && relY >= PV_RES_Y && relY < PV_RES_Y + PV_RES_H) {
             this.resourceScrollOffset -= (int) scrollY * 30;
             return true;
         }
@@ -1273,7 +1307,7 @@ public class CelestialForgingAnvilScreen extends AbstractContainerScreen<Celesti
         if (this.isMouseInRefactorArea(relX, relY) || this.isMouseInRefactorScrollbar(relX, relY)) {
             int maxScroll = this.getRefactorMaxScroll();
             if (maxScroll > 0) {
-                this.rfScrollRow = (int) Mth.clamp(this.rfScrollRow - scrollY, 0, maxScroll);
+                this.rfScrollRow = (int) Math.clamp(this.rfScrollRow - scrollY, 0, maxScroll);
             }
             return true;
         }

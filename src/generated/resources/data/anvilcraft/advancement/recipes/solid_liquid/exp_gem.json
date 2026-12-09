@@ -3,7 +3,7 @@
   "criteria": {
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:solid_liquid/exp_gem"
+        "recipes": "anvilcraft:solid_liquid/exp_gem"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

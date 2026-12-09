@@ -24,21 +24,20 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen;
 import net.minecraft.client.input.CharacterEvent;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
-import net.minecraft.util.Mth;
 import net.minecraft.util.Util;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
-import net.neoforged.neoforge.fluids.FluidType;
+import net.neoforged.neoforge.fluids.FluidInstance;
 import org.jspecify.annotations.Nullable;
 
 import java.util.List;
@@ -144,7 +143,7 @@ public final class TerminalRemoteOverlay {
         graphics.pose().pushMatrix();
         graphics.nextStratum();
         graphics.blit(
-            RenderPipelines.GUI_TEXTURED,
+            GuiPipeline.TEXTURED,
             TerminalRemoteOverlay.background(),
             TerminalRemoteOverlay.left,
             TerminalRemoteOverlay.top,
@@ -175,7 +174,7 @@ public final class TerminalRemoteOverlay {
                 graphics.fakeItem(itemStack, x + 1, y + 1);
             }
             if (TerminalRemoteOverlay.cursor >= 0 && orderIndex == TerminalRemoteOverlay.cursor) {
-                graphics.blit(RenderPipelines.GUI_TEXTURED, SharedTextures.BOX_SELECTION, x, y, 0, 0, 18, 18, 18, 18);
+                graphics.blit(GuiPipeline.TEXTURED, SharedTextures.BOX_SELECTION, x, y, 0, 0, 18, 18, 18, 18);
             }
             if (!stack.isEmpty()) {
                 StorageScreen.itemDecorations(graphics, Minecraft.getInstance(), stack.toStack(),
@@ -194,11 +193,11 @@ public final class TerminalRemoteOverlay {
         int height = lines.size() * font.lineHeight + 6;
         int y = TerminalRemoteOverlay.top - height - 4;
         if (y < 4) y = TerminalRemoteOverlay.top + TerminalRemoteOverlay.panelH() + 4;
-        y = Mth.clamp(y, 4, Math.max(4, window.getGuiScaledHeight() - height - 4));
-        int x = Mth.clamp(TerminalRemoteOverlay.left + (TerminalRemoteOverlay.panelW() - width) / 2,
+        y = Math.clamp(y, 4, Math.max(4, window.getGuiScaledHeight() - height - 4));
+        int x = Math.clamp(TerminalRemoteOverlay.left + (TerminalRemoteOverlay.panelW() - width) / 2,
             4, Math.max(4, window.getGuiScaledWidth() - width - 4));
         graphics.nextStratum();
-        graphics.blitSprite(RenderPipelines.GUI_TEXTURED, NOTICE_BACKGROUND, x, y, width, height, -1);
+        graphics.blitSprite(GuiPipeline.TEXTURED, NOTICE_BACKGROUND, x, y, width, height, -1);
         for (int index = 0; index < lines.size(); index++) {
             graphics.text(font, lines.get(index), x + 3, y + 3 + index * font.lineHeight, 0xFFEE0000, false);
         }
@@ -212,12 +211,7 @@ public final class TerminalRemoteOverlay {
         TerminalRemoteOverlay.searchBox.setX(TerminalRemoteOverlay.left + TerminalRemoteOverlay.GRID_X + 2);
         TerminalRemoteOverlay.searchBox.setY(TerminalRemoteOverlay.top + TerminalRemoteOverlay.SEARCH_Y);
         TerminalRemoteOverlay.searchBox.setWidth(TerminalRemoteOverlay.maxSearchWidth());
-        Minecraft minecraft = Minecraft.getInstance();
-        int mouseX = (int) (minecraft.mouseHandler.xpos() * minecraft.getWindow().getGuiScaledWidth()
-                            / minecraft.getWindow().getScreenWidth());
-        int mouseY = (int) (minecraft.mouseHandler.ypos() * minecraft.getWindow().getGuiScaledHeight()
-                            / minecraft.getWindow().getScreenHeight());
-        TerminalRemoteOverlay.searchBox.extractRenderState(graphics, mouseX, mouseY, partialTick);
+        TerminalRemoteOverlay.searchBox.extractRenderState(graphics);
         if (!TerminalRemoteOverlay.searchBox.isFocused() && TerminalRemoteOverlay.searchBox.getValue().isEmpty()) {
             Component hint = Component.translatable("screen.anvilcraft.storage.search.tab").withStyle(ChatFormatting.GRAY);
             graphics.text(font, hint, TerminalRemoteOverlay.searchBox.getX(), TerminalRemoteOverlay.searchBox.getY(), 0xFFFFFFFF);
@@ -446,7 +440,7 @@ public final class TerminalRemoteOverlay {
             TerminalRemoteOverlay.trimContentCache();
         }
         if (TerminalRemoteOverlay.cursor >= 0) {
-            TerminalRemoteOverlay.cursor = Mth.clamp(
+            TerminalRemoteOverlay.cursor = Math.clamp(
                 TerminalRemoteOverlay.cursor,
                 0,
                 Math.max(0, TerminalRemoteOverlay.order.size() - 1)
@@ -558,7 +552,7 @@ public final class TerminalRemoteOverlay {
         }
         TerminalRemoteOverlay.order = filtered;
         if (TerminalRemoteOverlay.cursor >= 0) {
-            TerminalRemoteOverlay.cursor = Mth.clamp(
+            TerminalRemoteOverlay.cursor = Math.clamp(
                 TerminalRemoteOverlay.cursor,
                 0,
                 Math.max(0, TerminalRemoteOverlay.order.size() - 1)
@@ -650,7 +644,7 @@ public final class TerminalRemoteOverlay {
             return;
         }
         Minecraft minecraft = Minecraft.getInstance();
-        final var origin = minecraft.screen;
+        final var origin = minecraft.gui.screen();
         final var actor = minecraft.player;
         ItemStack carried = minecraft.player != null
                             ? minecraft.player.containerMenu.getCarried()
@@ -664,7 +658,7 @@ public final class TerminalRemoteOverlay {
                 return;
             }
             request = StorageTerminalClientStub.takeFluid(
-                id, fluid.icon().copyWithAmount(FluidType.BUCKET_VOLUME), shift, carried.copy());
+                id, fluid.icon().copyWithAmount(FluidInstance.BUCKET_VOLUME), shift, carried.copy());
         } else {
             request = shift ? StorageTerminalClientStub.takeToInventory(id, slot, button)
                 : StorageTerminalClientStub.take(id, slot, button, carried);
@@ -672,7 +666,7 @@ public final class TerminalRemoteOverlay {
         request.whenComplete((result, error) -> minecraft.execute(() -> {
             if (expectedGeneration == generation) TerminalRemoteOverlay.taking = false;
             if (error != null) return;
-            if (minecraft.screen == origin && minecraft.player == actor) {
+            if (minecraft.gui.screen() == origin && minecraft.player == actor) {
                 if (result.changed() && !shift) TerminalRemoteOverlay.applyCarriedIfCreative(result.carried());
                 if (actor != null && result.notice() != StorageServerStub.FluidNotice.NONE
                     && TerminalRemoteOverlay.isHoveringSame(id, expectedGeneration)) {
@@ -693,7 +687,7 @@ public final class TerminalRemoteOverlay {
 
     public static void applyCarriedIfCreative(ItemStack carried) {
         Minecraft minecraft = Minecraft.getInstance();
-        if (minecraft.screen instanceof CreativeModeInventoryScreen creativeScreen
+        if (minecraft.gui.screen() instanceof CreativeModeInventoryScreen creativeScreen
             && minecraft.player != null) {
             creativeScreen.getMenu().setCarried(carried);
         }
@@ -752,12 +746,12 @@ public final class TerminalRemoteOverlay {
 
     private static void clampAnchor() {
         Minecraft minecraft = Minecraft.getInstance();
-        TerminalRemoteOverlay.left = Mth.clamp(
+        TerminalRemoteOverlay.left = Math.clamp(
             TerminalRemoteOverlay.left,
             2,
             Math.max(2, minecraft.getWindow().getGuiScaledWidth() - TerminalRemoteOverlay.panelW() - 2)
         );
-        TerminalRemoteOverlay.top = Mth.clamp(
+        TerminalRemoteOverlay.top = Math.clamp(
             TerminalRemoteOverlay.top,
             2,
             Math.max(2, minecraft.getWindow().getGuiScaledHeight() - TerminalRemoteOverlay.panelH() - 2)

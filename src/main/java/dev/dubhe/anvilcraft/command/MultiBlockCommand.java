@@ -6,7 +6,6 @@ import dev.dubhe.anvilcraft.block.multipart.AbstractMultiPartBlock;
 import net.minecraft.ChatFormatting;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.arguments.coordinates.BlockPosArgument;
-import net.minecraft.commands.arguments.coordinates.WorldCoordinates;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.ClickEvent;
 import net.minecraft.network.chat.Component;
@@ -36,7 +35,7 @@ public class MultiBlockCommand {
     private static int getMainPartPos(CommandContext<CommandSourceStack> ctx) {
         CommandSourceStack source = ctx.getSource();
         ServerLevel level = source.getLevel();
-        BlockPos pos = ctx.getArgument("pos", WorldCoordinates.class).getBlockPos(source);
+        BlockPos pos = BlockPosArgument.getBlockPos(ctx, "pos");
         if (!level.isLoaded(pos)) {
             source.sendFailure(Component.translatable("argument.pos.unloaded").withStyle(ChatFormatting.RED));
             return 1;

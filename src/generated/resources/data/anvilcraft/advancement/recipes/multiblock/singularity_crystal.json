@@ -3,7 +3,7 @@
   "criteria": {
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:multiblock/singularity_crystal"
+        "recipes": "anvilcraft:multiblock/singularity_crystal"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

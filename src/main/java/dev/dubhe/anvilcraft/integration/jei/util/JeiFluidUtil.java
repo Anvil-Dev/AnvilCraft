@@ -8,17 +8,18 @@ import mezz.jei.api.gui.builder.IRecipeSlotBuilder;
 import mezz.jei.api.gui.widgets.IRecipeExtrasBuilder;
 import mezz.jei.api.recipe.RecipeIngredientRole;
 import net.minecraft.ChatFormatting;
-import net.minecraft.advancements.criterion.MinMaxBounds;
+import net.minecraft.advancements.predicates.MinMaxBounds;
 import net.minecraft.core.HolderSet;
 import net.minecraft.core.component.DataComponentPatch;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.material.Fluid;
-import net.minecraft.world.level.storage.loot.providers.number.ConstantValue;
+import net.minecraft.world.level.storage.loot.providers.number.floats.ConstantValue;
+import net.neoforged.neoforge.fluids.FluidInstance;
 import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.fluids.FluidStackTemplate;
-import net.neoforged.neoforge.fluids.FluidType;
 import org.jspecify.annotations.Nullable;
 
 import java.util.List;
@@ -157,7 +158,7 @@ public final class JeiFluidUtil {
             .setSlotName(SLOT_PREFIX + name);
         if (chance < 1.0f) {
             slot.addRichTooltipCallback((slotView, tooltip) ->
-                                            tooltip.addAll(JeiRecipeUtil.getTooltips(ConstantValue.exactly(chance))));
+                tooltip.addAll(JeiRecipeUtil.getTooltips(new ConstantValue(chance))));
         }
         return slot;
     }
@@ -183,7 +184,8 @@ public final class JeiFluidUtil {
         List<ItemStack> buckets = fluids.stream()
             .map(FluidStack::getFluid)
             .map(Fluid::getBucket)
-            .filter(bucket -> bucket != Items.AIR)
+            .map(BuiltInRegistries.ITEM::getValue)
+            .filter(bucket -> bucket != null && bucket != Items.AIR)
             .distinct()
             .map(ItemStack::new)
             .toList();
@@ -194,7 +196,7 @@ public final class JeiFluidUtil {
     }
 
     public static List<FluidStack> getDisplayFluids(FluidStackPredicate predicate, int amount) {
-        int displayAmount = amount > 0 ? amount : FluidType.BUCKET_VOLUME;
+        int displayAmount = amount > 0 ? amount : FluidInstance.BUCKET_VOLUME;
         DataComponentPatch components = predicate.isNegate()
                                         ? DataComponentPatch.EMPTY
                                         : predicate.component()
@@ -215,7 +217,7 @@ public final class JeiFluidUtil {
 
     public static List<FluidStack> getDisplayFluids(FluidStack fluid, int amount) {
         if (!fluid.getFluid().defaultFluidState().isSource()) return List.of();
-        int displayAmount = amount > 0 ? amount : FluidType.BUCKET_VOLUME;
+        int displayAmount = amount > 0 ? amount : FluidInstance.BUCKET_VOLUME;
         return List.of(fluid.copyWithAmount(displayAmount));
     }
 

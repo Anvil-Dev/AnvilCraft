@@ -3,7 +3,7 @@
   "criteria": {
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:multiblock_conversion/giant_anvil_2"
+        "recipes": "anvilcraft:multiblock_conversion/giant_anvil_2"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

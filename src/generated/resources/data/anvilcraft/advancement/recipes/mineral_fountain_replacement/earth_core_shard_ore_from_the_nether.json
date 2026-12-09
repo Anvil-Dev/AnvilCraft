@@ -3,7 +3,7 @@
   "criteria": {
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:mineral_fountain_replacement/earth_core_shard_ore_from_the_nether"
+        "recipes": "anvilcraft:mineral_fountain_replacement/earth_core_shard_ore_from_the_nether"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:chocolate_stairs"
+        "recipes": "anvilcraft:chocolate_stairs"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

@@ -3,7 +3,7 @@
   "criteria": {
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:item_crush/gem_from_chromatic_stone"
+        "recipes": "anvilcraft:item_crush/gem_from_chromatic_stone"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

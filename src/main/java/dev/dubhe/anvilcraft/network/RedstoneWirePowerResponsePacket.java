@@ -6,11 +6,12 @@ import dev.dubhe.anvilcraft.AnvilCraft;
 import dev.dubhe.anvilcraft.api.tooltip.impl.RedstoneWireTooltipProvider;
 import dev.dubhe.anvilcraft.block.RedstoneWireClientPowerCache;
 import io.netty.buffer.ByteBuf;
-import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.state.BlockState;
 
 /**
  * 服务端返回指定导线非红石粉输入强度的数据包。
@@ -42,10 +43,8 @@ public record RedstoneWirePowerResponsePacket(BlockPos pos, int power, int nonDu
     @Override
     public void handleOnClient(Player player) {
         if (RedstoneWireClientPowerCache.update(player.level(), this.pos, this.power)) {
-            Minecraft minecraft = Minecraft.getInstance();
-            if (minecraft.level == player.level()) {
-                minecraft.levelRenderer.setBlockDirty(this.pos, false);
-            }
+            BlockState state = player.level().getBlockState(this.pos);
+            player.level().sendBlockUpdated(this.pos, state, state, Block.UPDATE_ALL);
         }
         // 只更新 HUD 的短期非粉线缓存；权威红石计算始终保留在服务端 Manager 中。
         RedstoneWireTooltipProvider.receive(player.level(), this.pos, this.nonDustPower);

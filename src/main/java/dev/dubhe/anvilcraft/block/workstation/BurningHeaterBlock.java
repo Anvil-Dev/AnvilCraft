@@ -1,6 +1,5 @@
 package dev.dubhe.anvilcraft.block.workstation;
 
-import com.mojang.serialization.MapCodec;
 import dev.dubhe.anvilcraft.api.block.IDamagingHeater;
 import dev.dubhe.anvilcraft.api.hammer.IHammerRemovable;
 import dev.dubhe.anvilcraft.block.entity.BurningHeaterBlockEntity;
@@ -20,7 +19,6 @@ import net.minecraft.world.level.block.RenderShape;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityTicker;
 import net.minecraft.world.level.block.entity.BlockEntityType;
-import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.IntegerProperty;
@@ -41,11 +39,6 @@ public class BurningHeaterBlock extends BaseEntityBlock implements IHammerRemova
     public BurningHeaterBlock(Properties properties) {
         super(properties);
         this.registerDefaultState(this.stateDefinition.any().setValue(BurningHeaterBlock.LEVEL, 0));
-    }
-
-    @Override
-    protected MapCodec<? extends BaseEntityBlock> codec() {
-        return BlockBehaviour.simpleCodec(BurningHeaterBlock::new);
     }
 
     @Nullable
@@ -94,7 +87,7 @@ public class BurningHeaterBlock extends BaseEntityBlock implements IHammerRemova
         boolean hasItem = !currentResource.isEmpty();
         boolean doubleClick = be.isDoubleClick(player);
 
-        if (!held.isEmpty() && BurningHeaterBlockEntity.getItemBurnTime(held) > 0) {
+        if (!held.isEmpty() && held.has(net.minecraft.core.component.DataComponents.COOKING_FUEL)) {
             ItemResource heldResource = ItemResource.of(held.getItem(), held.getComponentsPatch());
             int insertCount = doubleClick ? held.getCount() : 1;
             try (Transaction tx = Transaction.openRoot()) {

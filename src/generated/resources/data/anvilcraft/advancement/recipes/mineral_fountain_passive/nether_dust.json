@@ -3,7 +3,7 @@
   "criteria": {
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:mineral_fountain_passive/nether_dust"
+        "recipes": "anvilcraft:mineral_fountain_passive/nether_dust"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

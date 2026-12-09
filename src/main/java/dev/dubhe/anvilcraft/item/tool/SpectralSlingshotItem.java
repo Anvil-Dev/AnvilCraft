@@ -14,6 +14,7 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.stats.Stats;
 import net.minecraft.util.Mth;
+import net.minecraft.util.Prediction;
 import net.minecraft.util.RandomSource;
 import net.minecraft.util.Unit;
 import net.minecraft.world.InteractionHand;
@@ -132,14 +133,14 @@ public class SpectralSlingshotItem extends ProjectileWeaponItem implements IItem
         if (loaded == null || loaded.isEmpty()) {
             return;
         }
-        List<ItemStack> projectiles = loaded.itemCopies();
+        List<ItemStack> projectiles = loaded.itemCopies().toList();
         // 旧装填只从副手扣除第一发，其余发数来自多重射击。
         ItemStack original = projectiles.getFirst();
         weapon.set(ModComponents.CAN_TAKE_OUT_AMMO, CanTakeOutAmmo.CANT);
         if (!original.has(DataComponents.INTANGIBLE_PROJECTILE)) {
             weapon.set(DataComponents.CHARGED_PROJECTILES, ChargedProjectiles.ofNonEmpty(
                 projectiles.stream().map(SpectralSlingshotItem::useSpectralAmmo).toList()));
-            player.getInventory().placeItemBackInInventory(original);
+            player.getInventory().placeItemBackInInventory(original, Prediction.SERVER_ONLY);
         }
     }
 
@@ -326,7 +327,17 @@ public class SpectralSlingshotItem extends ProjectileWeaponItem implements IItem
             ChargedProjectiles chargedProjectiles = weapon.get(DataComponents.CHARGED_PROJECTILES);
             if (chargedProjectiles != null && !chargedProjectiles.isEmpty()) {
                 // 注意这里写的是isCrit = false，不会暴击
-                this.shoot(serverlevel, shooter, hand, weapon, chargedProjectiles.itemCopies(), velocity, inaccuracy, false, target);
+                this.shoot(
+                    serverlevel,
+                    shooter,
+                    hand,
+                    weapon,
+                    chargedProjectiles.itemCopies().toList(),
+                    velocity,
+                    inaccuracy,
+                    false,
+                    target
+                );
                 if (shooter instanceof ServerPlayer serverplayer) {
                     // 触发器删掉了——因为它并不是弩。
                     serverplayer.awardStat(Stats.ITEM_USED.get(weapon.getItem()));
@@ -448,7 +459,7 @@ public class SpectralSlingshotItem extends ProjectileWeaponItem implements IItem
     ) {
         ChargedProjectiles charged = stack.get(DataComponents.CHARGED_PROJECTILES);
         if (charged == null || charged.isEmpty()) return;
-        ItemStack projectile = charged.itemCopies().getFirst();
+        ItemStack projectile = charged.itemCopies().findFirst().orElse(ItemStack.EMPTY);
         builder.accept(Component.translatable("tooltip.anvilcraft.spectral_slingshot.clear"));
         builder.accept(Component.translatable(
             "tooltip.anvilcraft.spectral_slingshot.current", projectile.getDisplayName()

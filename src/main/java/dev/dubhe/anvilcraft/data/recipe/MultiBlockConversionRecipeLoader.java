@@ -32,7 +32,7 @@ import net.neoforged.neoforge.common.Tags;
 
 public class MultiBlockConversionRecipeLoader {
     public static void init(RegistrumRecipeProvider provider) {
-        HolderGetter<Block> blocks = provider.getRegistries().lookupOrThrow(Registries.BLOCK);
+        HolderGetter<Block> blocks = provider.getRegistries().lookup(Registries.BLOCK);
 
         MultiblockConversionRecipe.builder()
             .inputLayer("ABA", "CDC", "ABA")

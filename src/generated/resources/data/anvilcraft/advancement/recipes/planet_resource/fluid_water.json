@@ -3,7 +3,7 @@
   "criteria": {
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:planet_resource/fluid_water"
+        "recipes": "anvilcraft:planet_resource/fluid_water"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

@@ -3,13 +3,13 @@
     "dev/dubhe/anvilcraft/api/block/IEmptyCauldron"
   ],
   "net/minecraft/world/level/block/Block": [
-    "dev/dubhe/anvilcraft/api/injection/block/IBlockExtension"
+    "dev/dubhe/anvilcraft/api/injection/block/IAnvilCraftBlockInjection"
   ],
   "net/minecraft/world/level/block/state/BlockState": [
-    "dev/dubhe/anvilcraft/api/injection/block/state/IBlockStateExtension"
+    "dev/dubhe/anvilcraft/api/injection/block/state/IAnvilCraftBlockStateInjection"
   ],
   "net/minecraft/world/entity/Entity": [
-    "dev/dubhe/anvilcraft/api/injection/entity/IEntityExtension"
+    "dev/dubhe/anvilcraft/api/injection/entity/IAnvilCraftEntityInjection"
   ],
   "net/minecraft/world/entity/item/ItemEntity": [
     "dev/dubhe/anvilcraft/api/injection/entity/IItemEntityExtension"
@@ -23,7 +23,7 @@
   "net/minecraft/world/level/block/entity/ComparatorBlockEntity": [
     "dev/dubhe/anvilcraft/api/injection/tooltip/ITooltipProviderExtension"
   ],
-  "net/minecraft/world/level/block/RedStoneWireBlock": [
+  "net/minecraft/world/level/block/RedstoneWireBlock": [
     "dev/dubhe/anvilcraft/api/injection/tooltip/ITooltipProviderExtension"
   ],
   "net/minecraft/world/level/Explosion": [
@@ -32,11 +32,11 @@
   "net/minecraft/world/level/block/GrowingPlantBlock": [
     "dev/dubhe/anvilcraft/api/injection/block/IGrowingPlantBlockGetter"
   ],
-  "net/minecraft/client/renderer/SubmitNodeStorage$ItemSubmit": [
+  "net/minecraft/client/renderer/feature/ItemFeatureRenderer$Submit": [
     "dev/dubhe/anvilcraft/api/injection/IItemSubmitExtension"
   ],
   "net/minecraft/world/entity/LivingEntity": [
-    "dev/dubhe/anvilcraft/api/injection/entity/ILivingEntityExtension"
+    "dev/dubhe/anvilcraft/api/injection/entity/IAnvilCraftLivingEntityInjection"
   ],
   "net/minecraft/world/level/block/BuddingAmethystBlock": [
     "dev/dubhe/anvilcraft/api/injection/block/IBuddingAmethystBlockExtension"

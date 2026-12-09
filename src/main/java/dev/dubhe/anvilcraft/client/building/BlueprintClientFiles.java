@@ -1,5 +1,6 @@
 package dev.dubhe.anvilcraft.client.building;
 
+import com.mojang.blaze3d.Blaze3D;
 import dev.dubhe.anvilcraft.building.ConstructionBlueprintException;
 import dev.dubhe.anvilcraft.building.StructureSnapshotCodec;
 import dev.dubhe.anvilcraft.client.gui.screen.StructureScannerScreen;
@@ -21,8 +22,12 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.util.Util;
 import net.minecraft.world.item.ItemStack;
 import org.jspecify.annotations.Nullable;
+import org.lwjgl.sdl.SDLDialog;
+import org.lwjgl.sdl.SDLError;
+import org.lwjgl.sdl.SDL_DialogFileCallback;
+import org.lwjgl.sdl.SDL_DialogFileFilter;
 import org.lwjgl.system.MemoryStack;
-import org.lwjgl.util.tinyfd.TinyFileDialogs;
+import org.lwjgl.system.MemoryUtil;
 
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
@@ -35,6 +40,7 @@ import java.util.Optional;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CompletionException;
+import java.util.concurrent.atomic.AtomicReference;
 
 public final class BlueprintClientFiles {
     @Nullable private static UUID pending;
@@ -61,14 +67,14 @@ public final class BlueprintClientFiles {
     public static boolean canOpenDirectory() {
         var minecraft = Minecraft.getInstance();
         return minecraft.hasSingleplayerServer()
-            || minecraft.screen instanceof StructureScannerScreen screen && screen.getMenu().canUpload();
+            || minecraft.gui.screen() instanceof StructureScannerScreen screen && screen.getMenu().canUpload();
     }
 
     public static void openDirectory() {
         var server = Minecraft.getInstance().getSingleplayerServer();
         try {
             Path directory = server == null ? clientDirectory() : StructureBlueprintFiles.directory(server);
-            Util.getPlatform().openFile(directory.toFile());
+            Blaze3D.openPath(directory);
         } catch (IOException exception) {
             message("file_failed", exception.getMessage());
         }
@@ -86,39 +92,104 @@ public final class BlueprintClientFiles {
             openDirectory();
             return;
         }
-        if (isBusy() || !canOpenDirectory() || !(minecraft.screen instanceof StructureScannerScreen screen)
-            || screen.getMenu().containerId != containerId || minecraft.getConnection() == null) return;
+        if (isBusy() || !canOpenDirectory() || !(minecraft.gui.screen() instanceof StructureScannerScreen screen)
+            || screen.getMenu().containerId != containerId || minecraft.getConnection() == null) {
+            return;
+        }
         var connection = minecraft.getConnection();
         var menu = screen.getMenu();
         String title = Component.translatable("screen.anvilcraft.structure_scanner.upload").getString();
         Path directory = minecraft.gameDirectory.toPath().resolve("schematics");
+        try {
+            Files.createDirectories(directory);
+        } catch (IOException exception) {
+            message(containerId, "file_failed", exception.getMessage());
+            return;
+        }
         long version = ++selectionVersion;
         selectionContainerId = containerId;
         selecting = true;
-        CompletableFuture.supplyAsync(() -> selectUpload(title, directory), Util.nonCriticalIoPool())
-            .whenComplete((selected, exception) -> minecraft.execute(() -> {
-                selecting = false;
-                if (version != selectionVersion) return;
-                selectionContainerId = -1;
-                if (minecraft.getConnection() != connection || !(minecraft.screen instanceof StructureScannerScreen current)
-                    || current.getMenu() != menu || !menu.canUpload()) return;
-                if (exception != null) {
-                    Throwable cause = exception.getCause() == null ? exception : exception.getCause();
-                    message(containerId, "file_failed", cause.getMessage());
+        AtomicReference<@Nullable SDL_DialogFileCallback> callbackRef = new AtomicReference<>();
+        SDL_DialogFileCallback callback = SDL_DialogFileCallback.create((userdata, filelist, filter) -> {
+            String selectedPath = null;
+            String sdlError = null;
+            if (filelist == 0L) {
+                sdlError = SDLError.SDL_GetError();
+            } else {
+                long firstPtr = MemoryUtil.memGetAddress(filelist);
+                if (firstPtr != 0L) {
+                    selectedPath = MemoryUtil.memUTF8Safe(firstPtr);
+                }
+            }
+            String finalPath = selectedPath;
+            String finalError = sdlError;
+            minecraft.execute(() -> {
+                SDL_DialogFileCallback self = callbackRef.getAndSet(null);
+                if (self != null) {
+                    self.free();
+                }
+                if (finalError != null) {
+                    selecting = false;
+                    if (version == selectionVersion) {
+                        selectionContainerId = -1;
+                        message(containerId, "file_failed", finalError);
+                    }
                     return;
                 }
-                selected.ifPresent(file -> sendUpload(containerId, file));
-            }));
+                if (finalPath == null) {
+                    selecting = false;
+                    if (version == selectionVersion) {
+                        selectionContainerId = -1;
+                    }
+                    return;
+                }
+                CompletableFuture.supplyAsync(() -> readUploadFile(Path.of(finalPath)), Util.nonCriticalIoPool())
+                    .whenComplete((selected, exception) -> minecraft.execute(() -> {
+                        selecting = false;
+                        if (version != selectionVersion) {
+                            return;
+                        }
+                        selectionContainerId = -1;
+                        if (minecraft.getConnection() != connection
+                            || !(minecraft.gui.screen() instanceof StructureScannerScreen current)
+                            || current.getMenu() != menu
+                            || !menu.canUpload()) {
+                            return;
+                        }
+                        if (exception != null) {
+                            Throwable cause = exception.getCause() == null ? exception : exception.getCause();
+                            message(containerId, "file_failed", cause.getMessage());
+                            return;
+                        }
+                        selected.ifPresent(file -> sendUpload(containerId, file));
+                    }));
+            });
+        });
+        callbackRef.set(callback);
+        try (MemoryStack stack = MemoryStack.stackPush()) {
+            SDL_DialogFileFilter.Buffer filters = SDL_DialogFileFilter.calloc(1, stack);
+            filters.get(0).name(stack.UTF8(title)).pattern(stack.UTF8("nbt;litematic"));
+            SDLDialog.SDL_ShowOpenFileDialog(
+                callback,
+                0L,
+                minecraft.getWindow().handle(),
+                filters,
+                directory.toString() + "/",
+                false
+            );
+        } catch (Throwable throwable) {
+            SDL_DialogFileCallback self = callbackRef.getAndSet(null);
+            if (self != null) {
+                self.free();
+            }
+            selecting = false;
+            selectionContainerId = -1;
+            throw throwable;
+        }
     }
 
-    private static Optional<UploadFile> selectUpload(String title, Path directory) {
-        try (MemoryStack stack = MemoryStack.stackPush()) {
-            Files.createDirectories(directory);
-            var filters = stack.mallocPointer(2);
-            filters.put(stack.UTF8("*.nbt")).put(stack.UTF8("*.litematic")).flip();
-            String selected = TinyFileDialogs.tinyfd_openFileDialog(title, directory.toString() + "/", filters, null, false);
-            if (selected == null) return Optional.empty();
-            Path file = Path.of(selected);
+    private static Optional<UploadFile> readUploadFile(Path file) {
+        try {
             String name = file.getFileName().toString();
             if (!StructureFileTransfer.isSafeName(name) || name.lastIndexOf('.') <= 0
                 || Files.size(file) > StructureFileTransfer.MAX_BYTES) {
@@ -128,7 +199,9 @@ public final class BlueprintClientFiles {
             try (var input = Files.newInputStream(file)) {
                 bytes = input.readNBytes(StructureFileTransfer.MAX_BYTES + 1);
             }
-            if (bytes.length == 0 || bytes.length > StructureFileTransfer.MAX_BYTES) throw new IOException("Invalid file size");
+            if (bytes.length == 0 || bytes.length > StructureFileTransfer.MAX_BYTES) {
+                throw new IOException("Invalid file size");
+            }
             return Optional.of(new UploadFile(name, bytes));
         } catch (IOException exception) {
             throw new CompletionException(exception);
@@ -160,7 +233,7 @@ public final class BlueprintClientFiles {
             if (packet.offset() == 0) listDownload = new StructureFileTransfer(packet.id(), "", packet.total());
             if (listDownload == null || !listDownload.append(packet.id(), "", packet.total(), packet.offset(), packet.bytes())) return;
             var tag = NbtIo.readCompressed(new ByteArrayInputStream(listDownload.finish()), NbtAccounter.create(16L * 1024 * 1024));
-            if (Minecraft.getInstance().screen instanceof StructureScannerScreen screen
+            if (Minecraft.getInstance().gui.screen() instanceof StructureScannerScreen screen
                 && screen.getMenu().containerId == listContainerId) {
                 screen.onFilesReceived(tag.getListOrEmpty("files").stream().filter(value -> value instanceof StringTag)
                     .map(value -> value.asString().orElseThrow()).toList());
@@ -231,7 +304,7 @@ public final class BlueprintClientFiles {
             return;
         }
         if (!isBusy() || !packet.id().equals(pending)) return;
-        if (!exporting && (!(Minecraft.getInstance().screen instanceof StructureScannerScreen activeScreen)
+        if (!exporting && (!(Minecraft.getInstance().gui.screen() instanceof StructureScannerScreen activeScreen)
             || activeScreen.getMenu().containerId != pendingContainerId)) {
             clearTransfer();
             return;
@@ -245,7 +318,7 @@ public final class BlueprintClientFiles {
                     throw new IOException("Invalid export result");
                 }
                 message(uploading ? "uploaded" : "exported", exported);
-                if (Minecraft.getInstance().screen instanceof StructureScannerScreen screen
+                if (Minecraft.getInstance().gui.screen() instanceof StructureScannerScreen screen
                     && screen.getMenu().containerId == pendingContainerId) requestFiles(pendingContainerId);
                 clearTransfer();
                 return;
@@ -259,7 +332,7 @@ public final class BlueprintClientFiles {
                 return;
             }
             var minecraft = Minecraft.getInstance();
-            if (minecraft.level != null && minecraft.screen instanceof StructureScannerScreen screen
+            if (minecraft.level != null && minecraft.gui.screen() instanceof StructureScannerScreen screen
                 && screen.getMenu().containerId == pendingContainerId) {
                 var tag = NbtIo.readCompressed(new ByteArrayInputStream(download.finish()), NbtAccounter.create(16L * 1024 * 1024));
                 var snapshot = StructureSnapshotCodec.parse(tag, minecraft.level.registryAccess()).snapshot();
@@ -324,7 +397,7 @@ public final class BlueprintClientFiles {
     }
 
     private static void message(int containerId, String key, @Nullable String detail) {
-        if (Minecraft.getInstance().screen instanceof StructureScannerScreen screen
+        if (Minecraft.getInstance().gui.screen() instanceof StructureScannerScreen screen
             && (containerId < 0 || screen.getMenu().containerId == containerId)) {
             screen.showStatus(Component.translatable("screen.anvilcraft.structure_scanner." + key, detail == null ? "" : detail));
         }

@@ -79,13 +79,13 @@ public class LargeCauldronBlockEntityRenderer
 
         state.setAfterRender(LargeCauldronRenderHooks.extract(cauldron, partialTicks));
         LargeCauldronFluidHandler fluids = cauldron.getFluids();
-        float fill = Mth.clamp(
+        float fill = Math.clamp(
             (float) fluids.getTotalAmount() / LargeCauldronFluidHandler.totalCapacity(),
             0.0F,
             1.0F
         );
         state.setFill(fill);
-        float itemY = Mth.clamp(
+        float itemY = Math.clamp(
             LargeCauldronBlockEntityRenderer.MIN_Y + LargeCauldronBlockEntityRenderer.CONTENT_HEIGHT * fill - 0.08F,
             LargeCauldronBlockEntityRenderer.MIN_Y + 0.06F, LargeCauldronBlockEntityRenderer.MAX_Y - 0.12F
         );
@@ -150,8 +150,8 @@ public class LargeCauldronBlockEntityRenderer
         for (ItemRenderState item : state.getItems()) {
             poseStack.pushPose();
             poseStack.translate(item.x(), item.y(), item.z());
-            poseStack.mulPose(Axis.YP.rotationDegrees(item.rotation()));
-            poseStack.mulPose(Axis.XP.rotationDegrees(65.0F));
+            poseStack.rotateDegrees(Axis.YP, item.rotation());
+            poseStack.rotateDegrees(Axis.XP, 65.0F);
             item.item().item.submit(
                 poseStack,
                 submitNodeCollector,

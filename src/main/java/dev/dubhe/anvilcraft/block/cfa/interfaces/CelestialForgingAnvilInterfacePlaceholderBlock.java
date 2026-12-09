@@ -1,6 +1,5 @@
 package dev.dubhe.anvilcraft.block.cfa.interfaces;
 
-import com.mojang.serialization.MapCodec;
 import dev.anvilcraft.lib.v2.util.ShapeUtil;
 import dev.dubhe.anvilcraft.api.hammer.IHammerRemovable;
 import dev.dubhe.anvilcraft.block.cfa.CelestialForgingAnvilBlock;
@@ -12,6 +11,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.util.Prediction;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
@@ -20,7 +20,7 @@ import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.HorizontalDirectionalBlock;
-import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.sounds.BlockSoundSet;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.phys.BlockHitResult;
@@ -45,11 +45,6 @@ public class CelestialForgingAnvilInterfacePlaceholderBlock
         super(properties);
         this.registerDefaultState(this.getStateDefinition().any()
             .setValue(FACING, Direction.NORTH));
-    }
-
-    @Override
-    protected MapCodec<? extends HorizontalDirectionalBlock> codec() {
-        return simpleCodec(CelestialForgingAnvilInterfacePlaceholderBlock::new);
     }
 
     @Override
@@ -94,15 +89,21 @@ public class CelestialForgingAnvilInterfacePlaceholderBlock
                     .setValue(CelestialForgingAnvilInterfaceBlock.FACING, facing)
                     .setValue(CelestialForgingAnvilInterfaceBlock.ACTIVE, false);
                 level.setBlockAndUpdate(pos, placementState);
-                SoundType soundType = placementState.getSoundType(level, pos, player);
-                level.playSound(null, pos, soundType.getPlaceSound(), SoundSource.BLOCKS,
-                    (soundType.getVolume() + 1.0f) / 2.0f, soundType.getPitch() * 0.8f);
+                BlockSoundSet soundSet = placementState.getSounds(level, pos, player);
+                soundSet.placeSound().ifPresent(sound -> level.playSound(
+                    null,
+                    pos,
+                    sound.value(),
+                    SoundSource.BLOCKS,
+                    (soundSet.volume() + 1.0f) / 2.0f,
+                    soundSet.pitch() * 0.8f
+                ));
                 if (!player.getAbilities().instabuild) {
                     stack.shrink(1);
                 }
                 ItemStack placeholderStack = new ItemStack(this);
                 if (!player.getInventory().add(placeholderStack)) {
-                    player.drop(placeholderStack, false);
+                    player.drop(placeholderStack, false, Prediction.SERVER_ONLY);
                 }
                 return InteractionResult.SUCCESS;
             }

@@ -23,7 +23,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:time_warp/frost_metal_block_2"
+        "recipes": "anvilcraft:time_warp/frost_metal_block_2"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

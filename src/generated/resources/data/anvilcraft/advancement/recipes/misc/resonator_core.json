@@ -33,7 +33,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:resonator_core"
+        "recipes": "anvilcraft:resonator_core"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

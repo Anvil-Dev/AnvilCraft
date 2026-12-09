@@ -3,7 +3,7 @@
   "criteria": {
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:super_heating/metal_block/tin_block_from_storage_blocks/raw_tin"
+        "recipes": "anvilcraft:super_heating/metal_block/tin_block_from_storage_blocks/raw_tin"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

@@ -4,7 +4,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.animal.armadillo.Armadillo;
 import net.minecraft.world.level.Level;
@@ -20,7 +20,7 @@ public class DummyArmadillo extends Armadillo {
     private static final Map<UUID, DummyArmadillo> CACHE = new HashMap<>();
 
     public DummyArmadillo(Level level) {
-        super(EntityType.ARMADILLO, level);
+        super(EntityTypes.ARMADILLO, level);
     }
 
     public static @Nullable DummyArmadillo fromEntity(@Nullable LivingEntity entity) {

@@ -7,6 +7,6 @@ import net.minecraft.world.level.material.PushReaction;
 
 public class SimpleConfinementAnvilonBlock extends Block implements IHammerRemovable, ITranscendiumBlock {
     public SimpleConfinementAnvilonBlock(Properties properties) {
-        super(properties.pushReaction(PushReaction.DESTROY));
+        super(properties.pushReaction(PushReaction.POPPED));
     }
 }

@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:powered_sliding_rail"
+        "recipes": "anvilcraft:powered_sliding_rail"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

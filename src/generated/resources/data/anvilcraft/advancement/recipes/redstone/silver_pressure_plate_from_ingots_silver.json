@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:silver_pressure_plate_from_ingots_silver"
+        "recipes": "anvilcraft:silver_pressure_plate_from_ingots_silver"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

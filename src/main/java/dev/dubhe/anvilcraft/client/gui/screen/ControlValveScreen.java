@@ -17,10 +17,10 @@ import dev.dubhe.anvilcraft.network.ControlValveUpdatePacket;
 import dev.dubhe.anvilcraft.util.FluidUtil;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.renderer.Rect2i;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.renderer.block.FluidModel;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.network.chat.Component;
@@ -294,15 +294,15 @@ public class ControlValveScreen extends NumberInputScreen<ControlValveMenu> impl
     }
 
     @Override
-    protected void extractLabels(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
+    protected void extractLabels(GuiGraphicsExtractor graphics) {
         graphics.text(this.font, this.title, this.titleLabelX, this.titleLabelY, 0xFF404040, false);
     }
 
     @Override
-    public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
-        super.extractBackground(graphics, mouseX, mouseY, a);
+    public void extractBackground(GuiGraphicsExtractor graphics) {
+        super.extractBackground(graphics);
         graphics.blit(
-            RenderPipelines.GUI_TEXTURED,
+            GuiPipeline.TEXTURED,
             ControlValveScreen.BACKGROUND,
             this.leftPos,
             this.topPos,
@@ -316,12 +316,14 @@ public class ControlValveScreen extends NumberInputScreen<ControlValveMenu> impl
     }
 
     @Override
-    public void extractContents(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
+    public void extractContents(GuiGraphicsExtractor graphics) {
         boolean locked = this.isLocked();
         if (this.slider != null) this.slider.active = !locked;
         if (this.valueBox != null) this.valueBox.setEditable(!locked);
 
-        super.extractContents(graphics, mouseX, mouseY, a);
+        super.extractContents(graphics);
+        int mouseX = graphics.mouseX();
+        int mouseY = graphics.mouseY();
         int fx = this.leftPos + ControlValveScreen.FILTER_X;
         int fy = this.topPos + ControlValveScreen.FILTER_Y;
         if (this.isHovering(ControlValveScreen.FILTER_X, ControlValveScreen.FILTER_Y, 16, 16, mouseX, mouseY)) {
@@ -359,23 +361,20 @@ public class ControlValveScreen extends NumberInputScreen<ControlValveMenu> impl
         }
         graphics.text(this.font, "mB", this.leftPos + 115, this.topPos + 59, 0xFF3F3F3F, false);
         graphics.text(this.font, "mB", this.leftPos + 114, this.topPos + 58, 0xFFFFFFFF, false);
-    }
-
-    @Override
-    protected void extractTooltip(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
-        super.extractTooltip(graphics, mouseX, mouseY);
-        if (!this.getMenu().getCarried().isEmpty()
-            || !this.isHovering(ControlValveScreen.FILTER_X, ControlValveScreen.FILTER_Y, 16, 16, mouseX, mouseY)) return;
-        List<FluidStack> fluids = this.filterItem.isEmpty()
-            ? (this.filter.isEmpty() ? List.of() : List.of(this.filter)) : this.filterFluids;
-        if (fluids.isEmpty()) return;
-        TooltipFlag flag = Minecraft.getInstance().options.advancedItemTooltips ? TooltipFlag.ADVANCED : TooltipFlag.NORMAL;
-        List<Component> lines = new ArrayList<>();
-        for (FluidStack fluid : fluids) {
-            if (!lines.isEmpty()) lines.add(Component.empty());
-            lines.addAll(FluidUtil.getFilterTooltip(fluid, flag));
+        if (this.getMenu().getCarried().isEmpty()
+            && this.isHovering(ControlValveScreen.FILTER_X, ControlValveScreen.FILTER_Y, 16, 16, mouseX, mouseY)) {
+            List<FluidStack> fluids = this.filterItem.isEmpty()
+                ? (this.filter.isEmpty() ? List.of() : List.of(this.filter)) : this.filterFluids;
+            if (!fluids.isEmpty()) {
+                TooltipFlag flag = Minecraft.getInstance().options.advancedItemTooltips ? TooltipFlag.ADVANCED : TooltipFlag.NORMAL;
+                List<Component> lines = new ArrayList<>();
+                for (FluidStack fluid : fluids) {
+                    if (!lines.isEmpty()) lines.add(Component.empty());
+                    lines.addAll(FluidUtil.getFilterTooltip(fluid, flag));
+                }
+                graphics.setTooltipForNextFrame(this.font, lines, Optional.empty(), mouseX, mouseY);
+            }
         }
-        graphics.setTooltipForNextFrame(this.font, lines, Optional.empty(), mouseX, mouseY);
     }
 
     private void extractFluidSwatch(GuiGraphicsExtractor graphics, FluidStack fluid, int x, int y, int size) {
@@ -387,6 +386,6 @@ public class ControlValveScreen extends NumberInputScreen<ControlValveMenu> impl
         var tintSource = model.fluidTintSource();
         TextureAtlasSprite sprite = model.stillMaterial().sprite();
         int tint = tintSource == null ? -1 : tintSource.colorAsStack(resource.toStack(1));
-        graphics.blitSprite(RenderPipelines.GUI_TEXTURED, sprite, x, y, size, size, tint);
+        graphics.blitSprite(GuiPipeline.TEXTURED, sprite, x, y, size, size, tint);
     }
 }

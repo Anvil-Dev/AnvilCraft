@@ -3,7 +3,7 @@ package dev.dubhe.anvilcraft.client.gui.component;
 import dev.dubhe.anvilcraft.AnvilCraft;
 import dev.dubhe.anvilcraft.inventory.PocketLayout;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.resources.Identifier;
 
 /**
@@ -148,7 +148,7 @@ public final class PocketRenderer {
 
     private void blit(int u, int v, int width, int height, int x, int y) {
         this.graphics.blit(
-            RenderPipelines.GUI_TEXTURED,
+            GuiPipeline.TEXTURED,
             PocketRenderer.TEXTURE,
             x,
             y,
@@ -174,7 +174,7 @@ public final class PocketRenderer {
         int height
     ) {
         this.graphics.blit(
-            RenderPipelines.GUI_TEXTURED,
+            GuiPipeline.TEXTURED,
             PocketRenderer.TEXTURE,
             x,
             y,

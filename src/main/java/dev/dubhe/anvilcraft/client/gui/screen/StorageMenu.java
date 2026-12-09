@@ -49,7 +49,7 @@ public final class StorageMenu extends AbstractContainerMenu {
         int inventoryIndex = index >= 36 && index < 45 ? index - 36 : index;
         int x = visible ? (flipped ? 8 : 114) + inventoryIndex % 9 * 18 : -1000;
         int y = visible ? inventoryIndex < 9 ? 198 : 140 + (inventoryIndex - 9) / 9 * 18 : -1000;
-        return new Slot(original.container, original.getContainerSlot(), x, y) {
+        return new Slot(original.container, original.getContainerSlot(), x, y, original.getSection()) {
             @Override
             public boolean isActive() {
                 return visible;

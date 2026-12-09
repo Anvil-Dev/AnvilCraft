@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:amber_block"
+        "recipes": "anvilcraft:amber_block"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

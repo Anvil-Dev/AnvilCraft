@@ -10,7 +10,6 @@ import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.block.BlockModelRenderState;
 import net.minecraft.client.renderer.entity.AbstractMinecartRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
-import net.minecraft.util.Mth;
 import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.transfer.fluid.FluidResource;
 
@@ -40,7 +39,7 @@ public class FluidTankMinecartRenderer
         }
         state.setResource(FluidResource.of(fluid));
         state.setAmount(fluid.getAmount());
-        state.setFill(Mth.clamp((float) fluid.getAmount() / entity.getCapacity(), 0.0F, 1.0F));
+        state.setFill(Math.clamp((float) fluid.getAmount() / entity.getCapacity(), 0.0F, 1.0F));
     }
 
     @Override

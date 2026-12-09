@@ -1,6 +1,5 @@
 {
   "type": "minecraft:crafting_shaped",
-  "category": "misc",
   "group": "anvilcraft:cursed_gold_ingot",
   "key": {
     "A": "anvilcraft:cursed_gold_nugget"

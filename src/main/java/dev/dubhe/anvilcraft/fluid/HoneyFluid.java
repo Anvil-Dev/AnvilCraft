@@ -1,11 +1,7 @@
 package dev.dubhe.anvilcraft.fluid;
 
-import dev.dubhe.anvilcraft.init.block.ModFluids;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.sounds.SoundEvents;
-import net.minecraft.world.item.Item;
-import net.minecraft.world.item.Items;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.Blocks;
@@ -14,26 +10,15 @@ import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.VoxelShape;
-import net.neoforged.neoforge.common.SoundActions;
-import net.neoforged.neoforge.fluids.FluidType;
 
 /// 蜂蜜流体——不可放置，仅存在于储罐/管道中。
 public class HoneyFluid extends Fluid {
-
-    public static final FluidType TYPE = new FluidType(FluidType.Properties.create()
-        .descriptionId("block.anvilcraft.honey")
-        // 蜂蜜只能用瓶装，取放都按瓶的音效，否则储罐界面等地方会静音
-        .sound(SoundActions.BUCKET_FILL, SoundEvents.BOTTLE_FILL)
-        .sound(SoundActions.BUCKET_EMPTY, SoundEvents.BOTTLE_EMPTY)
-    );
-
-    @Override
-    public Item getBucket() {
-        return Items.AIR;
+    public HoneyFluid(Fluid.Properties properties) {
+        super(properties);
     }
 
     @Override
-    protected boolean canBeReplacedWith(FluidState state, BlockGetter level, BlockPos pos, Fluid fluid, Direction direction) {
+    protected boolean canBeReplacedWith(FluidState state, BlockGetter level, BlockPos pos, FluidState other, Direction direction) {
         return false;
     }
 
@@ -45,11 +30,6 @@ public class HoneyFluid extends Fluid {
     @Override
     public int getTickDelay(LevelReader level) {
         return 0;
-    }
-
-    @Override
-    protected float getExplosionResistance() {
-        return 100;
     }
 
     @Override
@@ -73,6 +53,11 @@ public class HoneyFluid extends Fluid {
     }
 
     @Override
+    public boolean isFalling(FluidState state) {
+        return false;
+    }
+
+    @Override
     public int getAmount(FluidState state) {
         return 8;
     }
@@ -80,10 +65,5 @@ public class HoneyFluid extends Fluid {
     @Override
     public VoxelShape getShape(FluidState state, BlockGetter level, BlockPos pos) {
         return Blocks.AIR.defaultBlockState().getShape(level, pos);
-    }
-
-    @Override
-    public FluidType getFluidType() {
-        return ModFluids.HONEY_TYPE.get();
     }
 }

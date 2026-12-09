@@ -364,7 +364,7 @@ public class AnvilCraftJeiPlugin implements IModPlugin {
                 double mouseX,
                 double mouseY
             ) {
-                if (!(Minecraft.getInstance().screen instanceof StorageScreen screen)) {
+                if (!(Minecraft.getInstance().gui.screen() instanceof StorageScreen screen)) {
                     return Optional.empty();
                 }
                 ItemStack stack = screen.getItemUnderMouse(mouseX, mouseY);

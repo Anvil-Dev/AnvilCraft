@@ -1,6 +1,5 @@
 package dev.dubhe.anvilcraft.block.laser;
 
-import com.mojang.serialization.MapCodec;
 import dev.dubhe.anvilcraft.api.hammer.IHammerChangeable;
 import dev.dubhe.anvilcraft.api.hammer.IHammerRemovable;
 import dev.dubhe.anvilcraft.block.entity.LaserReceiverBlockEntity;
@@ -19,7 +18,6 @@ import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityTicker;
 import net.minecraft.world.level.block.entity.BlockEntityType;
-import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
@@ -80,11 +78,6 @@ public class LaserReceiverBlock extends BaseLaserBlock implements IHammerRemovab
         Block.box(12, 0, 0, 16, 16, 16),
         Block.box(4, 3, 3, 12, 13, 13)
     ).reduce((v1, v2) -> Shapes.join(v1, v2, BooleanOp.OR)).get();
-
-    @Override
-    protected MapCodec<? extends BaseLaserBlock> codec() {
-        return BlockBehaviour.simpleCodec(LaserReceiverBlock::new);
-    }
 
     public LaserReceiverBlock(Properties properties) {
         super(properties);

@@ -8,7 +8,7 @@ import net.minecraft.world.level.material.Fluids;
 
 public class FluidMixingRecipeLoader {
     public static void init(RegistrumRecipeProvider provider) {
-        FluidMixingRecipe.builder(provider.getRegistries().lookupOrThrow(Registries.FLUID))
+        FluidMixingRecipe.builder(provider.getRegistries().lookup(Registries.FLUID))
             .requires(Fluids.WATER, 1000)
             .requires(Fluids.LAVA, 1000)
             .result(Items.OBSIDIAN, 1)

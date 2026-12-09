@@ -34,7 +34,7 @@
 			"name": "cube inverted",
 			"from": [10, 14, 10],
 			"to": [6, 2, 6],
-			"shade": false,
+			"shade_direction_override": "up",
 			"rotation": {"angle": 0, "axis": "y", "origin": [8, 8, 8]},
 			"faces": {
 				"north": {"uv": [0, 16, 4, 4], "texture": "#0"},
@@ -48,7 +48,7 @@
 		{
 			"from": [6.5, 2, 6.5],
 			"to": [9.5, 14, 9.5],
-			"shade": false,
+			"shade_direction_override": "up",
 			"rotation": {"angle": 0, "axis": "y", "origin": [8, 8, 8]},
 			"faces": {
 				"north": {"uv": [5, 2, 8, 14], "texture": "#0"},

@@ -52,7 +52,7 @@ public class LightningEventListener {
     }
 
     private static void lightningCharge(BlockPos pos, Level level, BlockState state) {
-        if (state.is(Blocks.COPPER_BLOCK) || state.getBlock() instanceof LightningRodBlock) {
+        if (Blocks.COPPER_BLOCK.asList().contains(state.getBlock()) || state.getBlock() instanceof LightningRodBlock) {
             ChargeCollectorManager.charge(32, level, pos);
         }
     }

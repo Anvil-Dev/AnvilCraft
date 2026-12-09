@@ -19,11 +19,12 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 @Mixin(BlockEntityRenderDispatcher.class)
 abstract class HammerBlockEntityRenderMixin {
     @Inject(method = "tryExtractRenderState(Lnet/minecraft/world/level/block/entity/BlockEntity;F"
-        + "Lnet/minecraft/client/renderer/feature/ModelFeatureRenderer$CrumblingOverlay;Lnet/minecraft/client/renderer/culling/Frustum;)"
+        + "Lnet/minecraft/client/renderer/feature/ModelFeatureRenderer$CrumblingOverlay;"
+        + "ZLnet/minecraft/client/renderer/culling/Frustum;)"
         + "Lnet/minecraft/client/renderer/blockentity/state/BlockEntityRenderState;", at = @At("HEAD"), cancellable = true)
     private void anvilcraft$hideOriginalEntity(
         BlockEntity entity, float partialTick, ModelFeatureRenderer.@Nullable CrumblingOverlay overlay,
-        @Nullable Frustum frustum, CallbackInfoReturnable<BlockEntityRenderState> callback
+        boolean isGloballyRendered, @Nullable Frustum frustum, CallbackInfoReturnable<BlockEntityRenderState> callback
     ) {
         if (BuildingRodPlacementAnimation.hidesBlock(entity.getBlockPos()) || HammerPreviewState.hidesBlock(entity.getBlockPos())) {
             callback.setReturnValue(null);

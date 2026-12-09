@@ -40,7 +40,7 @@ public final class StellarEnvelopeRenderer {
             pose.pushPose();
             pose.translate(0.5, 0.5, 0.5);
             pose.scale(scale, scale, scale);
-            if (convective) pose.mulPose(Axis.YP.rotationDegrees((flow - 0.5F) * 3));
+            if (convective) pose.rotateDegrees(Axis.YP, (flow - 0.5F) * 3);
             pose.translate(-0.5, -0.5, -0.5);
             cube(pose, collector, visual.red(), visual.green(), visual.blue(), alpha);
             pose.popPose();
@@ -86,13 +86,14 @@ public final class StellarEnvelopeRenderer {
     }
 
     private static void cube(PoseStack pose, SubmitNodeCollector collector, float red, float green, float blue, float alpha) {
-        var model = Minecraft.getInstance().getModelManager().getBlockStateModelSet().get(Blocks.WHITE_CONCRETE.defaultBlockState());
+        var model = Minecraft.getInstance().getModelManager().getBlockStateModelSet()
+            .get(Blocks.CONCRETE.white().defaultBlockState());
         StellarEmissionRenderer.drawModel(model, pose, collector, Layers.TYPE, ARGB.colorFromFloat(alpha, red, green, blue));
     }
 
     private static final class Layers {
         private static final RenderType TYPE = RenderType.create("anvilcraft:stellar_envelope",
-            RenderSetup.builder(ModRenderPipelines.STELLAR_ENVELOPE).withTexture("Sampler0", Sheets.BLOCKS_MAPPER.sheet())
+            RenderSetup.nonOitBuilder(ModRenderPipelines.STELLAR_ENVELOPE).withTexture("Sampler0", Sheets.BLOCKS_MAPPER.sheet())
                 .useLightmap().sortOnUpload().createRenderSetup());
     }
 }

@@ -49,7 +49,7 @@ public abstract class MouseHandlerMixin implements IMouseHandlerExtension {
             this.mouseGrabbed = true;
             this.xpos = (double) this.minecraft.getWindow().getScreenWidth() / 2;
             this.ypos = (double) this.minecraft.getWindow().getScreenHeight() / 2;
-            InputConstants.grabOrReleaseMouse(this.minecraft.getWindow(), 212995, this.xpos, this.ypos);
+            InputConstants.grabMouse(this.minecraft.getWindow(), this.xpos, this.ypos);
             this.minecraft.missTime = 10000;
             this.ignoreFirstMove = true;
         }

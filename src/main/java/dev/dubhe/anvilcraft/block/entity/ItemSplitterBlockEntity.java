@@ -183,7 +183,7 @@ public class ItemSplitterBlockEntity extends BlockEntity implements IItemResourc
         List<BlockPos> targets = new ArrayList<>();
         for (int distance = 1; distance <= AnvilCraft.CONFIG.machines.itemSplitterMaxDistance && targets.size() < shares; distance++) {
             BlockPos target = this.worldPosition.relative(this.getFacing(), distance);
-            Vec3 center = target.getCenter();
+            Vec3 center = Vec3.atCenterOf(target);
             if (this.level != null && this.level.noCollision(new AABB(center.add(-0.125, -0.125, -0.125),
                 center.add(0.125, 0.125, 0.125)))) {
                 targets.add(target);
@@ -226,7 +226,7 @@ public class ItemSplitterBlockEntity extends BlockEntity implements IItemResourc
 
     private void dropAt(BlockPos target, ItemStack stack) {
         if (this.level == null) return;
-        Vec3 center = target.getCenter();
+        Vec3 center = Vec3.atCenterOf(target);
         while (!stack.isEmpty()) {
             ItemEntity item = new ItemEntity(
                 this.level, center.x, center.y, center.z, stack.split(stack.getMaxStackSize()), 0, 0, 0
@@ -245,7 +245,7 @@ public class ItemSplitterBlockEntity extends BlockEntity implements IItemResourc
     public void preRemoveSideEffects(BlockPos pos, BlockState state) {
         super.preRemoveSideEffects(pos, state);
         if (this.level == null || this.level.isClientSide()) return;
-        Vec3 center = pos.getCenter();
+        Vec3 center = Vec3.atCenterOf(pos);
         for (int slot = 0; slot < this.itemHandler.size(); slot++) {
             ItemStack stack = this.itemHandler.getResource(slot).toStack(this.itemHandler.getAmountAsInt(slot));
             if (!stack.isEmpty()) Containers.dropItemStack(this.level, center.x, center.y, center.z, stack);

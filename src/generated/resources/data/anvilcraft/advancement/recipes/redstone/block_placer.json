@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:block_placer"
+        "recipes": "anvilcraft:block_placer"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

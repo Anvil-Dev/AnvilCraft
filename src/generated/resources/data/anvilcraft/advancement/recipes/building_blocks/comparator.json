@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:comparator"
+        "recipes": "anvilcraft:comparator"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

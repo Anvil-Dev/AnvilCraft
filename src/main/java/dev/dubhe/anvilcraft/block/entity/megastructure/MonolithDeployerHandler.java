@@ -13,6 +13,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
+import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
 /** Projects a monolith onto a planet, advancing its civilization after ten seconds. */
@@ -77,7 +78,7 @@ public class MonolithDeployerHandler extends BaseMegastructureHandler {
     private static void awardNewCycle(CelestialForgingAnvilBlockEntity be, ServerLevel level) {
         AdvancementHolder advancement = level.getServer().getAdvancements().get(AnvilCraft.of("anvilcraft/new_cycle"));
         if (advancement == null) return;
-        for (ServerPlayer player : level.getPlayers(player -> player.distanceToSqr(be.getBlockPos().getCenter())
+        for (ServerPlayer player : level.getPlayers(player -> player.distanceToSqr(Vec3.atCenterOf(be.getBlockPos()))
             <= ADVANCEMENT_RADIUS * ADVANCEMENT_RADIUS)) {
             player.getAdvancements().award(advancement, "new_cycle");
         }

@@ -13,6 +13,7 @@ import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.fluids.FluidStack;
 
 /**
@@ -39,7 +40,7 @@ public record StoragePortUnmarkPacket(BlockPos pos) implements IServerboundPacke
         if (!(player.getMainHandItem().getItem() instanceof AnvilHammerItem)) {
             return;
         }
-        if (player.distanceToSqr(this.pos.getCenter()) > 64.0) {
+        if (player.distanceToSqr(Vec3.atCenterOf(this.pos)) > 64.0) {
             return;
         }
         if (player.level().getBlockEntity(this.pos) instanceof StorageFluidPortBlockEntity fluidPort) {

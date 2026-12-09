@@ -23,7 +23,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:gold_ingot_from_enchanted_and_cursed"
+        "recipes": "anvilcraft:gold_ingot_from_enchanted_and_cursed"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

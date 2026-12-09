@@ -1,0 +1,8 @@
+{
+  "rules": [
+    {
+      "item": "minecraft:shelf_mushroom",
+      "properties": "age=0"
+    }
+  ]
+}

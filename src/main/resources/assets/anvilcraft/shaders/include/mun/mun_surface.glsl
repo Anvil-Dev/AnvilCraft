@@ -1,42 +1,36 @@
 // Solar declarations are shared with the shadow caster vertex shader.
-#moj_import <anvilcraft:mun/mun_solar.glsl>
+#include <anvilcraft:mun/mun_solar.glsl>
 #ifdef MUN_SHADOWS
-uniform sampler2D ShadowMap0;
-uniform sampler2D ShadowMap1;
-uniform sampler2D ShadowMap2;
-uniform sampler2D ShadowStaticMap0;
-uniform sampler2D ShadowStaticMap1;
-uniform sampler2D ShadowStaticMap2;
-uniform usampler2D TranslucentShadowMap0;
-uniform usampler2D TranslucentShadowMap1;
-uniform usampler2D TranslucentShadowMap2;
-uniform int TranslucentShadows;
-uniform vec3 ShadowSolarReference;
-uniform vec3 ShadowSolarOrigin;
-uniform vec2 ShadowSolarHorizon0;
-uniform vec2 ShadowSolarHorizon1;
-uniform vec2 ShadowSolarHorizon2;
-uniform vec2 ShadowSolarHorizon3;
-uniform vec2 ShadowSolarHorizon4;
-uniform vec2 ShadowSolarHorizon5;
-uniform vec2 ShadowSolarHorizon6;
-uniform vec2 ShadowSolarHorizon7;
-#ifdef MUN_SHADOW_HISTORY
-uniform isampler2D ShadowHistory;
-uniform int ShadowHistoryFrame;
-uniform int ShadowHistoryPrevious;
-uniform ivec3 ShadowHistoryOrigin;
-layout(rgba32i) uniform writeonly iimage2D ShadowHistoryOutput;
-layout(r32ui) uniform uimage2D ShadowHistoryClaims;
-#endif
-uniform mat4 ShadowMatrix0;
-uniform mat4 ShadowMatrix1;
-uniform mat4 ShadowMatrix2;
-uniform vec4 ShadowInfo0;
-uniform vec4 ShadowInfo1;
-uniform vec4 ShadowInfo2;
-uniform vec3 ShadowAnchor;
-uniform int ShadowCount;
+uniform sampler2D ShadowAtlas;
+uniform usampler2D TranslucentShadowAtlas;
+layout(std140) uniform MunShadows {
+    mat4 ShadowMatrix0;
+    mat4 ShadowMatrix1;
+    mat4 ShadowMatrix2;
+    vec4 ShadowInfo0;
+    vec4 ShadowInfo1;
+    vec4 ShadowInfo2;
+    ivec4 ShadowRect0;
+    ivec4 ShadowRect1;
+    ivec4 ShadowRect2;
+    vec4 ShadowAnchorAndCount;
+    vec4 ShadowSolarReferenceAndTranslucent;
+    vec4 ShadowSolarOriginData;
+    vec4 ShadowSolarHorizons[8];
+};
+#define ShadowAnchor ShadowAnchorAndCount.xyz
+#define ShadowCount int(ShadowAnchorAndCount.w)
+#define ShadowSolarReference ShadowSolarReferenceAndTranslucent.xyz
+#define TranslucentShadows int(ShadowSolarReferenceAndTranslucent.w)
+#define ShadowSolarOrigin ShadowSolarOriginData.xyz
+#define ShadowSolarHorizon0 ShadowSolarHorizons[0].xy
+#define ShadowSolarHorizon1 ShadowSolarHorizons[1].xy
+#define ShadowSolarHorizon2 ShadowSolarHorizons[2].xy
+#define ShadowSolarHorizon3 ShadowSolarHorizons[3].xy
+#define ShadowSolarHorizon4 ShadowSolarHorizons[4].xy
+#define ShadowSolarHorizon5 ShadowSolarHorizons[5].xy
+#define ShadowSolarHorizon6 ShadowSolarHorizons[6].xy
+#define ShadowSolarHorizon7 ShadowSolarHorizons[7].xy
 const float SHADOW_BORDER = 0.002;
 
 vec3 shadowSolarDirection(vec3 position) {
@@ -52,53 +46,6 @@ vec3 shadowSolarProject(vec3 position, vec3 sun) {
     return position - vec3(sun.x, 0.0, sun.z) * ((position.y + ShadowSolarOrigin.y) / max(sun.y, 0.025));
 }
 
-#ifdef MUN_SHADOW_HISTORY
-uint shadowHash(uvec3 key, uint normal) {
-    uint hash = key.x * 0x8da6b343u ^ key.y * 0xd8163841u ^ key.z * 0xcb1ab31fu ^ normal * 0x165667b1u;
-    hash ^= hash >> 16u;
-    hash *= 0x7feb352du;
-    hash ^= hash >> 15u;
-    return hash;
-}
-#endif
-
-float stableShadowVisibility(vec3 receiver, vec3 normal, float coverage, bool animated) {
-    float visible = step(0.5, coverage);
-#ifdef MUN_SHADOW_HISTORY
-    if (ShadowHistoryFrame == 0) return visible;
-    ivec3 key = ivec3((uvec3(ShadowHistoryOrigin) << 12u) + uvec3(ivec3(round(receiver * 4096.0))));
-    uvec3 quantizedNormal = uvec3(round(clamp(normal * 0.5 + 0.5, 0.0, 1.0) * 15.0));
-    uint face = quantizedNormal.x | quantizedNormal.y << 4u | quantizedNormal.z << 8u;
-    uint hash = shadowHash(uvec3(key), face);
-    if (!animated && coverage > 0.35 && coverage < 0.65 && ShadowHistoryPrevious >= 0) {
-        for (uint probe = 0u; probe < 4u; probe++) {
-            uint slot = (hash + probe) & 1048575u;
-            ivec4 previous = texelFetch(ShadowHistory, ivec2(slot & 1023u, slot >> 10u), 0);
-            uint state = uint(previous.w);
-            if (all(equal(previous.xyz, key)) && (state >> 14u) == uint(ShadowHistoryPrevious)
-                && ((state >> 2u) & 4095u) == face) {
-                if ((state & 2u) == 0u) visible = float(state & 1u);
-                break;
-            }
-        }
-    }
-    // A single owner writes each record. Readers only access the completed previous-frame texture.
-    uint claim = shadowHash(uvec3(key.zxy) ^ uvec3(0xa511e9b3u), face) | 1u;
-    for (uint probe = 0u; probe < 4u; probe++) {
-        uint slot = (hash + probe) & 1048575u;
-        ivec2 pixel = ivec2(slot & 1023u, slot >> 10u);
-        uint owner = imageAtomicCompSwap(ShadowHistoryClaims, pixel, 0u, claim);
-        if (owner == 0u) {
-            uint state = uint(ShadowHistoryFrame) << 14u | face << 2u | (animated ? 2u : 0u) | uint(visible);
-            imageStore(ShadowHistoryOutput, pixel, ivec4(key, int(state)));
-            break;
-        }
-        if (owner == claim) break;
-    }
-#endif
-    return visible;
-}
-
 float cascadeWeight(mat4 matrix, vec4 info, vec3 projected, float distance, float fadeStart) {
     vec3 point = (matrix * vec4(projected, 1.0)).xyz * 0.5 + 0.5;
     if (any(lessThanEqual(point, vec3(SHADOW_BORDER))) || any(greaterThanEqual(point, vec3(1.0 - SHADOW_BORDER)))) return 0.0;
@@ -106,7 +53,7 @@ float cascadeWeight(mat4 matrix, vec4 info, vec3 projected, float distance, floa
     return 1.0 - max(smoothstep(fadeStart, 1.0, edge), smoothstep(info.x * fadeStart, info.x, distance));
 }
 
-vec2 cascadeVisibility(sampler2D depths, sampler2D staticDepths, mat4 matrix, vec3 projected, vec3 along, vec3 across) {
+float cascadeVisibility(mat4 matrix, ivec4 rect, vec3 projected, vec3 along, vec3 across) {
     vec3 point = (matrix * vec4(projected, 1.0)).xyz * 0.5 + 0.5;
     vec3 first = (matrix * vec4(along, 0.0)).xyz * 0.5;
     vec3 second = (matrix * vec4(across, 0.0)).xyz * 0.5;
@@ -114,21 +61,20 @@ vec2 cascadeVisibility(sampler2D depths, sampler2D staticDepths, mat4 matrix, ve
     vec2 gradient = abs(determinant) > 1e-14
         ? vec2(first.z * second.y - first.y * second.z, first.x * second.z - first.z * second.x) / determinant
         : vec2(0.0);
-    ivec2 size = textureSize(depths, 0);
+    ivec2 size = rect.zw;
     vec2 location = point.xy * vec2(size) - 0.5;
     ivec2 base = ivec2(floor(location));
     vec2 fraction = fract(location);
-    vec2 result = vec2(0.0);
+    float result = 0.0;
     for (int sampleIndex = 0; sampleIndex < 4; sampleIndex++) {
         ivec2 offset = ivec2(sampleIndex % 2, sampleIndex / 2);
         ivec2 pixel = clamp(base + offset, ivec2(0), size - 1);
         vec2 center = (vec2(pixel) + 0.5) / vec2(size);
         float receiverDepth = point.z + dot(gradient, center - point.xy) - 0.000004;
-        float depth = texelFetch(depths, pixel, 0).r;
+        float depth = texelFetch(ShadowAtlas, rect.xy + pixel, 0).r;
         float visible = step(receiverDepth, depth);
         vec2 weight = mix(1.0 - fraction, fraction, vec2(offset));
-        result.x += visible * weight.x * weight.y;
-        if (visible < 0.5 && depth + 0.0000001 < texelFetch(staticDepths, pixel, 0).r) result.y = 1.0;
+        result += visible * weight.x * weight.y;
     }
     return result;
 }
@@ -165,42 +111,35 @@ float worldShadowVisibility(vec3 position, vec3 normal, float skyAccess) {
     along.xz -= slope * along.y;
     across.xz -= slope * across.y;
     float visibility = 0.0;
-    bool animated = false;
     float remaining = 1.0;
     if (distance < ShadowInfo0.x) {
         float weight = cascadeWeight(ShadowMatrix0, ShadowInfo0, projected, distance, 0.8);
         if (weight > 0.0) {
-            vec2 sampleValue = cascadeVisibility(ShadowMap0, ShadowStaticMap0, ShadowMatrix0, projected, along, across);
-            visibility += weight * sampleValue.x;
-            animated = animated || sampleValue.y > 0.0;
+            visibility += weight * cascadeVisibility(ShadowMatrix0, ShadowRect0, projected, along, across);
         }
         remaining -= weight;
-        if (remaining <= 0.0) return stableShadowVisibility(receiver, normal, visibility, animated);
+        if (remaining <= 0.0) return step(0.5, visibility);
     }
     if (ShadowCount >= 2 && distance < ShadowInfo1.x) {
         float weight = remaining * cascadeWeight(ShadowMatrix1, ShadowInfo1, projected, distance, 0.85);
         if (weight > 0.0) {
-            vec2 sampleValue = cascadeVisibility(ShadowMap1, ShadowStaticMap1, ShadowMatrix1, projected, along, across);
-            visibility += weight * sampleValue.x;
-            animated = animated || sampleValue.y > 0.0;
+            visibility += weight * cascadeVisibility(ShadowMatrix1, ShadowRect1, projected, along, across);
         }
         remaining -= weight;
-        if (remaining <= 0.0) return stableShadowVisibility(receiver, normal, visibility, animated);
+        if (remaining <= 0.0) return step(0.5, visibility);
     }
     if (ShadowCount > 2 && groundDistance < ShadowInfo2.x) {
         float weight = remaining * cascadeWeight(ShadowMatrix2, ShadowInfo2, projected, groundDistance, 0.95);
         if (weight > 0.0) {
-            vec2 sampleValue = cascadeVisibility(ShadowMap2, ShadowStaticMap2, ShadowMatrix2, projected, along, across);
-            visibility += weight * sampleValue.x;
-            animated = animated || sampleValue.y > 0.0;
+            visibility += weight * cascadeVisibility(ShadowMatrix2, ShadowRect2, projected, along, across);
         }
         remaining -= weight;
     }
     if (remaining >= 1.0) return fallback;
-    return stableShadowVisibility(receiver, normal, visibility + remaining * fallback, animated);
+    return step(0.5, visibility + remaining * fallback);
 }
 
-vec3 translucentVisibility(usampler2D depths, mat4 matrix, vec3 projected, vec3 along, vec3 across) {
+vec3 translucentVisibility(mat4 matrix, ivec4 rect, vec3 projected, vec3 along, vec3 across) {
     vec3 point = (matrix * vec4(projected, 1.0)).xyz * 0.5 + 0.5;
     vec3 first = (matrix * vec4(along, 0.0)).xyz * 0.5;
     vec3 second = (matrix * vec4(across, 0.0)).xyz * 0.5;
@@ -208,7 +147,7 @@ vec3 translucentVisibility(usampler2D depths, mat4 matrix, vec3 projected, vec3 
     vec2 gradient = abs(determinant) > 1e-14
         ? vec2(first.z * second.y - first.y * second.z, first.x * second.z - first.z * second.x) / determinant
         : vec2(0.0);
-    ivec2 size = textureSize(depths, 0);
+    ivec2 size = rect.zw;
     vec2 location = point.xy * vec2(size) - 0.5;
     ivec2 base = ivec2(floor(location));
     vec2 fraction = fract(location);
@@ -218,7 +157,7 @@ vec3 translucentVisibility(usampler2D depths, mat4 matrix, vec3 projected, vec3 
         ivec2 pixel = clamp(base + offset, ivec2(0), size - 1);
         vec2 center = (vec2(pixel) + 0.5) / vec2(size);
         float receiverDepth = point.z + dot(gradient, center - point.xy) - 0.000004;
-        uvec2 data = texelFetch(depths, pixel, 0).rg;
+        uvec2 data = texelFetch(TranslucentShadowAtlas, rect.xy + pixel, 0).rg;
         vec3 transmission = vec3(data.x & 255u, (data.x >> 8u) & 255u, (data.x >> 16u) & 255u) / 255.0;
         vec2 weight = mix(1.0 - fraction, fraction, vec2(offset));
         result += (receiverDepth <= float(data.y) / 16777215.0 ? vec3(1.0) : transmission) * weight.x * weight.y;
@@ -243,16 +182,16 @@ vec3 worldShadowTransmission(vec3 position, vec3 normal) {
     across.xz -= slope * across.y;
     float weight = distance < ShadowInfo0.x ? cascadeWeight(ShadowMatrix0, ShadowInfo0, projected, distance, 0.8) : 0.0;
     vec3 transmission = vec3(0.0);
-    if (weight > 0.0) transmission += weight * translucentVisibility(TranslucentShadowMap0, ShadowMatrix0, projected, along, across);
+    if (weight > 0.0) transmission += weight * translucentVisibility(ShadowMatrix0, ShadowRect0, projected, along, across);
     float remaining = 1.0 - weight;
     if (remaining > 0.0 && distance < ShadowInfo1.x) {
         weight = remaining * cascadeWeight(ShadowMatrix1, ShadowInfo1, projected, distance, 0.85);
-        if (weight > 0.0) transmission += weight * translucentVisibility(TranslucentShadowMap1, ShadowMatrix1, projected, along, across);
+        if (weight > 0.0) transmission += weight * translucentVisibility(ShadowMatrix1, ShadowRect1, projected, along, across);
         remaining -= weight;
     }
     if (remaining > 0.0 && ShadowCount > 2) {
         weight = remaining * cascadeWeight(ShadowMatrix2, ShadowInfo2, projected, groundDistance, 0.95);
-        if (weight > 0.0) transmission += weight * translucentVisibility(TranslucentShadowMap2, ShadowMatrix2, projected, along, across);
+        if (weight > 0.0) transmission += weight * translucentVisibility(ShadowMatrix2, ShadowRect2, projected, along, across);
         remaining -= weight;
     }
     return transmission + vec3(remaining);

@@ -3,7 +3,7 @@
   "criteria": {
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:item_crush/armor/leather_boots_2_leather"
+        "recipes": "anvilcraft:item_crush/armor/leather_boots_2_leather"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

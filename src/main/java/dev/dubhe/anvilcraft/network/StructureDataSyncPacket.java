@@ -25,7 +25,7 @@ public record StructureDataSyncPacket(StructureData structureData) implements IC
 
     @Override
     public void handleOnClient(Player player) {
-        Screen screen = Minecraft.getInstance().screen;
+        Screen screen = Minecraft.getInstance().gui.screen();
         if (screen instanceof StructureToolScreen structureToolScreen) {
             AnvilCraft.LOGGER.info("Send data to client screen");
             structureToolScreen.setStructureData(this.structureData());

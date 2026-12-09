@@ -23,8 +23,8 @@ import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
+import net.neoforged.neoforge.client.event.ExtractBlockScreenEffectEvent;
 import net.neoforged.neoforge.client.event.InputEvent;
-import net.neoforged.neoforge.client.event.RenderBlockScreenEffectEvent;
 import net.neoforged.neoforge.client.event.RenderGuiLayerEvent;
 import net.neoforged.neoforge.client.event.ScreenEvent;
 import net.neoforged.neoforge.client.event.ViewportEvent;
@@ -53,8 +53,8 @@ public final class EquipmentClientEvents {
     }
 
     @SubscribeEvent
-    public static void clearWaterOverlay(RenderBlockScreenEffectEvent event) {
-        if (event.getOverlayType() == RenderBlockScreenEffectEvent.OverlayType.WATER
+    public static void clearWaterOverlay(ExtractBlockScreenEffectEvent event) {
+        if (event.getOverlayType() == ExtractBlockScreenEffectEvent.OverlayType.WATER
             && event.getPlayer().getItemBySlot(EquipmentSlot.HEAD).is(ModItems.WEATHERPROOF_SPACESUIT_HELMET)) {
             event.setCanceled(true);
         }
@@ -70,7 +70,7 @@ public final class EquipmentClientEvents {
         }
         // 蓄力条可见期间（蓄力中、蓄满、松开后的停留与衰减）统一给出跳跃提示
         if (EquipmentAbilities.chargeProgress(client.player) > 0) {
-            client.gui.setOverlayMessage(
+            client.gui.hud.setOverlayMessage(
                 Component.translatable(
                     "message.anvilcraft.buffer_boots.charged",
                     client.options.keyJump.getTranslatedKeyMessage()
@@ -79,7 +79,7 @@ public final class EquipmentClientEvents {
             );
             chargedMessage = true;
         } else if (chargedMessage) {
-            client.gui.setOverlayMessage(Component.empty(), false);
+            client.gui.hud.setOverlayMessage(Component.empty(), false);
             chargedMessage = false;
         }
     }
@@ -89,7 +89,7 @@ public final class EquipmentClientEvents {
         Minecraft client = Minecraft.getInstance();
         if (!event.getName().equals(VanillaGuiLayers.CONTEXTUAL_INFO_BAR)
             && !event.getName().equals(VanillaGuiLayers.CONTEXTUAL_INFO_BAR_BACKGROUND) || client.player == null
-            || client.options.hideGui || client.player.isSpectator()) return;
+            || client.gui.hud.isHidden() || client.player.isSpectator()) return;
         float progress = EquipmentAbilities.chargeProgress(client.player);
         if (progress <= 0) return;
         event.setCanceled(true);
@@ -105,7 +105,7 @@ public final class EquipmentClientEvents {
             POCKET_WHEEL.onHoldKeyReleased();
             return;
         }
-        if (action != InputConstants.PRESS || client.screen != null || client.player == null || pocketHeld
+        if (action != InputConstants.PRESS || client.gui.screen() != null || client.player == null || pocketHeld
             || !ModKeyMappings.POCKETS.get().isActiveAndMatches(key)) return;
         int capacity = PocketInventory.capacity(client.player);
         if (capacity == 0) return;

@@ -30,7 +30,7 @@ public record SlotDisableChangePacket(int index, boolean state) implements ISens
 
     @Override
     public void handleOnClient(Player player) {
-        if (!(Minecraft.getInstance().screen instanceof IFilterScreen<?> screen)) return;
+        if (!(Minecraft.getInstance().gui.screen() instanceof IFilterScreen<?> screen)) return;
         screen.setSlotDisabled(this.index, this.state);
     }
 

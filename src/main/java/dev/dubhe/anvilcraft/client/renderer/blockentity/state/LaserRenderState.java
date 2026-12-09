@@ -8,6 +8,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.texture.TextureAtlas;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.resources.Identifier;
+import net.minecraft.world.phys.Vec3;
 import org.joml.Quaternionf;
 import org.jspecify.annotations.Nullable;
 
@@ -35,10 +36,8 @@ public class LaserRenderState extends CachedBlockEntityRenderState {
     public void extract(BaseLaserBlockEntity blockEntity) {
         this.blockEntity = null;
         if (blockEntity.getIrradiateBlockPos() == null) return;
-        float length = (float) (blockEntity
-            .getIrradiateBlockPos()
-            .getCenter()
-            .distanceTo(blockEntity.getBlockPos().getCenter()) - 0.5);
+        float length = (float) (Vec3.atCenterOf(blockEntity.getIrradiateBlockPos())
+            .distanceTo(Vec3.atCenterOf(blockEntity.getBlockPos())) - 0.5);
 
         final TextureAtlas atlas = Minecraft.getInstance().getAtlasManager().getAtlasOrThrow(ModAtlasIds.LASER);
 

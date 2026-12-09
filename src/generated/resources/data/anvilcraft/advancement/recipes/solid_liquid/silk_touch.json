@@ -3,7 +3,7 @@
   "criteria": {
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:solid_liquid/silk_touch"
+        "recipes": "anvilcraft:solid_liquid/silk_touch"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

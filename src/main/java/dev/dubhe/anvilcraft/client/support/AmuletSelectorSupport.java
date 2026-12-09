@@ -5,7 +5,7 @@ import dev.dubhe.anvilcraft.init.item.ModComponents;
 import dev.dubhe.anvilcraft.item.property.component.BoxContents;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStack;
 import org.joml.Matrix3x2fStack;
@@ -33,7 +33,7 @@ public class AmuletSelectorSupport {
         int left = x - AmuletSelectorSupport.BACKGROUND_WIDTH / 2;
         int top = y - AmuletSelectorSupport.BACKGROUND_HEIGHT - 5;
         graphics.blit(
-            RenderPipelines.GUI_TEXTURED,
+            GuiPipeline.TEXTURED,
             AmuletSelectorSupport.BACKGROUND,
             left,
             top,
@@ -293,10 +293,10 @@ public class AmuletSelectorSupport {
         void renderSelectionBox(GuiGraphicsExtractor graphics, int minX, int minY, int maxX, int maxY) {
             maxX -= 9;
             maxY -= 9;
-            graphics.blit(RenderPipelines.GUI_TEXTURED, SharedTextures.BOX_SELECTION, minX, minY, 0, 0, 9, 9, 18, 18);
-            graphics.blit(RenderPipelines.GUI_TEXTURED, SharedTextures.BOX_SELECTION, maxX, minY, 9, 0, 9, 9, 18, 18);
-            graphics.blit(RenderPipelines.GUI_TEXTURED, SharedTextures.BOX_SELECTION, minX, maxY, 0, 9, 9, 9, 18, 18);
-            graphics.blit(RenderPipelines.GUI_TEXTURED, SharedTextures.BOX_SELECTION, maxX, maxY, 9, 9, 9, 9, 18, 18);
+            graphics.blit(GuiPipeline.TEXTURED, SharedTextures.BOX_SELECTION, minX, minY, 0, 0, 9, 9, 18, 18);
+            graphics.blit(GuiPipeline.TEXTURED, SharedTextures.BOX_SELECTION, maxX, minY, 9, 0, 9, 9, 18, 18);
+            graphics.blit(GuiPipeline.TEXTURED, SharedTextures.BOX_SELECTION, minX, maxY, 0, 9, 9, 9, 18, 18);
+            graphics.blit(GuiPipeline.TEXTURED, SharedTextures.BOX_SELECTION, maxX, maxY, 9, 9, 9, 9, 18, 18);
 
             int widthU = maxX - minX - 9;
             int heightV = maxY - minY - 9;

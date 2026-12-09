@@ -3,7 +3,7 @@
   "criteria": {
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:stamping_diff/eight_to_one_smithing_template"
+        "recipes": "anvilcraft:stamping_diff/eight_to_one_smithing_template"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

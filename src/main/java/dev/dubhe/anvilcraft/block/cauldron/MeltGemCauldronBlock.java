@@ -1,23 +1,15 @@
 package dev.dubhe.anvilcraft.block.cauldron;
 
-import com.mojang.serialization.MapCodec;
 import dev.dubhe.anvilcraft.api.hammer.IHammerRemovable;
 import dev.dubhe.anvilcraft.util.ModInteractionMap;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.AbstractCauldronBlock;
-import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 
 public class MeltGemCauldronBlock extends BaseCauldronBlock implements IHammerRemovable {
     public MeltGemCauldronBlock(Properties properties) {
         super(properties, ModInteractionMap.MELT_GEM);
-    }
-
-    @Override
-    protected MapCodec<? extends AbstractCauldronBlock> codec() {
-        return BlockBehaviour.simpleCodec(MeltGemCauldronBlock::new);
     }
 
     @Override

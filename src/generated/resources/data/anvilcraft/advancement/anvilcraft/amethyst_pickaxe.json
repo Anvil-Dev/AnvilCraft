@@ -3,7 +3,7 @@
   "criteria": {
     "crafting_amethyst_pickaxe": {
       "conditions": {
-        "recipe_id": "anvilcraft:amethyst_pickaxe"
+        "recipes": "anvilcraft:amethyst_pickaxe"
       },
       "trigger": "minecraft:recipe_crafted"
     }

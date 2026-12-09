@@ -10,9 +10,9 @@ import dev.dubhe.anvilcraft.AnvilCraft;
 import dev.dubhe.anvilcraft.api.fluid.network.FluidPipeNetwork;
 import dev.dubhe.anvilcraft.block.cauldron.FireCauldronBlock;
 import net.neoforged.fml.config.ModConfig;
-import net.neoforged.neoforge.fluids.FluidType;
+import net.neoforged.neoforge.fluids.FluidInstance;
 
-@Config(name = AnvilCraft.MOD_ID, type = ModConfig.Type.SERVER)
+@Config(name = AnvilCraft.MOD_ID, type = ModConfig.Type.SYNCED)
 public class AnvilCraftServerConfig {
     @SerializedName("World & Physics")
     @Comment("Adjusts settings related to world physics, anvil impacts, and block behavior")
@@ -477,7 +477,7 @@ public class AnvilCraftServerConfig {
             public int cauldronExtraDuration = 5 * 60 * 20;
 
             @Comment("Controls the amount of fuel consumed per cycle by Fish Tank-based Plasma Jets (in mB)")
-            @BoundedDiscrete(min = 1, max = FluidType.BUCKET_VOLUME)
+            @BoundedDiscrete(min = 1, max = FluidInstance.BUCKET_VOLUME)
             public int fishTankConsumeAmount = 1;
 
             @Comment("Controls the extended duration of a single consumption of Fish Tank-based Plasma Jets (in ticks)")

@@ -9,19 +9,23 @@ import it.unimi.dsi.fastutil.objects.Object2LongMap;
 import it.unimi.dsi.fastutil.objects.Object2LongOpenHashMap;
 import lombok.Getter;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.HolderLookup;
+import net.minecraft.core.HolderGetter;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientGamePacketListener;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.ProblemReporter;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.Containers;
+import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.component.CookingFuel;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
@@ -29,13 +33,19 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.TagValueOutput;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
-import net.neoforged.neoforge.registries.datamaps.builtin.FurnaceFuel;
-import net.neoforged.neoforge.registries.datamaps.builtin.NeoForgeDataMaps;
+import net.minecraft.world.level.storage.loot.LootContext;
+import net.minecraft.world.level.storage.loot.LootParams;
+import net.minecraft.world.level.storage.loot.parameters.LootContextParamSets;
+import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
+import net.minecraft.world.level.storage.loot.providers.number.ints.ResolvableInt;
+import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.common.loot.NeoForgeLootContextParams;
 import net.neoforged.neoforge.transfer.item.ItemResource;
 import net.neoforged.neoforge.transfer.item.ItemStacksResourceHandler;
 import net.neoforged.neoforge.transfer.transaction.Transaction;
 import org.jspecify.annotations.Nullable;
 
+import java.util.Optional;
 import java.util.UUID;
 
 @SuppressWarnings("deprecation")
@@ -62,7 +72,7 @@ public class BurningHeaterBlockEntity extends BlockEntity implements IItemResour
 
         @Override
         public boolean isValid(int index, ItemResource resource) {
-            return BurningHeaterBlockEntity.getItemBurnTime(resource.toStack()) > 0 || resource.toStack().is(Items.BUCKET);
+            return resource.toStack().has(DataComponents.COOKING_FUEL) || resource.toStack().is(Items.BUCKET);
         }
     };
 
@@ -186,7 +196,7 @@ public class BurningHeaterBlockEntity extends BlockEntity implements IItemResour
     }
 
     @Override
-    public CompoundTag getUpdateTag(HolderLookup.Provider provider) {
+    public CompoundTag getUpdateTag(HolderGetter.Provider provider) {
         TagValueOutput output = TagValueOutput.createWithContext(ProblemReporter.DISCARDING, provider);
         this.saveAdditional(output);
         return output.buildResult();
@@ -240,8 +250,9 @@ public class BurningHeaterBlockEntity extends BlockEntity implements IItemResour
         if (this.burnTime >= BurningHeaterBlockEntity.REFUEL_THRESHOLD) return;
 
         ItemResource fuelResource = this.itemHandler.getResource(0);
-        if (fuelResource.isEmpty()) return;
-        int burnTimePerItem = BurningHeaterBlockEntity.getItemBurnTime(fuelResource.toStack());
+        if (fuelResource.isEmpty() || !(this.level instanceof ServerLevel serverLevel)) return;
+        ItemStack fuelStack = fuelResource.toStack();
+        int burnTimePerItem = this.getItemBurnTime(serverLevel, fuelStack);
         if (burnTimePerItem <= 0) return;
 
         try (Transaction tx = Transaction.openRoot()) {
@@ -249,7 +260,7 @@ public class BurningHeaterBlockEntity extends BlockEntity implements IItemResour
             tx.commit();
         }
         this.burnTime += burnTimePerItem;
-        var remainder = fuelResource.toStack().getCraftingRemainder();
+        var remainder = fuelStack.getCraftingRemainder();
         if (remainder != null && this.itemHandler.getResource(0).isEmpty()) {
             ItemStack remainderStack = remainder.create();
             this.itemHandler.set(0,
@@ -259,11 +270,18 @@ public class BurningHeaterBlockEntity extends BlockEntity implements IItemResour
         }
     }
 
-    public static int getItemBurnTime(ItemStack stack) {
+    public int getItemBurnTime(ServerLevel level, ItemStack stack) {
         if (stack.isEmpty()) return 0;
-        FurnaceFuel fuel = stack.getItem().builtInRegistryHolder()
-            .getData(NeoForgeDataMaps.FURNACE_FUELS);
-        return fuel != null ? fuel.burnTime() : 0;
+        LootContext context = new LootContext.Builder(
+            new LootParams.Builder(level)
+                .withParameter(LootContextParams.BLOCK_STATE, this.getBlockState())
+                .withParameter(LootContextParams.BLOCK_ENTITY, this)
+                .withParameter(LootContextParams.ORIGIN, Vec3.atCenterOf(this.getBlockPos()))
+                .withParameter(LootContextParams.CONTAINER, new SimpleContainer(stack))
+                .withOptionalParameter(NeoForgeLootContextParams.QUERIED_STACK, stack)
+                .create(LootContextParamSets.CONTAINER_PROCESS)
+        ).create(Optional.empty());
+        return ResolvableInt.getFromItem(stack, DataComponents.COOKING_FUEL, CookingFuel::burnTime, context, 0);
     }
 
     @Override

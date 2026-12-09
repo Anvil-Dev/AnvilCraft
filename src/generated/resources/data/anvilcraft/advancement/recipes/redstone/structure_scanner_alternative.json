@@ -43,7 +43,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:structure_scanner_alternative"
+        "recipes": "anvilcraft:structure_scanner_alternative"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

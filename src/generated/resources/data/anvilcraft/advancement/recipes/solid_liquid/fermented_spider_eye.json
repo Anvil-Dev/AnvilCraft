@@ -3,7 +3,7 @@
   "criteria": {
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:solid_liquid/fermented_spider_eye"
+        "recipes": "anvilcraft:solid_liquid/fermented_spider_eye"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

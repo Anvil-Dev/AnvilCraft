@@ -3,7 +3,7 @@
   "criteria": {
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:item_crush/block_crush/cracked_polished_blackstone_bricks_from_polished_blackstone_bricks"
+        "recipes": "anvilcraft:item_crush/block_crush/cracked_polished_blackstone_bricks_from_polished_blackstone_bricks"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

@@ -3,7 +3,7 @@
   "criteria": {
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:super_heating/melt_gem_cauldron_from_chromatic_stone"
+        "recipes": "anvilcraft:super_heating/melt_gem_cauldron_from_chromatic_stone"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

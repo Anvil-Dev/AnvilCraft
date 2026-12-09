@@ -3,6 +3,7 @@ package dev.dubhe.anvilcraft.event;
 import dev.dubhe.anvilcraft.AnvilCraft;
 import dev.dubhe.anvilcraft.init.entity.ModDamageTypes;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.util.Prediction;
 import net.minecraft.world.damagesource.DamageSource;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -19,7 +20,7 @@ public class LaserGunDropEventListener {
         ) {
             return;
         }
-        event.getDrops().forEach(drop -> player.getInventory().placeItemBackInInventory(drop.getItem()));
+        event.getDrops().forEach(drop -> player.getInventory().placeItemBackInInventory(drop.getItem(), Prediction.SERVER_ONLY));
         event.getDrops().clear();
     }
 

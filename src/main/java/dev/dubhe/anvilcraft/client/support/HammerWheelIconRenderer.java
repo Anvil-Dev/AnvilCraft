@@ -43,11 +43,11 @@ public final class HammerWheelIconRenderer {
         }
         AABB bounds = iconLevel.bounds;
         PoseStack pose = new PoseStack();
-        pose.mulPose(Axis.XP.rotationDegrees(camera.x));
-        pose.mulPose(Axis.YP.rotationDegrees(camera.y + 180));
+        pose.rotateDegrees(Axis.XP, camera.x);
+        pose.rotateDegrees(Axis.YP, camera.y + 180);
 
         var entity = HammerPreviewEntity.extract(client.level.getBlockEntity(this.target.pos()), this.target.state(),
-            client.getDeltaTracker().getGameTimeDeltaPartialTick(true), client.gameRenderer.getMainCamera(), true);
+            client.getDeltaTracker().getGameTimeDeltaPartialTick(true), client.gameRenderer.mainCamera(), true);
         if (entity != null && entity.bounds() != null) {
             bounds = bounds.minmax(entity.bounds());
         }
@@ -74,7 +74,7 @@ public final class HammerWheelIconRenderer {
             scale * resolution, Shapes.empty(), 0, (collector, modelPose) -> {
                 if (entity != null) {
                     entity.submit(modelPose, collector,
-                        client.gameRenderer.getGameRenderState().levelRenderState.cameraRenderState);
+                        client.gameRenderer.gameRenderState().levelRenderState.cameraRenderState);
                 }
             });
         graphics.pose().popMatrix();

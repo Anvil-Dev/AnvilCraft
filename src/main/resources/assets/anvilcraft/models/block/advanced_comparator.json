@@ -60,7 +60,7 @@
 		{
 			"from": [4.5, 4.5, 7],
 			"to": [11.5, 9.5, 9],
-			"shade": false,
+			"shade_direction_override": "up",
 			"faces": {
 				"north": {"uv": [14, 0, 16, 2], "texture": "#1"},
 				"east": {"uv": [14, 0, 16, 2], "texture": "#1"},
@@ -73,7 +73,7 @@
 		{
 			"from": [7, 4.5, 4.5],
 			"to": [9, 9.5, 11.5],
-			"shade": false,
+			"shade_direction_override": "up",
 			"faces": {
 				"north": {"uv": [14, 0, 16, 2], "texture": "#1"},
 				"east": {"uv": [14, 0, 16, 2], "texture": "#1"},

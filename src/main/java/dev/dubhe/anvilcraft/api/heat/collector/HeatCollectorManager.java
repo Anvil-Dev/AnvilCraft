@@ -21,6 +21,7 @@ import net.minecraft.world.level.block.CampfireBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
 import org.joml.Vector3i;
 
 import java.util.ArrayList;
@@ -126,9 +127,9 @@ public class HeatCollectorManager {
 
     public static void checkWhenPlaceCollector(BlockPlaceContext ctx, BlockPos pos, Level level) {
         HeatCollectorManager manager = HeatCollectorManager.getInstance(level);
-        AABB validRange = AABB.ofSize(pos.getCenter(), 9, 9, 9);
+        AABB validRange = AABB.ofSize(Vec3.atCenterOf(pos), 9, 9, 9);
         for (BlockPos checkedPos : manager.heatCollectors) {
-            if (validRange.contains(checkedPos.getCenter())) {
+            if (validRange.contains(Vec3.atCenterOf(checkedPos))) {
                 Optional.ofNullable(ctx.getPlayer()).ifPresent(player -> player.sendOverlayMessage(
                     Component.translatable("block.anvilcraft.heat_collector.placement_too_close_to_another")
                         .withStyle(ChatFormatting.RED)
@@ -138,7 +139,7 @@ public class HeatCollectorManager {
             }
         }
         for (BlockPos checkedPos : manager.infiniteCollectors) {
-            if (validRange.contains(checkedPos.getCenter())) {
+            if (validRange.contains(Vec3.atCenterOf(checkedPos))) {
                 Optional.ofNullable(ctx.getPlayer()).ifPresent(player -> player.sendOverlayMessage(
                     Component.translatable("block.anvilcraft.heat_collector.placement_too_close_to_another")
                         .withStyle(ChatFormatting.RED)
@@ -152,9 +153,9 @@ public class HeatCollectorManager {
 
     public static void checkWhenPlaceInfiniteCollector(BlockPlaceContext ctx, BlockPos pos, Level level) {
         HeatCollectorManager manager = HeatCollectorManager.getInstance(level);
-        AABB validRange = AABB.ofSize(pos.getCenter(), 9, 9, 9);
+        AABB validRange = AABB.ofSize(Vec3.atCenterOf(pos), 9, 9, 9);
         for (BlockPos checkedPos : manager.heatCollectors) {
-            if (validRange.contains(checkedPos.getCenter())) {
+            if (validRange.contains(Vec3.atCenterOf(checkedPos))) {
                 Optional.ofNullable(ctx.getPlayer()).ifPresent(player -> player.sendOverlayMessage(
                     Component.translatable("block.anvilcraft.infinite_collector.placement_too_close_to_another")
                         .withStyle(ChatFormatting.RED)
@@ -164,7 +165,7 @@ public class HeatCollectorManager {
             }
         }
         for (BlockPos checkedPos : manager.infiniteCollectors) {
-            if (validRange.contains(checkedPos.getCenter())) {
+            if (validRange.contains(Vec3.atCenterOf(checkedPos))) {
                 Optional.ofNullable(ctx.getPlayer()).ifPresent(player -> player.sendOverlayMessage(
                     Component.translatable("block.anvilcraft.infinite_collector.placement_too_close_to_another")
                         .withStyle(ChatFormatting.RED)

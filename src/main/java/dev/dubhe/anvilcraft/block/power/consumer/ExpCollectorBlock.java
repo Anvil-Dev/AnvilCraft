@@ -1,6 +1,5 @@
 package dev.dubhe.anvilcraft.block.power.consumer;
 
-import com.mojang.serialization.MapCodec;
 import dev.dubhe.anvilcraft.api.hammer.IHammerRemovable;
 import dev.dubhe.anvilcraft.api.power.IPowerComponent;
 import dev.dubhe.anvilcraft.block.better.BetterBaseEntityBlock;
@@ -26,7 +25,6 @@ import net.minecraft.world.level.block.RenderShape;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityTicker;
 import net.minecraft.world.level.block.entity.BlockEntityType;
-import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
@@ -44,11 +42,6 @@ public class ExpCollectorBlock extends BetterBaseEntityBlock implements IHammerR
         this.registerDefaultState(this.stateDefinition.any()
             .setValue(ExpCollectorBlock.POWERED, false)
             .setValue(ExpCollectorBlock.OVERLOAD, true));
-    }
-
-    @Override
-    protected MapCodec<? extends BaseEntityBlock> codec() {
-        return BlockBehaviour.simpleCodec(ExpCollectorBlock::new);
     }
 
     @Override

@@ -3,7 +3,7 @@
   "criteria": {
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:block_smear/stripped_crimson_stem_strip"
+        "recipes": "anvilcraft:block_smear/stripped_crimson_stem_strip"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

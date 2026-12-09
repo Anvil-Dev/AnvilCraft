@@ -9,9 +9,12 @@ import dev.dubhe.anvilcraft.inventory.TranscendenceGrindstoneMenu;
 import dev.dubhe.anvilcraft.network.TranscendenceGrindstoneSyncPacket;
 import dev.dubhe.anvilcraft.util.EnchantmentData;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
+import net.minecraft.client.gui.components.Tooltip;
+import net.minecraft.client.gui.components.inventory.SlotWidget;
+import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
@@ -23,6 +26,9 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.neoforged.neoforge.client.network.ClientPacketDistributor;
 import org.jspecify.annotations.Nullable;
+
+import java.util.ArrayList;
+import java.util.List;
 
 public class TranscendenceGrindstoneScreen extends AbstractContainerScreen<TranscendenceGrindstoneMenu> {
     private static final Identifier BACKGROUND = SharedTextures.bg("crafting", "transcendence_grindstone");
@@ -80,15 +86,42 @@ public class TranscendenceGrindstoneScreen extends AbstractContainerScreen<Trans
     }
 
     @Override
-    public void extractContents(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
-        super.extractContents(graphics, mouseX, mouseY, partialTick);
+    protected void updateSlotWidgets() {
+        SlotWidget.TooltipProvider tooltipProvider = SlotWidget.defaultTooltipWithCustomEmpty(
+            this.minecraft,
+            slot -> slot.index == TranscendenceGrindstoneScreen.MODIFIER_SLOT_INDEX && this.menu.getCarried().isEmpty()
+                ? Tooltip.create(TranscendenceGrindstoneScreen.MODIFIER_SLOT_TOOLTIP)
+                : null
+        );
+        List<SlotWidget> widgets = new ArrayList<>();
+        for (Slot slot : this.menu.slots) {
+            widgets.add(new SlotWidget(slot, this.minecraft, this.imageWidth, this.leftPos, this.topPos, tooltipProvider));
+        }
+        this.setSlotWidgets(widgets);
+    }
+
+    @Override
+    public void extractContents(GuiGraphicsExtractor graphics) {
+        super.extractContents(graphics);
+        int mouseX = graphics.mouseX();
+        int mouseY = graphics.mouseY();
         if (!this.menu.isGoldMode()) {
-            this.extractEnchantmentSelectingArea(graphics, mouseX, mouseY, partialTick);
+            this.extractEnchantmentSelectingArea(graphics, mouseX, mouseY, graphics.partialTicks());
+        }
+        if (this.renderingTooltipEnchantedBook != null) {
+            graphics.setTooltipForNextFrame(
+                this.font,
+                Screen.getTooltipFromItem(this.minecraft, this.renderingTooltipEnchantedBook),
+                this.renderingTooltipEnchantedBook.getTooltipImage(),
+                this.renderingTooltipEnchantedBook,
+                mouseX,
+                mouseY
+            );
         }
     }
 
     @Override
-    protected void extractLabels(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
+    protected void extractLabels(GuiGraphicsExtractor graphics) {
         graphics.text(this.font, this.title, this.titleLabelX, this.titleLabelY, 0xFF404040, false);
         if (this.menu.isGoldMode() && this.menu.getSlot(2).hasItem()) {
             this.extractGoldLabels(graphics);
@@ -140,38 +173,6 @@ public class TranscendenceGrindstoneScreen extends AbstractContainerScreen<Trans
         graphics.pose().popMatrix();
     }
 
-    @Override
-    protected void extractTooltip(GuiGraphicsExtractor graphics, int x, int y) {
-        if (this.menu.getCarried().isEmpty() && this.hoveredSlot != null) {
-            if (this.hoveredSlot.hasItem()) {
-                ItemStack stack = this.hoveredSlot.getItem();
-                graphics.setTooltipForNextFrame(
-                    this.font,
-                    this.getTooltipFromContainerItem(stack),
-                    stack.getTooltipImage(),
-                    stack,
-                    x,
-                    y
-                );
-                return;
-            }
-            if (this.hoveredSlot.index == TranscendenceGrindstoneScreen.MODIFIER_SLOT_INDEX) {
-                graphics.setTooltipForNextFrame(this.font, this.font.split(TranscendenceGrindstoneScreen.MODIFIER_SLOT_TOOLTIP, 150), x, y);
-                return;
-            }
-        }
-        if (this.renderingTooltipEnchantedBook != null) {
-            graphics.setTooltipForNextFrame(
-                this.font,
-                this.getTooltipFromContainerItem(this.renderingTooltipEnchantedBook),
-                this.renderingTooltipEnchantedBook.getTooltipImage(),
-                this.renderingTooltipEnchantedBook,
-                x,
-                y
-            );
-        }
-    }
-
     private void extractEnchantmentSelectingArea(
         GuiGraphicsExtractor graphics,
         int mouseX,
@@ -195,7 +196,7 @@ public class TranscendenceGrindstoneScreen extends AbstractContainerScreen<Trans
             }
 
             graphics.blit(
-                RenderPipelines.GUI_TEXTURED,
+                GuiPipeline.TEXTURED,
                 SharedTextures.SWITCH_TABLE_BUTTON,
                 x,
                 y,
@@ -211,10 +212,10 @@ public class TranscendenceGrindstoneScreen extends AbstractContainerScreen<Trans
     }
 
     @Override
-    public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
-        super.extractBackground(graphics, mouseX, mouseY, partialTick);
+    public void extractBackground(GuiGraphicsExtractor graphics) {
+        super.extractBackground(graphics);
         graphics.blit(
-            RenderPipelines.GUI_TEXTURED,
+            GuiPipeline.TEXTURED,
             TranscendenceGrindstoneScreen.BACKGROUND,
             this.leftPos,
             this.topPos,
@@ -230,7 +231,7 @@ public class TranscendenceGrindstoneScreen extends AbstractContainerScreen<Trans
             int top = this.topPos + 23;
             int bottom = top + 36;
             graphics.blit(
-                RenderPipelines.GUI_TEXTURED,
+                GuiPipeline.TEXTURED,
                 SharedTextures.SWITCH_TABLE_SLIDER,
                 left,
                 top + (int) ((bottom - top - 12) * this.scrollable.getScrollOffs()),
@@ -265,7 +266,7 @@ public class TranscendenceGrindstoneScreen extends AbstractContainerScreen<Trans
 
                 if (this.minecraft != null) {
                     this.minecraft.getSoundManager().play(
-                        SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.0f)
+                        SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK)
                     );
                 }
                 boolean select = !this.menu.getSelectedIndexes().contains(index);

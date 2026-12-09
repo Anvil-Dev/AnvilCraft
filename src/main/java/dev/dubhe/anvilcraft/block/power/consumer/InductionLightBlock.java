@@ -1,6 +1,5 @@
 package dev.dubhe.anvilcraft.block.power.consumer;
 
-import com.mojang.serialization.MapCodec;
 import dev.dubhe.anvilcraft.api.BlockPlaceAssist;
 import dev.dubhe.anvilcraft.api.hammer.IHammerRemovable;
 import dev.dubhe.anvilcraft.api.power.IPowerComponent;
@@ -30,7 +29,6 @@ import net.minecraft.world.level.block.SimpleWaterloggedBlock;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityTicker;
 import net.minecraft.world.level.block.entity.BlockEntityType;
-import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
@@ -55,11 +53,6 @@ public class InductionLightBlock extends BetterBaseEntityBlock implements IHamme
     public static final EnumProperty<Direction.Axis> AXIS = BlockStateProperties.AXIS;
     public static final BooleanProperty WATERLOGGED = BlockStateProperties.WATERLOGGED;
     public static final EnumProperty<LightColor> COLOR = EnumProperty.create("color", LightColor.class);
-
-    @Override
-    protected MapCodec<? extends BaseEntityBlock> codec() {
-        return BlockBehaviour.simpleCodec(InductionLightBlock::new);
-    }
 
     public InductionLightBlock(Properties properties) {
         super(properties);
@@ -135,7 +128,7 @@ public class InductionLightBlock extends BetterBaseEntityBlock implements IHamme
 
     @Override
     public FluidState getFluidState(BlockState state) {
-        return state.getValue(InductionLightBlock.WATERLOGGED) ? Fluids.WATER.getSource(false) : super.getFluidState(state);
+        return state.getValue(InductionLightBlock.WATERLOGGED) ? Fluids.WATER.getSource() : super.getFluidState(state);
     }
 
     @Override

@@ -67,8 +67,8 @@ public class SpectralProjectileRenderer<T extends SpectralProjectileEntity> exte
         random.setSeed(cluster.seed);
 
         pose.pushPose();
-        pose.mulPose(Axis.YP.rotationDegrees(state.yRot - 90));
-        pose.mulPose(Axis.ZP.rotationDegrees(state.xRot - 45));
+        pose.rotateDegrees(Axis.YP, state.yRot - 90);
+        pose.rotateDegrees(Axis.ZP, state.xRot - 45);
         ItemStackRenderState item = cluster.item;
         item.submit(pose, collector, state.lightCoords, OverlayTexture.NO_OVERLAY, cluster.outlineColor);
         for (int i = 1; i < amount; i++) {

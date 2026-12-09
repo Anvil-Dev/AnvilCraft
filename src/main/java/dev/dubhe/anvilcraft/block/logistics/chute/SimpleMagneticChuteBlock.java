@@ -1,6 +1,5 @@
 package dev.dubhe.anvilcraft.block.logistics.chute;
 
-import com.mojang.serialization.MapCodec;
 import dev.dubhe.anvilcraft.api.hammer.HammerRotateBehavior;
 import dev.dubhe.anvilcraft.api.hammer.IHammerChangeable;
 import dev.dubhe.anvilcraft.api.hammer.IHammerRemovable;
@@ -29,7 +28,6 @@ import net.minecraft.world.level.block.SimpleWaterloggedBlock;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityTicker;
 import net.minecraft.world.level.block.entity.BlockEntityType;
-import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
@@ -95,11 +93,6 @@ public class SimpleMagneticChuteBlock
             .setValue(SimpleMagneticChuteBlock.ENABLED, true)
             .setValue(SimpleMagneticChuteBlock.WATERLOGGED, false)
             .setValue(SimpleMagneticChuteBlock.HEAD, false));
-    }
-
-    @Override
-    protected MapCodec<? extends BaseEntityBlock> codec() {
-        return BlockBehaviour.simpleCodec(SimpleMagneticChuteBlock::new);
     }
 
     @Override
@@ -281,7 +274,7 @@ public class SimpleMagneticChuteBlock
 
     @Override
     public FluidState getFluidState(BlockState state) {
-        return state.getValue(SimpleMagneticChuteBlock.WATERLOGGED) ? Fluids.WATER.getSource(false) : super.getFluidState(state);
+        return state.getValue(SimpleMagneticChuteBlock.WATERLOGGED) ? Fluids.WATER.getSource() : super.getFluidState(state);
     }
 
     @Override

@@ -1,6 +1,5 @@
 {
   "type": "anvilcraft:terminal_upgrade",
-  "category": "misc",
   "group": "anvilcraft:shulker_terminal",
   "key": {
     "A": "minecraft:shulker_shell",

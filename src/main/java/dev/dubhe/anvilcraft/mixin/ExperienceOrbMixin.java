@@ -1,6 +1,7 @@
 package dev.dubhe.anvilcraft.mixin;
 
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
+import com.llamalad7.mixinextras.injector.ModifyReturnValue;
 import dev.dubhe.anvilcraft.api.injection.entity.IExperienceOrbExtension;
 import dev.dubhe.anvilcraft.block.entity.ExpCollectorBlockEntity;
 import dev.dubhe.anvilcraft.util.AtmosphereManager;
@@ -12,8 +13,6 @@ import net.minecraft.world.level.Level;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
-import org.spongepowered.asm.mixin.injection.Constant;
-import org.spongepowered.asm.mixin.injection.ModifyConstant;
 
 @Mixin(ExperienceOrb.class)
 abstract class ExperienceOrbMixin extends Entity implements IExperienceOrbExtension {
@@ -35,7 +34,7 @@ abstract class ExperienceOrbMixin extends Entity implements IExperienceOrbExtens
         return this.anvilcraft$discarded;
     }
 
-    @ModifyConstant(method = "tick", constant = @Constant(floatValue = 0.98F))
+    @ModifyReturnValue(method = "getAirDrag", at = @At("RETURN"))
     private float anvilcraft$atmosphereDrag(float drag) {
         return AtmosphereManager.drag(this.level(), drag);
     }

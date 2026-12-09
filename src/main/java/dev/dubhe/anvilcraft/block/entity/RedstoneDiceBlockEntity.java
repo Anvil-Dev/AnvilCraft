@@ -4,13 +4,12 @@ import dev.dubhe.anvilcraft.init.ModCriterionTriggers;
 import dev.dubhe.anvilcraft.init.block.ModBlockEntities;
 import lombok.Getter;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.HolderLookup;
+import net.minecraft.core.HolderGetter;
 import net.minecraft.core.UUIDUtil;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.util.Mth;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
@@ -57,7 +56,7 @@ public class RedstoneDiceBlockEntity extends BlockEntity {
 
     public float getRollProgress(float partialTick) {
         if (this.level == null || this.rollStart < 0) return 1;
-        return Mth.clamp((this.level.getGameTime() - this.rollStart + partialTick) / ROLL_TICKS, 0, 1);
+        return Math.clamp((this.level.getGameTime() - this.rollStart + partialTick) / ROLL_TICKS, 0, 1);
     }
 
     public void checkInput() {
@@ -116,7 +115,7 @@ public class RedstoneDiceBlockEntity extends BlockEntity {
         super.onLoad();
         if (this.level == null || this.level.isClientSide()) return;
         if (this.rolling) {
-            int delay = (int) Mth.clamp(this.rollStart + ROLL_TICKS - this.level.getGameTime(), 1, ROLL_TICKS);
+            int delay = (int) Math.clamp(this.rollStart + ROLL_TICKS - this.level.getGameTime(), 1, ROLL_TICKS);
             this.level.scheduleTick(this.worldPosition, this.getBlockState().getBlock(), delay);
         }
         this.checkInput();
@@ -152,7 +151,7 @@ public class RedstoneDiceBlockEntity extends BlockEntity {
         this.rolling = tag.getBooleanOr("Rolling", false);
         this.previousFaces = validFaces(tag.getIntOr("PreviousFaces", 0));
         this.faces = validFaces(tag.getIntOr("Faces", 0));
-        this.output = Mth.clamp(tag.getIntOr("Output", 0), 0, 15);
+        this.output = Math.clamp(tag.getIntOr("Output", 0), 0, 15);
         this.rollStart = tag.getLongOr("RollStart", -1L);
         this.roller = tag.read("Roller", UUIDUtil.CODEC).orElse(null);
     }
@@ -163,7 +162,7 @@ public class RedstoneDiceBlockEntity extends BlockEntity {
     }
 
     @Override
-    public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
+    public CompoundTag getUpdateTag(HolderGetter.Provider registries) {
         return this.saveWithoutMetadata(registries);
     }
 

@@ -23,7 +23,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:circuit_board"
+        "recipes": "anvilcraft:circuit_board"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

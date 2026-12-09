@@ -15,6 +15,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.Container;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.item.FallingBlockEntity;
@@ -54,11 +55,11 @@ final class DynamicBuildingEntities implements EntityBuildAdapter {
     @Override
     public boolean matches(EntityType<?> type, CompoundTag nbt) {
         return nbt.contains("BlockState") || nbt.contains("Health") || SpawnEggItem.byId(type).isPresent()
-            || nbt.contains("item") || type == EntityType.SNOWBALL || type == EntityType.EGG || type == EntityType.ENDER_PEARL
-            || type == EntityType.SPLASH_POTION || type == EntityType.LINGERING_POTION
-            || type == EntityType.FIREBALL || type == EntityType.SMALL_FIREBALL
-            || type == EntityType.FALLING_BLOCK || type == EntityType.TNT || type == EntityType.ITEM
-            || type == EntityType.END_CRYSTAL || "anvilcraft:sliding_block".equals(nbt.getStringOr("id", ""))
+            || nbt.contains("item") || type == EntityTypes.SNOWBALL || type == EntityTypes.EGG || type == EntityTypes.ENDER_PEARL
+            || type == EntityTypes.SPLASH_POTION || type == EntityTypes.LINGERING_POTION
+            || type == EntityTypes.FIREBALL || type == EntityTypes.SMALL_FIREBALL
+            || type == EntityTypes.FALLING_BLOCK || type == EntityTypes.TNT || type == EntityTypes.ITEM
+            || type == EntityTypes.END_CRYSTAL || "anvilcraft:sliding_block".equals(nbt.getStringOr("id", ""))
             || "anvilcraft:ionocraft".equals(nbt.getStringOr("id", ""));
     }
 
@@ -73,7 +74,7 @@ final class DynamicBuildingEntities implements EntityBuildAdapter {
         if (entity instanceof ThrowableItemProjectile projectile) {
             return new Planned(projectile.getItem().copyWithCount(1), ItemStack.EMPTY, nbt.copy(), List.of(), List.of(), false);
         }
-        if (entity != null && (entity.getType() == EntityType.FIREBALL || entity.getType() == EntityType.SMALL_FIREBALL)) {
+        if (entity != null && (entity.getType() == EntityTypes.FIREBALL || entity.getType() == EntityTypes.SMALL_FIREBALL)) {
             return new Planned(new ItemStack(Items.FIRE_CHARGE), ItemStack.EMPTY, nbt.copy(), List.of(), List.of(), false);
         }
         if (entity instanceof ItemEntity item) {
@@ -84,7 +85,7 @@ final class DynamicBuildingEntities implements EntityBuildAdapter {
             if (material == null || material.isEmpty()) return Planned.skip();
             return new Planned(material, ItemStack.EMPTY, nbt.copy(), List.of(), List.of(), false);
         }
-        if (entity != null && entity.getType() == EntityType.END_CRYSTAL) {
+        if (entity != null && entity.getType() == EntityTypes.END_CRYSTAL) {
             return new Planned(new ItemStack(Items.END_CRYSTAL), ItemStack.EMPTY, nbt.copy(), List.of(), List.of(), false);
         }
         if (entity instanceof SlidingBlockEntity) {
@@ -148,7 +149,7 @@ final class DynamicBuildingEntities implements EntityBuildAdapter {
             return new Planned(egg, ItemStack.EMPTY,
                 saved, contents, List.of(), false);
         }
-        if (entity != null && entity.getType() == EntityType.TNT) {
+        if (entity != null && entity.getType() == EntityTypes.TNT) {
             return new Planned(new ItemStack(Items.TNT), ItemStack.EMPTY, nbt.copy(), List.of(), List.of(), false);
         }
         return Planned.skip();

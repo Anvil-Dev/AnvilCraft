@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:ionocraft_backpack"
+        "recipes": "anvilcraft:ionocraft_backpack"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

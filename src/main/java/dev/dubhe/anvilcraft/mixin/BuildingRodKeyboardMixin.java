@@ -14,6 +14,8 @@ abstract class BuildingRodKeyboardMixin {
     @Inject(method = "keyPress", at = @At("HEAD"), cancellable = true)
     private void anvilcraft$buildingRodKey(long window, int action, KeyEvent event, CallbackInfo ci) {
         if (window == Minecraft.getInstance().getWindow().handle()
-            && BuildingRodClient.handleKeyboardInput(event.key(), event.scancode(), action, event.modifiers())) ci.cancel();
+            && BuildingRodClient.handleKeyboardInput(event.key(), event.keycode(), action, event.modifiers())) {
+            ci.cancel();
+        }
     }
 }

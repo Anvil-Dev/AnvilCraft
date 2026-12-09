@@ -23,7 +23,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:enchanted_golden_apple"
+        "recipes": "anvilcraft:enchanted_golden_apple"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

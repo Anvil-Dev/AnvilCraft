@@ -89,7 +89,7 @@ public final class EnergyWeaponFirstPersonRenderer {
 
     public static void worldProjection(Matrix4fc projection) {
         WORLD_PROJECTION.set(projection);
-        WORLD_VIEW.set(Minecraft.getInstance().gameRenderer.getGameRenderState().levelRenderState.cameraRenderState.viewRotationMatrix);
+        WORLD_VIEW.set(Minecraft.getInstance().gameRenderer.gameRenderState().levelRenderState.cameraRenderState.viewRotationMatrix);
     }
 
     public static void beginHand(CameraRenderState camera, Matrix4fc handProjection, Matrix4fc view) {
@@ -101,7 +101,7 @@ public final class EnergyWeaponFirstPersonRenderer {
             return;
         }
         PoseStack pose = new PoseStack();
-        pose.mulPose(camera.orientation);
+        pose.rotate(camera.orientation);
         if (minecraft.options.bobView().get()) WeaponBeamRenderer.counterViewBob(pose, camera);
         Matrix4f projection = new Matrix4f(WORLD_PROJECTION).mul(view).mul(pose.last().pose());
         for (HumanoidArm arm : HumanoidArm.values()) {
@@ -243,7 +243,7 @@ public final class EnergyWeaponFirstPersonRenderer {
 
     private static boolean attackRequested(AbstractClientPlayer player, InteractionHand hand) {
         Minecraft minecraft = Minecraft.getInstance();
-        return minecraft.screen == null && minecraft.options.keyUse.isDown()
+        return minecraft.gui.screen() == null && minecraft.options.keyUse.isDown()
             && (!player.isUsingItem() || player.getUsedItemHand() == hand);
     }
 

@@ -18,7 +18,7 @@ import java.util.function.Consumer;
 
 public class AnvilCollisionCraftRecipeLoader {
     public static void init(RegistrumRecipeProvider provider) {
-        final HolderGetter<Block> blocks = provider.getRegistries().lookupOrThrow(Registries.BLOCK);
+        final HolderGetter<Block> blocks = provider.getRegistries().lookup(Registries.BLOCK);
         AnvilCollisionCraftRecipe.builder()
             .anvil(blocks, ModBlockTags.ANVIL_TIER_0)
             .hitBlock(ModBlocks.NEGATIVE_MATTER_BLOCK.get())

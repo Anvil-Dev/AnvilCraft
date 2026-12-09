@@ -52,7 +52,7 @@ public abstract class WheelScreenMixin implements IHasHammerEffect, IWheelScreen
     }
 
     @ModifyExpressionValue(
-        method = {"extractRenderState(Lnet/minecraft/client/gui/GuiGraphicsExtractor;IIF)V", "isChoosingDirection()Z"},
+        method = {"extractRenderState(Lnet/minecraft/client/gui/GuiGraphicsExtractor;)V", "isChoosingDirection()Z"},
         at = @At(value = "INVOKE", target = "Lnet/minecraft/client/Minecraft;hasControlDown()Z")
     )
     private boolean anvilcraft$focusKeyDown(boolean controlDown) {
@@ -65,7 +65,7 @@ public abstract class WheelScreenMixin implements IHasHammerEffect, IWheelScreen
         cancellable = true
     )
     private static void anvilcraft$keepCrosshair(CallbackInfo ci) {
-        if (Minecraft.getInstance().screen instanceof IWheelScreenExtension wheel && !wheel.anvilcraft$supportsFocus()) {
+        if (Minecraft.getInstance().gui.screen() instanceof IWheelScreenExtension wheel && !wheel.anvilcraft$supportsFocus()) {
             ci.cancel();
         }
     }

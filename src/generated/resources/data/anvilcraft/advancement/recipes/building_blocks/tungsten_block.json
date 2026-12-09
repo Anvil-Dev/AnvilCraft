@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:tungsten_block"
+        "recipes": "anvilcraft:tungsten_block"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

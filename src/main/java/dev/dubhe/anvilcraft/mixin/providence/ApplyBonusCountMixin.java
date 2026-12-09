@@ -42,7 +42,7 @@ public class ApplyBonusCountMixin {
     ) {
         int result = original.call(instance, random1, count, level);
         if (level == 0
-            || !(context.getOptionalParameter(LootContextParams.TOOL) instanceof ItemStack stack)
+            || !(context.getOptional(LootContextParams.TOOL) instanceof ItemStack stack)
             || !stack.has(ModComponents.PROVIDENCE)
             || !this.enchantment.is(ModEnchantmentTags.PROVIDENCE_BONUS)
         ) {

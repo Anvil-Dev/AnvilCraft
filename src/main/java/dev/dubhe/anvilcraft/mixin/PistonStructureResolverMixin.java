@@ -58,68 +58,41 @@ abstract class PistonStructureResolverMixin {
         method = "addBlockLine",
         at = @At(
             value = "INVOKE",
-            target = "Lnet/minecraft/world/level/block/state/BlockState;canStickTo(Lnet/minecraft/world/level/block/state/BlockState;)Z",
-            ordinal = 0
+            target = "Lnet/minecraft/world/level/block/piston/PistonStructureResolver;"
+                + "canStickToEachOther("
+                + "Lnet/minecraft/world/level/block/state/BlockState;"
+                + "Lnet/minecraft/world/level/block/state/BlockState;)Z"
         )
     )
-    private boolean useEnhancedCheck00(
-        BlockState instance,
-        BlockState state,
+    private boolean useEnhancedCheckInLine(
+        BlockState previousState,
+        BlockState nextState,
         Operation<Boolean> original,
         @Local(name = "pos") BlockPos pos
     ) {
-        BlockPos relativePos = pos.relative(this.pushDirection);
-        return instance.anvilcraft$canStickTo(pos, relativePos, state);
-    }
-
-    @WrapOperation(
-        method = "addBlockLine",
-        at = @At(
-            value = "INVOKE",
-            target = "Lnet/minecraft/world/level/block/state/BlockState;canStickTo(Lnet/minecraft/world/level/block/state/BlockState;)Z",
-            ordinal = 1
-        )
-    )
-    private boolean useEnhancedCheck01(
-        BlockState instance, BlockState state, Operation<Boolean> original, @Local(name = "pos") BlockPos pos
-    ) {
-        BlockPos otherPos = pos.relative(this.pushDirection);
-        return instance.anvilcraft$canStickTo(pos, otherPos, state);
+        BlockPos previousPos = pos.relative(this.pushDirection);
+        return previousState.anvilcraft$canStickTo(previousPos, pos, nextState)
+            && nextState.anvilcraft$canStickTo(pos, previousPos, previousState);
     }
 
     @WrapOperation(
         method = "addBranchingBlocks",
         at = @At(
             value = "INVOKE",
-            target = "Lnet/minecraft/world/level/block/state/BlockState;canStickTo(Lnet/minecraft/world/level/block/state/BlockState;)Z",
-            ordinal = 0
+            target = "Lnet/minecraft/world/level/block/piston/PistonStructureResolver;"
+                + "canStickToEachOther("
+                + "Lnet/minecraft/world/level/block/state/BlockState;"
+                + "Lnet/minecraft/world/level/block/state/BlockState;)Z"
         )
     )
-    private boolean useEnhancedCheck10(
-        BlockState instance,
-        BlockState state,
+    private boolean useEnhancedCheckInBranch(
+        BlockState neighbourState,
+        BlockState fromState,
         Operation<Boolean> original,
         @Local(argsOnly = true, name = "fromPos") BlockPos fromPos,
         @Local(name = "neighbourPos") BlockPos neighbourPos
     ) {
-        return instance.anvilcraft$canStickTo(neighbourPos, fromPos, state);
-    }
-
-    @WrapOperation(
-        method = "addBranchingBlocks",
-        at = @At(
-            value = "INVOKE",
-            target = "Lnet/minecraft/world/level/block/state/BlockState;canStickTo(Lnet/minecraft/world/level/block/state/BlockState;)Z",
-            ordinal = 1
-        )
-    )
-    private boolean useEnhancedCheck11(
-        BlockState instance,
-        BlockState state,
-        Operation<Boolean> original,
-        @Local(argsOnly = true, name = "fromPos") BlockPos fromPos,
-        @Local(name = "neighbourPos") BlockPos neighbourPos
-    ) {
-        return instance.anvilcraft$canStickTo(fromPos, neighbourPos, state);
+        return neighbourState.anvilcraft$canStickTo(neighbourPos, fromPos, fromState)
+            && fromState.anvilcraft$canStickTo(fromPos, neighbourPos, neighbourState);
     }
 }

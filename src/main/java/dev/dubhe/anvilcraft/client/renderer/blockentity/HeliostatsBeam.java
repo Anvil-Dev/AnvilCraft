@@ -87,7 +87,7 @@ public final class HeliostatsBeam {
                 mirrors.remove();
                 continue;
             }
-            Vec3 start = target.getCenter();
+            Vec3 start = Vec3.atCenterOf(target);
             if (start.distanceToSqr(camera) > distance * distance) {
                 continue;
             }
@@ -104,7 +104,7 @@ public final class HeliostatsBeam {
         pose.translate(start.x - camera.x, start.y - camera.y, start.z - camera.z);
         float yaw = (float) Math.atan2(axis.x, axis.z);
         float pitch = (float) -Math.atan2(axis.y, Math.hypot(axis.x, axis.z));
-        pose.mulPose(new Quaternionf().rotationYXZ(yaw, pitch, 0));
+        pose.rotate(new Quaternionf().rotationYXZ(yaw, pitch, 0));
         pose.scale(1, 1, (float) axis.length());
     }
 

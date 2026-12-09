@@ -3,7 +3,7 @@
   "criteria": {
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:energy_weapon_make/corrupted_beacon_activator"
+        "recipes": "anvilcraft:energy_weapon_make/corrupted_beacon_activator"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

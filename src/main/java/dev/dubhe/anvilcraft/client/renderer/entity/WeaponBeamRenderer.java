@@ -179,7 +179,7 @@ public class WeaponBeamRenderer extends EntityRenderer<WeaponBeamEntity, WeaponB
 
     private static void rotateLocalYTo(Vec3 end, PoseStack pose) {
         Vector3f direction = end.toVector3f().normalize();
-        pose.mulPose(new Quaternionf().rotationTo(new Vector3f(0.0F, 1.0F, 0.0F), direction));
+        pose.rotate(new Quaternionf().rotationTo(new Vector3f(0.0F, 1.0F, 0.0F), direction));
     }
 
     private static void submitTeslaArc(
@@ -242,7 +242,7 @@ public class WeaponBeamRenderer extends EntityRenderer<WeaponBeamEntity, WeaponB
         if (!(owner instanceof Player player)) return null;
         Minecraft minecraft = Minecraft.getInstance();
         Vec3 eye = owner == minecraft.player && minecraft.options.getCameraType().isFirstPerson()
-            ? minecraft.gameRenderer.getMainCamera().position()
+            ? minecraft.gameRenderer.mainCamera().position()
             : player.getEyePosition(partialTick);
         Vec3 look = player.getViewVector(partialTick);
         Vec3 start = WeaponRaycastUtil.visualStart(

@@ -32,8 +32,9 @@ import net.minecraft.core.Vec3i;
 import net.minecraft.util.ARGB;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.material.Fluid;
-import net.neoforged.neoforge.client.extensions.common.IClientFluidTypeExtensions;
+import net.neoforged.neoforge.client.extensions.common.IClientFluidExtensions;
 import net.neoforged.neoforge.common.NeoForgeMod;
+import net.neoforged.neoforge.common.Tags;
 import net.neoforged.neoforge.transfer.fluid.FluidResource;
 import org.joml.Vector3f;
 
@@ -119,22 +120,22 @@ public final class FluidRenderHelper {
         boolean invertGasses, float opacity, TextureAtlasSprite sideSprite
     ) {
         int blockLightIn = (light >> 4) & 0xF;
-        int luminosity = Math.max(blockLightIn, fluid.getFluidType().getLightLevel());
+        int luminosity = Math.max(blockLightIn, fluid.getFluid().getLightEmission());
         light = (light & 0xF00000) | luminosity << 4;
 
         Vector3f center = new Vector3f(minX + (maxX - minX) / 2, minY + (maxY - minY) / 2, minZ + (maxZ - minZ) / 2);
-        if (invertGasses && fluid.getFluidType().isLighterThanAir()) {
+        if (invertGasses && fluid.is(Tags.Fluids.LIGHTER_THAN_AIR)) {
             pose.translate(center.x, center.y, center.z);
             pose.rotate(Axis.XP.rotationDegrees(180));
             pose.translate(-center.x, -center.y, -center.z);
         }
 
-        IClientFluidTypeExtensions extension = IClientFluidTypeExtensions.of(fluid.getFluid());
+        IClientFluidExtensions extension = IClientFluidExtensions.of(fluid.getFluid());
         int[] colors = extension instanceof LiquidEnchantmentClientFluidTypeExtension liquidEnchantment
             ? liquidEnchantment.getLayerColors(fluid.toStack(1))
             : new int[]{color};
         for (int layerColor : colors) {
-            layerColor = ARGB.color(ARGB.alpha(layerColor) * (int) (Mth.clamp(opacity, 0, 1) * 255) / 255, layerColor);
+            layerColor = ARGB.color(ARGB.alpha(layerColor) * (int) (Math.clamp(opacity, 0.0F, 1.0F) * 255) / 255, layerColor);
             for (Direction side : Direction.values()) {
                 if (skippedSides.contains(side)) continue;
 

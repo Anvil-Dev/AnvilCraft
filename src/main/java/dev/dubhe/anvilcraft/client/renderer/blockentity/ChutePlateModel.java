@@ -71,7 +71,7 @@ final class ChutePlateModel {
             // 先在原板上裁 UV，再平移两半；拼缝两侧的每个纹素仍然占一个模型像素。
             from.setComponent(index, a + offset);
             to.setComponent(index, b + offset);
-            pieces.add(new CuboidModelElement(from, to, faces, element.rotation(), element.shade(),
+            pieces.add(new CuboidModelElement(from, to, faces, element.rotation(), element.shadeDirectionOverride(),
                 element.lightEmission(), element.faceData()));
         }
     }

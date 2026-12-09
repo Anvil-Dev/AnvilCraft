@@ -23,7 +23,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:heliostats_biological"
+        "recipes": "anvilcraft:heliostats_biological"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

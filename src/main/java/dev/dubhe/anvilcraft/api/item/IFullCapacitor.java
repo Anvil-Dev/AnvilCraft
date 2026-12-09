@@ -3,6 +3,7 @@ package dev.dubhe.anvilcraft.api.item;
 import dev.anvilcraft.lib.v2.util.InventoryUtil;
 import dev.dubhe.anvilcraft.inventory.PocketInventory;
 import dev.dubhe.anvilcraft.item.weapon.EnergyWeaponReload;
+import net.minecraft.util.Prediction;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.ClickAction;
@@ -34,7 +35,7 @@ public interface IFullCapacitor {
         ItemStack empty = capacitor.getEmpty(capacitorStack);
         chargeable.onCharged(target, capacitor, capacitorStack.copy());
         capacitorStack.shrink(1);
-        player.getInventory().placeItemBackInInventory(empty);
+        player.getInventory().placeItemBackInInventory(empty, Prediction.PREDICTED);
         slot.setChanged();
         return true;
     }
@@ -69,7 +70,7 @@ public interface IFullCapacitor {
             ItemStack empty = this.getEmpty(stack);
             chargeable.onCharged(chargeableStack, this, stack.copy());
             stack.shrink(1);
-            inv.placeItemBackInInventory(empty.copy());
+            inv.placeItemBackInInventory(empty.copy(), Prediction.SERVER_ONLY);
             break;
         }
     }

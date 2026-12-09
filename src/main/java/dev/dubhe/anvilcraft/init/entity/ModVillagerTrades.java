@@ -11,7 +11,6 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.item.trading.TradeCost;
 import net.minecraft.world.item.trading.VillagerTrade;
 
-import java.util.List;
 import java.util.Optional;
 
 public class ModVillagerTrades {
@@ -121,16 +120,8 @@ public class ModVillagerTrades {
         int xp,
         float reputationDiscount
     ) {
-        context.register(key, new VillagerTrade(
-            wants,
-            additionalWants,
-            gives,
-            maxUses,
-            xp,
-            reputationDiscount,
-            Optional.empty(),
-            List.of(),
-            Optional.empty()
-        ));
+        VillagerTrade.Builder builder = VillagerTrade.builder(wants, gives, maxUses, xp, reputationDiscount);
+        additionalWants.ifPresent(builder::additionalWants);
+        context.register(key, builder.build());
     }
 }

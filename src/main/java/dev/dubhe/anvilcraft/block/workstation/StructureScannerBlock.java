@@ -1,6 +1,5 @@
 package dev.dubhe.anvilcraft.block.workstation;
 
-import com.mojang.serialization.MapCodec;
 import dev.anvilcraft.lib.v2.util.ShapeUtil;
 import dev.dubhe.anvilcraft.api.hammer.IHammerRemovable;
 import dev.dubhe.anvilcraft.block.entity.StructureScannerBlockEntity;
@@ -25,7 +24,6 @@ import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityTicker;
 import net.minecraft.world.level.block.entity.BlockEntityType;
-import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
@@ -39,7 +37,6 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 import org.jspecify.annotations.Nullable;
 
 public class StructureScannerBlock extends BaseEntityBlock implements IHammerRemovable {
-    public static final MapCodec<StructureScannerBlock> CODEC = BlockBehaviour.simpleCodec(StructureScannerBlock::new);
     public static final EnumProperty<Direction> FACING = HorizontalDirectionalBlock.FACING;
     public static final BooleanProperty POWERED = BlockStateProperties.POWERED;
     public static final BooleanProperty UPSIDE_DOWN = BooleanProperty.create("upside_down");
@@ -71,11 +68,6 @@ public class StructureScannerBlock extends BaseEntityBlock implements IHammerRem
                 .setValue(StructureScannerBlock.POWERED, false).setValue(
                     StructureScannerBlock.UPSIDE_DOWN, false)
         );
-    }
-
-    @Override
-    protected MapCodec<? extends BaseEntityBlock> codec() {
-        return StructureScannerBlock.CODEC;
     }
 
     @Override
@@ -189,7 +181,7 @@ public class StructureScannerBlock extends BaseEntityBlock implements IHammerRem
                 // 掉落Disk物品栏中的物品
                 ItemStack diskStack = scannerEntity.getDiskStack();
                 if (!diskStack.isEmpty()) {
-                    Vec3 vec3 = pos.getCenter();
+                    Vec3 vec3 = Vec3.atCenterOf(pos);
                     ItemEntity itemEntity = new ItemEntity(
                         level, vec3.x, vec3.y, vec3.z, diskStack
                     );
@@ -200,7 +192,7 @@ public class StructureScannerBlock extends BaseEntityBlock implements IHammerRem
                 // 掉落Output物品栏中的物品
                 ItemStack outputStack = scannerEntity.getOutputStack();
                 if (!outputStack.isEmpty()) {
-                    Vec3 vec3 = pos.getCenter();
+                    Vec3 vec3 = Vec3.atCenterOf(pos);
                     ItemEntity itemEntity = new ItemEntity(
                         level, vec3.x, vec3.y, vec3.z, outputStack
                     );

@@ -12,7 +12,7 @@
   "criteria": {
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:mass_inject/c/nuggets/copper"
+        "recipes": "anvilcraft:mass_inject/c/nuggets/copper"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

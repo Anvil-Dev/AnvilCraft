@@ -6,6 +6,7 @@ import dev.dubhe.anvilcraft.mixin.accessor.BuildingRodItemLayerAccessor;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.item.ItemStackRenderState;
 import net.minecraft.client.resources.model.geometry.BakedQuad;
+import net.minecraft.client.resources.model.geometry.ItemQuads;
 import net.minecraft.util.LightCoordsUtil;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
@@ -22,23 +23,30 @@ import java.util.function.Consumer;
 final class BuildingRodModelParts {
     private static final int[] GREEN_TINT = {0xFFD8FFBF};
     private static final Map<List<BakedQuad>, BuildingRodModelParts> CACHE = new LinkedHashMap<>();
-    private final List<BakedQuad> body = new ArrayList<>();
-    private final List<BakedQuad> core = new ArrayList<>();
-    private final List<BakedQuad> greenCore = new ArrayList<>();
+    private final ItemQuads body;
+    private final ItemQuads core;
+    private final ItemQuads greenCore;
 
     private BuildingRodModelParts(List<BakedQuad> quads) {
+        List<BakedQuad> bodyList = new ArrayList<>();
+        List<BakedQuad> coreList = new ArrayList<>();
+        List<BakedQuad> greenCoreList = new ArrayList<>();
         for (BakedQuad quad : quads) {
             if (!isCore(quad)) {
-                this.body.add(quad);
+                bodyList.add(quad);
                 continue;
             }
-            this.core.add(quad);
+            coreList.add(quad);
             var info = quad.materialInfo();
-            var tinted = new BakedQuad.MaterialInfo(info.sprite(), info.layer(), info.itemRenderType(), 0,
-                info.shade(), info.lightEmission(), info.ambientOcclusion());
-            this.greenCore.add(new BakedQuad(quad.position0(), quad.position1(), quad.position2(), quad.position3(),
+            var tinted = new BakedQuad.MaterialInfo(info.sprite(), info.layer(), info.itemRenderType(),
+                info.itemGlintRenderType(), info.itemGlintSpecialRenderType(), 0,
+                info.shadeDirectionOverride(), info.lightEmission(), info.ambientOcclusion());
+            greenCoreList.add(new BakedQuad(quad.position0(), quad.position1(), quad.position2(), quad.position3(),
                 quad.packedUV0(), quad.packedUV1(), quad.packedUV2(), quad.packedUV3(), quad.direction(), tinted));
         }
+        this.body = ItemQuads.split(bodyList);
+        this.core = ItemQuads.split(coreList);
+        this.greenCore = ItemQuads.split(greenCoreList);
     }
 
     static boolean isCore(BakedQuad quad) {
@@ -62,7 +70,9 @@ final class BuildingRodModelParts {
         var foil = stack.hasFoil() ? ItemStackRenderState.FoilType.STANDARD : ItemStackRenderState.FoilType.NONE;
         if (model.layers == null) return;
         for (var layer : model.layers) {
-            var quads = layer.prepareQuadList();
+            var itemQuads = ((BuildingRodItemLayerAccessor) layer).anvilcraft$getQuads();
+            if (itemQuads == null) continue;
+            var quads = itemQuads.all();
             var parts = CACHE.get(quads);
             if (parts == null) {
                 if (CACHE.size() >= 128) CACHE.clear();
@@ -74,7 +84,7 @@ final class BuildingRodModelParts {
             collector.submitItem(pose, context, light, overlay, outline, tints, parts.body, foil);
             pose.pushPose();
             pose.translate(0.5, 14.0 / 16, 0.5);
-            pose.mulPose(Axis.YP.rotationDegrees(angle));
+            pose.rotateDegrees(Axis.YP, angle);
             pose.translate(-0.5, -14.0 / 16, -0.5);
             collector.submitItem(pose, context, powered ? LightCoordsUtil.FULL_BRIGHT : light, overlay, outline,
                 green ? GREEN_TINT : tints, green ? parts.greenCore : parts.core, foil);
@@ -123,7 +133,9 @@ final class BuildingRodModelParts {
             for (var layer : this.layers) {
                 pose.setIdentity();
                 ((BuildingRodItemLayerAccessor) layer).anvilcraft$applyTransform(pose);
-                for (var quad : layer.prepareQuadList()) {
+                var itemQuads = ((BuildingRodItemLayerAccessor) layer).anvilcraft$getQuads();
+                if (itemQuads == null) continue;
+                for (var quad : itemQuads.all()) {
                     for (int index = 0; index < 4; index++) {
                         output.accept(vertex.set(quad.position(index)).mulPosition(pose.pose()));
                     }

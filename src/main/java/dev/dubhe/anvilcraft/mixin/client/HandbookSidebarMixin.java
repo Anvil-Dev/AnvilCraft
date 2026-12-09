@@ -8,7 +8,6 @@ import dev.dubhe.anvilcraft.AnvilCraft;
 import dev.dubhe.anvilcraft.client.markdown.HandbookSidebarState;
 import net.minecraft.client.Minecraft;
 import net.minecraft.resources.Identifier;
-import net.minecraft.util.Mth;
 import org.jspecify.annotations.Nullable;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
@@ -109,7 +108,7 @@ abstract class HandbookSidebarMixin implements HandbookSidebarState {
     @Unique
     private int anvilcraft$pinned() {
         if (this.visibleLabelIndices.isEmpty()) return -1;
-        int row = Mth.clamp(this.labelScrollRows, 0, this.visibleLabelIndices.size() - 1);
+        int row = Math.clamp(this.labelScrollRows, 0, this.visibleLabelIndices.size() - 1);
         int first = this.visibleLabelIndices.get(row);
         if (this.anvilcraft$entry(first).anvilcraft$level() == 2) return this.anvilcraft$parent(first);
         if (row == 0) return -1;
@@ -130,12 +129,12 @@ abstract class HandbookSidebarMixin implements HandbookSidebarState {
         for (int attempt = 0; attempt < 3; attempt++) {
             int previous = this.labelScrollRows;
             int max = this.anvilcraft$maxScroll();
-            this.labelScrollRows = Mth.clamp(this.labelScrollRows, 0, max);
+            this.labelScrollRows = Math.clamp(this.labelScrollRows, 0, max);
             int rows = Math.max(1, this.getLabelVisibleRows() - (this.anvilcraft$pinned() >= 0 ? 1 : 0));
             if (index < this.labelScrollRows) {
-                this.labelScrollRows = Mth.clamp(index, 0, max);
+                this.labelScrollRows = Math.clamp(index, 0, max);
             } else if (index >= this.labelScrollRows + rows) {
-                this.labelScrollRows = Mth.clamp(index - rows + 1, 0, max);
+                this.labelScrollRows = Math.clamp(index - rows + 1, 0, max);
             }
             if (previous == this.labelScrollRows) break;
         }
@@ -149,7 +148,7 @@ abstract class HandbookSidebarMixin implements HandbookSidebarState {
     @Inject(method = "scrollLabelsBy", at = @At("HEAD"), cancellable = true)
     private void anvilcraft$scroll(int delta, CallbackInfo ci) {
         if (!this.anvilcraft$ownGuide()) return;
-        this.labelScrollRows = Mth.clamp(this.labelScrollRows + delta, 0, this.anvilcraft$maxScroll());
+        this.labelScrollRows = Math.clamp(this.labelScrollRows + delta, 0, this.anvilcraft$maxScroll());
         ci.cancel();
     }
 
@@ -164,7 +163,7 @@ abstract class HandbookSidebarMixin implements HandbookSidebarState {
     private void anvilcraft$toggleGroup(int index) {
         if (!this.collapsedLabelGroups.remove(index)) this.collapsedLabelGroups.add(index);
         this.rebuildVisibleLabelIndices();
-        this.labelScrollRows = Mth.clamp(this.labelScrollRows, 0, this.anvilcraft$maxScroll());
+        this.labelScrollRows = Math.clamp(this.labelScrollRows, 0, this.anvilcraft$maxScroll());
         this.anvilcraft$ensureVisible();
         this.maxLabelScrollRows = this.anvilcraft$maxScroll();
     }
@@ -178,7 +177,7 @@ abstract class HandbookSidebarMixin implements HandbookSidebarState {
     private void anvilcraft$bounds(CallbackInfo ci) {
         if (!this.anvilcraft$ownGuide()) return;
         this.maxLabelScrollRows = this.anvilcraft$maxScroll();
-        this.labelScrollRows = Mth.clamp(this.labelScrollRows, 0, this.maxLabelScrollRows);
+        this.labelScrollRows = Math.clamp(this.labelScrollRows, 0, this.maxLabelScrollRows);
     }
 
     @Inject(method = "rebuildLabelEntries", at = @At("HEAD"))
@@ -217,7 +216,7 @@ abstract class HandbookSidebarMixin implements HandbookSidebarState {
         this.labelScrollRows = rows;
         this.labelScrollRemainder = remainder;
         this.maxLabelScrollRows = this.anvilcraft$maxScroll();
-        this.labelScrollRows = Mth.clamp(rows, 0, this.maxLabelScrollRows);
+        this.labelScrollRows = Math.clamp(rows, 0, this.maxLabelScrollRows);
     }
 
     @Unique
@@ -237,7 +236,7 @@ abstract class HandbookSidebarMixin implements HandbookSidebarState {
         int rows = this.labelScrollRows;
         double remainder = this.labelScrollRemainder;
         boolean opened = AgeratumClient.openGuideOnClient(location, crumbs);
-        if (opened && Minecraft.getInstance().screen instanceof HandbookSidebarState next) {
+        if (opened && Minecraft.getInstance().gui.screen() instanceof HandbookSidebarState next) {
             next.anvilcraft$restoreSidebar(collapsed, rows, remainder);
         }
         return opened;
@@ -267,7 +266,7 @@ abstract class HandbookSidebarMixin implements HandbookSidebarState {
             cir.setReturnValue(this.anvilcraft$openEntry(pinned));
             return;
         }
-        int start = Mth.clamp(this.labelScrollRows, 0, this.anvilcraft$maxScroll());
+        int start = Math.clamp(this.labelScrollRows, 0, this.anvilcraft$maxScroll());
         int end = Math.min(this.visibleLabelIndices.size(), start + this.getLabelVisibleRows() - pinnedRows);
         for (int i = start; i < end; i++) {
             int index = this.visibleLabelIndices.get(i);

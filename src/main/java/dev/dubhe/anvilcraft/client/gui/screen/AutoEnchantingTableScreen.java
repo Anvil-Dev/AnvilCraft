@@ -18,13 +18,16 @@ import dev.dubhe.anvilcraft.network.AutoEnchantingTableSyncPacket;
 import dev.dubhe.anvilcraft.util.EnchantmentData;
 import dev.dubhe.anvilcraft.util.LiquidEnchantmentUtil;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.EditBox;
+import net.minecraft.client.gui.components.Tooltip;
+import net.minecraft.client.gui.components.inventory.SlotWidget;
+import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.input.CharacterEvent;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.input.MouseButtonInfo;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.core.Holder;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
@@ -42,7 +45,6 @@ import org.jspecify.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Objects;
 import java.util.Optional;
 
 public class AutoEnchantingTableScreen extends AbstractContainerScreen<AutoEnchantingTableMenu> {
@@ -143,6 +145,34 @@ public class AutoEnchantingTableScreen extends AbstractContainerScreen<AutoEncha
         });
     }
 
+    @Override
+    protected void updateSlotWidgets() {
+        SlotWidget.TooltipProvider tooltipProvider = SlotWidget.defaultTooltipWithCustomEmpty(
+            this.minecraft,
+            slot -> {
+                if (
+                    slot.index == AutoEnchantingTableBlockEntity.SLOT_OUTPUT
+                    && this.ghostOutput != null
+                    && !this.ghostOutput.isEmpty()
+                ) {
+                    return Tooltip.createForItem(
+                        Screen.getTooltipFromItem(this.minecraft, this.ghostOutput),
+                        this.ghostOutput
+                    );
+                }
+                if (slot.index == AutoEnchantingTableBlockEntity.SLOT_PRIMER) {
+                    return Tooltip.create(Component.translatable("screen.anvilcraft.auto_enchanting_table.primer"));
+                }
+                return null;
+            }
+        );
+        List<SlotWidget> widgets = new ArrayList<>();
+        for (Slot slot : this.menu.slots) {
+            widgets.add(new SlotWidget(slot, this.minecraft, this.getImageWidth(), this.leftPos, this.topPos, tooltipProvider));
+        }
+        this.setSlotWidgets(widgets);
+    }
+
     private void onSearchTextChange(String text) {
         this.filterText = text;
         this.refreshFilter();
@@ -189,13 +219,13 @@ public class AutoEnchantingTableScreen extends AbstractContainerScreen<AutoEncha
     }
 
     @Override
-    protected void extractLabels(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY) {
+    protected void extractLabels(GuiGraphicsExtractor guiGraphics) {
         guiGraphics.text(this.font, this.title, this.titleLabelX, this.titleLabelY, 0xFF404040, false);
     }
 
     @Override
-    public void extractContents(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTick) {
-        super.extractContents(guiGraphics, mouseX, mouseY, partialTick);
+    public void extractContents(GuiGraphicsExtractor guiGraphics) {
+        super.extractContents(guiGraphics);
         // 引物模式下悬停输出栏：显示即将输出物品的虚影（不可交互）
         if (
             this.ghostOutput != null
@@ -207,10 +237,10 @@ public class AutoEnchantingTableScreen extends AbstractContainerScreen<AutoEncha
             RenderSupport.renderItemWithTransparency(this.ghostOutput, guiGraphics, ghostX, ghostY, 0.52f);
         }
         int progressPassed = Mth.ceil(
-            14 * (1 - ((this.menu.getBlockEntity().getCooldownTicks() + partialTick)
+            14 * (1 - ((this.menu.getBlockEntity().getCooldownTicks() + guiGraphics.partialTicks())
                 / AnvilCraft.CONFIG.equipment.autoEnchantingTableInterval))
         );
-        guiGraphics.blit(RenderPipelines.GUI_TEXTURED,
+        guiGraphics.blit(GuiPipeline.TEXTURED,
             AutoEnchantingTableScreen.PROGRESS,
             this.leftPos + 12,
             this.topPos + 36,
@@ -221,40 +251,12 @@ public class AutoEnchantingTableScreen extends AbstractContainerScreen<AutoEncha
             7,
             14
         );
-        this.extractTooltip(guiGraphics, mouseX, mouseY);
-    }
-
-    @Override
-    protected void extractTooltip(GuiGraphicsExtractor guiGraphics, int x, int y) {
-        // 引物模式下悬停输出栏：显示即将输出物品的虚影 tooltip（含产物附魔）
-        if (
-            this.ghostOutput != null
-            && !this.ghostOutput.isEmpty()
-            && this.hoveredSlot == this.menu.getSlot(AutoEnchantingTableBlockEntity.SLOT_OUTPUT)
-            && this.menu.getSlot(AutoEnchantingTableBlockEntity.SLOT_OUTPUT).getItem().isEmpty()
-        ) {
+        int x = guiGraphics.mouseX();
+        int y = guiGraphics.mouseY();
+        if (this.renderingTooltipEnchantedBook != null) {
             guiGraphics.setTooltipForNextFrame(
                 this.font,
-                this.getTooltipFromContainerItem(this.ghostOutput),
-                this.ghostOutput.getTooltipImage(),
-                this.ghostOutput,
-                x,
-                y
-            );
-            return;
-        }
-        if (
-            this.hoveredSlot == this.menu.getSlot(AutoEnchantingTableBlockEntity.SLOT_PRIMER)
-            && Objects.requireNonNull(this.hoveredSlot).getItem().isEmpty()
-        ) {
-            guiGraphics.setTooltipForNextFrame(this.font, Component.translatable("screen.anvilcraft.auto_enchanting_table.primer"), x, y);
-        } else if (this.menu.getCarried().isEmpty() && this.hoveredSlot != null && this.hoveredSlot.hasItem()) {
-            ItemStack stack = this.hoveredSlot.getItem();
-            guiGraphics.setTooltipForNextFrame(this.font, this.getTooltipFromContainerItem(stack), stack.getTooltipImage(), stack, x, y);
-        } else if (this.renderingTooltipEnchantedBook != null) {
-            guiGraphics.setTooltipForNextFrame(
-                this.font,
-                this.getTooltipFromContainerItem(this.renderingTooltipEnchantedBook),
+                Screen.getTooltipFromItem(this.minecraft, this.renderingTooltipEnchantedBook),
                 this.renderingTooltipEnchantedBook.getTooltipImage(),
                 this.renderingTooltipEnchantedBook,
                 x,
@@ -303,7 +305,7 @@ public class AutoEnchantingTableScreen extends AbstractContainerScreen<AutoEncha
             boolean selected = this.menu.getSelectedIndexes().contains(original);
             if (selected) offsetV = 18;
 
-            guiGraphics.blit(RenderPipelines.GUI_TEXTURED, SharedTextures.SWITCH_TABLE_BUTTON, x, y, 0, offsetV, 18, 18, 18, 54);
+            guiGraphics.blit(GuiPipeline.TEXTURED, SharedTextures.SWITCH_TABLE_BUTTON, x, y, 0, offsetV, 18, 18, 18, 54);
             guiGraphics.item(willRender, x + 1, y + (selected ? 1 : 0), (int) (partialTick * 100));
 
             // 条件不满足被拒的按钮：红色呼吸灯效果
@@ -377,7 +379,7 @@ public class AutoEnchantingTableScreen extends AbstractContainerScreen<AutoEncha
         }
         if (level > 0) offsetV = 18;
 
-        guiGraphics.blit(RenderPipelines.GUI_TEXTURED, SharedTextures.SWITCH_TABLE_BUTTON, x, y, 0, offsetV, 18, 18, 18, 54);
+        guiGraphics.blit(GuiPipeline.TEXTURED, SharedTextures.SWITCH_TABLE_BUTTON, x, y, 0, offsetV, 18, 18, 18, 54);
         guiGraphics.item(willRender, x + 1, y + (level > 0 ? 1 : 0), 0);
 
         if (level > 0) {
@@ -470,14 +472,16 @@ public class AutoEnchantingTableScreen extends AbstractContainerScreen<AutoEncha
     }
 
     @Override
-    public void extractBackground(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTick) {
-        super.extractBackground(guiGraphics, mouseX, mouseY, partialTick);
-        guiGraphics.blit(RenderPipelines.GUI_TEXTURED, BACKGROUND, this.leftPos, this.topPos,
+    public void extractBackground(GuiGraphicsExtractor guiGraphics) {
+        super.extractBackground(guiGraphics);
+        guiGraphics.blit(GuiPipeline.TEXTURED, BACKGROUND, this.leftPos, this.topPos,
             0, 0, this.getImageWidth(), this.getImageHeight(), 256, 256);
 
         // 自选附魔区绘制在背景之上、控件之下，避免悬停时遮挡流体槽 tooltip
+        int mouseX = guiGraphics.mouseX();
+        int mouseY = guiGraphics.mouseY();
         switch (this.getMenu().getBlockEntity().getWorkMode()) {
-            case PRIMER -> this.renderEnchantmentSelectingArea(guiGraphics, mouseX, mouseY, partialTick);
+            case PRIMER -> this.renderEnchantmentSelectingArea(guiGraphics, mouseX, mouseY, guiGraphics.partialTicks());
             case LIQUID_ENCHANTMENT -> this.renderLiquidEnchantmentArea(guiGraphics, mouseX, mouseY);
             default -> {}
         }
@@ -496,7 +500,7 @@ public class AutoEnchantingTableScreen extends AbstractContainerScreen<AutoEncha
             int left = this.leftPos + 140;
             int top = this.topPos + 32;
             int down = top + 36;
-            guiGraphics.blit(RenderPipelines.GUI_TEXTURED,
+            guiGraphics.blit(GuiPipeline.TEXTURED,
                 SharedTextures.SWITCH_TABLE_SLIDER,
                 left,
                 top + (int) ((down - top - 12) * this.scrollable.getScrollOffs()),

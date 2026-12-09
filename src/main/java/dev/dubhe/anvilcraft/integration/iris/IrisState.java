@@ -3,6 +3,7 @@ package dev.dubhe.anvilcraft.integration.iris;
 import com.mojang.blaze3d.pipeline.RenderPipeline;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.VertexFormat;
+import com.mojang.renderpearl.api.pipeline.ColorTargetState;
 import dev.anvilcraft.lib.v2.integration.Integration;
 import dev.anvilcraft.lib.v2.integration.IntegrationHook;
 import dev.anvilcraft.lib.v2.integration.IntegrationType;
@@ -20,8 +21,11 @@ import net.irisshaders.iris.pipeline.IrisRenderingPipeline;
 import net.irisshaders.iris.pipeline.programs.ShaderKey;
 import net.irisshaders.iris.pipeline.programs.ShaderOverrides;
 import net.irisshaders.iris.vertices.IrisVertexFormats;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.renderer.SubmitNodeStorage;
+import net.minecraft.client.renderer.oit.OitStage;
+import net.minecraft.client.renderer.pipeline.RenderPipelines;
+import net.minecraft.client.renderer.pipeline.variant.BlockRenderPipelineVariant;
+import net.minecraft.client.renderer.pipeline.variant.ItemRenderPipelineVariant;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.event.lifecycle.FMLLoadCompleteEvent;
 import net.neoforged.neoforge.client.NeoForgeRenderPipelines;
@@ -36,10 +40,13 @@ public class IrisState {
         if (!hasIrisApi()) {
             return;
         }
-        copyPipeline(RenderPipelines.TRANSLUCENT_BLOCK, ModRenderPipelines.BUILDING_ROD_GHOST);
-        copyPipeline(RenderPipelines.TRANSLUCENT_BLOCK, ModRenderPipelines.BUILDING_ROD_PLACED);
-        copyPipeline(RenderPipelines.TRANSLUCENT_BLOCK, ModRenderPipelines.PLACEMENT_GHOST);
-        copyPipeline(RenderPipelines.TRANSLUCENT_BLOCK, ModRenderPipelines.COLORED_OVERLAY);
+        RenderPipeline translucentBlock = RenderPipelines.block(
+            new RenderPipelines.BlockParameters(BlockRenderPipelineVariant.TRANSLUCENT, null)
+        );
+        copyPipeline(translucentBlock, ModRenderPipelines.BUILDING_ROD_GHOST);
+        copyPipeline(translucentBlock, ModRenderPipelines.BUILDING_ROD_PLACED);
+        copyPipeline(translucentBlock, ModRenderPipelines.PLACEMENT_GHOST);
+        copyPipeline(translucentBlock, ModRenderPipelines.COLORED_OVERLAY);
         IrisState.log.info("Iris integration loaded xwx");
         IrisPipelines.assignPipeline(
             ModRenderPipelines.LIGHTNING,
@@ -55,18 +62,27 @@ public class IrisState {
 
     private void onLoadComplete(FMLLoadCompleteEvent event) {
         event.enqueueWork(() -> {
-            // 针对当前 Iris 未默认注册 NeoForge 26.1 无光照物品管线的兜底映射：
+            // 针对当前 Iris 未默认注册 NeoForge 26.4 无光照物品管线映射：
             // 仅在目标缺失时写入，保留手持/方块实体/实体/阴影分派，并在第一人称与方块实体路径选用 FULLBRIGHT 跳过光照贴图。
-            registerUnlitItemPipelineIfAbsent(
-                RenderPipelines.ITEM_CUTOUT,
-                NeoForgeRenderPipelines.ITEM_CUTOUT_UNLIT,
-                IrisState::getUnlitItemCutout
-            );
-            registerUnlitItemPipelineIfAbsent(
-                RenderPipelines.ITEM_TRANSLUCENT,
-                NeoForgeRenderPipelines.ITEM_TRANSLUCENT_UNLIT,
-                IrisState::getUnlitItemTranslucent
-            );
+            for (ItemRenderPipelineVariant variant : ItemRenderPipelineVariant.values()) {
+                Function<IrisRenderingPipeline, ShaderKey> mapper = variant.nonOitColorTargetState() == ColorTargetState.DEFAULT
+                    ? IrisState::getUnlitItemCutout
+                    : IrisState::getUnlitItemTranslucent;
+                registerUnlitItemPipelineIfAbsent(
+                    RenderPipelines.item(new RenderPipelines.ItemParameters(variant, null)),
+                    NeoForgeRenderPipelines.itemUnlit(new RenderPipelines.ItemParameters(variant, null)),
+                    mapper
+                );
+                if (variant.supportsOit()) {
+                    for (OitStage stage : OitStage.values()) {
+                        registerUnlitItemPipelineIfAbsent(
+                            RenderPipelines.item(new RenderPipelines.ItemParameters(variant, stage)),
+                            NeoForgeRenderPipelines.itemUnlit(new RenderPipelines.ItemParameters(variant, stage)),
+                            mapper
+                        );
+                    }
+                }
+            }
         });
     }
 

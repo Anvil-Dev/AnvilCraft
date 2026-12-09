@@ -11,6 +11,6 @@ public class SpacetimeSupercomputerClientHelper {
     private SpacetimeSupercomputerClientHelper() {}
 
     public static void openScreen(SpacetimeSupercomputerBlockEntity entity) {
-        Minecraft.getInstance().setScreen(new SpacetimeSupercomputerScreen(entity));
+        Minecraft.getInstance().gui.setScreen(new SpacetimeSupercomputerScreen(entity));
     }
 }

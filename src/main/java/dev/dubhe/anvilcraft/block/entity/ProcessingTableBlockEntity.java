@@ -5,12 +5,13 @@ import dev.dubhe.anvilcraft.api.itemhandler.IItemResourceHandlerHolder;
 import dev.dubhe.anvilcraft.api.itemhandler.ItemHandlerUtil;
 import lombok.Getter;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.HolderLookup;
+import net.minecraft.core.HolderGetter;
 import net.minecraft.core.NonNullList;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientGamePacketListener;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
+import net.minecraft.util.Prediction;
 import net.minecraft.util.ProblemReporter;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.ItemStackWithSlot;
@@ -125,7 +126,7 @@ public abstract class ProcessingTableBlockEntity extends BlockEntity implements 
     }
 
     @Override
-    public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
+    public CompoundTag getUpdateTag(HolderGetter.Provider registries) {
         var output = TagValueOutput.createWithContext(ProblemReporter.DISCARDING, registries);
         this.saveAdditional(output);
         return output.buildResult();
@@ -156,7 +157,7 @@ public abstract class ProcessingTableBlockEntity extends BlockEntity implements 
             if (stacks.isEmpty()) return false;
             Inventory inventory = player.getInventory();
             for (ItemStack stack : stacks) {
-                inventory.placeItemBackInInventory(stack);
+                inventory.placeItemBackInInventory(stack, Prediction.SERVER_ONLY);
             }
             return true;
         }

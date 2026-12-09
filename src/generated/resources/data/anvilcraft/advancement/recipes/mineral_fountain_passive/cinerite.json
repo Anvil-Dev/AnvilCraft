@@ -3,7 +3,7 @@
   "criteria": {
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:mineral_fountain_passive/cinerite"
+        "recipes": "anvilcraft:mineral_fountain_passive/cinerite"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

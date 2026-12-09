@@ -1,6 +1,5 @@
 {
   "type": "minecraft:crafting_shaped",
-  "category": "misc",
   "key": {
     "B": "anvilcraft:corrupted_beacon",
     "E": "anvilcraft:legacy_essence",

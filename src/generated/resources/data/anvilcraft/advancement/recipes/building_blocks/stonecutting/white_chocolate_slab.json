@@ -3,7 +3,7 @@
   "criteria": {
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:stonecutting/white_chocolate_slab"
+        "recipes": "anvilcraft:stonecutting/white_chocolate_slab"
       },
       "trigger": "minecraft:recipe_unlocked"
     },

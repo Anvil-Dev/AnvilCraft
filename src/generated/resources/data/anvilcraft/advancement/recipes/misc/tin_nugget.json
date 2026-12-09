@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:tin_nugget"
+        "recipes": "anvilcraft:tin_nugget"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

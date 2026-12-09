@@ -3,7 +3,7 @@
   "criteria": {
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:block_smear/stripped_acacia_log_strip"
+        "recipes": "anvilcraft:block_smear/stripped_acacia_log_strip"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

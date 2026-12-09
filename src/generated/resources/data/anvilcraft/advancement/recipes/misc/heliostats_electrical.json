@@ -23,7 +23,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:heliostats_electrical"
+        "recipes": "anvilcraft:heliostats_electrical"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

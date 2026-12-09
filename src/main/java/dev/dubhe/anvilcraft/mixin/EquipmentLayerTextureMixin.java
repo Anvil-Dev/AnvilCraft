@@ -24,7 +24,7 @@ abstract class EquipmentLayerTextureMixin {
         "renderLayers(Lnet/minecraft/client/resources/model/EquipmentClientInfo$LayerType;"
         + "Lnet/minecraft/resources/ResourceKey;Lnet/minecraft/client/model/Model;Ljava/lang/Object;Lnet/minecraft/world/item/ItemStack;"
         + "Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/SubmitNodeCollector;"
-        + "ILnet/minecraft/resources/Identifier;II)V";
+        + "ILnet/minecraft/resources/Identifier;II)I";
 
     @ModifyExpressionValue(method = anvilcraft$RENDER_LAYERS,
         at = @At(value = "INVOKE",
@@ -34,7 +34,9 @@ abstract class EquipmentLayerTextureMixin {
             + "Lnet/minecraft/resources/Identifier;"))
     private Identifier anvilcraft$poweredArmorTexture(Identifier original, @Local(argsOnly = true) Object state,
                                                      @Local(argsOnly = true) ItemStack stack) {
-        if (!(stack.getItem() instanceof IonoCraftBackpackItem backpack)) return original;
+        if (!(stack.getItem() instanceof IonoCraftBackpackItem backpack)) {
+            return original;
+        }
         boolean inGrid = state instanceof LivingEntityRenderState living
             && Boolean.TRUE.equals(living.getRenderData(EquipmentPoweredProperty.IN_GRID));
         return backpack.getArmorTexture(stack, inGrid);
@@ -46,7 +48,7 @@ abstract class EquipmentLayerTextureMixin {
     private RenderType anvilcraft$helmetGlass(Identifier texture, Operation<RenderType> original,
                                              @Local(argsOnly = true) ItemStack stack) {
         if (stack.is(ModItems.WEATHERPROOF_SPACESUIT_HELMET)) {
-            return RenderTypes.armorTranslucent(texture);
+            return RenderTypes.entityTranslucent(texture);
         }
         return original.call(texture);
     }

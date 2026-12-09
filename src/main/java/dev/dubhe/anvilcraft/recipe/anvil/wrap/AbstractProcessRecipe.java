@@ -39,9 +39,9 @@ import net.minecraft.world.item.crafting.RecipeSerializer;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.level.ItemLike;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.storage.loot.providers.number.BinomialDistributionGenerator;
-import net.minecraft.world.level.storage.loot.providers.number.ConstantValue;
-import net.minecraft.world.level.storage.loot.providers.number.NumberProvider;
+import net.minecraft.world.level.storage.loot.providers.number.ints.ConstantValue;
+import net.minecraft.world.level.storage.loot.providers.number.ints.ContextIntProvider;
+import net.minecraft.world.level.storage.loot.providers.number.ints.ContextIntProviders;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
@@ -291,7 +291,7 @@ public abstract class AbstractProcessRecipe<T extends InWorldRecipe> extends InW
         /// @param count  数量提供器
         ///
         /// @return 构建器实例
-        public B result(ItemStackTemplate result, NumberProvider count) {
+        public B result(ItemStackTemplate result, ContextIntProvider count) {
             this.results.add(ChanceItemStack.of(result, count));
             return this.getThis();
         }
@@ -303,7 +303,7 @@ public abstract class AbstractProcessRecipe<T extends InWorldRecipe> extends InW
         ///
         /// @return 构建器实例
         public B result(ItemStackTemplate result, float chance) {
-            return this.result(result, BinomialDistributionGenerator.binomial(result.count(), chance));
+            return this.result(result, ContextIntProviders.binomial(result.count(), chance).value());
         }
 
         /// 添加结果（物品堆栈形式，默认数量）
@@ -312,7 +312,7 @@ public abstract class AbstractProcessRecipe<T extends InWorldRecipe> extends InW
         ///
         /// @return 构建器实例
         public B result(ItemStackTemplate result) {
-            return this.result(result, ConstantValue.exactly(result.count()));
+            return this.result(result, new ConstantValue(result.count()));
         }
 
         /// 添加结果（物品形式，指定数量提供器）
@@ -321,7 +321,7 @@ public abstract class AbstractProcessRecipe<T extends InWorldRecipe> extends InW
         /// @param count  数量提供器
         ///
         /// @return 构建器实例
-        public B result(ItemLike result, NumberProvider count) {
+        public B result(ItemLike result, ContextIntProvider count) {
             this.results.add(ChanceItemStack.of(result, count));
             return this.getThis();
         }
@@ -334,7 +334,7 @@ public abstract class AbstractProcessRecipe<T extends InWorldRecipe> extends InW
         ///
         /// @return 构建器实例
         public B result(ItemLike result, int count, float chance) {
-            return this.result(result, BinomialDistributionGenerator.binomial(count, chance));
+            return this.result(result, ContextIntProviders.binomial(count, chance).value());
         }
 
         /// 添加结果（物品形式，指定数量）
@@ -344,7 +344,7 @@ public abstract class AbstractProcessRecipe<T extends InWorldRecipe> extends InW
         ///
         /// @return 构建器实例
         public B result(ItemLike result, int count) {
-            return this.result(result, ConstantValue.exactly(count));
+            return this.result(result, new ConstantValue(count));
         }
 
         /// 添加结果（物品形式，指定概率，默认数量为1）
@@ -363,7 +363,7 @@ public abstract class AbstractProcessRecipe<T extends InWorldRecipe> extends InW
         ///
         /// @return 构建器实例
         public B result(ItemLike result) {
-            return this.result(result, ConstantValue.exactly(1.0F));
+            return this.result(result, new ConstantValue(1));
         }
 
         @Override

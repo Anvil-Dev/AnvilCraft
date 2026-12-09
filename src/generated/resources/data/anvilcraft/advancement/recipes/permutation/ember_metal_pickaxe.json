@@ -3,7 +3,7 @@
   "criteria": {
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:permutation/ember_metal_pickaxe"
+        "recipes": "anvilcraft:permutation/ember_metal_pickaxe"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:smithing/frost_metal_pickaxe"
+        "recipes": "anvilcraft:smithing/frost_metal_pickaxe"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

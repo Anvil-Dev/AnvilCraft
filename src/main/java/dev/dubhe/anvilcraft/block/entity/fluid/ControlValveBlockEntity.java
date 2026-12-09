@@ -13,7 +13,7 @@ import dev.dubhe.anvilcraft.util.LiquidEnchantmentUtil;
 import lombok.Getter;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.HolderLookup;
+import net.minecraft.core.HolderGetter;
 import net.minecraft.core.NonNullList;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.RegistryFriendlyByteBuf;
@@ -21,7 +21,6 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientGamePacketListener;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
-import net.minecraft.util.Mth;
 import net.minecraft.util.ProblemReporter;
 import net.minecraft.world.MenuProvider;
 import net.minecraft.world.entity.player.Inventory;
@@ -70,7 +69,7 @@ public class ControlValveBlockEntity extends BlockEntity implements MenuProvider
     }
 
     public void setMaxRate(int maxRate) {
-        int clamped = Mth.clamp(maxRate, 0, FluidPipeNetwork.maxSpeed());
+        int clamped = Math.clamp(maxRate, 0, FluidPipeNetwork.maxSpeed());
         if (this.maxRate == clamped) return;
         this.maxRate = clamped;
         this.setChanged();
@@ -222,14 +221,14 @@ public class ControlValveBlockEntity extends BlockEntity implements MenuProvider
     @Override
     public void loadAdditional(ValueInput input) {
         super.loadAdditional(input);
-        this.maxRate = Mth.clamp(input.getIntOr("MaxRate", FluidPipeNetwork.maxSpeed()), 0, FluidPipeNetwork.MAX_CONFIGURABLE_FLOW_RATE);
+        this.maxRate = Math.clamp(input.getIntOr("MaxRate", FluidPipeNetwork.maxSpeed()), 0, FluidPipeNetwork.MAX_CONFIGURABLE_FLOW_RATE);
         this.facing = Direction.from3DDataValue(input.getIntOr("Facing", Direction.NORTH.get3DDataValue()));
         this.readFilters(input);
         this.filterItem = input.read(ControlValveBlockEntity.FILTER_ITEM_NBT_ID, ItemStack.OPTIONAL_CODEC).orElse(ItemStack.EMPTY);
     }
 
     @Override
-    public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
+    public CompoundTag getUpdateTag(HolderGetter.Provider registries) {
         TagValueOutput output = TagValueOutput.createWithContext(ProblemReporter.DISCARDING, registries);
         output.putInt("MaxRate", this.maxRate);
         output.putInt("Facing", this.facing.get3DDataValue());

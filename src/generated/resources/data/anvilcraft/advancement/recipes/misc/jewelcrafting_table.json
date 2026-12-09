@@ -23,7 +23,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:jewelcrafting_table"
+        "recipes": "anvilcraft:jewelcrafting_table"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

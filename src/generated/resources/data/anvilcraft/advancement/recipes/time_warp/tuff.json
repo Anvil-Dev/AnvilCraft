@@ -3,7 +3,7 @@
   "criteria": {
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:time_warp/tuff"
+        "recipes": "anvilcraft:time_warp/tuff"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

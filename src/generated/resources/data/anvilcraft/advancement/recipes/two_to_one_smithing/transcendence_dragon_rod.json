@@ -3,7 +3,7 @@
   "criteria": {
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:two_to_one_smithing/transcendence_dragon_rod"
+        "recipes": "anvilcraft:two_to_one_smithing/transcendence_dragon_rod"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

@@ -1,7 +1,8 @@
 package dev.dubhe.anvilcraft.client.support;
 
+import com.mojang.blaze3d.pipeline.RenderPipeline;
 import com.mojang.blaze3d.platform.Lighting;
-import com.mojang.blaze3d.vertex.ByteBufferBuilder;
+import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import dev.dubhe.anvilcraft.AnvilCraft;
@@ -10,15 +11,17 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.navigation.ScreenRectangle;
 import net.minecraft.client.gui.render.pip.PictureInPictureRenderer;
-import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.RenderPipelines;
-import net.minecraft.client.renderer.SubmitNodeStorage;
+import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.feature.FeatureRenderDispatcher;
 import net.minecraft.client.renderer.item.TrackingItemStackRenderState;
+import net.minecraft.client.renderer.oit.OitStage;
+import net.minecraft.client.renderer.pipeline.RenderPipelines;
+import net.minecraft.client.renderer.pipeline.variant.EntityRenderPipelineVariant;
+import net.minecraft.client.renderer.pipeline.variant.ItemRenderPipelineVariant;
 import net.minecraft.client.renderer.rendertype.RenderSetup;
 import net.minecraft.client.renderer.rendertype.RenderType;
-import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.state.gui.GuiItemRenderState;
+import net.minecraft.client.renderer.state.gui.GuiRenderState;
 import net.minecraft.client.renderer.state.gui.pip.PictureInPictureRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -30,20 +33,31 @@ import org.joml.Matrix3x2f;
 import org.jspecify.annotations.Nullable;
 
 import java.util.LinkedHashMap;
-import java.util.List;
 import java.util.Map;
+import java.util.Objects;
+import java.util.function.Function;
 
 /** 在物品顶点阶段应用透明度，保留原生闪光材质的混合规则。 */
 public final class TransparentItemRenderer extends PictureInPictureRenderer<TransparentItemRenderer.State> {
-    private final SubmitNodeStorage nodes = new SubmitNodeStorage();
-    private final OpacityBuffers buffers = new OpacityBuffers();
-    private final FeatureRenderDispatcher features;
+    private final Map<RenderType, RenderType> translucentTypes = new LinkedHashMap<>();
+    private float opacity = 1.0F;
+    private final FeatureBufferInterceptor.Handler interceptor = new FeatureBufferInterceptor.Handler() {
+        @Override
+        public RenderType remapRenderType(RenderType original) {
+            return TransparentItemRenderer.this.translucent(original);
+        }
 
-    public TransparentItemRenderer(MultiBufferSource.BufferSource buffer) {
-        super(buffer);
-        var client = Minecraft.getInstance();
-        this.features = new FeatureRenderDispatcher(this.nodes, client.getModelManager(), this.buffers, client.getAtlasManager(),
-            client.renderBuffers().outlineBufferSource(), this.buffers, client.font, client.gameRenderer.getGameRenderState());
+        @Override
+        public VertexConsumer wrapConsumer(RenderType originalType, RenderType remappedType, VertexConsumer delegate) {
+            if (originalType == SlotOverlay.TYPE) {
+                return delegate;
+            }
+            return new OpacityConsumer(delegate, TransparentItemRenderer.this.opacity);
+        }
+    };
+
+    public TransparentItemRenderer() {
+        super();
     }
 
     public static void extract(ItemStack stack, GuiGraphicsExtractor graphics, int x, int y, float alpha) {
@@ -74,37 +88,86 @@ public final class TransparentItemRenderer extends PictureInPictureRenderer<Tran
     }
 
     @Override
-    protected void renderToTexture(State state, PoseStack pose) {
+    public void prepare(
+        State renderState,
+        GuiRenderState guiRenderState,
+        FeatureRenderDispatcher featureRenderDispatcher,
+        int guiScale
+    ) {
+        this.opacity = Math.clamp(renderState.alpha(), 0.0F, 1.0F);
+        try (var ignored = FeatureBufferInterceptor.scoped(this.interceptor)) {
+            super.prepare(renderState, guiRenderState, featureRenderDispatcher, guiScale);
+        }
+    }
+
+    @Override
+    protected void renderToTexture(State state, PoseStack pose, SubmitNodeCollector collector) {
         pose.scale(1, -1, -1);
         var gui = state.item();
         pose.translate((gui.x() + 8 - (state.x0() + state.x1()) / 2F) / 16F,
             ((state.y0() + state.y1()) / 2F - gui.y() - 8) / 16F, 0);
         var client = Minecraft.getInstance();
-        client.gameRenderer.getLighting().setupFor(gui.itemStackRenderState().usesBlockLight()
+        client.gameRenderer.lighting().setupFor(gui.itemStackRenderState().usesBlockLight()
             ? Lighting.Entry.ITEMS_3D : Lighting.Entry.ITEMS_FLAT);
-        this.buffers.opacity = Math.clamp(state.alpha(), 0, 1);
-        gui.itemStackRenderState().submit(pose, this.nodes, 15728880, OverlayTexture.NO_OVERLAY, 0);
-        this.features.renderAllFeatures();
-        this.buffers.endBatch();
+        gui.itemStackRenderState().submit(pose, collector, 15728880, OverlayTexture.NO_OVERLAY, 0);
         if (state.slotOverlay() != 0) {
-            this.buffers.opacity = 1;
-            var vertices = this.buffers.getBuffer(SlotOverlay.TYPE);
-            // 源版物品位于 GUI z=150，槽位提示位于 z=0；保留深度遮挡而非在物品图像上涂色。
-            float z = -150.0F / 16.0F;
-            vertices.addVertex(pose.last(), -0.5F, -0.5F, z).setColor(state.slotOverlay());
-            vertices.addVertex(pose.last(), 0.5F, -0.5F, z).setColor(state.slotOverlay());
-            vertices.addVertex(pose.last(), 0.5F, 0.5F, z).setColor(state.slotOverlay());
-            vertices.addVertex(pose.last(), -0.5F, 0.5F, z).setColor(state.slotOverlay());
-            this.buffers.endBatch();
+            final int slotColor = state.slotOverlay();
+            collector.submitCustomGeometry(pose, SlotOverlay.TYPE, (matrix, vertices) -> {
+                // 源版物品位于 GUI z=150，槽位提示位于 z=0；保留深度遮挡而非在物品图像上涂色。
+                float z = -150.0F / 16.0F;
+                vertices.addVertex(matrix, -0.5F, -0.5F, z).setColor(slotColor);
+                vertices.addVertex(matrix, 0.5F, -0.5F, z).setColor(slotColor);
+                vertices.addVertex(matrix, 0.5F, 0.5F, z).setColor(slotColor);
+                vertices.addVertex(matrix, -0.5F, 0.5F, z).setColor(slotColor);
+            });
         }
-        this.features.endFrame();
-        this.nodes.endFrame();
+    }
+
+    private RenderType translucent(RenderType original) {
+        if (original == SlotOverlay.TYPE
+            || original.hasBlending()
+            || (original.format() != DefaultVertexFormat.ENTITY && original.format() != DefaultVertexFormat.ENTITY_GLINT_SPECIAL)) {
+            return original;
+        }
+        if (this.translucentTypes.size() >= 128) {
+            this.translucentTypes.clear();
+        }
+        return this.translucentTypes.computeIfAbsent(original, type -> {
+            var previous = type.state;
+            boolean specialGlint = type.format() == DefaultVertexFormat.ENTITY_GLINT_SPECIAL;
+            boolean hasGlint = specialGlint || FeatureBufferInterceptor.hasSampler(type.nonOitPipeline, "GlintSampler");
+            Function<@Nullable OitStage, @Nullable RenderPipeline> provider = specialGlint
+                ? stage -> RenderPipelines.item(
+                    new RenderPipelines.ItemParameters(ItemRenderPipelineVariant.TRANSLUCENT_GLINT_SPECIAL, stage)
+                )
+                : hasGlint
+                    ? stage -> RenderPipelines.item(new RenderPipelines.ItemParameters(ItemRenderPipelineVariant.TRANSLUCENT_GLINT, stage))
+                    : type.nonOitPipeline.isCull()
+                        ? stage -> RenderPipelines.entity(
+                            new RenderPipelines.EntityParameters(EntityRenderPipelineVariant.TRANSLUCENT_CULL, stage)
+                        )
+                        : stage -> RenderPipelines.entity(
+                            new RenderPipelines.EntityParameters(EntityRenderPipelineVariant.TRANSLUCENT, stage)
+                        );
+            RenderPipeline basePipeline = Objects.requireNonNull(provider.apply(null));
+            var builder = RenderSetup.builder(provider)
+                .useLightmap()
+                .useOverlay()
+                .sortOnUpload()
+                .setLayeringTransform(previous.layeringTransform)
+                .setTextureTransform(previous.textureTransform);
+            previous.textures.forEach((name, binding) -> {
+                if (FeatureBufferInterceptor.hasSampler(basePipeline, name)) {
+                    builder.withTexture(name, binding.location(), binding.sampler());
+                }
+            });
+            return RenderType.create("anvilcraft_gui_transparent_item", builder.createRenderSetup());
+        });
     }
 
     @Override
     public void close() {
-        this.features.close();
-        this.buffers.close();
+        this.translucentTypes.clear();
         super.close();
     }
 
@@ -116,52 +179,6 @@ public final class TransparentItemRenderer extends PictureInPictureRenderer<Tran
     @Override
     protected String getTextureLabel() {
         return "anvilcraft_transparent_item";
-    }
-
-    private static final class OpacityBuffers extends MultiBufferSource.BufferSource implements AutoCloseable {
-        private final Map<RenderType, RenderType> translucentTypes = new LinkedHashMap<>();
-        private float opacity;
-
-        private OpacityBuffers() {
-            super(new ByteBufferBuilder(262144), new LinkedHashMap<>());
-            for (RenderType type : List.of(RenderTypes.armorEntityGlint(), RenderTypes.glint(),
-                RenderTypes.glintTranslucent(), RenderTypes.entityGlint())) {
-                this.fixedBuffers.put(type, new ByteBufferBuilder(type.bufferSize()));
-            }
-        }
-
-        private RenderType translucent(RenderType original) {
-            if (original.hasBlending() || original.format() != RenderPipelines.ENTITY_TRANSLUCENT_CULL.getVertexFormat()) return original;
-            if (this.translucentTypes.size() >= 128) this.translucentTypes.clear();
-            return this.translucentTypes.computeIfAbsent(original, type -> {
-                var previous = type.state;
-                var pipeline = type.pipeline().isCull() ? RenderPipelines.ENTITY_TRANSLUCENT_CULL : RenderPipelines.ENTITY_TRANSLUCENT;
-                var builder = RenderSetup.builder(pipeline).useLightmap().useOverlay().sortOnUpload().bufferSize(type.bufferSize())
-                    .setLayeringTransform(previous.layeringTransform).setOutputTarget(previous.outputTarget)
-                    .setTextureTransform(previous.textureTransform);
-                previous.textures.forEach((name, binding) -> {
-                    if (pipeline.getSamplers().contains(name)) builder.withTexture(name, binding.location(), binding.sampler());
-                });
-                return RenderType.create("anvilcraft_gui_transparent_item", builder.createRenderSetup());
-            });
-        }
-
-        @Override
-        public VertexConsumer getBuffer(RenderType type) {
-            return new OpacityConsumer(super.getBuffer(this.translucent(type)), this.opacity);
-        }
-
-        @Override
-        public void endBatch(RenderType type) {
-            super.endBatch(this.translucent(type));
-        }
-
-        @Override
-        public void close() {
-            this.fixedBuffers.values().forEach(ByteBufferBuilder::close);
-            this.sharedBuffer.close();
-            this.translucentTypes.clear();
-        }
     }
 
     private record OpacityConsumer(VertexConsumer delegate, float opacity) implements VertexConsumer {
@@ -202,6 +219,12 @@ public final class TransparentItemRenderer extends PictureInPictureRenderer<Tran
         }
 
         @Override
+        public VertexConsumer setUv3(float u, float v) {
+            this.delegate.setUv3(u, v);
+            return this;
+        }
+
+        @Override
         public VertexConsumer setNormal(float x, float y, float z) {
             this.delegate.setNormal(x, y, z);
             return this;
@@ -216,7 +239,7 @@ public final class TransparentItemRenderer extends PictureInPictureRenderer<Tran
 
     private static final class SlotOverlay {
         private static final RenderType TYPE = RenderType.create("anvilcraft_slot_ghost_overlay",
-            RenderSetup.builder(ModRenderPipelines.SLOT_GHOST_OVERLAY).createRenderSetup());
+            RenderSetup.nonOitBuilder(ModRenderPipelines.SLOT_GHOST_OVERLAY).createRenderSetup());
     }
 
     public record State(GuiItemRenderState item, int x0, int y0, int x1, int y1, float alpha, int slotOverlay)

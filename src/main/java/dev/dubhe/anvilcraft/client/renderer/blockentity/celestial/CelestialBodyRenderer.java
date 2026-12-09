@@ -24,7 +24,7 @@ import org.joml.Vector3f;
 public class CelestialBodyRenderer {
 
     private static final RenderType END_GATEWAY_BODY = RenderType.create("anvilcraft_end_gateway",
-        RenderSetup.builder(ModRenderPipelines.CELESTIAL_GATEWAY)
+        RenderSetup.nonOitBuilder(ModRenderPipelines.CELESTIAL_GATEWAY)
             .withTexture("Sampler0", AbstractEndPortalRenderer.END_SKY_LOCATION)
             .withTexture("Sampler1", AbstractEndPortalRenderer.END_PORTAL_LOCATION)
             .createRenderSetup());
@@ -33,17 +33,17 @@ public class CelestialBodyRenderer {
     public static void submitEndGatewayBody(PoseStack pose, SubmitNodeCollector collector) {
         Matrix4f projection = GatewayGuiProjection.current();
         if (projection != null) submitEndGatewayPreview(pose, collector, projection);
-        else AbstractEndPortalRenderer.submitSpecial(END_GATEWAY_BODY, pose, collector);
+        else AbstractEndPortalRenderer.submitSpecial(END_GATEWAY_BODY, pose, collector, 0);
     }
 
     public static void submitEndGatewayPreview(PoseStack pose, SubmitNodeCollector collector, Matrix4f guiProjection) {
         RenderType type = RenderType.create("anvilcraft_gateway_preview",
-            RenderSetup.builder(ModRenderPipelines.CELESTIAL_GATEWAY_PREVIEW)
+            RenderSetup.nonOitBuilder(ModRenderPipelines.CELESTIAL_GATEWAY_PREVIEW)
                 .withTexture("Sampler0", AbstractEndPortalRenderer.END_SKY_LOCATION)
                 .withTexture("Sampler1", AbstractEndPortalRenderer.END_PORTAL_LOCATION)
                 .setTextureTransform(new TextureTransform("anvilcraft_gateway_gui", () -> guiProjection))
                 .createRenderSetup());
-        AbstractEndPortalRenderer.submitSpecial(type, pose, collector);
+        AbstractEndPortalRenderer.submitSpecial(type, pose, collector, 0);
     }
 
     /** 将浮点 RGBA 分量打包为 26.1 顶点消费者使用的 ARGB 颜色。 */

@@ -23,7 +23,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:cocoa_liquor"
+        "recipes": "anvilcraft:cocoa_liquor"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

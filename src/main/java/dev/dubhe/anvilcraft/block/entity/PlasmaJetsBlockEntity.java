@@ -23,7 +23,7 @@ import lombok.Getter;
 import lombok.Setter;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.HolderLookup;
+import net.minecraft.core.HolderGetter;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.protocol.Packet;
@@ -45,7 +45,7 @@ import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.neoforge.fluids.FluidType;
+import net.neoforged.neoforge.fluids.FluidInstance;
 import org.jspecify.annotations.Nullable;
 
 import java.util.Collection;
@@ -56,7 +56,7 @@ import java.util.Set;
 public class PlasmaJetsBlockEntity extends BlockEntity {
     public static final int MAX_DURATION = 10 * 60 * 20;
     public static final int CONTINUOUS_FUEL_AMOUNT = 1;
-    public static final int CONTINUOUS_FUEL_DURATION = PlasmaJetsBlockEntity.MAX_DURATION / FluidType.BUCKET_VOLUME * 2;
+    public static final int CONTINUOUS_FUEL_DURATION = PlasmaJetsBlockEntity.MAX_DURATION / FluidInstance.BUCKET_VOLUME * 2;
     @Getter
     private final Set<TubeWallLayer> tubeWalls = new HashSet<>();
     private @Nullable BlockPos cauldronPos = null;
@@ -205,8 +205,7 @@ public class PlasmaJetsBlockEntity extends BlockEntity {
         if (!(state.getBlock() instanceof IIgnitableCauldron cauldron)) return;
 
         BlockCache cache = new BlockCache(level);
-        // noinspection deprecation
-        if (!cauldron.getFluid(cache, this.cauldronPos).is(ModFluidTags.OIL)) return;
+        if (!cauldron.getFluid(cache, this.cauldronPos).builtInRegistryHolder().is(ModFluidTags.OIL)) return;
         cauldron.setIgnited(cache, this.cauldronPos, true);
         cache.accept();
     }
@@ -375,13 +374,13 @@ public class PlasmaJetsBlockEntity extends BlockEntity {
             this.refreshCauldronPos(level);
         }
         if (this.cauldronPos == null) {
-            return this.getBlockPos().getBottomCenter();
+            return Vec3.atBottomCenterOf(this.getBlockPos());
         }
-        return this.cauldronPos.getCenter();
+        return Vec3.atCenterOf(this.cauldronPos);
     }
 
     public Vec3 getParticleEndPos() {
-        return this.getBlockPos().above(1).getBottomCenter();
+        return Vec3.atBottomCenterOf(this.getBlockPos().above(1));
     }
 
     @Override
@@ -417,7 +416,7 @@ public class PlasmaJetsBlockEntity extends BlockEntity {
     }
 
     @Override
-    public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
+    public CompoundTag getUpdateTag(HolderGetter.Provider registries) {
         return this.saveWithoutMetadata(registries);
     }
 

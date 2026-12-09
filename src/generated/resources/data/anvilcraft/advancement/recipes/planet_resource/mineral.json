@@ -3,7 +3,7 @@
   "criteria": {
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:planet_resource/mineral"
+        "recipes": "anvilcraft:planet_resource/mineral"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

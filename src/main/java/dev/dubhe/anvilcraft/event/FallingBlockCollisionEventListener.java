@@ -84,9 +84,9 @@ public class FallingBlockCollisionEventListener {
                 null,
                 Explosion.getDefaultDamageSource(level, null),
                 null,
-                pos.getCenter().x,
-                pos.getCenter().y,
-                pos.getCenter().z,
+                Vec3.atCenterOf(pos).x,
+                Vec3.atCenterOf(pos).y,
+                Vec3.atCenterOf(pos).z,
                 4F,
                 true,
                 Level.ExplosionInteraction.TNT
@@ -116,9 +116,9 @@ public class FallingBlockCollisionEventListener {
 
         DamageSource damageSource = Explosion.getDefaultDamageSource(level, null);
         ExplosionDamageCalculator damageCalculator = new ItemImmuneExplosionDamage();
-        double x = pos.getCenter().x;
-        double y = pos.getCenter().y;
-        double z = pos.getCenter().z;
+        double x = Vec3.atCenterOf(pos).x;
+        double y = Vec3.atCenterOf(pos).y;
+        double z = Vec3.atCenterOf(pos).z;
         float radius = 4F;
         boolean fire = true;
         boolean spawnParticles = true;
@@ -134,25 +134,24 @@ public class FallingBlockCollisionEventListener {
             null,
             damageSource,
             damageCalculator,
-            pos.getCenter(),
+            Vec3.atCenterOf(pos),
             radius,
             fire,
             blockInteraction
         );
         explosion.anvilcraft$setBlockTransformExplosion(recipe.transformBlocks());
         int blockCount = explosion.explode();
-        ParticleOptions explosionParticle = explosion.isSmall() ? smallExplosionParticles : largeExplosionParticles;
+        Optional<ParticleOptions> explosionParticle = Optional.of(explosion.isSmall() ? smallExplosionParticles : largeExplosionParticles);
+        Optional<Holder<SoundEvent>> effectiveExplosionSound = Optional.of(explosionSound);
         for (ServerPlayer serverplayer : level.players()) {
             if (serverplayer.distanceToSqr(x, y, z) < 4096.0) {
-                Optional<Vec3> playerKnockback = Optional.ofNullable(explosion.getHitPlayers().get(serverplayer));
                 serverplayer.connection.send(
                     new ClientboundExplodePacket(
-                        pos.getCenter(),
+                        Vec3.atCenterOf(pos),
                         radius,
                         blockCount,
-                        playerKnockback,
                         explosionParticle,
-                        explosionSound,
+                        effectiveExplosionSound,
                         Level.DEFAULT_EXPLOSION_BLOCK_PARTICLES
                     )
                 );
@@ -167,8 +166,8 @@ public class FallingBlockCollisionEventListener {
         }
         for (ItemStack itemStack : itemEntities) {
             int number = Math.min(itemStack.getCount(), 16);
-            Vec3 originItemPos = entityPos.add(pos.getCenter().subtract(entityPos).scale(0.5)).subtract(0, 0.4, 0);
-            Vec3 normal = pos.getCenter().subtract(entityPos).scale(0.6).multiply(1, 0, 1);
+            Vec3 originItemPos = entityPos.add(Vec3.atCenterOf(pos).subtract(entityPos).scale(0.5)).subtract(0, 0.4, 0);
+            Vec3 normal = Vec3.atCenterOf(pos).subtract(entityPos).scale(0.6).multiply(1, 0, 1);
             final float dRoute;
             if (number == 2) {
                 dRoute = 0F;

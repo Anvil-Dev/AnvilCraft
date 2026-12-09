@@ -12,6 +12,7 @@ import dev.dubhe.anvilcraft.client.selection.SelectionModel;
 import dev.dubhe.anvilcraft.init.ModDataAttachments;
 import dev.dubhe.anvilcraft.init.block.ModBlocks;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.core.registries.ClientRegistries;
 import net.minecraft.client.data.models.model.ItemModelUtils;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.SubmitNodeCollector;
@@ -38,7 +39,7 @@ import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
-import net.neoforged.neoforge.client.event.RegisterItemModelsEvent;
+import net.neoforged.neoforge.registries.RegisterEvent;
 import org.joml.Matrix4f;
 import org.joml.Matrix4fc;
 import org.joml.Vector3f;
@@ -65,8 +66,8 @@ public final class SmartBlockPlacerItemModel implements ItemModel {
     }
 
     @SubscribeEvent
-    public static void register(RegisterItemModelsEvent event) {
-        event.register(AnvilCraft.of("smart_block_placer"), Unbaked.CODEC);
+    public static void register(RegisterEvent event) {
+        event.register(ClientRegistries.ITEM_MODEL_TYPE, AnvilCraft.of("smart_block_placer"), () -> Unbaked.CODEC);
     }
 
     @SubscribeEvent

@@ -30,7 +30,7 @@ public record ControlValveFilterItemPacket(ItemStack filterItem) implements ISen
 
     @Override
     public void handleOnClient(Player player) {
-        if (Minecraft.getInstance().screen instanceof ControlValveScreen screen) screen.setFilterItem(this.filterItem);
+        if (Minecraft.getInstance().gui.screen() instanceof ControlValveScreen screen) screen.setFilterItem(this.filterItem);
     }
 
     @Override

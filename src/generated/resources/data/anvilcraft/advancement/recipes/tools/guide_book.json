@@ -43,7 +43,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:guide_book"
+        "recipes": "anvilcraft:guide_book"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

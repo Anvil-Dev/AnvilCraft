@@ -3,7 +3,7 @@
   "criteria": {
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:time_warp/raw_uranium_from_uranium_block"
+        "recipes": "anvilcraft:time_warp/raw_uranium_from_uranium_block"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

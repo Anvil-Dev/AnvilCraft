@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:item_detector"
+        "recipes": "anvilcraft:item_detector"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

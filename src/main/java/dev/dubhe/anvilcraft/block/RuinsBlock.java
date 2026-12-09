@@ -1,6 +1,5 @@
 package dev.dubhe.anvilcraft.block;
 
-import com.mojang.serialization.MapCodec;
 import dev.anvilcraft.lib.v2.piston.IMoveableEntityBlock;
 import dev.dubhe.anvilcraft.block.entity.RuinsBlockEntity;
 import dev.dubhe.anvilcraft.block.multipart.AbstractMultiPartBlock;
@@ -17,7 +16,6 @@ import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.BaseEntityBlock;
 import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.RedStoneWireBlock;
 import net.minecraft.world.level.block.RenderShape;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
@@ -49,11 +47,6 @@ public class RuinsBlock extends BaseEntityBlock implements IMoveableEntityBlock 
     }
 
     @Override
-    protected MapCodec<? extends BaseEntityBlock> codec() {
-        return simpleCodec(RuinsBlock::new);
-    }
-
-    @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
         builder.add(MOVABLE, LIGHT_BLOCK, SKYLIGHT);
     }
@@ -65,7 +58,7 @@ public class RuinsBlock extends BaseEntityBlock implements IMoveableEntityBlock 
 
     @Override
     public PushReaction getPistonPushReaction(BlockState state) {
-        return state.getValue(MOVABLE) ? PushReaction.NORMAL : PushReaction.BLOCK;
+        return state.getValue(MOVABLE) ? PushReaction.PUSH_PULL : PushReaction.IMMOVEABLE;
     }
 
     @Override
@@ -132,7 +125,7 @@ public class RuinsBlock extends BaseEntityBlock implements IMoveableEntityBlock 
 
     public static BlockState connectedDisplayState(BlockGetter level, BlockPos pos, BlockState state) {
         if (state.getBlock() instanceof RedstoneWireBlock wire) return wire.connectionState(level, pos, state);
-        if (state.getBlock() instanceof RedStoneWireBlock wire) {
+        if (state.getBlock() instanceof net.minecraft.world.level.block.RedstoneWireBlock wire) {
             return ((RedStoneWireBlockAccessor) wire).anvilcraft$getConnectionState(level, state, pos);
         }
         return state;
@@ -167,9 +160,9 @@ public class RuinsBlock extends BaseEntityBlock implements IMoveableEntityBlock 
     }
 
     @Override
-    public boolean canConnectRedstone(BlockState state, BlockGetter level, BlockPos pos, @Nullable Direction direction) {
+    protected boolean shouldRedstoneWireConnectTo(BlockState state, BlockGetter level, BlockPos pos, @Nullable Direction direction) {
         return level.getBlockEntity(pos) instanceof RuinsBlockEntity ruins
-            && ruins.getDisplayState().getBlock().canConnectRedstone(ruins.getDisplayState(), level, pos, direction);
+            && ruins.getDisplayState().shouldRedstoneWireConnectTo(level, pos, direction);
     }
 
     @Override

@@ -3,7 +3,7 @@
   "criteria": {
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:jewel_crafting/comrade_amulet"
+        "recipes": "anvilcraft:jewel_crafting/comrade_amulet"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

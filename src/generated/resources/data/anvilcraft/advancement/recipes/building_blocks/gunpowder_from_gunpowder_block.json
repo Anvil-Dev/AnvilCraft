@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:gunpowder_from_gunpowder_block"
+        "recipes": "anvilcraft:gunpowder_from_gunpowder_block"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

@@ -33,7 +33,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:heater"
+        "recipes": "anvilcraft:heater"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

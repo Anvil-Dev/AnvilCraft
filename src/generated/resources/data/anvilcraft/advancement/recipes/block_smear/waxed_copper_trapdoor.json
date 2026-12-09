@@ -3,7 +3,7 @@
   "criteria": {
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:block_smear/waxed_copper_trapdoor"
+        "recipes": "anvilcraft:block_smear/waxed_copper_trapdoor"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

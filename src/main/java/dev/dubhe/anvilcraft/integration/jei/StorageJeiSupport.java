@@ -41,7 +41,7 @@ public final class StorageJeiSupport {
 
     public static void onRuntimeAvailable(IJeiRuntime jeiRuntime) {
         runtime = jeiRuntime;
-        StorageJeiBridge.setRecipeParent(screen -> Minecraft.getInstance().screen == jeiRuntime.getRecipesGui()
+        StorageJeiBridge.setRecipeParent(screen -> Minecraft.getInstance().gui.screen() == jeiRuntime.getRecipesGui()
             && jeiRuntime.getRecipesGui().getParentScreen().orElse(null) == screen);
         StorageJeiBridge.setRecipeOpener(stonecutter -> jeiRuntime.getRecipesGui().showTypes(
             stonecutter ? List.of(RecipeTypes.STONECUTTING) : List.of(RecipeTypes.CRAFTING)));
@@ -62,7 +62,7 @@ public final class StorageJeiSupport {
     }
 
     private static @Nullable StorageScreen storageScreen(StorageMenu menu) {
-        if (Minecraft.getInstance().screen instanceof StorageScreen screen && screen.getMenu() == menu) return screen;
+        if (Minecraft.getInstance().gui.screen() instanceof StorageScreen screen && screen.getMenu() == menu) return screen;
         if (runtime != null && runtime.getRecipesGui().getParentScreen().orElse(null) instanceof StorageScreen screen
             && screen.getMenu() == menu) return screen;
         return null;

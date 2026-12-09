@@ -9,6 +9,7 @@ import dev.dubhe.anvilcraft.init.enchantment.ModEnchantments;
 import dev.dubhe.anvilcraft.init.item.ModItemTags;
 import it.unimi.dsi.fastutil.objects.ObjectArrayList;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Holder;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.server.level.ServerLevel;
@@ -27,6 +28,7 @@ import net.neoforged.neoforge.common.Tags;
 import net.neoforged.neoforge.common.loot.IGlobalLootModifier;
 import net.neoforged.neoforge.common.loot.LootModifier;
 
+import java.util.Objects;
 import java.util.Optional;
 
 public class SmeltingLootModifier extends LootModifier {
@@ -34,7 +36,7 @@ public class SmeltingLootModifier extends LootModifier {
         inst -> LootModifier.codecStart(inst).apply(inst, SmeltingLootModifier::new)
     );
 
-    public SmeltingLootModifier(LootItemCondition[] conditions, int priority) {
+    public SmeltingLootModifier(Optional<Holder<LootItemCondition>> conditions, int priority) {
         super(conditions, priority);
     }
 
@@ -43,7 +45,7 @@ public class SmeltingLootModifier extends LootModifier {
         if (!ctx.hasParameter(LootContextParams.BLOCK_STATE)) return generatedLoot;
         if (!ctx.hasParameter(LootContextParams.ORIGIN)) return generatedLoot;
         ServerLevel level = ctx.getLevel();
-        ItemStack tool = ctx.getOptionalParameter(LootContextParams.TOOL) instanceof ItemStack s ? s : null;
+        ItemStack tool = ctx.getOptional(LootContextParams.TOOL) instanceof ItemStack s ? s : null;
         if (tool == null) return generatedLoot;
         HolderLookup<Enchantment> lookup = level.holderLookup(Registries.ENCHANTMENT);
         int lvl = tool.getEnchantmentLevel(lookup.getOrThrow(ModEnchantments.SMELTING_KEY));
@@ -55,13 +57,13 @@ public class SmeltingLootModifier extends LootModifier {
         ) {
             Optional<HeatTier> tier = HeatRecorder.getTier(
                 level,
-                BlockPos.containing(ctx.getParameter(LootContextParams.ORIGIN)),
+                BlockPos.containing(Objects.requireNonNull(ctx.getOptional(LootContextParams.ORIGIN))),
                 Block.byItem(generatedLoot.getFirst().getItem()).defaultBlockState()
             );
             return tier.map(heatTier -> ObjectArrayList.of(
                 HeatRecorder.getHeatableBlock(
                         level,
-                        BlockPos.containing(ctx.getParameter(LootContextParams.ORIGIN)),
+                        BlockPos.containing(Objects.requireNonNull(ctx.getOptional(LootContextParams.ORIGIN))),
                         Block.byItem(generatedLoot.getFirst().getItem()).defaultBlockState(),
                         heatTier
                     )

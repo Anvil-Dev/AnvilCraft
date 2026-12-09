@@ -12,67 +12,66 @@ import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
 import net.neoforged.neoforge.client.settings.KeyConflictContext;
 import net.neoforged.neoforge.client.settings.KeyModifier;
 import net.neoforged.neoforge.common.util.Lazy;
-import org.lwjgl.glfw.GLFW;
 
 @EventBusSubscriber(modid = AnvilCraft.MOD_ID, value = Dist.CLIENT)
 public class ModKeyMappings {
     public static final KeyMapping.Category ANVILCRAFT_CATEGORY = new KeyMapping.Category(AnvilCraft.of("all"));
 
     public static final Lazy<KeyMapping> BUILDING_ROD_FORWARD = register("building_rod_forward", KeyConflictContext.IN_GAME,
-        Type.KEYSYM, GLFW.GLFW_KEY_UP);
+        Type.KEYBOARD, InputConstants.KEY_UP);
     public static final Lazy<KeyMapping> BUILDING_ROD_BACK = register("building_rod_back", KeyConflictContext.IN_GAME,
-        Type.KEYSYM, GLFW.GLFW_KEY_DOWN);
+        Type.KEYBOARD, InputConstants.KEY_DOWN);
     public static final Lazy<KeyMapping> BUILDING_ROD_LEFT = register("building_rod_left", KeyConflictContext.IN_GAME,
-        Type.KEYSYM, GLFW.GLFW_KEY_LEFT);
+        Type.KEYBOARD, InputConstants.KEY_LEFT);
     public static final Lazy<KeyMapping> BUILDING_ROD_RIGHT = register("building_rod_right", KeyConflictContext.IN_GAME,
-        Type.KEYSYM, GLFW.GLFW_KEY_RIGHT);
+        Type.KEYBOARD, InputConstants.KEY_RIGHT);
     public static final Lazy<KeyMapping> BUILDING_ROD_UP = register("building_rod_up", KeyConflictContext.IN_GAME,
-        Type.KEYSYM, GLFW.GLFW_KEY_PAGE_UP);
+        Type.KEYBOARD, InputConstants.KEY_PAGEUP);
     public static final Lazy<KeyMapping> BUILDING_ROD_DOWN = register("building_rod_down", KeyConflictContext.IN_GAME,
-        Type.KEYSYM, GLFW.GLFW_KEY_PAGE_DOWN);
+        Type.KEYBOARD, InputConstants.KEY_PAGEDOWN);
     public static final Lazy<KeyMapping> BUILDING_ROD_CLOCKWISE = register("building_rod_clockwise",
-        KeyConflictContext.IN_GAME, Type.KEYSYM, GLFW.GLFW_KEY_EQUAL);
+        KeyConflictContext.IN_GAME, Type.KEYBOARD, InputConstants.KEY_EQUALS);
     public static final Lazy<KeyMapping> BUILDING_ROD_COUNTERCLOCKWISE = register("building_rod_counterclockwise",
-        KeyConflictContext.IN_GAME, Type.KEYSYM, GLFW.GLFW_KEY_MINUS);
+        KeyConflictContext.IN_GAME, Type.KEYBOARD, InputConstants.KEY_MINUS);
     public static final Lazy<KeyMapping> BUILDING_ROD_MIRROR = register("building_rod_mirror", KeyConflictContext.IN_GAME,
-        Type.KEYSYM, GLFW.GLFW_KEY_BACKSLASH);
+        Type.KEYBOARD, InputConstants.KEY_BACKSLASH);
     public static final Lazy<KeyMapping> BUILDING_ROD_TOOL = register("building_rod_tool", KeyConflictContext.IN_GAME,
-        Type.KEYSYM, GLFW.GLFW_KEY_LEFT_CONTROL);
+        Type.KEYBOARD, InputConstants.KEY_LCONTROL);
     public static final Lazy<KeyMapping> BUILDING_ROD_ADJUST = register("building_rod_adjust", KeyConflictContext.IN_GAME,
-        Type.KEYSYM, GLFW.GLFW_KEY_LEFT_ALT);
+        Type.KEYBOARD, InputConstants.KEY_LALT);
     public static final Lazy<KeyMapping> BUILDING_ROD_LAYER = register("building_rod_layer", KeyConflictContext.IN_GAME,
-        Type.KEYSYM, GLFW.GLFW_KEY_LEFT_SHIFT);
+        Type.KEYBOARD, InputConstants.KEY_LSHIFT);
 
     public static final Lazy<KeyMapping> POCKETS = Lazy.of(() -> new KeyMapping(
         "key.anvilcraft.pockets", KeyConflictContext.IN_GAME, KeyModifier.CONTROL_OR_COMMAND,
-        Type.KEYSYM, GLFW.GLFW_KEY_F, ANVILCRAFT_CATEGORY));
+        Type.KEYBOARD, InputConstants.KEY_F, ANVILCRAFT_CATEGORY));
 
     public static final Lazy<KeyMapping> TOGGLE_GOGGLE = ModKeyMappings.register(
         "toggle_goggle",
         KeyConflictContext.IN_GAME,
-        Type.KEYSYM,
-        GLFW.GLFW_KEY_UNKNOWN
+        Type.KEYBOARD,
+        InputConstants.UNKNOWN.getValue()
     );
     public static final Lazy<KeyMapping> SWITCH_TOOL_MODE = ModKeyMappings.register(
         "switch_tool_mode",
         KeyConflictContext.IN_GAME,
-        Type.KEYSYM,
-        GLFW.GLFW_KEY_LEFT_ALT
+        Type.KEYBOARD,
+        InputConstants.KEY_LALT
     );
     public static final Lazy<KeyMapping> USE_PILL_BOX = ModKeyMappings.register(
         "use_pill_box",
         KeyConflictContext.IN_GAME,
-        Type.KEYSYM,
-        GLFW.GLFW_KEY_V
+        Type.KEYBOARD,
+        InputConstants.KEY_V
     );
     public static final Lazy<KeyMapping> OPEN_TERMINAL = ModKeyMappings.register(
-        "open_terminal", KeyConflictContext.UNIVERSAL, Type.KEYSYM, GLFW.GLFW_KEY_UNKNOWN
+        "open_terminal", KeyConflictContext.UNIVERSAL, Type.KEYBOARD, InputConstants.UNKNOWN.getValue()
     );
     public static final Lazy<KeyMapping> THOUGHT = ModKeyMappings.register(
         "thought",
         KeyConflictContext.GUI,
-        Type.KEYSYM,
-        GLFW.GLFW_KEY_A
+        Type.KEYBOARD,
+        InputConstants.KEY_A
     );
 
     public static boolean isDebugChordActive() {

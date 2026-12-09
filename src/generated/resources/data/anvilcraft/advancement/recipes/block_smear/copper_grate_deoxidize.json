@@ -3,7 +3,7 @@
   "criteria": {
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:block_smear/copper_grate_deoxidize"
+        "recipes": "anvilcraft:block_smear/copper_grate_deoxidize"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

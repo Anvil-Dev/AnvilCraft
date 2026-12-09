@@ -20,6 +20,11 @@ public class GradientProgressElement extends ProgressOverlayElement {
     }
 
     @Override
+    public void extractRenderState(GuiGraphicsExtractor graphics) {
+        this.extractRenderState(graphics, graphics.mouseX(), graphics.mouseY(), graphics.partialTicks());
+    }
+
+    @Override
     public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks) {
         Color color = Color.rgb(this.color);
         int lighter = Color.hsl(color.getHue(), color.getSaturation(), color.getLightness() * 0.7, color.getOpacity()).toInt();

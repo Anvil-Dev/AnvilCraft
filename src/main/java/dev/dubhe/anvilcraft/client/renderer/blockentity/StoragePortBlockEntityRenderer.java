@@ -52,11 +52,11 @@ public class StoragePortBlockEntityRenderer implements BlockEntityRenderer<Stora
             pose.scale(0.8F, 0.8F, 0.8F);
             // 固定展示姿态的物品正面朝向负 Z，需要将它转向各面的外侧。
             switch (direction) {
-                case SOUTH -> pose.mulPose(Axis.YP.rotationDegrees(180));
-                case EAST -> pose.mulPose(Axis.YP.rotationDegrees(-90));
-                case WEST -> pose.mulPose(Axis.YP.rotationDegrees(90));
-                case UP -> pose.mulPose(Axis.XP.rotationDegrees(90));
-                case DOWN -> pose.mulPose(Axis.XP.rotationDegrees(-90));
+                case SOUTH -> pose.rotateDegrees(Axis.YP, 180);
+                case EAST -> pose.rotateDegrees(Axis.YP, -90);
+                case WEST -> pose.rotateDegrees(Axis.YP, 90);
+                case UP -> pose.rotateDegrees(Axis.XP, 90);
+                case DOWN -> pose.rotateDegrees(Axis.XP, -90);
                 default -> {
                 }
             }

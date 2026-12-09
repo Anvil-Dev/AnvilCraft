@@ -9,7 +9,7 @@
     {
       "count": {
         "type": "minecraft:binomial",
-        "n": 1.0,
+        "n": 1,
         "p": 0.8
       },
       "id": "minecraft:gravel"

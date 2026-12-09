@@ -12,6 +12,7 @@ import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.util.Prediction;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.item.ItemStack;
@@ -82,7 +83,7 @@ public record AutoEnchantingTableFluidPacket(BlockPos pos) implements IServerbou
         } else {
             // 多数容器：放回背包一个成品，减少原容器数量；背包满时原地掉落，避免成品丢失
             if (!player.addItem(replacement)) {
-                player.getInventory().placeItemBackInInventory(replacement);
+                player.getInventory().placeItemBackInInventory(replacement, Prediction.SERVER_ONLY);
             }
             carried.setCount(carried.getCount() - 1);
             menu.setCarried(carried);

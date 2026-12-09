@@ -10,7 +10,7 @@ import lombok.Getter;
 import lombok.Setter;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.HolderLookup;
+import net.minecraft.core.HolderGetter;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.Connection;
 import net.minecraft.network.chat.Component;
@@ -179,7 +179,7 @@ public abstract class BaseChuteBlockEntity
                     }
                 }
             } else {
-                Vec3 center = this.getBlockPos().relative(this.getOutputDirection()).getCenter();
+                Vec3 center = Vec3.atCenterOf(this.getBlockPos().relative(this.getOutputDirection()));
                 AABB aabb = new AABB(center.add(-0.125, -0.125, -0.125), center.add(0.125, 0.125, 0.125));
                 if (Objects.requireNonNull(this.getLevel()).noCollision(aabb)) {
                     List<ItemEntity> itemEntities = this.getLevel().getEntitiesOfClass(
@@ -399,7 +399,7 @@ public abstract class BaseChuteBlockEntity
 
     /// 获取更新标签 (由服务端调用，决定发给客户端什么数据)
     @Override
-    public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
+    public CompoundTag getUpdateTag(HolderGetter.Provider registries) {
         TagValueOutput output = TagValueOutput.createWithContext(new ProblemReporter.Collector(this.problemPath()), registries);
         this.saveAdditional(output);
         return output.buildResult();

@@ -28,8 +28,8 @@ public class SpectralWeaponLauncherRenderer implements SpecialModelRenderer<Spec
     public @Nullable SpectralRenderState extractArgument(ItemStack stack) {
         if (!stack.is(ModItems.SPECTRAL_WEAPON_LAUNCHER)) return null;
         ChargedProjectiles chargedProjectiles = stack.get(DataComponents.CHARGED_PROJECTILES);
-        if (chargedProjectiles == null || chargedProjectiles.itemCopies().isEmpty()) return null;
-        return new SpectralRenderState(chargedProjectiles.itemCopies().getFirst(), this.resolver);
+        if (chargedProjectiles == null || chargedProjectiles.isEmpty()) return null;
+        return new SpectralRenderState(chargedProjectiles.itemCopies().findFirst().orElse(ItemStack.EMPTY), this.resolver);
     }
 
     @Override
@@ -45,8 +45,8 @@ public class SpectralWeaponLauncherRenderer implements SpecialModelRenderer<Spec
         if (argument == null) return;
         pose.pushPose();
         pose.translate(0F, 7F / 16F, 7F / 8F);
-        pose.mulPose(Axis.YP.rotationDegrees(90));
-        pose.mulPose(Axis.ZN.rotationDegrees(45));
+        pose.rotateDegrees(Axis.YP, 90);
+        pose.rotateDegrees(Axis.ZN, 45);
         // 弹药沿用武器的模型变换，抵消嵌套物品模型自身的居中平移。
         pose.translate(0.5F, 0.5F, 0.5F);
         argument.getAmmo().submit(
@@ -63,8 +63,8 @@ public class SpectralWeaponLauncherRenderer implements SpecialModelRenderer<Spec
     public void getExtents(Consumer<Vector3fc> output) {
         PoseStack pose = new PoseStack();
         pose.translate(0F, 7F / 16F, 7F / 8F);
-        pose.mulPose(Axis.YP.rotationDegrees(90));
-        pose.mulPose(Axis.ZN.rotationDegrees(45));
+        pose.rotateDegrees(Axis.YP, 90);
+        pose.rotateDegrees(Axis.ZN, 45);
     }
 
     public record Unbaked() implements SpecialModelRenderer.Unbaked<SpectralRenderState> {

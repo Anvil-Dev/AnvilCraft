@@ -22,7 +22,6 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.level.ItemLike;
-import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.material.Fluids;
 import net.neoforged.neoforge.common.NeoForgeMod;
@@ -57,12 +56,9 @@ public class SolidLiquidRecipeLoader {
 
         VanillaConstants.CONCRETE_POWDERS.forEach(block -> solidLiquid(provider, block, block.concrete));
 
-        VanillaConstants.WEATHERING_COPPERS.forEach(weatheringCopper -> {
-            if (!(weatheringCopper instanceof Block block)) return;
-            weatheringCopper.getNext(block.defaultBlockState()).ifPresent(
-                state -> solidLiquid(provider, block, state.getBlock())
-            );
-        });
+        VanillaConstants.WEATHERING_COPPER_COLLECTIONS.forEach(
+            collection -> collection.weathering().progressMapping((now, next) -> solidLiquid(provider, now, next))
+        );
 
         SolidLiquidRecipe.builder()
             .cauldron(Blocks.WATER_CAULDRON)

@@ -23,7 +23,7 @@ import lombok.Getter;
 import lombok.Setter;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
-import net.minecraft.core.HolderLookup;
+import net.minecraft.core.HolderGetter;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
@@ -60,8 +60,8 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.TagValueOutput;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
+import net.neoforged.neoforge.fluids.FluidInstance;
 import net.neoforged.neoforge.fluids.FluidStack;
-import net.neoforged.neoforge.fluids.FluidType;
 import net.neoforged.neoforge.transfer.DelegatingResourceHandler;
 import net.neoforged.neoforge.transfer.ResourceHandler;
 import net.neoforged.neoforge.transfer.fluid.FluidResource;
@@ -90,7 +90,7 @@ public class AutoEnchantingTableBlockEntity extends BlockEntity
     /// 定向模式功耗：64 kW
     public static final int LIQUID_POWER_CONSUMPTION = 64;
     /// 内部流体容量：32 桶
-    public static final int FLUID_CAPACITY = 32 * FluidType.BUCKET_VOLUME;
+    public static final int FLUID_CAPACITY = 32 * FluidInstance.BUCKET_VOLUME;
     /// 液态魔咒模式下物品每多一条已有附魔增加的功耗
     public static final int LIQUID_POWER_PER_ENCHANTMENT = 64;
 
@@ -823,7 +823,7 @@ public class AutoEnchantingTableBlockEntity extends BlockEntity
     }
 
     @Override
-    public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
+    public CompoundTag getUpdateTag(HolderGetter.Provider registries) {
         var output = TagValueOutput.createWithContext(ProblemReporter.DISCARDING, registries);
         this.saveAdditional(output);
         output.putInt("ShelfLevel", this.shelfLevel);

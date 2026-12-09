@@ -3,7 +3,7 @@
   "criteria": {
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:unpack/pointed_dripstone"
+        "recipes": "anvilcraft:unpack/pointed_dripstone"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

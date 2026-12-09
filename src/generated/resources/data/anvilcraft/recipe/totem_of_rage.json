@@ -1,6 +1,5 @@
 {
   "type": "minecraft:crafting_shaped",
-  "category": "misc",
   "key": {
     "A": "minecraft:totem_of_undying",
     "B": "anvilcraft:cursed_gold_block",

@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:stonecutting/cut_ember_metal_stairs_from_ember_metal_block"
+        "recipes": "anvilcraft:stonecutting/cut_ember_metal_stairs_from_ember_metal_block"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

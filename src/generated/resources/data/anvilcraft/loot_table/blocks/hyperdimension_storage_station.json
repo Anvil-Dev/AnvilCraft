@@ -2,37 +2,30 @@
   "type": "minecraft:block",
   "pools": [
     {
-      "bonus_rolls": 0.0,
-      "conditions": [
-        {
-          "condition": "minecraft:survives_explosion"
-        }
-      ],
+      "condition": {
+        "type": "minecraft:survives_explosion"
+      },
       "entries": [
         {
           "type": "minecraft:item",
-          "conditions": [
-            {
-              "block": "anvilcraft:hyperdimension_storage_station",
-              "condition": "minecraft:block_state_property",
-              "properties": {
-                "half": "bottom_center"
-              }
+          "condition": {
+            "type": "minecraft:match_block",
+            "blocks": "anvilcraft:hyperdimension_storage_station",
+            "state": {
+              "half": "bottom_center"
             }
-          ],
-          "functions": [
-            {
-              "function": "minecraft:copy_components",
-              "include": [
-                "anvilcraft:storage"
-              ],
-              "source": "block_entity"
-            }
-          ],
+          },
+          "modifier": {
+            "type": "minecraft:copy_components",
+            "include": [
+              "anvilcraft:storage"
+            ],
+            "source": "block_entity"
+          },
           "name": "anvilcraft:hyperdimension_storage_station"
         }
       ],
-      "rolls": 1.0
+      "rolls": 1
     }
   ],
   "random_sequence": "anvilcraft:blocks/hyperdimension_storage_station"

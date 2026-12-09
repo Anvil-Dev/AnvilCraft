@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:smithing/royal_steel_hoe"
+        "recipes": "anvilcraft:smithing/royal_steel_hoe"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

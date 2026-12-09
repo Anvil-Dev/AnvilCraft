@@ -6,7 +6,7 @@ import dev.dubhe.anvilcraft.client.renderer.blockentity.RuinsBlockEntityRenderer
 import dev.dubhe.anvilcraft.client.renderer.blockentity.RuinsParticles;
 import lombok.Getter;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.HolderLookup;
+import net.minecraft.core.HolderGetter;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
@@ -184,7 +184,7 @@ public class RuinsBlockEntity extends BlockEntity {
     }
 
     @Override
-    public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
+    public CompoundTag getUpdateTag(HolderGetter.Provider registries) {
         TagValueOutput output = TagValueOutput.createWithContext(ProblemReporter.DISCARDING, registries);
         this.saveDisplay(output);
         return output.buildResult();

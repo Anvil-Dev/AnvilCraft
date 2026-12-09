@@ -64,7 +64,7 @@ abstract class NumberInputScreen<T extends AbstractContainerMenu> extends Abstra
         if (scrollY != 0) {
             for (var entry : this.numberFields.entrySet()) {
                 AbstractWidget field = entry.getKey();
-                if (field.visible && field.getRectangle().containsPoint(Mth.floor(mouseX), Mth.floor(mouseY))) {
+                if (field.isVisible() && field.getRectangle().containsPoint(Mth.floor(mouseX), Mth.floor(mouseY))) {
                     entry.getValue().accept(scrollY > 0 ? 1 : -1);
                     return true;
                 }

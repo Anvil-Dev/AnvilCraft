@@ -124,7 +124,7 @@ public record RoyalPreferenceOutcome(ChanceItemStack result) implements IPlanned
 
     /// 查找占据该位置、可作为配方容器的实体炼药锅
     private static @Nullable ItemResourceHandlerCache findEntityCauldron(Level level, BlockPos pos) {
-        Vec3 center = pos.getCenter();
+        Vec3 center = Vec3.atCenterOf(pos);
         Entity closest = null;
         double closestDistance = Double.POSITIVE_INFINITY;
         for (Entity entity : level.getEntitiesOfClass(

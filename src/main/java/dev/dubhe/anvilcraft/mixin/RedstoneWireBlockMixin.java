@@ -13,10 +13,8 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.RedStoneWireBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.IntegerProperty;
-import org.jspecify.annotations.Nullable;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
@@ -28,7 +26,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 import java.util.ArrayList;
 import java.util.List;
 
-@Mixin(RedStoneWireBlock.class)
+@Mixin(net.minecraft.world.level.block.RedstoneWireBlock.class)
 public abstract class RedstoneWireBlockMixin implements ITooltipProviderExtension {
     @Shadow
     @Final
@@ -68,18 +66,18 @@ public abstract class RedstoneWireBlockMixin implements ITooltipProviderExtensio
     @WrapOperation(
         method = "getConnectingSide(Lnet/minecraft/world/level/BlockGetter;Lnet/minecraft/core/BlockPos;"
             + "Lnet/minecraft/core/Direction;Z)Lnet/minecraft/world/level/block/state/properties/RedstoneSide;",
-        at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/block/state/BlockState;canRedstoneConnectTo("
-            + "Lnet/minecraft/world/level/BlockGetter;Lnet/minecraft/core/BlockPos;Lnet/minecraft/core/Direction;)Z")
+        at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/block/RedstoneWireBlock;shouldConnectTo("
+            + "Lnet/minecraft/world/level/BlockGetter;Lnet/minecraft/core/BlockPos;)Z")
     )
     private boolean anvilcraft$checkDiagonalWireConnection(
-        BlockState state, BlockGetter level, BlockPos wirePos, @Nullable Direction direction,
-        Operation<Boolean> original, @Local(argsOnly = true) BlockPos dustPos
+        BlockGetter level, BlockPos wirePos, Operation<Boolean> original, @Local(argsOnly = true) BlockPos dustPos
     ) {
-        if (direction == null && state.getBlock() instanceof RedstoneWireBlock
+        BlockState state = level.getBlockState(wirePos);
+        if (state.getBlock() instanceof RedstoneWireBlock
             && !wirePos.relative(state.getValue(RedstoneWireBlock.ATTACHMENT)).above().equals(dustPos)) {
             return false;
         }
-        return original.call(state, level, wirePos, direction);
+        return original.call(level, wirePos);
     }
 
     /// 把爬到方块顶面的模组导线信号并入原版红石粉的方块输入强度。

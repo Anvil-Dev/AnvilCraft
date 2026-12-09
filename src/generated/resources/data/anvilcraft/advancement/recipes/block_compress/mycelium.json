@@ -3,7 +3,7 @@
   "criteria": {
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:block_compress/mycelium"
+        "recipes": "anvilcraft:block_compress/mycelium"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

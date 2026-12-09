@@ -3,7 +3,7 @@
   "criteria": {
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:block_compress/crimson_nylium"
+        "recipes": "anvilcraft:block_compress/crimson_nylium"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

@@ -15,6 +15,7 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.arrow.AbstractArrow;
@@ -140,11 +141,11 @@ public abstract class ThrownHeavyHalberdEntity extends AbstractArrow {
             baseDamage = EnchantmentHelper.modifyDamage(serverlevel, this.getWeaponItem(), victim, source, (float) baseDamage);
         }
 
-        float damage = Mth.ceil(Mth.clamp(speed * baseDamage, 0.0, 2.147483647E9));
+        float damage = Mth.ceil(Math.clamp(speed * baseDamage, 0.0, 2.147483647E9));
 
         this.dealtDamage = true;
         if (EntityUtil.hurtOrSimulate(victim, source, damage)) {
-            if (victim.getType() == EntityType.ENDERMAN) {
+            if (victim.getType() == EntityTypes.ENDERMAN) {
                 return;
             }
 
@@ -217,7 +218,7 @@ public abstract class ThrownHeavyHalberdEntity extends AbstractArrow {
 
     private byte getLoyaltyFromItem(ItemStack stack) {
         return this.level() instanceof ServerLevel serverlevel
-               ? (byte) Mth.clamp(EnchantmentHelper.getTridentReturnToOwnerAcceleration(serverlevel, stack, this), 0, 127)
+               ? (byte) Math.clamp(EnchantmentHelper.getTridentReturnToOwnerAcceleration(serverlevel, stack, this), 0, 127)
                : 0;
     }
 

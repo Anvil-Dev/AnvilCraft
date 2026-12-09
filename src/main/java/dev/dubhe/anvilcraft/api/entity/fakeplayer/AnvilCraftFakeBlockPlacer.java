@@ -14,7 +14,7 @@ import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.sounds.BlockSoundSet;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
@@ -95,7 +95,7 @@ public class AnvilCraftFakeBlockPlacer {
             double y = clickClickLocation.y;
             double z = clickClickLocation.z;
             BlockHitResult blockHitResult = new BlockHitResult(
-                pos.getCenter().add(-0.5, -0.5, -0.5).add(x, 1 - y, z),
+                Vec3.atCenterOf(pos).add(-0.5, -0.5, -0.5).add(x, 1 - y, z),
                 orientation.getDirection().getOpposite(),
                 pos,
                 false
@@ -123,14 +123,16 @@ public class AnvilCraftFakeBlockPlacer {
                 return ir;
             }
             BlockState blockState = level.getBlockState(pos);
-            SoundType soundType = blockState.getSoundType(level, pos, player);
-            level.playSound(
-                player,
-                pos,
-                soundType.getPlaceSound(),
-                SoundSource.BLOCKS,
-                (soundType.getVolume() + 1.0F) / 2.0F,
-                soundType.getPitch() * 0.8F
+            BlockSoundSet soundSet = blockState.getSounds(level, pos, player);
+            soundSet.placeSound().ifPresent(
+                sound -> level.playSound(
+                    player,
+                    pos,
+                    sound,
+                    SoundSource.BLOCKS,
+                    (soundSet.volume() + 1.0F) / 2.0F,
+                    soundSet.pitch() * 0.8F
+                )
             );
             TriggerUtil.placerPlaceBlock(level, pos, blockState.getBlock());
             return InteractionResult.SUCCESS;

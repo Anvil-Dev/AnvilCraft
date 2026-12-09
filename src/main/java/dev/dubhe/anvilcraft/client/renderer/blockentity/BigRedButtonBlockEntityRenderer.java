@@ -65,8 +65,8 @@ public class BigRedButtonBlockEntityRenderer
         Direction facing = state.facing;
         int x = facing == Direction.UP ? 0 : facing == Direction.DOWN ? 180 : 90;
         int y = facing.getAxis().isVertical() ? 0 : (int) facing.toYRot() + 180;
-        pose.mulPose(Axis.YP.rotationDegrees(-y));
-        pose.mulPose(Axis.XP.rotationDegrees(-x));
+        pose.rotateDegrees(Axis.YP, -y);
+        pose.rotateDegrees(Axis.XP, -x);
         pose.translate(-0.5, -0.5 - state.progress * 2 / 16, -0.5);
         consumer.accept(CAP, pose);
         pose.popPose();

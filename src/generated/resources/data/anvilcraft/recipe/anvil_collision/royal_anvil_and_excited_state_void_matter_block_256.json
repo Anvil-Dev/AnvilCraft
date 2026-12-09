@@ -11,7 +11,7 @@
     {
       "count": {
         "type": "minecraft:binomial",
-        "n": 16.0,
+        "n": 16,
         "p": 1.0
       },
       "id": "anvilcraft:spectral_anvil"

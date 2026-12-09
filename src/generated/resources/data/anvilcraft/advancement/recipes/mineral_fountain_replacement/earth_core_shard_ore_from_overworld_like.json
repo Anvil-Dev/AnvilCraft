@@ -3,7 +3,7 @@
   "criteria": {
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:mineral_fountain_replacement/earth_core_shard_ore_from_overworld_like"
+        "recipes": "anvilcraft:mineral_fountain_replacement/earth_core_shard_ore_from_overworld_like"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

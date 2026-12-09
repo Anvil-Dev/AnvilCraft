@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:red_reinforced_concrete_slab"
+        "recipes": "anvilcraft:red_reinforced_concrete_slab"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

@@ -8,13 +8,13 @@
       "tags": [
         {
           "expected": true,
-          "id": "anvilcraft:amulet_valid/sapphire"
+          "id": "#anvilcraft:amulet_valid/sapphire"
         }
       ]
     },
     {
       "source_entity": {
-        "type": "#anvilcraft:amulet_valid/sapphire"
+        "minecraft:entity_type": "#anvilcraft:amulet_valid/sapphire"
       }
     }
   ]

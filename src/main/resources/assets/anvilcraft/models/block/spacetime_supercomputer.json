@@ -13,7 +13,7 @@
 		{
 			"from": [2, 4, 2],
 			"to": [14, 5, 14],
-			"shade": false,
+			"shade_direction_override": "up",
 			"light_emission": 15,
 			"rotation": {"angle": 0, "axis": "y", "origin": [8, 8, 8]},
 			"faces": {
@@ -28,7 +28,7 @@
 		{
 			"from": [2, 11, 2],
 			"to": [14, 12, 14],
-			"shade": false,
+			"shade_direction_override": "up",
 			"light_emission": 15,
 			"rotation": {"angle": 0, "axis": "y", "origin": [8, 8, 8]},
 			"faces": {
@@ -43,7 +43,7 @@
 		{
 			"from": [3, 2, 10.5],
 			"to": [13, 14, 11.5],
-			"shade": false,
+			"shade_direction_override": "up",
 			"light_emission": 15,
 			"rotation": {"angle": 0, "axis": "y", "origin": [8, 8, 8]},
 			"faces": {
@@ -56,7 +56,7 @@
 		{
 			"from": [3, 2, 8.5],
 			"to": [13, 14, 9.5],
-			"shade": false,
+			"shade_direction_override": "up",
 			"light_emission": 15,
 			"rotation": {"angle": 0, "axis": "y", "origin": [8, 8, 8]},
 			"faces": {
@@ -69,7 +69,7 @@
 		{
 			"from": [3, 2, 6.5],
 			"to": [13, 14, 7.5],
-			"shade": false,
+			"shade_direction_override": "up",
 			"light_emission": 15,
 			"rotation": {"angle": 0, "axis": "y", "origin": [8, 8, 8]},
 			"faces": {
@@ -82,7 +82,7 @@
 		{
 			"from": [3, 2, 4.5],
 			"to": [13, 14, 5.5],
-			"shade": false,
+			"shade_direction_override": "up",
 			"light_emission": 15,
 			"rotation": {"angle": 0, "axis": "y", "origin": [8, 8, 8]},
 			"faces": {
@@ -95,7 +95,7 @@
 		{
 			"from": [10.5, 2, 3],
 			"to": [11.5, 14, 13],
-			"shade": false,
+			"shade_direction_override": "up",
 			"light_emission": 15,
 			"rotation": {"angle": 0, "axis": "y", "origin": [8, 8, 8]},
 			"faces": {
@@ -108,7 +108,7 @@
 		{
 			"from": [8.5, 2, 3],
 			"to": [9.5, 14, 13],
-			"shade": false,
+			"shade_direction_override": "up",
 			"light_emission": 15,
 			"rotation": {"angle": 0, "axis": "y", "origin": [8, 8, 8]},
 			"faces": {
@@ -121,7 +121,7 @@
 		{
 			"from": [6.5, 2, 3],
 			"to": [7.5, 14, 13],
-			"shade": false,
+			"shade_direction_override": "up",
 			"light_emission": 15,
 			"rotation": {"angle": 0, "axis": "y", "origin": [8, 8, 8]},
 			"faces": {
@@ -134,7 +134,7 @@
 		{
 			"from": [4.5, 2, 3],
 			"to": [5.5, 14, 13],
-			"shade": false,
+			"shade_direction_override": "up",
 			"light_emission": 15,
 			"rotation": {"angle": 0, "axis": "y", "origin": [8, 8, 8]},
 			"faces": {

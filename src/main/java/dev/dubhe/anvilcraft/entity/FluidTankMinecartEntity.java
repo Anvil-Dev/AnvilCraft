@@ -39,8 +39,8 @@ import net.minecraft.world.level.storage.TagValueOutput;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.fluids.FluidInstance;
 import net.neoforged.neoforge.fluids.FluidStack;
-import net.neoforged.neoforge.fluids.FluidType;
 import net.neoforged.neoforge.transfer.fluid.FluidUtil;
 import net.neoforged.neoforge.transfer.transaction.Transaction;
 
@@ -49,7 +49,7 @@ import java.util.stream.Collectors;
 
 /// 装载一个 16 桶流体储罐的矿车
 public class FluidTankMinecartEntity extends AbstractMinecart implements IFluidResourceHandlerHolder {
-    public static final int CAPACITY = 16 * FluidType.BUCKET_VOLUME;
+    public static final int CAPACITY = 16 * FluidInstance.BUCKET_VOLUME;
     private static final String TAG_TANK = "Tank";
 
     private static final EntityDataAccessor<Integer> FLUID_ID = SynchedEntityData.defineId(

@@ -50,7 +50,7 @@ public record WithAnyPotionsExcept(SlotDisplay display, List<Identifier> excepts
         if (!(factory instanceof DisplayContentsFactory.ForStacks<T> stacks)) return Stream.empty();
         List<ItemStack> displayItems = this.display.resolveForStacks(context);
         Optional<? extends HolderLookup.RegistryLookup<Potion>> potions = Optional.ofNullable(
-            context.getOptional(SlotDisplayContext.REGISTRIES)
+            context.get(SlotDisplayContext.REGISTRIES)
         ).flatMap(registries -> registries.lookup(Registries.POTION));
         return potions.stream()
             .flatMap(HolderLookup::listElements)

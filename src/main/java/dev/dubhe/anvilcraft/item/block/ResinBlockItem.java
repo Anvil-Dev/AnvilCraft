@@ -9,12 +9,14 @@ import net.minecraft.core.component.DataComponents;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.util.Prediction;
 import net.minecraft.util.RandomSource;
 import net.minecraft.util.random.WeightedList;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityProcessor;
 import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.entity.EntitySpawnRequest;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.MoverType;
@@ -25,8 +27,8 @@ import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.SpawnData;
 import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.entity.SpawnerBlockEntity;
+import net.minecraft.world.level.block.sounds.BlockSoundSet;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 
@@ -68,7 +70,7 @@ public class ResinBlockItem extends HasMobBlockItem {
         Entity entity = EntityType.loadEntityRecursive(
             entityTag,
             level,
-            EntitySpawnReason.SPAWNER,
+            new EntitySpawnRequest(EntitySpawnReason.SPAWNER, false),
             EntityProcessor.NOP
         );
         if (!(entity instanceof Mob mob)) return InteractionResult.FAIL;
@@ -116,14 +118,17 @@ public class ResinBlockItem extends HasMobBlockItem {
             Item item = copy.getItem();
             if (item instanceof ResinBlockItem item1) {
                 BlockState blockState = item1.getBlock().defaultBlockState();
-                SoundType soundType = blockState.getSoundType();
-                level.playSound(
-                    player,
-                    pos,
-                    item1.getPlaceSound(blockState),
-                    SoundSource.BLOCKS,
-                    (soundType.getVolume() + 1.0F) / 2.0F,
-                    soundType.getPitch() * 0.8F);
+                BlockSoundSet soundSet = blockState.getSounds(level, pos, player);
+                soundSet.placeSound().ifPresent(
+                    sound -> level.playSound(
+                        player,
+                        pos,
+                        sound,
+                        SoundSource.BLOCKS,
+                        (soundSet.volume() + 1.0F) / 2.0F,
+                        soundSet.pitch() * 0.8F
+                    )
+                );
             }
             return;
         }
@@ -136,37 +141,39 @@ public class ResinBlockItem extends HasMobBlockItem {
                 mob.setPersistenceRequired();
             }
         }
-        entity.setPos(pos.getCenter());
+        entity.setPos(Vec3.atCenterOf(pos));
         entity.setOldPosAndRot();
         level.addFreshEntity(entity);
         RandomSource random = level.getRandom();
         ItemStack back = new ItemStack(ModItems.RESIN.asItem(), random.nextInt(1, 4));
         if (!player.getAbilities().instabuild) {
-            player.getInventory().placeItemBackInInventory(back);
+            player.getInventory().placeItemBackInInventory(back, Prediction.SERVER_ONLY);
         }
     }
 
-    @SuppressWarnings("deprecation")
     public static ItemStack spawnMobFromItem(Level level, BlockPos pos, ItemStack stack) {
         stack = stack.split(1);
         if (level.isClientSide()) {
             Item item = stack.getItem();
             if (item instanceof ResinBlockItem item1) {
                 BlockState blockState = item1.getBlock().defaultBlockState();
-                SoundType soundType = blockState.getSoundType();
-                level.playSound(
-                    null,
-                    pos,
-                    item1.getPlaceSound(blockState),
-                    SoundSource.BLOCKS,
-                    (soundType.getVolume() + 1.0F) / 2.0F,
-                    soundType.getPitch() * 0.8F);
+                BlockSoundSet soundSet = blockState.getSounds(level, pos, null);
+                soundSet.placeSound().ifPresent(
+                    sound -> level.playSound(
+                        null,
+                        pos,
+                        sound,
+                        SoundSource.BLOCKS,
+                        (soundSet.volume() + 1.0F) / 2.0F,
+                        soundSet.pitch() * 0.8F
+                    )
+                );
             }
             return ItemStack.EMPTY;
         }
         Entity entity = HasMobBlockItem.getMobFromItem(level, stack);
         if (entity == null) return stack;
-        entity.setPos(pos.getCenter());
+        entity.setPos(Vec3.atCenterOf(pos));
         entity.setOldPosAndRot();
         level.addFreshEntity(entity);
         RandomSource random = level.getRandom();

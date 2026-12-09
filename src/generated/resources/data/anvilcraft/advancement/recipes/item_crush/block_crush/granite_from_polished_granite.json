@@ -3,7 +3,7 @@
   "criteria": {
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:item_crush/block_crush/granite_from_polished_granite"
+        "recipes": "anvilcraft:item_crush/block_crush/granite_from_polished_granite"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

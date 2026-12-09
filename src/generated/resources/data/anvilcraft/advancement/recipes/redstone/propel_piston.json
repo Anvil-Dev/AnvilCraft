@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:propel_piston"
+        "recipes": "anvilcraft:propel_piston"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

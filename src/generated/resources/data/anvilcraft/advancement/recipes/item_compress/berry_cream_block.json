@@ -3,7 +3,7 @@
   "criteria": {
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:item_compress/berry_cream_block"
+        "recipes": "anvilcraft:item_compress/berry_cream_block"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

@@ -1,6 +1,5 @@
 package dev.dubhe.anvilcraft.block.utility.redstone;
 
-import com.mojang.serialization.MapCodec;
 import dev.anvilcraft.lib.v2.util.ShapeUtil;
 import dev.dubhe.anvilcraft.api.hammer.IHammerChangeable;
 import dev.dubhe.anvilcraft.api.hammer.IHammerRemovable;
@@ -22,7 +21,6 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Mirror;
 import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.SimpleWaterloggedBlock;
-import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
@@ -41,8 +39,6 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 import org.jspecify.annotations.Nullable;
 
 public class BlockComparatorBlock extends Block implements IHammerRemovable, IHammerChangeable, SimpleWaterloggedBlock {
-
-    public static final MapCodec<BlockComparatorBlock> CODEC = BlockBehaviour.simpleCodec(BlockComparatorBlock::new);
 
     public static final EnumProperty<FacingWithAxis> FACING_WITH_AXIS =
         EnumProperty.create("facing_with_axis", FacingWithAxis.class);
@@ -90,11 +86,6 @@ public class BlockComparatorBlock extends Block implements IHammerRemovable, IHa
             .add(BlockComparatorBlock.PRECISE)
             .add(BlockComparatorBlock.POWERED)
             .add(BlockComparatorBlock.WATERLOGGED);
-    }
-
-    @Override
-    protected MapCodec<? extends Block> codec() {
-        return BlockComparatorBlock.CODEC;
     }
 
     @Override
@@ -255,7 +246,7 @@ public class BlockComparatorBlock extends Block implements IHammerRemovable, IHa
     }
 
     @Override
-    public boolean canConnectRedstone(BlockState state, BlockGetter level, BlockPos pos, @Nullable Direction direction) {
+    protected boolean shouldRedstoneWireConnectTo(BlockState state, BlockGetter level, BlockPos pos, @Nullable Direction direction) {
         return direction == state.getValue(BlockComparatorBlock.FACING_WITH_AXIS).getFacing();
     }
 
@@ -287,7 +278,7 @@ public class BlockComparatorBlock extends Block implements IHammerRemovable, IHa
 
     @Override
     public FluidState getFluidState(BlockState state) {
-        return state.getValue(BlockComparatorBlock.WATERLOGGED) ? Fluids.WATER.getSource(false) : super.getFluidState(state);
+        return state.getValue(BlockComparatorBlock.WATERLOGGED) ? Fluids.WATER.getSource() : super.getFluidState(state);
     }
 
     @Override

@@ -9,7 +9,7 @@
 		{
 			"from": [1, 1, 1],
 			"to": [5, 5, 5],
-			"shade": false,
+			"shade_direction_override": "up",
 			"faces": {
 				"north": {"uv": [0, 0, 4, 4], "texture": "#head"},
 				"east": {"uv": [0, 0, 4, 4], "texture": "#head"},
@@ -22,7 +22,7 @@
 		{
 			"from": [-5, 1, 1],
 			"to": [-1, 5, 5],
-			"shade": false,
+			"shade_direction_override": "up",
 			"faces": {
 				"north": {"uv": [0, 0, 4, 4], "rotation": 90, "texture": "#head"},
 				"east": {"uv": [0, 0, 4, 4], "texture": "#head"},
@@ -35,7 +35,7 @@
 		{
 			"from": [1, 1, -5],
 			"to": [5, 5, -1],
-			"shade": false,
+			"shade_direction_override": "up",
 			"faces": {
 				"north": {"uv": [0, 0, 4, 4], "texture": "#head"},
 				"east": {"uv": [0, 0, 4, 4], "rotation": 90, "texture": "#head"},
@@ -48,7 +48,7 @@
 		{
 			"from": [-5, 1, -5],
 			"to": [-1, 5, -1],
-			"shade": false,
+			"shade_direction_override": "up",
 			"faces": {
 				"north": {"uv": [0, 0, 4, 4], "rotation": 90, "texture": "#head"},
 				"east": {"uv": [0, 0, 4, 4], "rotation": 90, "texture": "#head"},
@@ -61,7 +61,7 @@
 		{
 			"from": [-5, -5, 1],
 			"to": [-1, -1, 5],
-			"shade": false,
+			"shade_direction_override": "up",
 			"faces": {
 				"north": {"uv": [0, 0, 4, 4], "rotation": 180, "texture": "#head"},
 				"east": {"uv": [0, 0, 4, 4], "rotation": 270, "texture": "#head"},
@@ -74,7 +74,7 @@
 		{
 			"from": [1, -5, -5],
 			"to": [5, -1, -1],
-			"shade": false,
+			"shade_direction_override": "up",
 			"faces": {
 				"north": {"uv": [0, 0, 4, 4], "rotation": 270, "texture": "#head"},
 				"east": {"uv": [0, 0, 4, 4], "rotation": 180, "texture": "#head"},
@@ -87,7 +87,7 @@
 		{
 			"from": [-5, -5, -5],
 			"to": [-1, -1, -1],
-			"shade": false,
+			"shade_direction_override": "up",
 			"faces": {
 				"north": {"uv": [0, 0, 4, 4], "rotation": 180, "texture": "#head"},
 				"east": {"uv": [0, 0, 4, 4], "rotation": 180, "texture": "#head"},
@@ -100,7 +100,7 @@
 		{
 			"from": [1, -5, 1],
 			"to": [5, -1, 5],
-			"shade": false,
+			"shade_direction_override": "up",
 			"faces": {
 				"north": {"uv": [0, 0, 4, 4], "rotation": 270, "texture": "#head"},
 				"east": {"uv": [0, 0, 4, 4], "rotation": 270, "texture": "#head"},
@@ -113,7 +113,7 @@
 		{
 			"from": [-4, -4, -4],
 			"to": [4, 4, 4],
-			"shade": false,
+			"shade_direction_override": "up",
 			"faces": {
 				"north": {"uv": [8, 0, 16, 8], "texture": "#head"},
 				"east": {"uv": [8, 0, 16, 8], "texture": "#head"},

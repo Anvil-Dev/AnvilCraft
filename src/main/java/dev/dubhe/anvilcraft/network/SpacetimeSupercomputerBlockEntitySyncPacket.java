@@ -39,7 +39,7 @@ public record SpacetimeSupercomputerBlockEntitySyncPacket(BlockPos pos) implemen
 
     private void updateScreenIfOpen() {
         var mc = Minecraft.getInstance();
-        if (mc.screen instanceof SpacetimeSupercomputerScreen screen) {
+        if (mc.gui.screen() instanceof SpacetimeSupercomputerScreen screen) {
             screen.updateGui();
         }
     }

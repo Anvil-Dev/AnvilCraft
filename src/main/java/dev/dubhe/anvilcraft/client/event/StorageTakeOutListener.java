@@ -64,8 +64,8 @@ public final class StorageTakeOutListener {
     public static void onKey(InputEvent.Key event) {
         var key = Minecraft.getInstance().options.keyAttack.getKey();
         if (event.getAction() == InputConstants.RELEASE
-            && key.getValue() == (key.getType() == InputConstants.Type.SCANCODE ? event.getScanCode() : event.getKey())
-            && key.getType() != InputConstants.Type.MOUSE) {
+            && key.getType() != InputConstants.Type.MOUSE
+            && key.getValue() == event.getKey()) {
             target = null;
         }
     }
@@ -97,7 +97,7 @@ public final class StorageTakeOutListener {
 
     private static @Nullable BlockEntity findTarget() {
         Minecraft client = Minecraft.getInstance();
-        if (client.level == null || client.player == null || client.screen != null || client.player.isSpectator()
+        if (client.level == null || client.player == null || client.gui.screen() != null || client.player.isSpectator()
             || client.player.getMainHandItem().getItem() instanceof AnvilHammerItem
             || !(client.hitResult instanceof BlockHitResult hit) || hit.getType() != HitResult.Type.BLOCK) {
             return null;

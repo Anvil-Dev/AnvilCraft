@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:stonecutting/chocolate_stairs"
+        "recipes": "anvilcraft:stonecutting/chocolate_stairs"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

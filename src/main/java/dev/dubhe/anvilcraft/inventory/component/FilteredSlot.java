@@ -18,7 +18,11 @@ public class FilteredSlot extends Slot {
     private ItemIngredientPredicate filter = RecipeUtil.EMPTY_ITEM_INGREDIENT;
 
     public FilteredSlot(Container container, int slot, int x, int y) {
-        super(container, slot, x, y);
+        this(container, slot, x, y, Slot.Section.INPUT);
+    }
+
+    public FilteredSlot(Container container, int slot, int x, int y, Slot.Section section) {
+        super(container, slot, x, y, section);
     }
 
     @Override

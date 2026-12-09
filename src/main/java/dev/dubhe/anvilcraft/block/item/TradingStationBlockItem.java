@@ -9,6 +9,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.EnumProperty;
@@ -26,12 +27,18 @@ public class TradingStationBlockItem extends FlexibleMultiPartBlockItem<
     }
 
     @Override
-    protected boolean updateCustomBlockEntityTag(BlockPos pos, Level level, @Nullable Player player, ItemStack stack, BlockState state) {
-        boolean resultSuper = super.updateCustomBlockEntityTag(pos, level, player, stack, state);
-        if (player == null) return resultSuper;
+    public void onBlockPlacedBy(
+        BlockPlaceContext context,
+        Level level,
+        BlockPos pos,
+        BlockState state,
+        @Nullable Player player,
+        ItemStack stack
+    ) {
+        super.onBlockPlacedBy(context, level, pos, state, player, stack);
+        if (player == null) return;
         Optional<TradingStationBlockEntity> be = level.getBlockEntity(pos, ModBlockEntities.TRADING_STATION.get());
-        if (be.isEmpty()) return resultSuper;
+        if (be.isEmpty()) return;
         be.get().setOwner(player.getGameProfile().id());
-        return true;
     }
 }

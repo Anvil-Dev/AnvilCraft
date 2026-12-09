@@ -1,6 +1,5 @@
 {
   "type": "minecraft:crafting_shaped",
-  "category": "misc",
   "group": "anvilcraft:ionocraft",
   "key": {
     "A": "#c:nuggets/copper",

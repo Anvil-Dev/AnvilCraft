@@ -320,10 +320,10 @@ public abstract class BaseLaserBlockEntity extends BlockEntity implements ILaser
 
     public void deliverItem(List<ItemStack> drops, Direction direction, BlockPos sourceBlockPos) {
         if (this.level == null) return;
-        Vec3 dropPos = getBlockPos().relative(direction.getOpposite()).getCenter();
+        Vec3 dropPos = Vec3.atCenterOf(getBlockPos().relative(direction.getOpposite()));
         BlockPos downStreamPos = getBlockPos().relative(this.getFacing().getOpposite());
         if (this.getBlockState().getBlock() instanceof FlexibleMultiPartBlock<?, ?, ?>) {
-            dropPos = getBlockPos().relative(direction.getOpposite(), 2).getCenter();
+            dropPos = Vec3.atCenterOf(getBlockPos().relative(direction.getOpposite(), 2));
             downStreamPos = getBlockPos().relative(this.getFacing().getOpposite(), 2);
         }
         if (getLevel() == null) return;

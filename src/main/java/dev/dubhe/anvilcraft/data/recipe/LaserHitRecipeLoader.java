@@ -29,7 +29,7 @@ public final class LaserHitRecipeLoader {
             ModBlocks.HEATED_TUNGSTEN_BLOCK.get(), ModBlocks.REDHOT_TUNGSTEN_BLOCK.get(),
             ModBlocks.GLOWING_TUNGSTEN_BLOCK.get(), ModBlocks.INCANDESCENT_TUNGSTEN_BLOCK.get()
         ));
-        var blocks = output.getRegistries().lookupOrThrow(Registries.BLOCK);
+        var blocks = output.getRegistries().lookup(Registries.BLOCK);
         tiers(output, "ores", BlockStatePredicate.builder().of(blocks, Tags.Blocks.ORES).build(), Blocks.STONE, false, -100);
         tiers(output, "deepslate_ores", BlockStatePredicate.builder().of(blocks, Tags.Blocks.ORES_IN_GROUND_DEEPSLATE).build(),
             Blocks.DEEPSLATE, false, -90);
@@ -48,7 +48,7 @@ public final class LaserHitRecipeLoader {
         for (int tier = 0; tier < heated.size(); tier++) {
             for (int group = 0; group < 2; group++) {
                 BlockStatePredicate input = group == 0
-                    ? BlockStatePredicate.builder().of(output.getRegistries().lookupOrThrow(Registries.BLOCK), normal).build()
+                    ? BlockStatePredicate.builder().of(output.getRegistries().lookup(Registries.BLOCK), normal).build()
                     : BlockStatePredicate.builder().of(heated.subList(0, tier + 1)).build();
                 var id = ResourceKey.create(Registries.RECIPE,
                     AnvilCraft.of("laser_hit/heating/" + material + "_" + strengths[tier] + "_" + group));

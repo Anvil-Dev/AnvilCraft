@@ -10,15 +10,13 @@ import dev.dubhe.anvilcraft.network.ResonanceMiningEffectPacket;
 import dev.dubhe.anvilcraft.network.WeaponChargeProgressPacket;
 import lombok.Getter;
 import net.minecraft.ChatFormatting;
-import net.minecraft.advancements.CriteriaTriggers;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderGetter;
 import net.minecraft.core.HolderOwner;
 import net.minecraft.core.HolderSet;
+import net.minecraft.core.component.BlockTransformer;
 import net.minecraft.core.component.DataComponents;
-import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
@@ -38,13 +36,13 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.HoeItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemInstance;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.ItemUseAnimation;
 import net.minecraft.world.item.ToolMaterial;
 import net.minecraft.world.item.TooltipFlag;
+import net.minecraft.world.item.component.BlockTransformers;
 import net.minecraft.world.item.component.ItemAttributeModifiers;
 import net.minecraft.world.item.component.Tool;
 import net.minecraft.world.item.component.TooltipDisplay;
@@ -56,10 +54,7 @@ import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.ChestBlock;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.block.state.properties.ChestType;
-import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.neoforged.neoforge.common.ItemAbilities;
@@ -70,7 +65,6 @@ import org.jspecify.annotations.Nullable;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
-import java.util.Optional;
 import java.util.WeakHashMap;
 import java.util.function.Consumer;
 
@@ -87,7 +81,10 @@ public abstract class ResonatorItem extends Item implements IItemTooltipProvider
         super(
             properties
                 .attributes(ResonatorItem.createAttributes(material, attackDamage, attackSpeed))
-                .component(DataComponents.TOOL, ResonatorItem.createToolProperties(material, true))
+                .delayedComponent(
+                    DataComponents.TOOL,
+                    context -> ResonatorItem.createToolProperties(material, context.lookupOrThrow(Registries.BLOCK))
+                )
                 .component(DataComponents.WEAPON, new Weapon(2, 0.0F))
                 .durability(material.durability()).repairable(material.repairItems()).enchantable(material.enchantmentValue())
         );
@@ -119,11 +116,7 @@ public abstract class ResonatorItem extends Item implements IItemTooltipProvider
             .build();
     }
 
-    @SuppressWarnings("deprecation")
-    public static Tool createToolProperties(ToolMaterial material, boolean isBootstrap) {
-        HolderGetter<Block> lookup = isBootstrap
-                                     ? BuiltInRegistries.acquireBootstrapRegistrationLookup(BuiltInRegistries.BLOCK)
-                                     : BuiltInRegistries.BLOCK;
+    public static Tool createToolProperties(ToolMaterial material, HolderGetter<Block> lookup) {
         List<Tool.Rule> rules = new ArrayList<>();
         rules.add(Tool.Rule.minesAndDrops(HolderSet.direct(Blocks.COBWEB.builtInRegistryHolder()), 15.0F));
         rules.add(Tool.Rule.overrideSpeed(lookup.getOrThrow(BlockTags.SWORD_INSTANTLY_MINES), Float.MAX_VALUE));
@@ -143,7 +136,7 @@ public abstract class ResonatorItem extends Item implements IItemTooltipProvider
 
     public static Tool createToolProperties(ResonateMode mode, ToolMaterial material, HolderGetter<Block> lookup) {
         return switch (mode) {
-            case AUTO -> ResonatorItem.createToolProperties(material, false);
+            case AUTO -> ResonatorItem.createToolProperties(material, lookup);
             case AXE -> new Tool(
                 List.of(Tool.Rule.minesAndDrops(lookup.getOrThrow(BlockTags.MINEABLE_WITH_AXE), material.speed())),
                 1.0F,
@@ -322,119 +315,42 @@ public abstract class ResonatorItem extends Item implements IItemTooltipProvider
         targets.remove(livingEntity);
         if (destroyed) {
             this.consumeResonanceMiningDurability(stack, damageBeforeMining);
-            level.playSound(null, target.hitPos(), SoundEvents.AMETHYST_CLUSTER_BREAK, SoundSource.BLOCKS, 1.0f, 0.7f);
+            level.playSound(
+                null,
+                target.hitPos(),
+                SoundEvents.AMETHYST_CLUSTER.breakSound().orElseThrow().value(),
+                SoundSource.BLOCKS,
+                1.0F,
+                0.7F
+            );
         }
         sendMiningEffects(level, target.effectPositions(), 0);
         livingEntity.stopUsingItem();
     }
 
     public InteractionResult useOnAsAxe(UseOnContext context) {
-        Level level = context.getLevel();
-        BlockPos pos = context.getClickedPos();
-        BlockState state = level.getBlockState(pos);
-        Player player = context.getPlayer();
-        if (player == null) return InteractionResult.PASS;
-        if (
-            context.getHand().equals(InteractionHand.MAIN_HAND)
-            && player.getOffhandItem().has(DataComponents.BLOCKS_ATTACKS)
-            && !player.isSecondaryUseActive()
-        ) {
-            return InteractionResult.PASS;
-        }
-        Optional<BlockState> newState = Optional.<BlockState>empty()
-            .or(() -> {
-                Optional<BlockState> newOp = Optional.ofNullable(state.getToolModifiedState(context, ItemAbilities.AXE_STRIP, false));
-                newOp.ifPresent(_ -> level.playSound(player, pos, SoundEvents.AXE_STRIP, SoundSource.BLOCKS, 1.0F, 1.0F));
-                return newOp;
-            })
-            .or(() -> {
-                Optional<BlockState> newOp = Optional.ofNullable(state.getToolModifiedState(context, ItemAbilities.AXE_SCRAPE, false));
-                newOp.ifPresent(_ -> {
-                    level.playSound(player, pos, SoundEvents.AXE_SCRAPE, SoundSource.BLOCKS, 1.0F, 1.0F);
-                    level.levelEvent(player, 3005, pos, 0);
-                    if (state.getBlock() instanceof ChestBlock && state.getValue(ChestBlock.TYPE) != ChestType.SINGLE) {
-                        BlockPos anotherPos = ChestBlock.getConnectedBlockPos(pos, state);
-                        level.gameEvent(GameEvent.BLOCK_CHANGE, anotherPos, GameEvent.Context.of(player, level.getBlockState(anotherPos)));
-                        level.levelEvent(player, 3005, anotherPos, 0);
-                    }
-                });
-                return newOp;
-            })
-            .or(() -> {
-                Optional<BlockState> newOp = Optional.ofNullable(state.getToolModifiedState(context, ItemAbilities.AXE_WAX_OFF, false));
-                newOp.ifPresent(_ -> {
-                    level.playSound(player, pos, SoundEvents.AXE_WAX_OFF, SoundSource.BLOCKS, 1.0F, 1.0F);
-                    level.levelEvent(player, 3004, pos, 0);
-                    if (state.getBlock() instanceof ChestBlock && state.getValue(ChestBlock.TYPE) != ChestType.SINGLE) {
-                        BlockPos anotherPos = ChestBlock.getConnectedBlockPos(pos, state);
-                        level.gameEvent(GameEvent.BLOCK_CHANGE, anotherPos, GameEvent.Context.of(player, level.getBlockState(anotherPos)));
-                        level.levelEvent(player, 3004, anotherPos, 0);
-                    }
-                });
-                return newOp;
-            });
-        if (newState.isEmpty()) return InteractionResult.PASS;
-
-        ItemStack stack = context.getItemInHand();
-        if (player instanceof ServerPlayer) {
-            CriteriaTriggers.ITEM_USED_ON_BLOCK.trigger((ServerPlayer) player, pos, stack);
-        }
-
-        level.setBlock(pos, newState.get(), 11);
-        level.gameEvent(GameEvent.BLOCK_CHANGE, pos, GameEvent.Context.of(player, newState.get()));
-        stack.hurtAndBreak(1, player, context.getHand().asEquipmentSlot());
-
-        return InteractionResult.SUCCESS;
+        if (context.getPlayer() == null) return InteractionResult.PASS;
+        Holder<BlockTransformer> transformer = context.getLevel()
+            .registryAccess()
+            .lookupOrThrow(Registries.BLOCK_TRANSFORMER)
+            .getOrThrow(BlockTransformers.AXE);
+        return transformer.value().transformBlock(context, transformer);
     }
 
     public InteractionResult useOnAsShovel(UseOnContext context) {
-        Level level = context.getLevel();
-        BlockPos pos = context.getClickedPos();
-        BlockState state = level.getBlockState(pos);
-        if (context.getClickedFace() == Direction.DOWN) return InteractionResult.PASS;
-        Player player = context.getPlayer();
-        Optional<BlockState> newStateOp = Optional.<BlockState>empty()
-            .or(() -> {
-                Optional<BlockState> newOp = Optional.ofNullable(state.getToolModifiedState(context, ItemAbilities.SHOVEL_FLATTEN, false));
-                newOp.ifPresent(_ -> {
-                    if (!level.getBlockState(pos.above()).isAir()) return;
-                    level.playSound(player, pos, SoundEvents.SHOVEL_FLATTEN, SoundSource.BLOCKS, 1.0F, 1.0F);
-                });
-                return newOp;
-            })
-            .or(() -> {
-                Optional<BlockState> newOp = Optional.ofNullable(state.getToolModifiedState(context, ItemAbilities.SHOVEL_DOUSE, false));
-                newOp.ifPresent(_ -> {
-                    if (!level.isClientSide()) level.levelEvent(null, 1009, pos, 0);
-                });
-                return newOp;
-            });
-        if (newStateOp.isEmpty()) return InteractionResult.PASS;
-
-        if (level.isClientSide()) return InteractionResult.SUCCESS;
-        BlockState newState = newStateOp.get();
-        level.setBlock(pos, newState, 11);
-        level.gameEvent(GameEvent.BLOCK_CHANGE, pos, GameEvent.Context.of(player, newState));
-        if (player != null) context.getItemInHand().hurtAndBreak(1, player, context.getHand().asEquipmentSlot());
-
-        return InteractionResult.SUCCESS;
+        Holder<BlockTransformer> transformer = context.getLevel()
+            .registryAccess()
+            .lookupOrThrow(Registries.BLOCK_TRANSFORMER)
+            .getOrThrow(BlockTransformers.SHOVEL);
+        return transformer.value().transformBlock(context, transformer);
     }
 
     public InteractionResult useOnAsHoe(UseOnContext context) {
-        Level level = context.getLevel();
-        BlockPos pos = context.getClickedPos();
-        BlockState state = level.getBlockState(pos).getToolModifiedState(context, ItemAbilities.HOE_TILL, false);
-        if (state == null) return InteractionResult.PASS;
-        Consumer<UseOnContext> action = HoeItem.changeIntoState(state);
-        Player player = context.getPlayer();
-        level.playSound(player, pos, SoundEvents.HOE_TILL, SoundSource.BLOCKS, 1.0F, 1.0F);
-
-        if (level.isClientSide()) return InteractionResult.SUCCESS;
-        action.accept(context);
-        if (player != null) {
-            context.getItemInHand().hurtAndBreak(1, player, context.getHand().asEquipmentSlot());
-        }
-        return InteractionResult.SUCCESS;
+        Holder<BlockTransformer> transformer = context.getLevel()
+            .registryAccess()
+            .lookupOrThrow(Registries.BLOCK_TRANSFORMER)
+            .getOrThrow(BlockTransformers.HOE);
+        return transformer.value().transformBlock(context, transformer);
     }
 
     @SuppressWarnings("unused")
@@ -457,9 +373,9 @@ public abstract class ResonatorItem extends Item implements IItemTooltipProvider
     @Override
     public boolean canPerformAction(ItemInstance stack, ItemAbility itemAbility) {
         return switch (ResonatorItem.getMode(stack)) {
-            case AXE -> ItemAbilities.DEFAULT_AXE_ACTIONS.contains(itemAbility);
-            case SHOVEL -> ItemAbilities.DEFAULT_SHOVEL_ACTIONS.contains(itemAbility);
-            case HOE -> ItemAbilities.DEFAULT_HOE_ACTIONS.contains(itemAbility);
+            case AXE -> itemAbility == ItemAbilities.AXE_DIG;
+            case SHOVEL -> itemAbility == ItemAbilities.SHOVEL_DIG || itemAbility == ItemAbilities.SHOVEL_DOUSE;
+            case HOE -> itemAbility == ItemAbilities.HOE_DIG;
             default -> false;
         };
     }

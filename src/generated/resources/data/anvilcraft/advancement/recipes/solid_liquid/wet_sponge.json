@@ -3,7 +3,7 @@
   "criteria": {
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:solid_liquid/wet_sponge"
+        "recipes": "anvilcraft:solid_liquid/wet_sponge"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

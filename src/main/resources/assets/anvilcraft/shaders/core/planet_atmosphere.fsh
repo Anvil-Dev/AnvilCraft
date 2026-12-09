@@ -1,17 +1,18 @@
 #version 330
+#extension GL_ARB_separate_shader_objects : require
 
-#moj_import <minecraft:fog.glsl>
-#moj_import <minecraft:dynamictransforms.glsl>
+#include <minecraft:fog.glsl>
+#include <minecraft:dynamictransforms.glsl>
 
-flat in vec3 CameraLocal;
-flat in vec3 LightLocal;
-in vec3 AtmosphereColor;
 const float Thickness = 0.1875;
-in vec3 localPosition;
-in float vertexDistance;
-in float cylindricalVertexDistance;
-in float atmosphereOpacity;
-out vec4 fragColor;
+layout(location = 0) in vec3 localPosition;
+layout(location = 1) in float vertexDistance;
+layout(location = 2) in float cylindricalVertexDistance;
+layout(location = 3) in float atmosphereOpacity;
+layout(location = 4) flat in vec3 CameraLocal;
+layout(location = 5) flat in vec3 LightLocal;
+layout(location = 6) in vec3 AtmosphereColor;
+layout(location = 0) out vec4 fragColor;
 
 vec2 cubeInterval(vec3 origin, vec3 direction, float halfSize) {
     vec3 inverseRay = sign(direction + vec3(1e-12)) / max(abs(direction), vec3(1e-9));

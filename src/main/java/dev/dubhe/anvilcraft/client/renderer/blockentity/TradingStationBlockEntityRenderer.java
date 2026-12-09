@@ -125,7 +125,7 @@ public class TradingStationBlockEntityRenderer
             pose.translate(0.0F, 0.125F, 0.0F);
             pose.scale(0.85F, 0.85F, 0.85F);
         }
-        pose.mulPose(Axis.YP.rotationDegrees(rotation));
+        pose.rotateDegrees(Axis.YP, rotation);
         item.submit(pose, collector, TradingStationBlockEntityRenderer.ITEM_LIGHT, OverlayTexture.NO_OVERLAY, cluster.outlineColor);
         pose.popPose();
     }

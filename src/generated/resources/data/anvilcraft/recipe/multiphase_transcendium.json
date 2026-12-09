@@ -1,6 +1,5 @@
 {
   "type": "minecraft:crafting_shaped",
-  "category": "misc",
   "key": {
     "M": "anvilcraft:multiphase_matter",
     "N": "#c:nuggets/transcendium"

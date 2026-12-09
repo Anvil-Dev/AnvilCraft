@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:smithing/royal_steel_shovel"
+        "recipes": "anvilcraft:smithing/royal_steel_shovel"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

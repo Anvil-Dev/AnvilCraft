@@ -4,7 +4,7 @@ import net.minecraft.commands.arguments.EntityAnchorArgument;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySpawnReason;
-import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntityType;
@@ -19,7 +19,7 @@ public class ResentfulAmberBlockEntity extends MobAmberBlockEntity {
 
     @Override
     protected @Nullable Entity createDefaultEntity(Level level) {
-        return EntityType.ZOMBIE.create(level, EntitySpawnReason.SPAWN_ITEM_USE);
+        return EntityTypes.ZOMBIE.create(level, EntitySpawnReason.SPAWN_ITEM_USE);
     }
 
     public static ResentfulAmberBlockEntity createBlockEntity(
@@ -33,7 +33,7 @@ public class ResentfulAmberBlockEntity extends MobAmberBlockEntity {
     public void clientTick(Level level, BlockPos blockPos) {
         Entity displayEntity = this.getOrCreateDisplayEntity(level);
         if (displayEntity == null) return;
-        Vec3 center = blockPos.getCenter();
+        Vec3 center = Vec3.atCenterOf(blockPos);
         Player nearest = level.getNearestPlayer(
             center.x,
             center.y,
@@ -42,7 +42,7 @@ public class ResentfulAmberBlockEntity extends MobAmberBlockEntity {
             false
         );
         if (nearest == null) return;
-        displayEntity.setPos(blockPos.getCenter());
+        displayEntity.setPos(Vec3.atCenterOf(blockPos));
         displayEntity.lookAt(
             EntityAnchorArgument.Anchor.FEET,
             EntityAnchorArgument.Anchor.EYES.apply(nearest)

@@ -3,7 +3,7 @@
   "criteria": {
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:item_inject/gilded_blackstone"
+        "recipes": "anvilcraft:item_inject/gilded_blackstone"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

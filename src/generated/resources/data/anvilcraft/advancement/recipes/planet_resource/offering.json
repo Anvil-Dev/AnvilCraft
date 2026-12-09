@@ -3,7 +3,7 @@
   "criteria": {
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:planet_resource/offering"
+        "recipes": "anvilcraft:planet_resource/offering"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

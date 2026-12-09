@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:stonecutting/polished_heavy_iron_slab_from_heavy_iron_block"
+        "recipes": "anvilcraft:stonecutting/polished_heavy_iron_slab_from_heavy_iron_block"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

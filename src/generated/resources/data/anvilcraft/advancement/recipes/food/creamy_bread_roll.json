@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:creamy_bread_roll"
+        "recipes": "anvilcraft:creamy_bread_roll"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

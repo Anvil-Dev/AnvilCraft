@@ -3,13 +3,13 @@
   "criteria": {
     "plutonium_heat": {
       "conditions": {
-        "recipe_id": "anvilcraft:anvil_collision/anvil_tier_2_and_plutonium_block_256"
+        "recipes": "anvilcraft:anvil_collision/anvil_tier_2_and_plutonium_block_256"
       },
       "trigger": "minecraft:recipe_crafted"
     },
     "uranium_heat": {
       "conditions": {
-        "recipe_id": "anvilcraft:anvil_collision/anvil_tier_2_and_uranium_block_256"
+        "recipes": "anvilcraft:anvil_collision/anvil_tier_2_and_uranium_block_256"
       },
       "trigger": "minecraft:recipe_crafted"
     }

@@ -21,7 +21,7 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.Mirror;
 import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.entity.BlockEntity;
-import net.minecraft.world.level.block.entity.BlockEntityType;
+import net.minecraft.world.level.block.entity.BlockEntityTypes;
 import net.minecraft.world.level.block.piston.PistonMovingBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
@@ -184,7 +184,7 @@ public class ActivatorSlidingRailBlock extends BaseSlidingRailBlock implements I
         }
         Direction dir = moving.getValue(BlockStateProperties.FACING);
         if (dir.getAxis() == Direction.Axis.Y
-            || level.getBlockEntity(pos.above(), BlockEntityType.PISTON).map(PistonMovingBlockEntity::isSourcePiston).orElse(true)
+            || level.getBlockEntity(pos.above(), BlockEntityTypes.PISTON).map(PistonMovingBlockEntity::isSourcePiston).orElse(true)
         ) {
             ISlidingRail.MOVING_PISTON_MAP.remove(pos);
             return;
@@ -203,7 +203,7 @@ public class ActivatorSlidingRailBlock extends BaseSlidingRailBlock implements I
                     && !world.getBlockTicks().hasScheduledTick(pos, this)
                     && !ISlidingRail.MOVING_PISTON_MAP.containsKey(neighbor)
                     && level.getBlockState(pos).getBlock().equals(Blocks.MOVING_PISTON)
-                    && !level.getBlockEntity(pos.above(), BlockEntityType.PISTON).map(PistonMovingBlockEntity::isSourcePiston).orElse(true)
+                    && !level.getBlockEntity(pos.above(), BlockEntityTypes.PISTON).map(PistonMovingBlockEntity::isSourcePiston).orElse(true)
             ) {
                 beOp.ifPresent(ActivatorSlidingRailBlockEntity::startPulse);
                 world.scheduleTick(pos, this, 3);

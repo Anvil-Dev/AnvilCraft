@@ -3,7 +3,7 @@
   "criteria": {
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:block_smear/oxidized_copper_chain_dewax"
+        "recipes": "anvilcraft:block_smear/oxidized_copper_chain_dewax"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

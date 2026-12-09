@@ -23,7 +23,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:infinite_collector"
+        "recipes": "anvilcraft:infinite_collector"
       },
       "trigger": "minecraft:recipe_unlocked"
     },

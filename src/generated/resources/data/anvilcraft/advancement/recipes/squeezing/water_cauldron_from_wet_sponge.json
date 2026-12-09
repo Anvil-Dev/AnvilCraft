@@ -3,7 +3,7 @@
   "criteria": {
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:squeezing/water_cauldron_from_wet_sponge"
+        "recipes": "anvilcraft:squeezing/water_cauldron_from_wet_sponge"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

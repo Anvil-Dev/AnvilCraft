@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:exp_gem_block"
+        "recipes": "anvilcraft:exp_gem_block"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

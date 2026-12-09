@@ -91,7 +91,7 @@ public record Distance(Type type, int distance, boolean isHorizontal) {
                     return this.endOfData();
                 }
             };
-            case MANHATTAN -> BlockPos.withinManhattan(center, this.distance, this.distance, this.distance);
+            case MANHATTAN -> BlockPos.withinManhattan(center, this.distance);
             case CHEBYSHEV -> BlockPos.betweenClosed(
                 center.offset(-this.distance, -this.distance, -this.distance),
                 center.offset(this.distance, this.distance, this.distance)

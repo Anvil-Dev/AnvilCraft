@@ -3,7 +3,7 @@
   "criteria": {
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:procedural_process/heavy_iron_block"
+        "recipes": "anvilcraft:procedural_process/heavy_iron_block"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

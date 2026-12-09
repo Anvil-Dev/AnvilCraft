@@ -31,7 +31,7 @@ public final class ModelSelectionCapture {
         } else {
             return;
         }
-        var root = model.getTopAdditionalProperties().getOptional(NeoForgeModelProperties.TRANSFORM);
+        var root = model.getTopAdditionalProperties().get(NeoForgeModelProperties.TRANSFORM);
         ModelState transformed = root == null ? state : UnbakedElementsHelper.composeRootTransformIntoModelState(state, root);
         SOURCES.put(baked, new Source(elements, transformed));
     }

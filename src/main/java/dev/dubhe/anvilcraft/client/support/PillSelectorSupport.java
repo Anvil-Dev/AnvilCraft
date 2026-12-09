@@ -5,7 +5,7 @@ import dev.dubhe.anvilcraft.init.item.ModComponents;
 import dev.dubhe.anvilcraft.item.property.component.PillBoxContents;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStack;
 import org.jspecify.annotations.Nullable;
@@ -61,7 +61,7 @@ public class PillSelectorSupport {
         final int left = x - 78 / 2;
         final int top = y - 44 - 5;
         graphics.blit(
-            RenderPipelines.GUI_TEXTURED,
+            GuiPipeline.TEXTURED,
             PillSelectorSupport.BACKGROUND,
             left, top,
             0, 0,
@@ -77,7 +77,7 @@ public class PillSelectorSupport {
         int index = this.contents.index();
         if (index >= 0) {
             graphics.blit(
-                RenderPipelines.GUI_TEXTURED,
+                GuiPipeline.TEXTURED,
                 SharedTextures.BOX_SELECTION,
                 left + 3 + index % 4 * 18,
                 top + 3 + index / 4 * 18,

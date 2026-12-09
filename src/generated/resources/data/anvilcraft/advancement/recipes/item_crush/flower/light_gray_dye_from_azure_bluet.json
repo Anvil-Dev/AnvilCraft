@@ -3,7 +3,7 @@
   "criteria": {
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:item_crush/flower/light_gray_dye_from_azure_bluet"
+        "recipes": "anvilcraft:item_crush/flower/light_gray_dye_from_azure_bluet"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

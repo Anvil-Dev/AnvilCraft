@@ -143,7 +143,7 @@ public class OverflowChuteBlockEntity extends BaseChuteBlockEntity {
      */
     private boolean dropWithoutMomentum(ItemStack stack, Direction direction) {
         if (this.level == null) return false;
-        Vec3 center = this.getBlockPos().relative(direction).getCenter();
+        Vec3 center = Vec3.atCenterOf(this.getBlockPos().relative(direction));
         AABB aabb = new AABB(
             center.add(-0.125, -0.125, -0.125),
             center.add(0.125, 0.125, 0.125)
@@ -224,7 +224,7 @@ public class OverflowChuteBlockEntity extends BaseChuteBlockEntity {
         super.preRemoveSideEffects(pos, state);
         if (this.level == null || this.level.isClientSide()) return;
         ItemStack stack = this.getItemHandler().getResource(0).toStack(this.getItemHandler().getAmountAsInt(0));
-        Vec3 center = pos.getCenter();
+        Vec3 center = Vec3.atCenterOf(pos);
         if (!stack.isEmpty()) Containers.dropItemStack(this.level, center.x, center.y, center.z, stack);
         this.getItemHandler().set(0, ItemResource.EMPTY, 0);
         this.level.updateNeighbourForOutputSignal(pos, state.getBlock());

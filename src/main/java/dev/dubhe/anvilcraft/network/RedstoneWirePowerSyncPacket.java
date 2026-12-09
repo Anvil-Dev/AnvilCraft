@@ -101,11 +101,10 @@ public record RedstoneWirePowerSyncPacket(long chunkPos, boolean replace, List<P
             return;
         }
         for (long section : dirtySections) {
-            minecraft.levelRenderer.setSectionDirty(
-                SectionPos.x(section),
-                SectionPos.y(section),
-                SectionPos.z(section)
-            );
+            int sx = SectionPos.x(section);
+            int sy = SectionPos.y(section);
+            int sz = SectionPos.z(section);
+            minecraft.level.setSectionRangeDirty(sx, sy, sz, sx, sy, sz);
         }
     }
 

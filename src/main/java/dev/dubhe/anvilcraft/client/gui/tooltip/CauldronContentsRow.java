@@ -5,8 +5,8 @@ import dev.dubhe.anvilcraft.client.support.FluidRenderHelper;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipComponent;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.util.ARGB;
 import net.minecraft.util.FormattedCharSequence;
 import net.neoforged.neoforge.fluids.FluidStack;
@@ -70,7 +70,7 @@ public final class CauldronContentsRow implements ClientTooltipComponent {
         int color = model.fluidTintSource() == null ? -1 : ARGB.opaque(model.fluidTintSource().colorAsStack(fluid));
         for (int dy = 0; dy < height - 3; dy += 16) {
             for (int dx = 0; dx < filled; dx += 16) {
-                graphics.blitSprite(RenderPipelines.GUI_TEXTURED, model.stillMaterial().sprite(),
+                graphics.blitSprite(GuiPipeline.TEXTURED, model.stillMaterial().sprite(),
                     x + 1 + dx, y + 1 + dy, 16, 16, color);
             }
         }

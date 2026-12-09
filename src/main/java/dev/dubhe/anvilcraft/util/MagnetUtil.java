@@ -22,6 +22,7 @@ import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySelector;
 import net.minecraft.world.entity.ExperienceOrb;
+import net.minecraft.world.entity.PositionPath;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -147,7 +148,7 @@ public abstract class MagnetUtil {
                 return Util.sidedSuccess(level);
             }
         }
-        Vec3 nodePos = pos.getBottomCenter().add(0, maxY, 0);
+        Vec3 nodePos = Vec3.atBottomCenterOf(pos).add(0, maxY, 0);
         MagnetizedNodeEntity magnetizedNodeEntity = new MagnetizedNodeEntity(level, nodePos, pos);
         level.addFreshEntity(magnetizedNodeEntity);
         player.getCooldowns().addCooldown(context.getItemInHand(), AnvilCraft.CONFIG.equipment.handheldMagnetCooldown);
@@ -167,7 +168,7 @@ public abstract class MagnetUtil {
         radius = event.getAttractRadius();
         AABB aabb = new AABB(player.position().add(-radius, -radius, -radius), player.position().add(radius, radius, radius));
         level.getEntities(EntityTypeTest.forClass(ItemEntity.class), aabb, Entity::isAlive)
-            .forEach(e -> e.moveOrInterpolateTo(player.position()));
+            .forEach(e -> e.moveOrInterpolateTo(PositionPath.of(player.position())));
         int totalXp = level.getEntities(EntityTypeTest.forClass(ExperienceOrb.class), aabb, Entity::isAlive).stream().mapToInt(e -> {
             int xp = Math.max(e.count * e.getValue(), 1);
             e.discard();

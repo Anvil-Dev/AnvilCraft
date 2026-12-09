@@ -3,7 +3,7 @@
   "criteria": {
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:charger_charging/magnet_block_from_ferrite_core_magnet_block"
+        "recipes": "anvilcraft:charger_charging/magnet_block_from_ferrite_core_magnet_block"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

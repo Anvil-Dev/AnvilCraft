@@ -3,7 +3,7 @@
   "criteria": {
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:mesh/nether_dust"
+        "recipes": "anvilcraft:mesh/nether_dust"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

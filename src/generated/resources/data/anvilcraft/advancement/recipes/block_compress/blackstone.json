@@ -3,7 +3,7 @@
   "criteria": {
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:block_compress/blackstone"
+        "recipes": "anvilcraft:block_compress/blackstone"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

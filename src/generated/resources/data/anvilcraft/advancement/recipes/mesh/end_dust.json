@@ -3,7 +3,7 @@
   "criteria": {
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:mesh/end_dust"
+        "recipes": "anvilcraft:mesh/end_dust"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

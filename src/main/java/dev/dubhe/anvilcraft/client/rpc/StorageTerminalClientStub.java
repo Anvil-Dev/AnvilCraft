@@ -135,7 +135,7 @@ public final class StorageTerminalClientStub {
         if (!(stack.getItem() instanceof TerminalItem terminal)) return;
         var client = Minecraft.getInstance();
         if (pendingConnection == client.getConnection() && pendingOpen != null) return;
-        final var origin = client.screen;
+        final var origin = client.gui.screen();
         UUID target = terminal.targetId(player, stack);
         if (target == null) {
             player.sendOverlayMessage(Component.translatable("message.anvilcraft.hyperdimension_terminal.not_bound"));
@@ -159,7 +159,7 @@ public final class StorageTerminalClientStub {
                 pendingOpen = null;
                 pendingConnection = null;
             }
-            if (client.player != player || client.screen != origin) return;
+            if (client.player != player || client.gui.screen() != origin) return;
             if (error != null || token == null || token == -1L) {
                 player.sendOverlayMessage(Component.translatable("message.anvilcraft." + name + ".not_found"));
                 return;

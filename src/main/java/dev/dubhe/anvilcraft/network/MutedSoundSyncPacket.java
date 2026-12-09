@@ -28,7 +28,7 @@ public record MutedSoundSyncPacket(List<Identifier> sounds) implements IClientbo
 
     @Override
     public void handleOnClient(Player player) {
-        if (!(Minecraft.getInstance().screen instanceof ActiveSilencerScreen screen)) return;
+        if (!(Minecraft.getInstance().gui.screen() instanceof ActiveSilencerScreen screen)) return;
         screen.handleSync(this.sounds);
     }
 }

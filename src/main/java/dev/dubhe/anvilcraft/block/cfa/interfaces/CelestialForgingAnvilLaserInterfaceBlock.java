@@ -1,6 +1,5 @@
 package dev.dubhe.anvilcraft.block.cfa.interfaces;
 
-import com.mojang.serialization.MapCodec;
 import dev.anvilcraft.lib.v2.util.ShapeUtil;
 import dev.dubhe.anvilcraft.block.entity.CelestialForgingAnvilLaserInterfaceBlockEntity;
 import dev.dubhe.anvilcraft.init.block.ModBlockEntities;
@@ -14,7 +13,6 @@ import net.minecraft.world.level.block.HorizontalDirectionalBlock;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityTicker;
 import net.minecraft.world.level.block.entity.BlockEntityType;
-import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.phys.shapes.CollisionContext;
@@ -33,11 +31,6 @@ public class CelestialForgingAnvilLaserInterfaceBlock extends CelestialForgingAn
     public static final VoxelShape WEST = ShapeUtil.rotate(Direction.Axis.Y, 90, CelestialForgingAnvilLaserInterfaceBlock.NORTH);
     public static final VoxelShape SOUTH = ShapeUtil.rotate(Direction.Axis.Y, 180, CelestialForgingAnvilLaserInterfaceBlock.NORTH);
     public static final VoxelShape EAST = ShapeUtil.rotate(Direction.Axis.Y, 270, CelestialForgingAnvilLaserInterfaceBlock.NORTH);
-
-    @Override
-    protected MapCodec<? extends HorizontalDirectionalBlock> codec() {
-        return BlockBehaviour.simpleCodec(CelestialForgingAnvilLaserInterfaceBlock::new);
-    }
 
     public CelestialForgingAnvilLaserInterfaceBlock(Properties properties) {
         super(properties);

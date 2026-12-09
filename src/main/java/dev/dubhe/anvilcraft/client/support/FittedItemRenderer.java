@@ -1,32 +1,33 @@
 package dev.dubhe.anvilcraft.client.support;
 
 import com.mojang.blaze3d.ProjectionType;
-import com.mojang.blaze3d.buffers.GpuBuffer;
 import com.mojang.blaze3d.pipeline.RenderTarget;
 import com.mojang.blaze3d.pipeline.TextureTarget;
 import com.mojang.blaze3d.platform.Lighting;
 import com.mojang.blaze3d.platform.NativeImage;
 import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.blaze3d.vertex.ByteBufferBuilder;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
+import com.mojang.renderpearl.api.GpuFormat;
+import com.mojang.renderpearl.api.buffers.GpuBuffer;
+import dev.anvilcraft.lib.v2.rendering.foundation.FeatureRendering;
 import dev.dubhe.anvilcraft.AnvilCraft;
 import dev.dubhe.anvilcraft.client.init.ModRenderPipelines;
+import dev.dubhe.anvilcraft.mixin.accessor.BuildingRodItemLayerAccessor;
 import dev.dubhe.anvilcraft.mixin.client.ItemStackRenderStateAccessor;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.Projection;
 import net.minecraft.client.renderer.ProjectionMatrixBuffer;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.SubmitNodeStorage;
-import net.minecraft.client.renderer.feature.FeatureRenderDispatcher;
 import net.minecraft.client.renderer.item.SpecialModelWrapper;
 import net.minecraft.client.renderer.item.TrackingItemStackRenderState;
 import net.minecraft.client.renderer.rendertype.RenderSetup;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
-import net.minecraft.client.renderer.texture.DynamicTexture;
+import net.minecraft.client.renderer.texture.ExternalTextureProvider;
 import net.minecraft.client.renderer.texture.OverlayTexture;
+import net.minecraft.client.renderer.texture.TextureResources;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.Util;
@@ -38,6 +39,7 @@ import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
 import net.neoforged.neoforge.client.event.ModelEvent;
 import net.neoforged.neoforge.client.event.RenderFrameEvent;
+import org.joml.Vector4f;
 import org.jspecify.annotations.Nullable;
 
 import java.util.HashSet;
@@ -54,7 +56,7 @@ public final class FittedItemRenderer {
     private static final int MAX_ICONS = 64;
     private static final Map<Key, Icon> ICONS = new LinkedHashMap<>(16, 0.75F, true);
     private static final Map<Key, Request> REQUESTS = new LinkedHashMap<>();
-    private static final Map<Identifier, Long> RETIRED_TEXTURES = new LinkedHashMap<>();
+    private static final Map<Identifier, RetiredTexture> RETIRED_TEXTURES = new LinkedHashMap<>();
     private static long frameNumber;
     private static final Set<Key> IN_FLIGHT = new HashSet<>();
     private static @Nullable Capture capture;
@@ -80,7 +82,9 @@ public final class FittedItemRenderer {
         }
         float maximum = Float.NEGATIVE_INFINITY;
         for (var layer : ((ItemStackRenderStateAccessor) state).anvilcraft$getLayers()) {
-            for (var quad : layer.prepareQuadList()) {
+            var quads = ((BuildingRodItemLayerAccessor) layer).anvilcraft$getQuads();
+            if (quads == null) continue;
+            for (var quad : quads.all()) {
                 for (int vertex = 0; vertex < 4; vertex++) maximum = Math.max(maximum, quad.position(vertex).z());
             }
         }
@@ -114,7 +118,9 @@ public final class FittedItemRenderer {
             return true;
         }
         for (var layer : ((ItemStackRenderStateAccessor) state).anvilcraft$getLayers()) {
-            for (var quad : layer.prepareQuadList()) {
+            var quads = ((BuildingRodItemLayerAccessor) layer).anvilcraft$getQuads();
+            if (quads == null) continue;
+            for (var quad : quads.all()) {
                 if (quad.materialInfo().sprite().contents().getUniqueFrames().size() > 1) return true;
             }
         }
@@ -125,8 +131,9 @@ public final class FittedItemRenderer {
     public static void frame(RenderFrameEvent.Pre event) {
         frameNumber++;
         RETIRED_TEXTURES.entrySet().removeIf(entry -> {
-            if (entry.getValue() >= frameNumber) return false;
+            if (entry.getValue().frame() >= frameNumber) return false;
             Minecraft.getInstance().getTextureManager().release(entry.getKey());
+            entry.getValue().resources().close();
             return true;
         });
         if (REQUESTS.isEmpty() || Minecraft.getInstance().level == null) return;
@@ -139,7 +146,6 @@ public final class FittedItemRenderer {
             IN_FLIGHT.add(entry.getKey());
             capture.render(entry.getKey(), entry.getValue(), generation);
         }
-        capture.dispatcher.endFrame();
     }
 
     @SubscribeEvent
@@ -156,9 +162,16 @@ public final class FittedItemRenderer {
         generation++;
         REQUESTS.clear();
         IN_FLIGHT.clear();
-        ICONS.values().forEach(icon -> Minecraft.getInstance().getTextureManager().release(icon.texture));
+        var textures = Minecraft.getInstance().getTextureManager();
+        ICONS.values().forEach(icon -> {
+            textures.release(icon.texture);
+            icon.resources.close();
+        });
         ICONS.clear();
-        RETIRED_TEXTURES.keySet().forEach(texture -> Minecraft.getInstance().getTextureManager().release(texture));
+        RETIRED_TEXTURES.forEach((texture, retired) -> {
+            textures.release(texture);
+            retired.resources().close();
+        });
         RETIRED_TEXTURES.clear();
         if (capture != null) capture.close();
         capture = null;
@@ -167,7 +180,7 @@ public final class FittedItemRenderer {
     public static void submit(Icon icon, float size, PoseStack pose, SubmitNodeCollector collector, int light, int overlay, boolean foil) {
         collector.submitCustomGeometry(pose, icon.renderType, (matrix, vertices) -> quad(icon, size, matrix, vertices, light, overlay));
         if (foil) {
-            collector.submitCustomGeometry(pose, RenderTypes.entityGlint(),
+            collector.submitCustomGeometry(pose, RenderTypes.itemTranslucentGlint(icon.texture),
                 (matrix, vertices) -> quad(icon, size, matrix, vertices, light, overlay));
         }
     }
@@ -217,25 +230,30 @@ public final class FittedItemRenderer {
             for (int x = 0; x < width; x++) cropped.setPixel(x + PADDING, y + PADDING, image.getPixel(minX + x, minY + y));
         }
         var texture = AnvilCraft.of("dynamic/filter_icon/" + nextTexture++);
-        Minecraft.getInstance().getTextureManager().register(texture, new DynamicTexture(texture::toString, cropped));
-        var renderType = RenderType.create("anvilcraft_fitted_icon", RenderSetup.builder(ModRenderPipelines.FITTED_ITEM)
+        var resources = TextureResources.from2dImage(texture::toString, cropped);
+        cropped.close();
+        Minecraft.getInstance().getTextureManager().registerProvider(texture, new ExternalTextureProvider(resources));
+        var renderType = RenderType.create("anvilcraft_fitted_icon", RenderSetup.nonOitBuilder(ModRenderPipelines.FITTED_ITEM)
             .useLightmap().useOverlay().withTexture("Sampler0", texture).createRenderSetup());
-        Icon old = ICONS.put(key, new Icon(texture, renderType, width, height, request.state.getModelIdentity(),
+        Icon old = ICONS.put(key, new Icon(texture, resources, renderType, width, height, request.state.getModelIdentity(),
             request.animated, request.createdAt));
         // 已提取的渲染状态仍可能引用旧图标，等待提交它的帧完成后再释放纹理。
-        if (old != null) RETIRED_TEXTURES.put(old.texture, frameNumber + 2);
+        if (old != null) RETIRED_TEXTURES.put(old.texture, new RetiredTexture(frameNumber + 2, old.resources));
         while (ICONS.size() > MAX_ICONS) {
             var iterator = ICONS.values().iterator();
             var removed = iterator.next();
             iterator.remove();
-            RETIRED_TEXTURES.put(removed.texture, frameNumber + 2);
+            RETIRED_TEXTURES.put(removed.texture, new RetiredTexture(frameNumber + 2, removed.resources));
         }
     }
 
     public record Icon(
-        Identifier texture, RenderType renderType,
+        Identifier texture, TextureResources resources, RenderType renderType,
         int width, int height, Object modelIdentity, boolean animated, long createdAt
     ) {
+    }
+
+    private record RetiredTexture(long frame, TextureResources resources) {
     }
 
     private record Key(ItemStack stack) {
@@ -254,42 +272,27 @@ public final class FittedItemRenderer {
     }
 
     private static final class Capture implements AutoCloseable {
-        private final RenderTarget target = new TextureTarget("AnvilCraft fitted item", RESOLUTION, RESOLUTION, true);
-        private final ByteBufferBuilder vertexBuffer = new ByteBufferBuilder(1048576);
-        private final MultiBufferSource.BufferSource buffers = MultiBufferSource.immediate(this.vertexBuffer);
+        private final RenderTarget target = new TextureTarget("AnvilCraft fitted item", RESOLUTION, RESOLUTION,
+            GpuFormat.RGBA8_UNORM, GpuFormat.D32_FLOAT);
         private final SubmitNodeStorage nodes = new SubmitNodeStorage();
         private final Projection projection = new Projection();
         private final ProjectionMatrixBuffer projectionBuffer = new ProjectionMatrixBuffer("AnvilCraft fitted item");
-        private final FeatureRenderDispatcher dispatcher;
 
         private Capture() {
-            var client = Minecraft.getInstance();
-            this.dispatcher = new FeatureRenderDispatcher(this.nodes, client.getModelManager(), this.buffers, client.getAtlasManager(),
-                client.renderBuffers().outlineBufferSource(), this.buffers, client.font, client.gameRenderer.getGameRenderState());
             this.projection.setupOrtho(-1000, 1000, 2, 2, true);
         }
 
         private void render(Key key, Request request, int epoch) {
-            final var color = RenderSystem.outputColorTextureOverride;
-            final var depth = RenderSystem.outputDepthTextureOverride;
             final var lights = RenderSystem.getShaderLights();
-            var scissor = RenderSystem.getScissorStateForRenderTypeDraws();
-            final boolean clipped = scissor.enabled();
-            final int sx = scissor.x();
-            final int sy = scissor.y();
-            final int sw = scissor.width();
-            final int sh = scissor.height();
             RenderSystem.backupProjectionMatrix();
             RenderSystem.getModelViewStack().pushMatrix().identity();
             captureDepth++;
             try {
                 RenderSystem.getDevice().createCommandEncoder()
-                    .clearColorAndDepthTextures(this.target.getColorTexture(), 0, this.target.getDepthTexture(), 1);
-                RenderSystem.outputColorTextureOverride = this.target.getColorTextureView();
-                RenderSystem.outputDepthTextureOverride = this.target.getDepthTextureView();
-                RenderSystem.disableScissorForRenderTypeDraws();
+                    .clearColorAndDepthTextures(this.target.getColorTexture(), new Vector4f(0.0F), this.target.getDepthTexture(), 0.0);
                 RenderSystem.setProjectionMatrix(this.projectionBuffer.getBuffer(this.projection), ProjectionType.ORTHOGRAPHIC);
-                Minecraft.getInstance().gameRenderer.getLighting()
+                var gameRenderer = Minecraft.getInstance().gameRenderer;
+                gameRenderer.lighting()
                     .setupFor(request.state.usesBlockLight() ? Lighting.Entry.ITEMS_3D : Lighting.Entry.ITEMS_FLAT);
                 var bounds = request.state.getModelBoundingBox();
                 float extent = (float) Math.max(bounds.getXsize(), bounds.getYsize());
@@ -299,18 +302,13 @@ public final class FittedItemRenderer {
                 pose.scale(scale, -scale, scale);
                 pose.translate(-bounds.getCenter().x, -bounds.getCenter().y, -bounds.getCenter().z);
                 request.state.submit(pose, this.nodes, 15728880, OverlayTexture.NO_OVERLAY, 0);
-                this.dispatcher.renderAllFeatures();
-                this.buffers.endBatch();
+                FeatureRendering.draw(gameRenderer.featureRenderDispatcher(), this.nodes, this.target);
                 this.readback(key, request, epoch);
             } finally {
                 captureDepth--;
-                RenderSystem.outputColorTextureOverride = color;
-                RenderSystem.outputDepthTextureOverride = depth;
                 RenderSystem.restoreProjectionMatrix();
                 RenderSystem.getModelViewStack().popMatrix();
                 if (lights != null) RenderSystem.setShaderLights(lights);
-                if (clipped) RenderSystem.enableScissorForRenderTypeDraws(sx, sy, sw, sh);
-                else RenderSystem.disableScissorForRenderTypeDraws();
             }
         }
 
@@ -318,10 +316,11 @@ public final class FittedItemRenderer {
             var device = RenderSystem.getDevice();
             GpuBuffer staging = device.createBuffer(() -> "AnvilCraft fitted item readback", 9, (long) RESOLUTION * RESOLUTION * 4);
             var encoder = device.createCommandEncoder();
-            encoder.copyTextureToBuffer(this.target.getColorTexture(), staging, 0, () -> {
+            encoder.copyTextureToBuffer(this.target.getColorTexture(), staging, 0L, 0);
+            RenderSystem.queueFencedTask(() -> {
                 try (
                     staging;
-                    var mapped = encoder.mapBuffer(staging, true, false);
+                    var mapped = staging.map(true, false);
                     var image = new NativeImage(RESOLUTION, RESOLUTION, false)
                 ) {
                     for (int y = 0; y < RESOLUTION; y++) {
@@ -331,15 +330,14 @@ public final class FittedItemRenderer {
                     }
                     complete(key, request, epoch, image);
                 }
-            }, 0);
+            });
         }
 
         @Override
         public void close() {
-            this.dispatcher.close();
+            FeatureRendering.clear(this.nodes);
             this.target.destroyBuffers();
             this.projectionBuffer.close();
-            this.vertexBuffer.close();
         }
     }
 }

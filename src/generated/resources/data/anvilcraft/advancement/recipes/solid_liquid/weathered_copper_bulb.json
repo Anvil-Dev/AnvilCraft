@@ -3,7 +3,7 @@
   "criteria": {
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:solid_liquid/weathered_copper_bulb"
+        "recipes": "anvilcraft:solid_liquid/weathered_copper_bulb"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

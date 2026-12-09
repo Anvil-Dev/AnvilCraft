@@ -3,7 +3,7 @@
   "criteria": {
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:permutation/ember_metal_heavy_halberd"
+        "recipes": "anvilcraft:permutation/ember_metal_heavy_halberd"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

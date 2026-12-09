@@ -35,6 +35,7 @@ import lombok.Getter;
 import lombok.Setter;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.HolderGetter;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtOps;
@@ -1133,7 +1134,7 @@ public class CelestialForgingAnvilBlockEntity extends BlockEntity
     // === 网络同步：getUpdateTag 返回 CompoundTag，客户端经 loadAdditional 读取 ===
 
     @Override
-    public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
+    public CompoundTag getUpdateTag(HolderGetter.Provider registries) {
         CompoundTag tag = super.getUpdateTag(registries);
         tag.putBoolean("amplified", this.isAmplify);
         tag.putInt("redstoneSignal", this.getRedstoneSignal());

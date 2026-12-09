@@ -4,6 +4,7 @@ import dev.dubhe.anvilcraft.init.block.ModBlocks;
 import dev.dubhe.anvilcraft.init.item.ModItems;
 import dev.dubhe.anvilcraft.util.TriggerUtil;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Holder;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
@@ -19,7 +20,7 @@ import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
-import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 import java.util.Optional;
 
@@ -44,7 +45,10 @@ public abstract class BeaconMenuMixin {
         )
     )
     private void updateEffects(
-        Optional<MobEffect> primary, Optional<MobEffect> secondary, CallbackInfo ci) {
+        Optional<Holder<MobEffect>> primary,
+        Optional<Holder<MobEffect>> secondary,
+        CallbackInfoReturnable<Boolean> cir
+    ) {
         ItemStack item = this.paymentSlot.getItem();
         if (!item.is(ModItems.CURSED_GOLD_INGOT.get())) return;
         this.access.execute((level, pos) -> {

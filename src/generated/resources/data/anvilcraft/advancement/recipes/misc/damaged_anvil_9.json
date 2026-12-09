@@ -23,7 +23,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:damaged_anvil_9"
+        "recipes": "anvilcraft:damaged_anvil_9"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

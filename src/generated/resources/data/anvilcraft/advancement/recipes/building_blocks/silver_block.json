@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:silver_block"
+        "recipes": "anvilcraft:silver_block"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

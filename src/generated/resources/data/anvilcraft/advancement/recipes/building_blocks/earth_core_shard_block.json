@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:earth_core_shard_block"
+        "recipes": "anvilcraft:earth_core_shard_block"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

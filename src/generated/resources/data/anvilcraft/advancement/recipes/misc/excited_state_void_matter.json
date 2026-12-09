@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:excited_state_void_matter"
+        "recipes": "anvilcraft:excited_state_void_matter"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

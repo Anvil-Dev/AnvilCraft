@@ -11,6 +11,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.Vec3;
 
 public class GunpowderBlockBehavior implements IAnvilBehavior {
     @Override
@@ -32,7 +33,7 @@ public class GunpowderBlockBehavior implements IAnvilBehavior {
             && !blockState.is(ModBlocks.SPECTRAL_ANVIL)) {
             level.setBlockAndUpdate(pos, Blocks.AIR.defaultBlockState());
             level.setBlockAndUpdate(above, blockState);
-            MagnetUtil.animateAscendingBlock(level, pos.getBottomCenter(), blockState, above);
+            MagnetUtil.animateAscendingBlock(level, Vec3.atBottomCenterOf(pos), blockState, above);
         }
         return true;
     }

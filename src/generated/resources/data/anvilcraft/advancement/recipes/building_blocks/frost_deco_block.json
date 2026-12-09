@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:frost_deco_block"
+        "recipes": "anvilcraft:frost_deco_block"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

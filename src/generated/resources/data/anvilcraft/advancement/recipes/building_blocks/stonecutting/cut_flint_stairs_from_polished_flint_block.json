@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:stonecutting/cut_flint_stairs_from_polished_flint_block"
+        "recipes": "anvilcraft:stonecutting/cut_flint_stairs_from_polished_flint_block"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

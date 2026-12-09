@@ -21,7 +21,7 @@ public class AnvilCraftEmiPlugin implements EmiPlugin {
     @Override
     public void register(EmiRegistry registry) {
         StorageJeiBridge.setEmiRecipeParent(
-            screen -> Minecraft.getInstance().screen != screen && EmiApi.getHandledScreen() == screen
+            screen -> Minecraft.getInstance().gui.screen() != screen && EmiApi.getHandledScreen() == screen
         );
         StorageJeiBridge.setEmiRecipeOpener(stonecutter -> EmiApi.displayRecipeCategory(
             stonecutter ? VanillaEmiRecipeCategories.STONECUTTING : VanillaEmiRecipeCategories.CRAFTING

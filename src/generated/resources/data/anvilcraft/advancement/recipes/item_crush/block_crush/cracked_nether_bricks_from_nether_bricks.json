@@ -3,7 +3,7 @@
   "criteria": {
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:item_crush/block_crush/cracked_nether_bricks_from_nether_bricks"
+        "recipes": "anvilcraft:item_crush/block_crush/cracked_nether_bricks_from_nether_bricks"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

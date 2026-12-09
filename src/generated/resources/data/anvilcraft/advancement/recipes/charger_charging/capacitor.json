@@ -3,7 +3,7 @@
   "criteria": {
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:charger_charging/capacitor"
+        "recipes": "anvilcraft:charger_charging/capacitor"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

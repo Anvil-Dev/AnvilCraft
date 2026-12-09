@@ -11,8 +11,8 @@ import dev.dubhe.anvilcraft.network.PulseGeneratorUpdatePacket;
 import dev.dubhe.anvilcraft.util.FormattingUtil;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Inventory;
@@ -184,14 +184,14 @@ public class PulseGeneratorScreen extends AbstractContainerScreen<PulseGenerator
         outputMode.setCurrent(this.pendingOutputInvert ? 1 : 0);
         this.addRenderableWidget(startMode);
         this.addRenderableWidget(outputMode);
-        this.addRenderableOnly(this.waitingTime);
+        this.renderables.add(this.waitingTime);
         this.addRenderableWidget(addTickFunc.apply(62, this::addWaitingTime));
         this.addRenderableWidget(addSecFunc.apply(74, this::addWaitingTime));
         this.addRenderableWidget(addMinFunc.apply(86, this::addWaitingTime));
         this.addRenderableWidget(minusTickFunc.apply(62, this::addWaitingTime));
         this.addRenderableWidget(minusSecFunc.apply(74, this::addWaitingTime));
         this.addRenderableWidget(minusMinFunc.apply(86, this::addWaitingTime));
-        this.addRenderableOnly(this.signalDuration);
+        this.renderables.add(this.signalDuration);
         this.addRenderableWidget(addTickFunc.apply(114, this::addSignalDuration));
         this.addRenderableWidget(addSecFunc.apply(126, this::addSignalDuration));
         this.addRenderableWidget(addMinFunc.apply(138, this::addSignalDuration));
@@ -201,15 +201,15 @@ public class PulseGeneratorScreen extends AbstractContainerScreen<PulseGenerator
     }
 
     @Override
-    protected void extractLabels(GuiGraphicsExtractor graphics, int xm, int ym) {
+    protected void extractLabels(GuiGraphicsExtractor graphics) {
         graphics.text(this.font, this.title, this.titleLabelX, this.titleLabelY, 0xFF404040, false);
     }
 
     @Override
-    public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
-        super.extractBackground(graphics, mouseX, mouseY, a);
+    public void extractBackground(GuiGraphicsExtractor graphics) {
+        super.extractBackground(graphics);
         graphics.blit(
-            RenderPipelines.GUI_TEXTURED,
+            GuiPipeline.TEXTURED,
             PulseGeneratorScreen.BACKGROUND,
             this.leftPos,
             this.topPos,

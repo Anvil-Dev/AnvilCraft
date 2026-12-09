@@ -3,7 +3,7 @@
   "criteria": {
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:permutation/frost_anvil_hammer"
+        "recipes": "anvilcraft:permutation/frost_anvil_hammer"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

@@ -38,11 +38,12 @@ public class OverworldLikeChunkGeneratorMixin {
             value = "INVOKE",
             target = "Lnet/minecraft/world/level/chunk/ChunkGeneratorStructureState;createForNormal("
                 + "Lnet/minecraft/world/level/levelgen/RandomState;J"
+                + "Lnet/minecraft/world/level/ChunkPos;"
                 + "Lnet/minecraft/world/level/biome/BiomeSource;"
                 + "Lnet/minecraft/core/HolderLookup;"
                 + ")Lnet/minecraft/world/level/chunk/ChunkGeneratorStructureState;"
         ),
-        index = 3
+        index = 4
     )
     private HolderLookup<StructureSet> anvilcraft$keepOnlyVanillaStructureSets(
         HolderLookup<StructureSet> structureSets

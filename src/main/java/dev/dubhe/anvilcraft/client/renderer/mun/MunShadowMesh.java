@@ -7,8 +7,8 @@ import com.mojang.blaze3d.vertex.ByteBufferBuilder;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.MeshData;
 import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.blaze3d.vertex.VertexConsumer;
-import com.mojang.blaze3d.vertex.VertexFormat;
+import com.mojang.renderpearl.api.commands.RenderPass;
+import com.mojang.renderpearl.api.pipeline.PrimitiveTopology;
 import dev.anvilcraft.lib.v2.cube.client.SelectionPart;
 import dev.anvilcraft.lib.v2.cube.geometry.ConvexShape;
 import dev.anvilcraft.lib.v2.cube.geometry.SelectionGeometry;
@@ -78,8 +78,8 @@ final class MunShadowMesh implements AutoCloseable {
         }
     }
 
-    public void draw() {
-        this.vertices.draw();
+    public void draw(RenderPass pass) {
+        this.vertices.draw(pass);
     }
 
     public int vertexCount() {
@@ -202,7 +202,7 @@ final class MunShadowMesh implements AutoCloseable {
         Builder(int limit) {
             this.limit = limit;
             this.storage = new ByteBufferBuilder(limit * DefaultVertexFormat.POSITION_TEX_COLOR.getVertexSize());
-            this.vertices = new BufferBuilder(this.storage, VertexFormat.Mode.TRIANGLES, DefaultVertexFormat.POSITION_TEX_COLOR);
+            this.vertices = new BufferBuilder(this.storage, PrimitiveTopology.TRIANGLES, DefaultVertexFormat.POSITION_TEX_COLOR);
         }
 
         boolean full() {
@@ -254,10 +254,29 @@ final class MunShadowMesh implements AutoCloseable {
         }
 
         void fluid(BlockAndTintGetter level, BlockState state, BlockPos pos, int originY) {
-            FluidVertices consumer = new FluidVertices((pos.getY() & ~15) - originY);
+            int heightOffset = (pos.getY() & ~15) - originY;
             new FluidRenderer(Minecraft.getInstance().getModelManager().getFluidStateModelSet())
-                .tesselate(level, pos, ignored -> consumer, state, state.getFluidState());
-            consumer.flush();
+                .tesselate(level, pos, (layer, fx, fy, fz, quad, color, brightness, lightCoords) -> {
+                    if (this.count + 6 > this.limit) return;
+                    int shaded = ARGB.color(
+                        ARGB.alpha(color),
+                        ARGB.red(color) * brightness / 255,
+                        ARGB.green(color) * brightness / 255,
+                        ARGB.blue(color) * brightness / 255
+                    );
+                    for (int vertex : TRIANGLE_INDICES) {
+                        var point = quad.position(vertex);
+                        long packedUv = quad.packedUV(vertex);
+                        this.coloredVertex(
+                            fx + point.x(),
+                            fy + point.y() + heightOffset,
+                            fz + point.z(),
+                            UVPair.unpackU(packedUv),
+                            UVPair.unpackV(packedUv),
+                            shaded
+                        );
+                    }
+                }, state, state.getFluidState());
         }
 
         void part(SelectionPart part, Vec3 offset) {
@@ -374,77 +393,6 @@ final class MunShadowMesh implements AutoCloseable {
         @Override
         public void close() {
             this.storage.close();
-        }
-
-        private final class FluidVertices implements VertexConsumer {
-            private final float[] quad = new float[20];
-            private final int[] colors = new int[4];
-            private final int heightOffset;
-            private int size;
-
-            private FluidVertices(int heightOffset) {
-                this.heightOffset = heightOffset;
-            }
-
-            @Override
-            public VertexConsumer addVertex(float x, float y, float z) {
-                if (this.size == 4) this.flush();
-                int index = this.size++ * 5;
-                this.quad[index] = x;
-                this.quad[index + 1] = y + this.heightOffset;
-                this.quad[index + 2] = z;
-                return this;
-            }
-
-            @Override
-            public VertexConsumer setColor(int color) {
-                this.colors[this.size - 1] = color;
-                return this;
-            }
-
-            @Override
-            public VertexConsumer setColor(int red, int green, int blue, int alpha) {
-                this.colors[this.size - 1] = alpha << 24 | red << 16 | green << 8 | blue;
-                return this;
-            }
-
-            @Override
-            public VertexConsumer setUv(float u, float v) {
-                this.quad[(this.size - 1) * 5 + 3] = u;
-                this.quad[(this.size - 1) * 5 + 4] = v;
-                return this;
-            }
-
-            @Override
-            public VertexConsumer setUv1(int u, int v) {
-                return this;
-            }
-
-            @Override
-            public VertexConsumer setUv2(int u, int v) {
-                return this;
-            }
-
-            @Override
-            public VertexConsumer setNormal(float x, float y, float z) {
-                return this;
-            }
-
-            @Override
-            public VertexConsumer setLineWidth(float width) {
-                return this;
-            }
-
-            private void flush() {
-                if (this.size == 4 && Builder.this.count + 6 <= Builder.this.limit) {
-                    for (int vertex : TRIANGLE_INDICES) {
-                        int index = vertex * 5;
-                        Builder.this.coloredVertex(this.quad[index], this.quad[index + 1], this.quad[index + 2],
-                            this.quad[index + 3], this.quad[index + 4], this.colors[vertex]);
-                    }
-                }
-                this.size = 0;
-            }
         }
     }
 

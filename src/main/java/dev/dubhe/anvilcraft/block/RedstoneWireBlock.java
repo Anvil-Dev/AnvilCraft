@@ -14,7 +14,6 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.GrindstoneBlock;
 import net.minecraft.world.level.block.Mirror;
-import net.minecraft.world.level.block.RedStoneWireBlock;
 import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
@@ -365,7 +364,7 @@ public class RedstoneWireBlock extends Block implements IHammerRemovable {
     }
 
     @Override
-    public boolean canConnectRedstone(
+    protected boolean shouldRedstoneWireConnectTo(
         BlockState state, BlockGetter level, BlockPos pos, @Nullable Direction direction
     ) {
         Direction terminalDirection;
@@ -651,7 +650,7 @@ public class RedstoneWireBlock extends Block implements IHammerRemovable {
             return false;
         }
         // 标靶和红石火把的 NeoForge 通用连接判定不覆盖所有方向，因此与原版粉线规则保持显式兼容。
-        return state.canRedstoneConnectTo(level, pos, direction)
+        return state.shouldRedstoneWireConnectTo(level, pos, direction)
             || state.is(Blocks.TARGET)
             || state.is(Blocks.REDSTONE_TORCH)
             || state.is(Blocks.REDSTONE_WALL_TORCH);
@@ -691,8 +690,9 @@ public class RedstoneWireBlock extends Block implements IHammerRemovable {
             return false;
         }
         BlockState dust = level.getBlockState(pos.relative(tangent));
-        return dust.is(Blocks.REDSTONE_WIRE)
-            && dust.getValue(RedStoneWireBlock.PROPERTY_BY_DIRECTION.get(tangent.getOpposite())).isConnected();
+        var property = net.minecraft.world.level.block.RedstoneWireBlock.PROPERTY_BY_DIRECTION
+            .get(tangent.getOpposite());
+        return dust.is(Blocks.REDSTONE_WIRE) && dust.getValue(property).isConnected();
     }
 
     /** 检查端口是否实际接入自定义导线、原版粉线或普通红石元件。 */

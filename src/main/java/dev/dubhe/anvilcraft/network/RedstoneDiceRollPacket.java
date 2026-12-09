@@ -16,6 +16,7 @@ import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
+import net.minecraft.world.phys.Vec3;
 
 public record RedstoneDiceRollPacket(BlockPos pos, InteractionHand hand) implements IServerboundPacket {
     public static final Type<RedstoneDiceRollPacket> TYPE = IPacket.type(AnvilCraft.of("redstone_dice_roll"));
@@ -42,7 +43,7 @@ public record RedstoneDiceRollPacket(BlockPos pos, InteractionHand hand) impleme
         if (!(player.getItemInHand(this.hand).getItem() instanceof AnvilHammerItem)) return;
         if (!(level.getBlockEntity(this.pos) instanceof RedstoneDiceBlockEntity dice)) return;
         BlockHitResult hit = level.clip(new ClipContext(
-            player.getEyePosition(), this.pos.getCenter(), ClipContext.Block.OUTLINE, ClipContext.Fluid.NONE, player
+            player.getEyePosition(), Vec3.atCenterOf(this.pos), ClipContext.Block.OUTLINE, ClipContext.Fluid.NONE, player
         ));
         if (hit.getType() != HitResult.Type.BLOCK || !hit.getBlockPos().equals(this.pos)) return;
         dice.roll(serverPlayer);

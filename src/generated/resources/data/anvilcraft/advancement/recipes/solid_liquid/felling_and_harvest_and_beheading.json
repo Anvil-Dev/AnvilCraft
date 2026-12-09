@@ -3,7 +3,7 @@
   "criteria": {
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:solid_liquid/felling_and_harvest_and_beheading"
+        "recipes": "anvilcraft:solid_liquid/felling_and_harvest_and_beheading"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

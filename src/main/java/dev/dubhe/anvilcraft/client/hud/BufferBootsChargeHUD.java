@@ -3,7 +3,7 @@ package dev.dubhe.anvilcraft.client.hud;
 import dev.dubhe.anvilcraft.client.init.ModRenderPipelines;
 import dev.dubhe.anvilcraft.util.ColorUtil;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.resources.Identifier;
 
 public final class BufferBootsChargeHUD {
@@ -33,9 +33,9 @@ public final class BufferBootsChargeHUD {
         float fraction = Math.clamp(progress, 0, 1);
         int left = graphics.guiWidth() / 2 - 91;
         int top = graphics.guiHeight() - 29;
-        graphics.blitSprite(RenderPipelines.GUI_TEXTURED, BACKGROUND, left, top, 182, 5);
+        graphics.blitSprite(GuiPipeline.TEXTURED, BACKGROUND, left, top, 182, 5);
         int width = Math.min(182, (int) (fraction * 183));
         if (width <= 0) return;
-        graphics.blitSprite(ModRenderPipelines.EQUIPMENT_CHARGE, PROGRESS, 182, 5, 0, 0, left, top, width, 5, color(fraction, held));
+        graphics.blitSprite(ModRenderPipelines.EQUIPMENT_CHARGE_GUI, PROGRESS, 182, 5, 0, 0, left, top, width, 5, color(fraction, held));
     }
 }

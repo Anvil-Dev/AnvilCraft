@@ -11,7 +11,7 @@
 		{
 			"from": [0.5, 0.5, 0.5],
 			"to": [15.5, 15.5, 15.5],
-			"shade": false,
+			"shade_direction_override": "up",
 			"faces": {
 				"north": {"uv": [0, 0, 15, 15], "texture": "#0"},
 				"east": {"uv": [0, 0, 15, 15], "texture": "#0"},
@@ -25,7 +25,7 @@
 			"name": "cube_outline",
 			"from": [15.975, 15.975, 15.975],
 			"to": [0.025, 0.025, 0.025],
-			"shade": false,
+			"shade_direction_override": "up",
 			"light_emission": 15,
 			"faces": {
 				"north": {"uv": [0, 0, 16, 16], "rotation": 180, "texture": "#1"},

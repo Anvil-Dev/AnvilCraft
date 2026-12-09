@@ -19,6 +19,7 @@ import net.minecraft.world.level.block.FlowerPotBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.transfer.ResourceHandler;
 import net.neoforged.neoforge.transfer.item.ItemResource;
 import net.neoforged.neoforge.transfer.transaction.Transaction;
@@ -163,7 +164,7 @@ public final class CompositeBlockPlacement {
             }
             ItemStack decoration = materialFor(state);
             player.setItemInHand(InteractionHand.MAIN_HAND, decoration);
-            BlockHitResult hit = new BlockHitResult(pos.getCenter(), Direction.UP, pos, false);
+            BlockHitResult hit = new BlockHitResult(Vec3.atCenterOf(pos), Direction.UP, pos, false);
             level.getBlockState(pos).useItemOn(decoration, level, player, InteractionHand.MAIN_HAND, hit);
             placed = decoration.isEmpty() && level.getBlockState(pos).is(state.getBlock())
                 && level.getBlockState(pos).canSurvive(level, pos);

@@ -19,7 +19,8 @@ public record MagnetAnvilAnimationPacket(Vec3 start, BlockPos end, BlockState st
     public static final StreamCodec<FriendlyByteBuf, MagnetAnvilAnimationPacket> STREAM_CODEC = StreamCodec.composite(
         Vec3.STREAM_CODEC, MagnetAnvilAnimationPacket::start,
         BlockPos.STREAM_CODEC, MagnetAnvilAnimationPacket::end,
-        ByteBufCodecs.idMapper(Block.BLOCK_STATE_REGISTRY), MagnetAnvilAnimationPacket::state,
+        ByteBufCodecs.idMapper(Block.BLOCK_STATE_REGISTRY::byIdOrThrow, Block.BLOCK_STATE_REGISTRY::getId),
+        MagnetAnvilAnimationPacket::state,
         ByteBufCodecs.BOOL, MagnetAnvilAnimationPacket::requiresMagnet,
         MagnetAnvilAnimationPacket::new
     );

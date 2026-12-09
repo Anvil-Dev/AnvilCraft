@@ -257,7 +257,7 @@ public class AccelerationRingBlockEntity extends BlockEntity implements IPowerCo
             }
             checkPos.move(Direction.DOWN);
         }
-        Vec3 ringCenter = this.getBlockPos().getCenter();
+        Vec3 ringCenter = Vec3.atCenterOf(this.getBlockPos());
         FallingGiantAnvilEntity fallingGiantAnvilEntity = null;
         double nearestDistanceSqr = Double.POSITIVE_INFINITY;
         for (FallingGiantAnvilEntity entity : this.level.getEntitiesOfClass(
@@ -282,7 +282,7 @@ public class AccelerationRingBlockEntity extends BlockEntity implements IPowerCo
         if (fallingGiantAnvilEntity != null) {
             if (
                 giantAnvilPos != null
-                && nearestDistanceSqr < giantAnvilPos.getCenter().distanceToSqr(ringCenter)
+                && nearestDistanceSqr < Vec3.atCenterOf(giantAnvilPos).distanceToSqr(ringCenter)
             ) {
                 giantAnvilPos = BlockPos.containing(fallingGiantAnvilEntity.position());
             } else if (giantAnvilPos == null) {

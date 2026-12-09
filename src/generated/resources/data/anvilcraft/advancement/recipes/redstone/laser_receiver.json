@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:laser_receiver"
+        "recipes": "anvilcraft:laser_receiver"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

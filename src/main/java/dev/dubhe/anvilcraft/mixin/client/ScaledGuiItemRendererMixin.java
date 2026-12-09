@@ -8,8 +8,6 @@ import dev.dubhe.anvilcraft.client.support.ScaledGuiItemAtlases;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.render.GuiItemAtlas;
 import net.minecraft.client.gui.render.GuiRenderer;
-import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.feature.FeatureRenderDispatcher;
 import net.minecraft.client.renderer.item.TrackingItemStackRenderState;
 import net.minecraft.client.renderer.state.gui.GuiItemRenderState;
@@ -25,20 +23,22 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(GuiRenderer.class)
 abstract class ScaledGuiItemRendererMixin {
-    @Shadow @Final private GuiRenderState renderState;
-    @Shadow @Final private MultiBufferSource.BufferSource bufferSource;
-    @Shadow @Final private SubmitNodeCollector submitNodeCollector;
-    @Shadow @Final private FeatureRenderDispatcher featureRenderDispatcher;
-    @Unique private @Nullable ScaledGuiItemAtlases anvilcraft$scaledItems;
+    @Shadow
+    @Final
+    private GuiRenderState renderState;
+    @Shadow
+    @Final
+    private FeatureRenderDispatcher featureRenderDispatcher;
+    @Unique
+    private @Nullable ScaledGuiItemAtlases anvilcraft$scaledItems;
 
     @Inject(method = "prepareItemElements", at = @At("HEAD"))
     private void anvilcraft$prepareScaledItems(CallbackInfo ci) {
         if (this.anvilcraft$scaledItems == null) {
-            this.anvilcraft$scaledItems = new ScaledGuiItemAtlases(
-                this.submitNodeCollector, this.featureRenderDispatcher, this.bufferSource);
+            this.anvilcraft$scaledItems = new ScaledGuiItemAtlases(this.featureRenderDispatcher);
         }
         this.anvilcraft$scaledItems.prepare(this.renderState,
-            Minecraft.getInstance().gameRenderer.getGameRenderState().windowRenderState.guiScale);
+            Minecraft.getInstance().gameRenderer.gameRenderState().windowRenderState.guiScale);
     }
 
     @WrapOperation(
@@ -76,7 +76,7 @@ abstract class ScaledGuiItemRendererMixin {
         TrackingItemStackRenderState state, Operation<Object> original, @Local(argsOnly = true) GuiItemRenderState item
     ) {
         return ScaledGuiItemAtlases.oversizedKey(item, original.call(state),
-            Minecraft.getInstance().gameRenderer.getGameRenderState().windowRenderState.guiScale);
+            Minecraft.getInstance().gameRenderer.gameRenderState().windowRenderState.guiScale);
     }
 
     @Inject(method = "endFrame", at = @At("TAIL"))

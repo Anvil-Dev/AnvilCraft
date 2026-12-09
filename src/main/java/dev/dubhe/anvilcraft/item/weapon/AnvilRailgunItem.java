@@ -14,6 +14,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.BlockTags;
+import net.minecraft.util.Prediction;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.Entity;
@@ -76,11 +77,11 @@ public class AnvilRailgunItem extends EnergyWeaponItem {
         if (magazine == null) {
             return;
         }
-        List<ItemStack> ammo = magazine.itemCopies();
+        List<ItemStack> ammo = magazine.itemCopies().toList();
         for (int slot = 0; slot < Math.min(ammo.size(), Integer.SIZE); slot++) {
             ItemStack round = ammo.get(slot);
             if ((infiniteAmmoMask & (1 << slot)) == 0 && !round.has(DataComponents.INTANGIBLE_PROJECTILE)) {
-                player.getInventory().placeItemBackInInventory(round);
+                player.getInventory().placeItemBackInInventory(round, Prediction.SERVER_ONLY);
             }
         }
     }

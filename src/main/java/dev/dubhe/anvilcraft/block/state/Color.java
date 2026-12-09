@@ -11,22 +11,22 @@ import org.jspecify.annotations.Nullable;
 
 @Accessors(fluent = true)
 public enum Color implements StringRepresentable {
-    WHITE("white", Items.WHITE_DYE, DyeColor.WHITE),
-    LIGHT_GRAY("light_gray", Items.LIGHT_GRAY_DYE, DyeColor.LIGHT_GRAY),
-    GRAY("gray", Items.GRAY_DYE, DyeColor.GRAY),
-    BLACK("black", Items.BLACK_DYE, DyeColor.BLACK),
-    BROWN("brown", Items.BROWN_DYE, DyeColor.BROWN),
-    RED("red", Items.RED_DYE, DyeColor.RED),
-    ORANGE("orange", Items.ORANGE_DYE, DyeColor.ORANGE),
-    YELLOW("yellow", Items.YELLOW_DYE, DyeColor.YELLOW),
-    LIME("lime", Items.LIME_DYE, DyeColor.LIME),
-    GREEN("green", Items.GREEN_DYE, DyeColor.GREEN),
-    CYAN("cyan", Items.CYAN_DYE, DyeColor.CYAN),
-    LIGHT_BLUE("light_blue", Items.LIGHT_BLUE_DYE, DyeColor.LIGHT_BLUE),
-    BLUE("blue", Items.BLUE_DYE, DyeColor.BLUE),
-    PURPLE("purple", Items.PURPLE_DYE, DyeColor.PURPLE),
-    MAGENTA("magenta", Items.MAGENTA_DYE, DyeColor.MAGENTA),
-    PINK("pink", Items.PINK_DYE, DyeColor.PINK);
+    WHITE("white", Items.DYE.white(), DyeColor.WHITE),
+    LIGHT_GRAY("light_gray", Items.DYE.lightGray(), DyeColor.LIGHT_GRAY),
+    GRAY("gray", Items.DYE.gray(), DyeColor.GRAY),
+    BLACK("black", Items.DYE.black(), DyeColor.BLACK),
+    BROWN("brown", Items.DYE.brown(), DyeColor.BROWN),
+    RED("red", Items.DYE.red(), DyeColor.RED),
+    ORANGE("orange", Items.DYE.orange(), DyeColor.ORANGE),
+    YELLOW("yellow", Items.DYE.yellow(), DyeColor.YELLOW),
+    LIME("lime", Items.DYE.lime(), DyeColor.LIME),
+    GREEN("green", Items.DYE.green(), DyeColor.GREEN),
+    CYAN("cyan", Items.DYE.cyan(), DyeColor.CYAN),
+    LIGHT_BLUE("light_blue", Items.DYE.lightBlue(), DyeColor.LIGHT_BLUE),
+    BLUE("blue", Items.DYE.blue(), DyeColor.BLUE),
+    PURPLE("purple", Items.DYE.purple(), DyeColor.PURPLE),
+    MAGENTA("magenta", Items.DYE.magenta(), DyeColor.MAGENTA),
+    PINK("pink", Items.DYE.pink(), DyeColor.PINK);
 
     private final String name;
 
@@ -55,37 +55,37 @@ public enum Color implements StringRepresentable {
 
     @Nullable
     public static Color getColorByDyeItem(Item dyeItem) {
-        if (dyeItem == Items.BLACK_DYE) {
+        if (dyeItem == Items.DYE.black()) {
             return Color.BLACK;
-        } else if (dyeItem == Items.BLUE_DYE) {
+        } else if (dyeItem == Items.DYE.blue()) {
             return Color.BLUE;
-        } else if (dyeItem == Items.BROWN_DYE) {
+        } else if (dyeItem == Items.DYE.brown()) {
             return Color.BROWN;
-        } else if (dyeItem == Items.CYAN_DYE) {
+        } else if (dyeItem == Items.DYE.cyan()) {
             return Color.CYAN;
-        } else if (dyeItem == Items.GRAY_DYE) {
+        } else if (dyeItem == Items.DYE.gray()) {
             return Color.GRAY;
-        } else if (dyeItem == Items.GREEN_DYE) {
+        } else if (dyeItem == Items.DYE.green()) {
             return Color.GREEN;
-        } else if (dyeItem == Items.LIGHT_BLUE_DYE) {
+        } else if (dyeItem == Items.DYE.lightBlue()) {
             return Color.LIGHT_BLUE;
-        } else if (dyeItem == Items.LIGHT_GRAY_DYE) {
+        } else if (dyeItem == Items.DYE.lightGray()) {
             return Color.LIGHT_GRAY;
-        } else if (dyeItem == Items.LIME_DYE) {
+        } else if (dyeItem == Items.DYE.lime()) {
             return Color.LIME;
-        } else if (dyeItem == Items.MAGENTA_DYE) {
+        } else if (dyeItem == Items.DYE.magenta()) {
             return Color.MAGENTA;
-        } else if (dyeItem == Items.ORANGE_DYE) {
+        } else if (dyeItem == Items.DYE.orange()) {
             return Color.ORANGE;
-        } else if (dyeItem == Items.PINK_DYE) {
+        } else if (dyeItem == Items.DYE.pink()) {
             return Color.PINK;
-        } else if (dyeItem == Items.PURPLE_DYE) {
+        } else if (dyeItem == Items.DYE.purple()) {
             return Color.PURPLE;
-        } else if (dyeItem == Items.RED_DYE) {
+        } else if (dyeItem == Items.DYE.red()) {
             return Color.RED;
-        } else if (dyeItem == Items.WHITE_DYE) {
+        } else if (dyeItem == Items.DYE.white()) {
             return Color.WHITE;
-        } else if (dyeItem == Items.YELLOW_DYE) {
+        } else if (dyeItem == Items.DYE.yellow()) {
             return Color.YELLOW;
         } else {
             return null;

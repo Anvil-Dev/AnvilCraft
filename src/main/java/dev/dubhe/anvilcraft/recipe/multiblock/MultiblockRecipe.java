@@ -25,6 +25,7 @@ import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.level.ItemLike;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
 import java.util.Arrays;
@@ -90,7 +91,7 @@ public class MultiblockRecipe implements IMultiblockRecipe, IDatagen {
             AnvilUtil.dropItems(
                 List.of(this.result.create()),
                 level,
-                landPos.relative(Direction.Axis.Y, -size / 2).getCenter()
+                Vec3.atCenterOf(landPos.relative(Direction.Axis.Y, -size / 2))
             );
         });
     }

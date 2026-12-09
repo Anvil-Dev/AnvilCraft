@@ -3,7 +3,7 @@
   "criteria": {
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:block_crush/andesite"
+        "recipes": "anvilcraft:block_crush/andesite"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

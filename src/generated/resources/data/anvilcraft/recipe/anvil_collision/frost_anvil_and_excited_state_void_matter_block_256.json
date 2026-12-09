@@ -11,7 +11,7 @@
     {
       "count": {
         "type": "minecraft:binomial",
-        "n": 4.0,
+        "n": 4,
         "p": 1.0
       },
       "id": "anvilcraft:ember_metal_block"

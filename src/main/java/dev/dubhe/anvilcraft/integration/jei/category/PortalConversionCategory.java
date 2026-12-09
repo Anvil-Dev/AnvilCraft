@@ -26,7 +26,7 @@ import mezz.jei.api.registration.IRecipeCatalystRegistration;
 import mezz.jei.api.registration.IRecipeRegistration;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.resources.Resource;
@@ -34,7 +34,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.storage.loot.providers.number.ConstantValue;
+import net.minecraft.world.level.storage.loot.providers.number.floats.ConstantValue;
 import org.jspecify.annotations.Nullable;
 
 import java.io.IOException;
@@ -144,7 +144,7 @@ public class PortalConversionCategory implements IRecipeCategory<RecipeHolder<Po
         ImageSize renderSize = PortalConversionCategory.computeRenderSize(size);
         int x = 26 + (PortalConversionCategory.PORTAL_WIDTH - renderSize.width()) / 2;
         int y = (PortalConversionCategory.PORTAL_HEIGHT - renderSize.height()) / 2;
-        graphics.blit(RenderPipelines.GUI_TEXTURED, location, x, y, 0, 0,
+        graphics.blit(GuiPipeline.TEXTURED, location, x, y, 0, 0,
             renderSize.width(), renderSize.height(), renderSize.width(), renderSize.height());
 
         List<WeightedChanceBlockStates.Entry> results = recipe.getResults().states();

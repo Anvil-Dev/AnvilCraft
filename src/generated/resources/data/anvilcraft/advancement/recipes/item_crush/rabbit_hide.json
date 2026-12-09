@@ -3,7 +3,7 @@
   "criteria": {
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:item_crush/rabbit_hide"
+        "recipes": "anvilcraft:item_crush/rabbit_hide"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

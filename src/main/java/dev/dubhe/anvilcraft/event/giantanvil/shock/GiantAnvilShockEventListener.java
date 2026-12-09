@@ -141,7 +141,7 @@ public class GiantAnvilShockEventListener {
                     entity.setDeltaMovement(movement.x, upwardSpeed, movement.z);
                     entity.setOnGround(false);
                     entity.resetFallDistance();
-                    entity.hurtMarked = true;
+                    entity.needsSync = true;
                 }
                 // 让范围内的生物原地弹跳
                 int radius = (int) Math.min(Math.ceil(it.unwrap().fallDistance()), AnvilCraft.CONFIG.world.giantAnvilMaxShockRadius);
@@ -176,14 +176,14 @@ public class GiantAnvilShockEventListener {
                                 () -> {
                                     if (living.isAlive()) {
                                         living.setDeltaMovement(living.getDeltaMovement().x, finalSpeed, living.getDeltaMovement().z);
-                                        living.hurtMarked = true;
+                                        living.needsSync = true;
                                     }
                                 }
                             ));
                         }
                     } else {
                         living.setDeltaMovement(living.getDeltaMovement().x, upwardSpeed, living.getDeltaMovement().z);
-                        living.hurtMarked = true;
+                        living.needsSync = true;
                     }
                 }
                 it.putAttachment(GiantAnvilShockEventListener.NO_HURT, true);

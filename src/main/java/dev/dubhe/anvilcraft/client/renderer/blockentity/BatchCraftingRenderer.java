@@ -45,7 +45,7 @@ public class BatchCraftingRenderer extends BaseShowItemRenderer<BaseBatchCraftin
         AABB boundingBox = displayState.item.getModelBoundingBox();
         float minOffsetY = -((float) boundingBox.minY) + 0.0625F;
         poseStack.translate(0.5F, minOffsetY + 0.325f, 0.5F);
-        poseStack.mulPose(Axis.YP.rotationDegrees(rotation));
+        poseStack.rotateDegrees(Axis.YP, rotation);
         super.submit(state, poseStack, submitNodeCollector, camera);
         poseStack.popPose();
     }

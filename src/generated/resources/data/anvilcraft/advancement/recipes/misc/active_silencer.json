@@ -43,7 +43,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:active_silencer"
+        "recipes": "anvilcraft:active_silencer"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

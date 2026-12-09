@@ -3,18 +3,16 @@
   "criteria": {
     "craft_fish_tank": {
       "conditions": {
-        "recipe_id": "anvilcraft:fish_tank"
+        "recipes": "anvilcraft:fish_tank"
       },
       "trigger": "minecraft:recipe_crafted"
     },
     "place_fish_tank": {
       "conditions": {
-        "location": [
-          {
-            "block": "anvilcraft:fish_tank",
-            "condition": "minecraft:block_state_property"
-          }
-        ]
+        "location": {
+          "type": "minecraft:match_block",
+          "blocks": "anvilcraft:fish_tank"
+        }
       },
       "trigger": "minecraft:placed_block"
     }

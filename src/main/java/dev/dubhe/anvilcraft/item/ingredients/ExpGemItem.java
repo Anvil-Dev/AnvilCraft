@@ -3,8 +3,11 @@ package dev.dubhe.anvilcraft.item.ingredients;
 import dev.anvilcraft.lib.v2.util.Util;
 import dev.dubhe.anvilcraft.AnvilCraft;
 import dev.dubhe.anvilcraft.mixin.accessor.VillagerAccessor;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.npc.villager.Villager;
 import net.minecraft.world.entity.npc.villager.VillagerData;
@@ -41,7 +44,7 @@ public class ExpGemItem extends Item {
             // 只对有职业且不满级的村民生效
             VillagerData villagerData = villager.getVillagerData();
             int villagerLevel = villagerData.level();
-            if (villagerData.profession() == VillagerProfession.NONE) return InteractionResult.PASS;
+            if (villagerData.profession().is(VillagerProfession.NONE)) return InteractionResult.PASS;
             if (!VillagerData.canLevelUp(villagerLevel)) return InteractionResult.PASS;
 
             ExpGemItem.updateVillager(villager);
@@ -59,9 +62,9 @@ public class ExpGemItem extends Item {
         villager.setVillagerXp(villagerXp);
 
         VillagerAccessor accessor = Util.cast(villager);
-        if (accessor.invokeShouldIncreaseLevel()) {
-            accessor.setUpdateMerchantTimer(40);
-            accessor.setIncreaseProfessionLevelOnUpdate(true);
+        if (accessor.invokeShouldIncreaseLevel() && villager.level() instanceof ServerLevel serverLevel) {
+            accessor.invokeIncreaseMerchantCareer(serverLevel);
+            villager.addEffect(new MobEffectInstance(MobEffects.REGENERATION, 200, 0));
         }
     }
 }

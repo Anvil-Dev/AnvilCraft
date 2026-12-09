@@ -100,9 +100,9 @@ public class RegistrumItemRecipeLoader {
     public static <T extends Item> void royalSteelPickaxe(DataGenContext<Item, T> ctx, RegistrumRecipeProvider provider) {
         HolderGetter<Item> lookup = provider.getItems();
         SmithingTransformRecipeBuilder.smithing(
-                Ingredient.of(ModItems.ROYAL_STEEL_UPGRADE_SMITHING_TEMPLATE),
+                Ingredient.of(ModItems.ROYAL_STEEL_UPGRADE_SMITHING_TEMPLATE.asItem()),
                 Ingredient.of(lookup.getOrThrow(ModItemTags.ROYAL_STEEL_PICKAXE_BASE)),
-                Ingredient.of(ModItems.ROYAL_STEEL_INGOT),
+                Ingredient.of(ModItems.ROYAL_STEEL_INGOT.asItem()),
                 RecipeCategory.TOOLS,
                 ctx.get()
             )
@@ -113,9 +113,9 @@ public class RegistrumItemRecipeLoader {
     public static <T extends Item> void royalSteelAxe(DataGenContext<Item, T> ctx, RegistrumRecipeProvider provider) {
         HolderGetter<Item> lookup = provider.getItems();
         SmithingTransformRecipeBuilder.smithing(
-                Ingredient.of(ModItems.ROYAL_STEEL_UPGRADE_SMITHING_TEMPLATE),
+                Ingredient.of(ModItems.ROYAL_STEEL_UPGRADE_SMITHING_TEMPLATE.asItem()),
                 Ingredient.of(lookup.getOrThrow(ModItemTags.ROYAL_STEEL_AXE_BASE)),
-                Ingredient.of(ModItems.ROYAL_STEEL_INGOT),
+                Ingredient.of(ModItems.ROYAL_STEEL_INGOT.asItem()),
                 RecipeCategory.TOOLS,
                 ctx.get()
             )
@@ -126,9 +126,9 @@ public class RegistrumItemRecipeLoader {
     public static <T extends Item> void royalSteelShovel(DataGenContext<Item, T> ctx, RegistrumRecipeProvider provider) {
         HolderGetter<Item> lookup = provider.getItems();
         SmithingTransformRecipeBuilder.smithing(
-                Ingredient.of(ModItems.ROYAL_STEEL_UPGRADE_SMITHING_TEMPLATE),
+                Ingredient.of(ModItems.ROYAL_STEEL_UPGRADE_SMITHING_TEMPLATE.asItem()),
                 Ingredient.of(lookup.getOrThrow(ModItemTags.ROYAL_STEEL_SHOVEL_BASE)),
-                Ingredient.of(ModItems.ROYAL_STEEL_INGOT),
+                Ingredient.of(ModItems.ROYAL_STEEL_INGOT.asItem()),
                 RecipeCategory.TOOLS,
                 ctx.get()
             )
@@ -139,9 +139,9 @@ public class RegistrumItemRecipeLoader {
     public static <T extends Item> void royalSteelHoe(DataGenContext<Item, T> ctx, RegistrumRecipeProvider provider) {
         HolderGetter<Item> lookup = provider.getItems();
         SmithingTransformRecipeBuilder.smithing(
-                Ingredient.of(ModItems.ROYAL_STEEL_UPGRADE_SMITHING_TEMPLATE),
+                Ingredient.of(ModItems.ROYAL_STEEL_UPGRADE_SMITHING_TEMPLATE.asItem()),
                 Ingredient.of(lookup.getOrThrow(ModItemTags.ROYAL_STEEL_HOE_BASE)),
-                Ingredient.of(ModItems.ROYAL_STEEL_INGOT),
+                Ingredient.of(ModItems.ROYAL_STEEL_INGOT.asItem()),
                 RecipeCategory.TOOLS,
                 ctx.get()
             )
@@ -152,9 +152,9 @@ public class RegistrumItemRecipeLoader {
     public static <T extends Item> void royalSteelSword(DataGenContext<Item, T> ctx, RegistrumRecipeProvider provider) {
         HolderGetter<Item> lookup = provider.getItems();
         SmithingTransformRecipeBuilder.smithing(
-                Ingredient.of(ModItems.ROYAL_STEEL_UPGRADE_SMITHING_TEMPLATE),
+                Ingredient.of(ModItems.ROYAL_STEEL_UPGRADE_SMITHING_TEMPLATE.asItem()),
                 Ingredient.of(lookup.getOrThrow(ModItemTags.ROYAL_STEEL_SWORD_BASE)),
-                Ingredient.of(ModItems.ROYAL_STEEL_INGOT),
+                Ingredient.of(ModItems.ROYAL_STEEL_INGOT.asItem()),
                 RecipeCategory.TOOLS,
                 ctx.get()
             )
@@ -165,7 +165,7 @@ public class RegistrumItemRecipeLoader {
     public static <T extends Item> void frostMetalPickaxe(DataGenContext<Item, T> ctx, RegistrumRecipeProvider provider) {
         HolderGetter<Item> lookup = provider.getItems();
         SmithingTransformRecipeBuilder.smithing(
-                Ingredient.of(ModItems.FROST_METAL_UPGRADE_SMITHING_TEMPLATE),
+                Ingredient.of(ModItems.FROST_METAL_UPGRADE_SMITHING_TEMPLATE.asItem()),
                 Ingredient.of(lookup.getOrThrow(ModItemTags.FROST_METAL_PICKAXE_BASE)),
                 Ingredient.of(lookup.getOrThrow(ModItemTags.FROST_METAL_INGOTS)),
                 RecipeCategory.TOOLS,
@@ -178,7 +178,7 @@ public class RegistrumItemRecipeLoader {
     public static <T extends Item> void frostMetalAxe(DataGenContext<Item, T> ctx, RegistrumRecipeProvider provider) {
         HolderGetter<Item> lookup = provider.getItems();
         SmithingTransformRecipeBuilder.smithing(
-                Ingredient.of(ModItems.FROST_METAL_UPGRADE_SMITHING_TEMPLATE),
+                Ingredient.of(ModItems.FROST_METAL_UPGRADE_SMITHING_TEMPLATE.asItem()),
                 Ingredient.of(lookup.getOrThrow(ModItemTags.FROST_METAL_AXE_BASE)),
                 Ingredient.of(lookup.getOrThrow(ModItemTags.FROST_METAL_INGOTS)),
                 RecipeCategory.TOOLS,
@@ -191,7 +191,7 @@ public class RegistrumItemRecipeLoader {
     public static <T extends Item> void frostMetalShovel(DataGenContext<Item, T> ctx, RegistrumRecipeProvider provider) {
         HolderGetter<Item> lookup = provider.getItems();
         SmithingTransformRecipeBuilder.smithing(
-                Ingredient.of(ModItems.FROST_METAL_UPGRADE_SMITHING_TEMPLATE),
+                Ingredient.of(ModItems.FROST_METAL_UPGRADE_SMITHING_TEMPLATE.asItem()),
                 Ingredient.of(lookup.getOrThrow(ModItemTags.FROST_METAL_SHOVEL_BASE)),
                 Ingredient.of(lookup.getOrThrow(ModItemTags.FROST_METAL_INGOTS)),
                 RecipeCategory.TOOLS,
@@ -204,7 +204,7 @@ public class RegistrumItemRecipeLoader {
     public static <T extends Item> void frostMetalHoe(DataGenContext<Item, T> ctx, RegistrumRecipeProvider provider) {
         HolderGetter<Item> lookup = provider.getItems();
         SmithingTransformRecipeBuilder.smithing(
-                Ingredient.of(ModItems.FROST_METAL_UPGRADE_SMITHING_TEMPLATE),
+                Ingredient.of(ModItems.FROST_METAL_UPGRADE_SMITHING_TEMPLATE.asItem()),
                 Ingredient.of(lookup.getOrThrow(ModItemTags.FROST_METAL_HOE_BASE)),
                 Ingredient.of(lookup.getOrThrow(ModItemTags.FROST_METAL_INGOTS)),
                 RecipeCategory.TOOLS,
@@ -217,7 +217,7 @@ public class RegistrumItemRecipeLoader {
     public static <T extends Item> void frostMetalSword(DataGenContext<Item, T> ctx, RegistrumRecipeProvider provider) {
         HolderGetter<Item> lookup = provider.getItems();
         SmithingTransformRecipeBuilder.smithing(
-                Ingredient.of(ModItems.FROST_METAL_UPGRADE_SMITHING_TEMPLATE),
+                Ingredient.of(ModItems.FROST_METAL_UPGRADE_SMITHING_TEMPLATE.asItem()),
                 Ingredient.of(lookup.getOrThrow(ModItemTags.FROST_METAL_SWORD_BASE)),
                 Ingredient.of(lookup.getOrThrow(ModItemTags.FROST_METAL_INGOTS)),
                 RecipeCategory.TOOLS,
@@ -230,9 +230,9 @@ public class RegistrumItemRecipeLoader {
     public static <T extends Item> void emberMetalPickaxe(DataGenContext<Item, T> ctx, RegistrumRecipeProvider provider) {
         HolderGetter<Item> lookup = provider.getItems();
         SmithingTransformRecipeBuilder.smithing(
-                Ingredient.of(ModItems.EMBER_METAL_UPGRADE_SMITHING_TEMPLATE),
+                Ingredient.of(ModItems.EMBER_METAL_UPGRADE_SMITHING_TEMPLATE.asItem()),
                 Ingredient.of(lookup.getOrThrow(ModItemTags.EMBER_METAL_PICKAXE_BASE)),
-                Ingredient.of(ModItems.EMBER_METAL_INGOT),
+                Ingredient.of(ModItems.EMBER_METAL_INGOT.asItem()),
                 RecipeCategory.TOOLS,
                 ctx.get()
             )
@@ -243,9 +243,9 @@ public class RegistrumItemRecipeLoader {
     public static <T extends Item> void emberMetalAxe(DataGenContext<Item, T> ctx, RegistrumRecipeProvider provider) {
         HolderGetter<Item> lookup = provider.getItems();
         SmithingTransformRecipeBuilder.smithing(
-                Ingredient.of(ModItems.EMBER_METAL_UPGRADE_SMITHING_TEMPLATE),
+                Ingredient.of(ModItems.EMBER_METAL_UPGRADE_SMITHING_TEMPLATE.asItem()),
                 Ingredient.of(lookup.getOrThrow(ModItemTags.EMBER_METAL_AXE_BASE)),
-                Ingredient.of(ModItems.EMBER_METAL_INGOT),
+                Ingredient.of(ModItems.EMBER_METAL_INGOT.asItem()),
                 RecipeCategory.TOOLS,
                 ctx.get()
             )
@@ -256,9 +256,9 @@ public class RegistrumItemRecipeLoader {
     public static <T extends Item> void emberMetalShovel(DataGenContext<Item, T> ctx, RegistrumRecipeProvider provider) {
         HolderGetter<Item> lookup = provider.getItems();
         SmithingTransformRecipeBuilder.smithing(
-                Ingredient.of(ModItems.EMBER_METAL_UPGRADE_SMITHING_TEMPLATE),
+                Ingredient.of(ModItems.EMBER_METAL_UPGRADE_SMITHING_TEMPLATE.asItem()),
                 Ingredient.of(lookup.getOrThrow(ModItemTags.EMBER_METAL_SHOVEL_BASE)),
-                Ingredient.of(ModItems.EMBER_METAL_INGOT),
+                Ingredient.of(ModItems.EMBER_METAL_INGOT.asItem()),
                 RecipeCategory.TOOLS,
                 ctx.get()
             )
@@ -269,9 +269,9 @@ public class RegistrumItemRecipeLoader {
     public static <T extends Item> void emberMetalHoe(DataGenContext<Item, T> ctx, RegistrumRecipeProvider provider) {
         HolderGetter<Item> lookup = provider.getItems();
         SmithingTransformRecipeBuilder.smithing(
-                Ingredient.of(ModItems.EMBER_METAL_UPGRADE_SMITHING_TEMPLATE),
+                Ingredient.of(ModItems.EMBER_METAL_UPGRADE_SMITHING_TEMPLATE.asItem()),
                 Ingredient.of(lookup.getOrThrow(ModItemTags.EMBER_METAL_HOE_BASE)),
-                Ingredient.of(ModItems.EMBER_METAL_INGOT),
+                Ingredient.of(ModItems.EMBER_METAL_INGOT.asItem()),
                 RecipeCategory.TOOLS,
                 ctx.get()
             )
@@ -282,9 +282,9 @@ public class RegistrumItemRecipeLoader {
     public static <T extends Item> void emberMetalSword(DataGenContext<Item, T> ctx, RegistrumRecipeProvider provider) {
         HolderGetter<Item> lookup = provider.getItems();
         SmithingTransformRecipeBuilder.smithing(
-                Ingredient.of(ModItems.EMBER_METAL_UPGRADE_SMITHING_TEMPLATE),
+                Ingredient.of(ModItems.EMBER_METAL_UPGRADE_SMITHING_TEMPLATE.asItem()),
                 Ingredient.of(lookup.getOrThrow(ModItemTags.EMBER_METAL_SWORD_BASE)),
-                Ingredient.of(ModItems.EMBER_METAL_INGOT),
+                Ingredient.of(ModItems.EMBER_METAL_INGOT.asItem()),
                 RecipeCategory.TOOLS,
                 ctx.get()
             )
@@ -299,10 +299,13 @@ public class RegistrumItemRecipeLoader {
             .pattern("B")
             .pattern("C")
             .define('A', Items.ANVIL)
-            .define('B', Items.LIGHTNING_ROD)
+            .define('B', Items.LIGHTNING_ROD.weathering().unaffected())
             .define('C', Tags.Items.INGOTS_IRON)
             .unlockedBy(AnvilCraftDatagen.hasItem(Items.ANVIL), AnvilCraftDatagen.has(lookup, Items.ANVIL))
-            .unlockedBy(AnvilCraftDatagen.hasItem(Items.LIGHTNING_ROD), AnvilCraftDatagen.has(lookup, Items.LIGHTNING_ROD))
+            .unlockedBy(
+                AnvilCraftDatagen.hasItem(Items.LIGHTNING_ROD.weathering().unaffected()),
+                AnvilCraftDatagen.has(lookup, Items.LIGHTNING_ROD.weathering().unaffected())
+            )
             .unlockedBy(AnvilCraftDatagen.hasItem(Items.IRON_INGOT), AnvilCraftDatagen.has(lookup, Tags.Items.INGOTS_IRON))
             .save(provider);
     }
@@ -310,8 +313,8 @@ public class RegistrumItemRecipeLoader {
     public static <T extends Item> void royalAnvilHammer(DataGenContext<Item, T> ctx, RegistrumRecipeProvider provider) {
         HolderGetter<Item> lookup = provider.getItems();
         SmithingTransformRecipeBuilder.smithing(
-                Ingredient.of(ModItems.ROYAL_STEEL_UPGRADE_SMITHING_TEMPLATE),
-                Ingredient.of(ModItems.ANVIL_HAMMER),
+                Ingredient.of(ModItems.ROYAL_STEEL_UPGRADE_SMITHING_TEMPLATE.asItem()),
+                Ingredient.of(ModItems.ANVIL_HAMMER.asItem()),
                 Ingredient.of(ModBlocks.ROYAL_STEEL_BLOCK),
                 RecipeCategory.TOOLS,
                 ctx.get()
@@ -323,8 +326,8 @@ public class RegistrumItemRecipeLoader {
     public static <T extends Item> void emberAnvilHammer(DataGenContext<Item, T> ctx, RegistrumRecipeProvider provider) {
         HolderGetter<Item> lookup = provider.getItems();
         SmithingTransformRecipeBuilder.smithing(
-                Ingredient.of(ModItems.EMBER_METAL_UPGRADE_SMITHING_TEMPLATE),
-                Ingredient.of(ModItems.ROYAL_ANVIL_HAMMER),
+                Ingredient.of(ModItems.EMBER_METAL_UPGRADE_SMITHING_TEMPLATE.asItem()),
+                Ingredient.of(ModItems.ROYAL_ANVIL_HAMMER.asItem()),
                 Ingredient.of(ModBlocks.EMBER_METAL_BLOCK),
                 RecipeCategory.TOOLS,
                 ctx.get()
@@ -336,8 +339,8 @@ public class RegistrumItemRecipeLoader {
     public static <T extends Item> void frostAnvilHammer(DataGenContext<Item, T> ctx, RegistrumRecipeProvider provider) {
         HolderGetter<Item> lookup = provider.getItems();
         SmithingTransformRecipeBuilder.smithing(
-                Ingredient.of(ModItems.FROST_METAL_UPGRADE_SMITHING_TEMPLATE),
-                Ingredient.of(ModItems.ROYAL_ANVIL_HAMMER),
+                Ingredient.of(ModItems.FROST_METAL_UPGRADE_SMITHING_TEMPLATE.asItem()),
+                Ingredient.of(ModItems.ROYAL_ANVIL_HAMMER.asItem()),
                 Ingredient.of(lookup.getOrThrow(ModItemTags.STORAGE_BLOCKS_FROST_METAL)),
                 RecipeCategory.TOOLS,
                 ctx.get()
@@ -371,8 +374,8 @@ public class RegistrumItemRecipeLoader {
             )
             .save(provider);
         SmithingTransformRecipeBuilder.smithing(
-            Ingredient.of(ModItems.ROYAL_STEEL_UPGRADE_SMITHING_TEMPLATE),
-            Ingredient.of(ModItems.DRAGON_ROD),
+            Ingredient.of(ModItems.ROYAL_STEEL_UPGRADE_SMITHING_TEMPLATE.asItem()),
+            Ingredient.of(ModItems.DRAGON_ROD.asItem()),
             Ingredient.of(ModBlocks.ROYAL_STEEL_BLOCK),
             RecipeCategory.TOOLS,
             ctx.get()
@@ -397,8 +400,8 @@ public class RegistrumItemRecipeLoader {
             .unlockedBy(AnvilCraftDatagen.hasItem(ModItems.EMBER_ANVIL_HAMMER), AnvilCraftDatagen.has(lookup, ModItems.EMBER_ANVIL_HAMMER))
             .save(provider);
         SmithingTransformRecipeBuilder.smithing(
-            Ingredient.of(ModItems.EMBER_METAL_UPGRADE_SMITHING_TEMPLATE),
-            Ingredient.of(ModItems.ROYAL_DRAGON_ROD),
+            Ingredient.of(ModItems.EMBER_METAL_UPGRADE_SMITHING_TEMPLATE.asItem()),
+            Ingredient.of(ModItems.ROYAL_DRAGON_ROD.asItem()),
             Ingredient.of(ModBlocks.EMBER_METAL_BLOCK),
             RecipeCategory.TOOLS,
             ctx.get()
@@ -420,8 +423,8 @@ public class RegistrumItemRecipeLoader {
             )
             .save(provider);
         SmithingTransformRecipeBuilder.smithing(
-            Ingredient.of(ModItems.FROST_METAL_UPGRADE_SMITHING_TEMPLATE),
-            Ingredient.of(ModItems.ROYAL_DRAGON_ROD),
+            Ingredient.of(ModItems.FROST_METAL_UPGRADE_SMITHING_TEMPLATE.asItem()),
+            Ingredient.of(ModItems.ROYAL_DRAGON_ROD.asItem()),
             Ingredient.of(lookup.getOrThrow(ModItemTags.STORAGE_BLOCKS_FROST_METAL)),
             RecipeCategory.TOOLS,
             ctx.get()

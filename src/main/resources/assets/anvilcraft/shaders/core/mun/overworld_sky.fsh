@@ -1,11 +1,13 @@
-#version 150
-#moj_import <anvilcraft:mun/overworld_sky_uniforms.glsl>
-#moj_import <anvilcraft:mun/mun_sun_render.glsl>
+#version 330
+#extension GL_ARB_separate_shader_objects : require
+
+#include <anvilcraft:mun/overworld_sky_uniforms.glsl>
+#include <anvilcraft:mun/mun_sun_render.glsl>
 
 uniform sampler2D Sampler0;
 uniform sampler2D Sampler2;
-in vec3 localRay;
-out vec4 fragColor;
+layout(location = 0) in vec3 localRay;
+layout(location = 0) out vec4 fragColor;
 
 const float MOON_HALF_SIZE = 0.045;
 const float MOON_PERSPECTIVE = 0.25;

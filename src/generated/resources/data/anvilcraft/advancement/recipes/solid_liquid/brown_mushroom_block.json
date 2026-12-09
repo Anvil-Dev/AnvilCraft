@@ -3,7 +3,7 @@
   "criteria": {
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:solid_liquid/brown_mushroom_block"
+        "recipes": "anvilcraft:solid_liquid/brown_mushroom_block"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

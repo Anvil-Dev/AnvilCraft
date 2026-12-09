@@ -3,7 +3,7 @@
   "criteria": {
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:solid_liquid/cement_dyeing/yellow/bed"
+        "recipes": "anvilcraft:solid_liquid/cement_dyeing/yellow/bed"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

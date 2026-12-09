@@ -14,7 +14,7 @@ import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.level.storage.loot.LootContext;
 import net.minecraft.world.level.storage.loot.functions.EnchantedCountIncreaseFunction;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
-import net.minecraft.world.level.storage.loot.providers.number.NumberProvider;
+import net.minecraft.world.level.storage.loot.providers.number.floats.ContextFloatProvider;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
@@ -48,13 +48,13 @@ public class EnchantedCountIncreaseFunctionMixin {
         method = "run",
         at = @At(
             value = "INVOKE",
-            target = "Lnet/minecraft/world/level/storage/loot/providers/number/NumberProvider;"
+            target = "Lnet/minecraft/world/level/storage/loot/providers/number/floats/ContextFloatProvider;"
                      + "getFloat(Lnet/minecraft/world/level/storage/loot/LootContext;)F"
         )
     )
-    private float getMultipleForProvidence(NumberProvider instance, LootContext context, Operation<Float> original) {
+    private float getMultipleForProvidence(ContextFloatProvider instance, LootContext context, Operation<Float> original) {
         float result = original.call(instance, context);
-        if (!(context.getOptionalParameter(LootContextParams.TOOL) instanceof ItemStack stack)
+        if (!(context.getOptional(LootContextParams.TOOL) instanceof ItemStack stack)
             || !stack.has(ModComponents.PROVIDENCE)
             || !this.enchantment.is(ModEnchantmentTags.PROVIDENCE_BONUS)
         ) {

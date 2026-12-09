@@ -3,8 +3,9 @@ package dev.dubhe.anvilcraft.block.storage;
 import dev.anvilcraft.lib.v2.registrum.providers.loot.RegistrumBlockLootTables;
 import dev.dubhe.anvilcraft.api.chargecollector.ChargeCollectorManager;
 import dev.dubhe.anvilcraft.block.state.FragmentationDegree;
-import net.minecraft.advancements.criterion.StatePropertiesPredicate;
+import net.minecraft.advancements.predicates.StatePropertiesPredicate;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.item.Items;
@@ -18,8 +19,8 @@ import net.minecraft.world.level.storage.loot.LootPool;
 import net.minecraft.world.level.storage.loot.LootTable;
 import net.minecraft.world.level.storage.loot.entries.LootItem;
 import net.minecraft.world.level.storage.loot.functions.SetItemCountFunction;
-import net.minecraft.world.level.storage.loot.predicates.LootItemBlockStatePropertyCondition;
-import net.minecraft.world.level.storage.loot.providers.number.ConstantValue;
+import net.minecraft.world.level.storage.loot.predicates.MatchBlock;
+import net.minecraft.world.level.storage.loot.providers.number.ints.ContextIntProviders;
 import org.jspecify.annotations.Nullable;
 
 public class SugarBlock extends Block {
@@ -34,26 +35,39 @@ public class SugarBlock extends Block {
     }
 
     public static void loot(RegistrumBlockLootTables tables, Block block) {
+        var blockLookup = tables.getRegistries().lookup(Registries.BLOCK);
         tables.add(block, LootTable.lootTable()
             .withPool(LootPool.lootPool()
-                .setRolls(ConstantValue.exactly(1.0F))
+                .setRolls(ContextIntProviders.exactly(1))
                 .add(LootItem.lootTableItem(block)
-                    .when(LootItemBlockStatePropertyCondition.hasBlockStateProperties(block)
-                        .setProperties(StatePropertiesPredicate.Builder.properties()
-                            .hasProperty(SugarBlock.FRAGMENTATION_DEGREE, FragmentationDegree.ZERO)))
+                    .when(MatchBlock.blockMatches(
+                        blockLookup,
+                        block,
+                        StatePropertiesPredicate.Builder.properties()
+                            .hasProperty(SugarBlock.FRAGMENTATION_DEGREE, FragmentationDegree.ZERO)
+                    ))
                     .otherwise(LootItem.lootTableItem(block)
-                        .when(LootItemBlockStatePropertyCondition.hasBlockStateProperties(block)
-                            .setProperties(StatePropertiesPredicate.Builder.properties()
-                                .hasProperty(SugarBlock.FRAGMENTATION_DEGREE, FragmentationDegree.ONE))))
+                        .when(MatchBlock.blockMatches(
+                            blockLookup,
+                            block,
+                            StatePropertiesPredicate.Builder.properties()
+                                .hasProperty(SugarBlock.FRAGMENTATION_DEGREE, FragmentationDegree.ONE)
+                        )))
                     .otherwise(LootItem.lootTableItem(block)
-                        .when(LootItemBlockStatePropertyCondition.hasBlockStateProperties(block)
-                            .setProperties(StatePropertiesPredicate.Builder.properties()
-                                .hasProperty(SugarBlock.FRAGMENTATION_DEGREE, FragmentationDegree.TWO))))
+                        .when(MatchBlock.blockMatches(
+                            blockLookup,
+                            block,
+                            StatePropertiesPredicate.Builder.properties()
+                                .hasProperty(SugarBlock.FRAGMENTATION_DEGREE, FragmentationDegree.TWO)
+                        )))
                     .otherwise(tables.applyExplosionCondition(block, LootItem.lootTableItem(Items.SUGAR)
-                        .apply(SetItemCountFunction.setCount(ConstantValue.exactly(9.0F)))
-                        .when(LootItemBlockStatePropertyCondition.hasBlockStateProperties(block)
-                            .setProperties(StatePropertiesPredicate.Builder.properties()
-                                .hasProperty(SugarBlock.FRAGMENTATION_DEGREE, FragmentationDegree.THREE)))))
+                        .apply(SetItemCountFunction.setCount(ContextIntProviders.exactly(9)))
+                        .when(MatchBlock.blockMatches(
+                            blockLookup,
+                            block,
+                            StatePropertiesPredicate.Builder.properties()
+                                .hasProperty(SugarBlock.FRAGMENTATION_DEGREE, FragmentationDegree.THREE)
+                        ))))
                 )));
     }
 

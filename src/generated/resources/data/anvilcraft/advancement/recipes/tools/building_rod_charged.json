@@ -3,7 +3,7 @@
   "criteria": {
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:building_rod_charged"
+        "recipes": "anvilcraft:building_rod_charged"
       },
       "trigger": "minecraft:recipe_unlocked"
     },

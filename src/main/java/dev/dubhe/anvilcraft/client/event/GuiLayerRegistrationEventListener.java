@@ -11,7 +11,6 @@ import dev.dubhe.anvilcraft.client.hud.TradingStationHUD;
 import dev.dubhe.anvilcraft.client.hud.WeatherproofChestplateHUD;
 import dev.dubhe.anvilcraft.client.support.OverworldLikeCollapseOverlay;
 import dev.dubhe.anvilcraft.item.tool.AnvilHammerItem;
-import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.core.BlockPos;
@@ -36,18 +35,18 @@ public class GuiLayerRegistrationEventListener {
         event.registerAbove(VanillaGuiLayers.CONTEXTUAL_INFO_BAR,
             AnvilCraft.of("power_grid_indicator"), PowerGridHUD::render);
         event.registerAboveAll(AnvilCraft.of("overworld_like_collapse"),
-            (graphics, deltaTracker) -> OverworldLikeCollapseOverlay.render(graphics));
-        event.registerAboveAll(AnvilCraft.of("power"), (graphics, deltaTracker) -> {
+            OverworldLikeCollapseOverlay::render);
+        event.registerAboveAll(AnvilCraft.of("power"), graphics -> {
             Minecraft minecraft = Minecraft.getInstance();
-            if (minecraft.options.hideGui) return;
-            float partialTick = deltaTracker.getGameTimeDeltaPartialTick(
+            if (minecraft.gui.hud.isHidden()) return;
+            float partialTick = graphics.deltaTracker().getGameTimeDeltaPartialTick(
                 Minecraft.getInstance().isPaused()
             );
             Window window = Minecraft.getInstance().getWindow();
             int screenWidth = window.getGuiScaledWidth();
             int screenHeight = window.getGuiScaledHeight();
             if (minecraft.player == null || minecraft.isPaused()) return;
-            if (minecraft.screen != null) return;
+            if (minecraft.gui.screen() != null) return;
             ItemStack mainHandItem = minecraft.player.getItemInHand(InteractionHand.MAIN_HAND);
             ItemStack offHandItem = minecraft.player.getItemInHand(InteractionHand.OFF_HAND);
             ItemStack handItem = mainHandItem.isEmpty() ? offHandItem : mainHandItem;
@@ -102,12 +101,12 @@ public class GuiLayerRegistrationEventListener {
         event.registerAboveAll(AnvilCraft.of("trading_station"), TradingStationHUD::render);
     }
 
-    public static void render(GuiGraphicsExtractor graphics, DeltaTracker deltaTracker) {
+    public static void render(GuiGraphicsExtractor graphics) {
         // PoseStack poseStack = graphics.pose();
         // Matrix4f matrix4f = poseStack.last().pose();
         // Tesselator tesselator = Tesselator.getInstance();
         // BufferBuilder bufferBuilder = tesselator.begin(
-        //     VertexFormat.Mode.QUADS,
+        //     PrimitiveTopology.QUADS,
         //     DefaultVertexFormat.POSITION_COLOR
         // );
         // bufferBuilder.addVertex(matrix4f, 0, 0, 5).setColor(0xFFffffff);

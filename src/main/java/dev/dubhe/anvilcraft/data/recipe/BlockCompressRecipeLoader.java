@@ -92,13 +92,13 @@ public class BlockCompressRecipeLoader {
     }
 
     private static void recipe(RegistrumRecipeProvider provider, Block first, TagKey<Block> second, Block result) {
-        HolderGetter<Block> blocks = provider.getRegistries().lookupOrThrow(Registries.BLOCK);
+        HolderGetter<Block> blocks = provider.getRegistries().lookup(Registries.BLOCK);
         BlockCompressRecipe.builder().input(first).input(blocks, second).result(result).save(provider);
     }
 
     @SuppressWarnings("SameParameterValue")
     private static void recipe(RegistrumRecipeProvider provider, TagKey<Block> tag1, Block block2, Block result) {
-        HolderGetter<Block> blocks = provider.getRegistries().lookupOrThrow(Registries.BLOCK);
+        HolderGetter<Block> blocks = provider.getRegistries().lookup(Registries.BLOCK);
         BlockCompressRecipe.builder().input(blocks, tag1).input(block2).result(result).save(provider);
     }
 }

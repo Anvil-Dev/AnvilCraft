@@ -46,7 +46,6 @@ jobs:
             versions.minecraft
             versions.neoForge
             versions.anvillib
-            versions.jade
 
       - name: Setup Java ${{ steps.properties.outputs.java_version }}
         uses: actions/setup-java@v3.6.0
@@ -95,7 +94,6 @@ jobs:
           loader_version: ${{ steps.lib_version.outputs.versions_neoForge }}
           extra-mods: |
             anvil-lib:${{ steps.lib_version.outputs.versions_anvillib }}
-            jade:${{ steps.lib_version.outputs.versions_jade }}
           quiet-setup: 'True'
 
       - name: publish neoforge mc mod
@@ -104,7 +102,7 @@ jobs:
         with:
           name: "${{ steps.properties.outputs.mod_name }} For NeoForge v${{ steps.version.outputs.version }}"
           version: ${{ steps.version.outputs.version }}
-          game-versions: 26.1.2
+          game-versions: 26.4
           version-type: ${{ env.VERSION_TYPE }}
           java: ${{ steps.properties.outputs.java_version }}
           fail-mode: skip

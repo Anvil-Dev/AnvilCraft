@@ -3,7 +3,7 @@
   "criteria": {
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:super_heating/lime_powder/lime_powder_from_dripstone_block"
+        "recipes": "anvilcraft:super_heating/lime_powder/lime_powder_from_dripstone_block"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

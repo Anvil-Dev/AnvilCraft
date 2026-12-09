@@ -3,37 +3,37 @@
   "criteria": {
     "energy_4_beacon": {
       "conditions": {
-        "recipe_id": "anvilcraft:anvil_collision/anvil_tier_0_and_corrupted_beacon_128"
+        "recipes": "anvilcraft:anvil_collision/anvil_tier_0_and_corrupted_beacon_128"
       },
       "trigger": "minecraft:recipe_crafted"
     },
     "energy_4_space": {
       "conditions": {
-        "recipe_id": "anvilcraft:anvil_collision/anvil_tier_0_and_space_overcompressor_128"
+        "recipes": "anvilcraft:anvil_collision/anvil_tier_0_and_space_overcompressor_128"
       },
       "trigger": "minecraft:recipe_crafted"
     },
     "energy_8": {
       "conditions": {
-        "recipe_id": "anvilcraft:anvil_collision/anvil_tier_0_and_giant_anvil_128"
+        "recipes": "anvilcraft:anvil_collision/anvil_tier_0_and_giant_anvil_128"
       },
       "trigger": "minecraft:recipe_crafted"
     },
     "mass_16": {
       "conditions": {
-        "recipe_id": "anvilcraft:anvil_collision/anvil_tier_0_and_giant_anvil_32"
+        "recipes": "anvilcraft:anvil_collision/anvil_tier_0_and_giant_anvil_32"
       },
       "trigger": "minecraft:recipe_crafted"
     },
     "space_8": {
       "conditions": {
-        "recipe_id": "anvilcraft:anvil_collision/anvil_tier_0_and_space_overcompressor_32"
+        "recipes": "anvilcraft:anvil_collision/anvil_tier_0_and_space_overcompressor_32"
       },
       "trigger": "minecraft:recipe_crafted"
     },
     "time_8": {
       "conditions": {
-        "recipe_id": "anvilcraft:anvil_collision/anvil_tier_0_and_corrupted_beacon_32"
+        "recipes": "anvilcraft:anvil_collision/anvil_tier_0_and_corrupted_beacon_32"
       },
       "trigger": "minecraft:recipe_crafted"
     }

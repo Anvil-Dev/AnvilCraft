@@ -23,7 +23,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:totem_of_rage"
+        "recipes": "anvilcraft:totem_of_rage"
       },
       "trigger": "minecraft:recipe_unlocked"
     },

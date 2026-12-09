@@ -3,7 +3,7 @@
   "criteria": {
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:permutation/gem_amulets"
+        "recipes": "anvilcraft:permutation/gem_amulets"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

@@ -45,7 +45,7 @@ public class OverseerMapStyle {
         Component tooltip = tooltip(dimension, chunkX, chunkZ);
         List<Component> lines = new ArrayList<>();
         for (FormattedText line : Minecraft.getInstance().font.getSplitter().splitLines(tooltip, width, tooltip.getStyle())) {
-            lines.add(Component.literal(line.getString()).setStyle(tooltip.getStyle()));
+            lines.add(Component.literal(line.getString(Integer.MAX_VALUE)).setStyle(tooltip.getStyle()));
         }
         return lines;
     }

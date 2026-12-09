@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:shaped/cut_flint_block"
+        "recipes": "anvilcraft:shaped/cut_flint_block"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

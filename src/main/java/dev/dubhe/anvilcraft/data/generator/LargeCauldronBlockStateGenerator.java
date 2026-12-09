@@ -26,13 +26,13 @@ public class LargeCauldronBlockStateGenerator {
             .transformTemplate(template -> template
                 .element(element -> element
                     .from(8, 15, 0.8F).to(8, 31, 15.2F)
-                    .shade(false)
+                    .shadeDirectionOverride(Direction.UP)
                     .rotation(rotation -> rotation.origin(8, 22, 8).singleAxis(Direction.Axis.Y, 45).rescale(true))
                     .face(Direction.EAST, face -> face.uvs(0, 0, 16, 16).texture(fire0))
                     .face(Direction.WEST, face -> face.uvs(0, 0, 16, 16).texture(fire0)))
                 .element(element -> element
                     .from(0.8F, 15, 8).to(15.2F, 31, 8)
-                    .shade(false)
+                    .shadeDirectionOverride(Direction.UP)
                     .rotation(rotation -> rotation.origin(8, 22, 8).singleAxis(Direction.Axis.Y, 45).rescale(true))
                     .face(Direction.NORTH, face -> face.uvs(0, 0, 16, 16).texture(fire1))
                     .face(Direction.SOUTH, face -> face.uvs(0, 0, 16, 16).texture(fire1))))

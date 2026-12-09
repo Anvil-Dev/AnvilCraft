@@ -3,7 +3,7 @@
   "criteria": {
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:jewel_crafting/feather_amulet"
+        "recipes": "anvilcraft:jewel_crafting/feather_amulet"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

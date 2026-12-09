@@ -1,6 +1,5 @@
 {
   "type": "minecraft:crafting_shaped",
-  "category": "misc",
   "group": "anvilcraft:tin_ingot",
   "key": {
     "A": "#c:nuggets/tin"

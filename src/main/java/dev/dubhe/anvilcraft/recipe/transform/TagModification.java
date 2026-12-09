@@ -78,7 +78,7 @@ public record TagModification(String path, ModifyOperation op, int index, Tag ta
             return;
         }
         try {
-            NbtPathArgument.NbtPath nbtPath = new NbtPathArgument().parse(new StringReader(this.path));
+            NbtPathArgument.NbtPath nbtPath = NbtPathArgument.INSTANCE.parse(new StringReader(this.path));
             if (this.op == ModifyOperation.SET) {
                 nbtPath.set(input, this.tag);
                 return;

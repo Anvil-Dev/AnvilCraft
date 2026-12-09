@@ -1,6 +1,5 @@
 package dev.dubhe.anvilcraft.block.fluid;
 
-import com.mojang.serialization.MapCodec;
 import dev.anvilcraft.lib.v2.piston.IMoveableEntityBlock;
 import dev.dubhe.anvilcraft.api.fluid.network.FluidNetworkManager;
 import dev.dubhe.anvilcraft.api.hammer.IHammerRemovable;
@@ -22,12 +21,10 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.BaseEntityBlock;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Mirror;
 import net.minecraft.world.level.block.RenderShape;
 import net.minecraft.world.level.block.Rotation;
-import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
@@ -50,7 +47,6 @@ import org.jspecify.annotations.Nullable;
  */
 public class ControlValveBlock extends BetterBaseEntityBlock
     implements IHammerRemovable, IMoveableEntityBlock {
-    public static final MapCodec<ControlValveBlock> CODEC = BlockBehaviour.simpleCodec(ControlValveBlock::new);
     public static final EnumProperty<Direction.Axis> AXIS = BlockStateProperties.AXIS;
     /**
      * 红石锁定：任意侧收到红石信号则锁定，流速视为 0 且 GUI 中不可调。
@@ -65,11 +61,6 @@ public class ControlValveBlock extends BetterBaseEntityBlock
         super(properties);
         this.registerDefaultState(
             this.stateDefinition.any().setValue(ControlValveBlock.AXIS, Direction.Axis.Y).setValue(ControlValveBlock.POWERED, false));
-    }
-
-    @Override
-    protected MapCodec<? extends BaseEntityBlock> codec() {
-        return ControlValveBlock.CODEC;
     }
 
     @Override

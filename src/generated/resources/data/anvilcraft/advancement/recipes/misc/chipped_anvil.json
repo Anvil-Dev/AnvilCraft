@@ -23,7 +23,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:chipped_anvil"
+        "recipes": "anvilcraft:chipped_anvil"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

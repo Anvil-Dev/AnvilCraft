@@ -26,7 +26,6 @@ import dev.dubhe.anvilcraft.init.block.ModFluids;
 import dev.dubhe.anvilcraft.init.item.ModItemTags;
 import dev.dubhe.anvilcraft.init.recipe.ModRecipeTypes;
 import dev.dubhe.anvilcraft.recipe.FluidMixingRecipe;
-import dev.dubhe.anvilcraft.util.TriggerUtil;
 import dev.dubhe.anvilcraft.recipe.LiquidEnchantmentCauldronRecipe;
 import dev.dubhe.anvilcraft.recipe.anvil.outcome.DamageAnvil;
 import dev.dubhe.anvilcraft.recipe.anvil.predicate.block.HasCauldron;
@@ -37,9 +36,10 @@ import dev.dubhe.anvilcraft.util.CauldronUtil;
 import dev.dubhe.anvilcraft.util.EntityUtil;
 import dev.dubhe.anvilcraft.util.ExperienceMending;
 import dev.dubhe.anvilcraft.util.FireReforgingUtil;
+import dev.dubhe.anvilcraft.util.TriggerUtil;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.HolderLookup;
+import net.minecraft.core.HolderGetter;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.protocol.Packet;
@@ -48,6 +48,7 @@ import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.BlockTags;
+import net.minecraft.util.Prediction;
 import net.minecraft.util.ProblemReporter;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Entity;
@@ -76,8 +77,8 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.fluids.FluidInstance;
 import net.neoforged.neoforge.fluids.FluidStack;
-import net.neoforged.neoforge.fluids.FluidType;
 import net.neoforged.neoforge.transfer.ResourceHandler;
 import net.neoforged.neoforge.transfer.TransferPreconditions;
 import net.neoforged.neoforge.transfer.fluid.FluidResource;
@@ -224,10 +225,10 @@ public class LargeCauldronBlockEntity extends BlockEntity
             try (Transaction transaction = Transaction.openRoot()) {
                 int inserted = this.fluids.insert(
                     FluidResource.of(fluidState.getType()),
-                    FluidType.BUCKET_VOLUME,
+                    FluidInstance.BUCKET_VOLUME,
                     transaction
                 );
-                if (inserted != FluidType.BUCKET_VOLUME) continue;
+                if (inserted != FluidInstance.BUCKET_VOLUME) continue;
                 if (bucketPickup.pickupBlock(null, level, sourcePos.immutable(), sourceState).isEmpty()) continue;
                 transaction.commit();
             }
@@ -398,7 +399,7 @@ public class LargeCauldronBlockEntity extends BlockEntity
         player.setItemInHand(hand, first.split(first.getMaxStackSize()));
         for (ItemStack stack : extracted) {
             while (!stack.isEmpty()) {
-                player.getInventory().placeItemBackInInventory(stack.split(stack.getMaxStackSize()));
+                player.getInventory().placeItemBackInInventory(stack.split(stack.getMaxStackSize()), Prediction.SERVER_ONLY);
             }
         }
         return true;
@@ -521,7 +522,9 @@ public class LargeCauldronBlockEntity extends BlockEntity
         int maxLight = 0;
         for (int i = 0; i < handler.size(); i++) {
             FluidStack fluid = handler.getFluidInTank(i);
-            if (!fluid.isEmpty()) maxLight = Math.max(maxLight, fluid.getFluidType().getLightLevel(fluid));
+            if (!fluid.isEmpty()) {
+                maxLight = Math.max(maxLight, fluid.getFluid().getLightEmission());
+            }
         }
         float fill = (float) handler.getTotalAmount()
                      / (LargeCauldronFluidHandler.TANK_COUNT * LargeCauldronFluidHandler.tankCapacity());
@@ -575,7 +578,7 @@ public class LargeCauldronBlockEntity extends BlockEntity
     }
 
     @Override
-    public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
+    public CompoundTag getUpdateTag(HolderGetter.Provider registries) {
         CompoundTag tag = super.getUpdateTag(registries);
         if (this.isMainPart()) {
             TagValueOutput output = TagValueOutput.createWithContext(ProblemReporter.DISCARDING, registries);
@@ -1362,7 +1365,7 @@ public class LargeCauldronBlockEntity extends BlockEntity
                     if (fluid.is(ModFluids.EXP_FLUID)) {
                         experienceFluid = fluid;
                     }
-                    if (extinguishingFluid.isEmpty() && entity.canFluidExtinguish(fluid.getFluidType())) {
+                    if (extinguishingFluid.isEmpty() && entity.canFluidExtinguish(fluid.getFluid())) {
                         extinguishingFluid = fluid;
                     }
                 }
@@ -1383,11 +1386,11 @@ public class LargeCauldronBlockEntity extends BlockEntity
                     LargeCauldronBlockEntity.extractFluid(this.fluids, extinguishingFluid, 250);
                 }
             } else if (entity instanceof Player player && !experienceFluid.isEmpty()) {
-                int buckets = Math.min(9, experienceFluid.getAmount() / FluidType.BUCKET_VOLUME);
+                int buckets = Math.min(9, experienceFluid.getAmount() / FluidInstance.BUCKET_VOLUME);
                 if (buckets > 0) {
-                    int amount = buckets * FluidType.BUCKET_VOLUME;
+                    int amount = buckets * FluidInstance.BUCKET_VOLUME;
                     int extracted = LargeCauldronBlockEntity.extractFluid(this.fluids, experienceFluid, amount);
-                    player.giveExperiencePoints(extracted / FluidType.BUCKET_VOLUME * AnvilCraft.CONFIG.world.expFluidXpPerBlock);
+                    player.giveExperiencePoints(extracted / FluidInstance.BUCKET_VOLUME * AnvilCraft.CONFIG.world.expFluidXpPerBlock);
                 }
             }
         }
@@ -1508,7 +1511,7 @@ public class LargeCauldronBlockEntity extends BlockEntity
         int topLayer = main.fluids.getLayerCount() - 1;
         for (int layer = topLayer; layer >= 0; layer--) {
             FluidResource fluid = main.fluids.getResource(layer);
-            if (!fluid.getFluid().is(ModFluidTags.IGNITABLE)) {
+            if (!fluid.is(ModFluidTags.IGNITABLE)) {
                 continue;
             }
             if (!simulate) {

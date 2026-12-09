@@ -3,7 +3,7 @@
   "criteria": {
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:four_to_one_smithing/gem_amulet"
+        "recipes": "anvilcraft:four_to_one_smithing/gem_amulet"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

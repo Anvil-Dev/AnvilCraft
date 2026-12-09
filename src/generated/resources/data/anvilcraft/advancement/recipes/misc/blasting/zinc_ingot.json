@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:blasting/zinc_ingot"
+        "recipes": "anvilcraft:blasting/zinc_ingot"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

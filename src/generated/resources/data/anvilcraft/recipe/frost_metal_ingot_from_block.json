@@ -1,6 +1,5 @@
 {
   "type": "minecraft:crafting_shapeless",
-  "category": "misc",
   "group": "anvilcraft:frost_metal_ingot",
   "ingredients": [
     "#c:storage_blocks/frost_metal"

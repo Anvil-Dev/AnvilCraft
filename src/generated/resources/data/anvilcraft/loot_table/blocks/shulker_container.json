@@ -2,37 +2,30 @@
   "type": "minecraft:block",
   "pools": [
     {
-      "bonus_rolls": 0.0,
-      "conditions": [
-        {
-          "condition": "minecraft:survives_explosion"
-        }
-      ],
+      "condition": {
+        "type": "minecraft:survives_explosion"
+      },
       "entries": [
         {
           "type": "minecraft:item",
-          "conditions": [
-            {
-              "block": "anvilcraft:shulker_container",
-              "condition": "minecraft:block_state_property",
-              "properties": {
-                "half": "bottom_center"
-              }
+          "condition": {
+            "type": "minecraft:match_block",
+            "blocks": "anvilcraft:shulker_container",
+            "state": {
+              "half": "bottom_center"
             }
-          ],
-          "functions": [
-            {
-              "function": "minecraft:copy_components",
-              "include": [
-                "anvilcraft:storage"
-              ],
-              "source": "block_entity"
-            }
-          ],
+          },
+          "modifier": {
+            "type": "minecraft:copy_components",
+            "include": [
+              "anvilcraft:storage"
+            ],
+            "source": "block_entity"
+          },
           "name": "anvilcraft:shulker_container"
         }
       ],
-      "rolls": 1.0
+      "rolls": 1
     }
   ],
   "random_sequence": "anvilcraft:blocks/shulker_container"

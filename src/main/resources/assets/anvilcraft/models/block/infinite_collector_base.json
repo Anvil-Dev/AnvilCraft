@@ -14,7 +14,7 @@
 			"name": "cube_outline",
 			"from": [15.975, 3.975, 15.975],
 			"to": [0.025, 0.025, 0.025],
-			"shade": false,
+			"shade_direction_override": "up",
 			"rotation": {"angle": 0, "axis": "y", "origin": [8, 2, 8]},
 			"faces": {
 				"north": {"uv": [0, 13, 15, 16], "rotation": 180, "texture": "#outline"},
@@ -28,7 +28,7 @@
 		{
 			"from": [0.5, 0.5, 0.5],
 			"to": [15.5, 3.5, 15.5],
-			"shade": false,
+			"shade_direction_override": "up",
 			"rotation": {"angle": 0, "axis": "y", "origin": [8, 2, 8]},
 			"faces": {
 				"north": {"uv": [0, 13, 15, 16], "texture": "#base"},
@@ -46,7 +46,7 @@
 			"origin": [8, 2, 8],
 			"scope": 0,
 			"color": 0,
-			"shade": false,
+			"shade_direction_override": "up",
 			"children": [0, 1]
 		}
 	]

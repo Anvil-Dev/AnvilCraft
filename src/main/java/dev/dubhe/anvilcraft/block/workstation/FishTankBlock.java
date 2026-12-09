@@ -1,6 +1,5 @@
 package dev.dubhe.anvilcraft.block.workstation;
 
-import com.mojang.serialization.MapCodec;
 import dev.anvilcraft.lib.v2.piston.IMoveableEntityBlock;
 import dev.anvilcraft.lib.v2.recipe.cache.BlockCache;
 import dev.anvilcraft.lib.v2.util.ShapeUtil;
@@ -94,11 +93,6 @@ public class FishTankBlock extends Block implements IMoveableEntityBlock, Hammer
     @Override
     protected BlockState mirror(BlockState state, Mirror mirror) {
         return state.setValue(FACING, mirror.mirror(state.getValue(FACING)));
-    }
-
-    @Override
-    protected MapCodec<? extends Block> codec() {
-        return Block.simpleCodec(FishTankBlock::new);
     }
 
     @Override
@@ -390,7 +384,7 @@ public class FishTankBlock extends Block implements IMoveableEntityBlock, Hammer
         if (!(cache.getBlockEntity(pos) instanceof FishTankBlockEntity tank)) return OptionalInt.empty();
         var handler = tank.getFluidHandler();
         var fluid = handler.getResource(0);
-        if (fluid.isEmpty() || !fluid.getFluid().is(ModFluidTags.OIL)) {
+        if (fluid.isEmpty() || !fluid.is(ModFluidTags.OIL)) {
             return OptionalInt.empty();
         }
         try (Transaction transaction = Transaction.openRoot()) {

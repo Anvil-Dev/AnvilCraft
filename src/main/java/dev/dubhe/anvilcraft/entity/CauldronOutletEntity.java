@@ -15,6 +15,7 @@ import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityDimensions;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
@@ -55,7 +56,7 @@ public class CauldronOutletEntity extends Entity {
     public CauldronOutletEntity(EntityType<?> entityType, Level level) {
         super(entityType, level);
         this.noPhysics = true;
-        this.setInvulnerable(true);
+        this.setPermanentlyInvulnerable(true);
     }
 
     public CauldronOutletEntity(Level level, Vec3 pos, BlockPos cauldronPos, Direction attachedDirection) {
@@ -65,7 +66,7 @@ public class CauldronOutletEntity extends Entity {
         this.yo = pos.y;
         this.zo = pos.z;
         this.noPhysics = true;
-        this.setInvulnerable(true);
+        this.setPermanentlyInvulnerable(true);
         this.setCauldronPos(cauldronPos);
         this.setAttachedDirection(attachedDirection);
         this.setCauldronState(level.getBlockState(cauldronPos));
@@ -230,7 +231,7 @@ public class CauldronOutletEntity extends Entity {
             cauldronPos.getY() + 1.01,
             cauldronPos.getZ() + 1.01
         );
-        serverLevel.getEntities(EntityType.ITEM, aabb, entity -> !entity.anvilcraft$isAdsorbable()).forEach(entity -> {
+        serverLevel.getEntities(EntityTypes.ITEM, aabb, entity -> !entity.anvilcraft$isAdsorbable()).forEach(entity -> {
             if (finalContainerTarget != null) {
                 ItemStack stack = entity.getItem();
                 ItemStack remainder = ItemHandlerUtil.insertItem(finalContainerTarget, stack, false);
@@ -366,7 +367,7 @@ public class CauldronOutletEntity extends Entity {
 
     @Override
     public PushReaction getPistonPushReaction() {
-        return PushReaction.IGNORE;
+        return PushReaction.IGNORE_ENTITY;
     }
 
 }

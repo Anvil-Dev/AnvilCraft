@@ -5,7 +5,7 @@ import dev.anvilcraft.lib.v2.util.ISerializer;
 import dev.dubhe.anvilcraft.init.registry.ModRegistries;
 import dev.dubhe.anvilcraft.init.registry.ModRegistryKeys;
 import net.minecraft.core.Holder;
-import net.minecraft.resources.RegistryFileCodec;
+import net.minecraft.core.registries.codec.RegistryCodecs;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.VisibleForDebug;
 import net.minecraft.world.damagesource.DamageSource;
@@ -15,7 +15,7 @@ public interface IAmuletDefinition {
     Codec<IAmuletDefinition> DIRECT_CODEC = ModRegistries.AMULET_DEF_TYPE
         .byNameCodec()
         .dispatch(IAmuletDefinition::getType, Type::codec);
-    Codec<Holder<IAmuletDefinition>> CODEC = RegistryFileCodec.create(ModRegistryKeys.AMULET_DEF, IAmuletDefinition.DIRECT_CODEC);
+    Codec<Holder<IAmuletDefinition>> CODEC = RegistryCodecs.holder(ModRegistryKeys.AMULET_DEF, IAmuletDefinition.DIRECT_CODEC);
     Codec<IAmuletDefinition> HOLDER_HELPER_CODEC = IAmuletDefinition.CODEC.xmap(
         HolderHolder::new,
         value -> value instanceof HolderHolder(Holder<IAmuletDefinition> def) ? def : Holder.direct(value)

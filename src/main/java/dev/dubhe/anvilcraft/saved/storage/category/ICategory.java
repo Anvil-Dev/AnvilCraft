@@ -14,14 +14,15 @@ import dev.anvilcraft.lib.v2.util.UnlimitedItemStack;
 import dev.dubhe.anvilcraft.init.registry.ModRegistries;
 import dev.dubhe.anvilcraft.init.registry.ModRegistryKeys;
 import net.minecraft.core.Holder;
+import net.minecraft.core.HolderGetter;
 import net.minecraft.core.HolderLookup;
+import net.minecraft.core.registries.codec.RegistryCodecs;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.ComponentSerialization;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.resources.Identifier;
-import net.minecraft.resources.RegistryFileCodec;
 import net.minecraft.resources.RegistryOps;
 import net.minecraft.world.item.ItemStackTemplate;
 import net.neoforged.neoforge.fluids.FluidStack;
@@ -34,7 +35,7 @@ public interface ICategory extends Predicate<UnlimitedItemStack> {
     Codec<ICategory> DIRECT_CODEC = Codec.lazyInitialized(
         () -> ModRegistries.CATEGORY_TYPE.byNameCodec().dispatch(ICategory::getType, Type::codec)
     );
-    Codec<Holder<ICategory>> HOLDER_CODEC = RegistryFileCodec.create(ModRegistryKeys.CATEGORY, ICategory.DIRECT_CODEC);
+    Codec<Holder<ICategory>> HOLDER_CODEC = RegistryCodecs.holder(ModRegistryKeys.CATEGORY, ICategory.DIRECT_CODEC);
     Codec<ICategory> CODEC = Codec.of(
         new Encoder<>() {
             @Override
@@ -43,8 +44,8 @@ public interface ICategory extends Predicate<UnlimitedItemStack> {
                     return DataResult.error(() -> "Can't access registry " + ModRegistryKeys.CATEGORY);
                 }
 
-                RegistryOps.RegistryInfo<ICategory> info = registryOps.lookupProvider.lookup(ModRegistryKeys.CATEGORY).orElseThrow();
-                if (info.getter() instanceof HolderLookup.RegistryLookup<ICategory> lookup) {
+                HolderGetter<ICategory> getter = registryOps.getter(ModRegistryKeys.CATEGORY).orElseThrow();
+                if (getter instanceof HolderLookup.RegistryLookup<ICategory> lookup) {
                     Optional<Holder.Reference<ICategory>> ref = lookup.listElements()
                         .filter(innerRef -> input.equals(innerRef.value()))
                         .findFirst();

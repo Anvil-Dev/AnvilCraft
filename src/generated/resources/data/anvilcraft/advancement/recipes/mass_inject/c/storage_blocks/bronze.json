@@ -12,7 +12,7 @@
   "criteria": {
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:mass_inject/c/storage_blocks/bronze"
+        "recipes": "anvilcraft:mass_inject/c/storage_blocks/bronze"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

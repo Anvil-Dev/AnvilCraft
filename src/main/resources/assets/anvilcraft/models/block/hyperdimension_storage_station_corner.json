@@ -14,7 +14,7 @@
 			"name": "cube_outline",
 			"from": [9.975, 9.975, 9.975],
 			"to": [0.025, 0.025, 0.025],
-			"shade": false,
+			"shade_direction_override": "up",
 			"light_emission": 15,
 			"faces": {
 				"north": {"uv": [0, 0, 2.25, 2.25], "texture": "#1"},

@@ -19,6 +19,7 @@ import net.minecraft.core.RegistryAccess;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.util.Prediction;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.LivingEntity;
@@ -198,7 +199,7 @@ public class AmuletManager {
 
         int probability = Math.min(this.getRaffleProbability(player, trying), 100);
         if (random.nextInt(100) < probability) {
-            player.getInventory().placeItemBackInInventory(amulet.copy());
+            player.getInventory().placeItemBackInInventory(amulet.copy(), Prediction.SERVER_ONLY);
             this.setRaffleProbability(player, trying, 0);
         } else {
             probability = NeoForge.EVENT_BUS.post(new AmuletEvent.ModifyRaffleProbability(

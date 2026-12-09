@@ -11,16 +11,18 @@ import mezz.jei.api.gui.builder.IRecipeSlotBuilder;
 import mezz.jei.api.gui.drawable.IDrawable;
 import mezz.jei.api.recipe.RecipeIngredientRole;
 import net.minecraft.ChatFormatting;
+import net.minecraft.core.Holder;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.item.crafting.RecipeInput;
 import net.minecraft.world.item.crafting.RecipeType;
-import net.minecraft.world.level.storage.loot.providers.number.BinomialDistributionGenerator;
-import net.minecraft.world.level.storage.loot.providers.number.ConstantValue;
-import net.minecraft.world.level.storage.loot.providers.number.NumberProvider;
-import net.minecraft.world.level.storage.loot.providers.number.UniformGenerator;
+import net.minecraft.world.level.storage.loot.providers.number.floats.ContextFloatProvider;
+import net.minecraft.world.level.storage.loot.providers.number.ints.BinomialDistributionGenerator;
+import net.minecraft.world.level.storage.loot.providers.number.ints.ConstantValue;
+import net.minecraft.world.level.storage.loot.providers.number.ints.ContextIntProvider;
+import net.minecraft.world.level.storage.loot.providers.number.ints.UniformGenerator;
 
 import java.text.DecimalFormat;
 import java.util.ArrayList;
@@ -66,17 +68,41 @@ public class JeiRecipeUtil {
         builder.addInvisibleIngredients(role).add(state.state().getBlock());
     }
 
-    public static List<Component> getTooltips(NumberProvider provider) {
+    public static List<Component> getTooltips(ContextFloatProvider provider) {
         ImmutableList.Builder<Component> tooltipLines = new ImmutableList.Builder<>();
 
-        if (provider instanceof BinomialDistributionGenerator(NumberProvider n, NumberProvider p)) {
-            if (n instanceof ConstantValue(float value) && value == 1) {
-                String chance = JeiRecipeUtil.FORMATTER.format(NumberProviderUtil.expected(p) * 100);
+        if (provider instanceof net.minecraft.world.level.storage.loot.providers.number.floats.ConstantValue constant) {
+            float value = constant.value();
+            if (value != 1) {
+                tooltipLines.add(Component.translatable(
+                    "gui.anvilcraft.category.chance",
+                    JeiRecipeUtil.FORMATTER.format(value * 100)
+                ).withStyle(ChatFormatting.GRAY));
+            }
+        } else {
+            double val = NumberProviderUtil.expected(provider);
+            if (val != -1) {
+                JeiRecipeUtil.addAvgOutput(tooltipLines, val);
+                if (provider instanceof net.minecraft.world.level.storage.loot.providers.number.floats.UniformGenerator) {
+                    JeiRecipeUtil.addMinMax(tooltipLines, JeiRecipeUtil.getMin(provider), JeiRecipeUtil.getMax(provider));
+                }
+            }
+        }
+
+        return tooltipLines.build();
+    }
+
+    public static List<Component> getTooltips(ContextIntProvider provider) {
+        ImmutableList.Builder<Component> tooltipLines = new ImmutableList.Builder<>();
+
+        if (provider instanceof BinomialDistributionGenerator(Holder<ContextIntProvider> n, Holder<ContextFloatProvider> p)) {
+            if (n.value() instanceof ConstantValue(int value) && value == 1) {
+                String chance = JeiRecipeUtil.FORMATTER.format(NumberProviderUtil.expected(p.value()) * 100);
                 tooltipLines.add(Component.translatable("gui.anvilcraft.category.chance", chance).withStyle(ChatFormatting.GRAY));
             } else {
                 JeiRecipeUtil.addAvgOutput(tooltipLines, NumberProviderUtil.expected(provider));
             }
-            JeiRecipeUtil.addMinMax(tooltipLines, 0, JeiRecipeUtil.getMax(n));
+            JeiRecipeUtil.addMinMax(tooltipLines, 0, JeiRecipeUtil.getMax(n.value()));
         } else if (provider.getClass() != ConstantValue.class) {
             double val = NumberProviderUtil.expected(provider);
             if (val != -1) {
@@ -87,11 +113,11 @@ public class JeiRecipeUtil {
             }
         } else {
             ConstantValue constant = (ConstantValue) provider;
-            float value = constant.value();
+            int value = constant.value();
             if (value != 1) {
                 tooltipLines.add(Component.translatable(
                     "gui.anvilcraft.category.chance",
-                    JeiRecipeUtil.FORMATTER.format(value * 100)
+                    JeiRecipeUtil.FORMATTER.format(value * 100L)
                 ).withStyle(ChatFormatting.GRAY));
             }
         }
@@ -99,18 +125,18 @@ public class JeiRecipeUtil {
         return tooltipLines.build();
     }
 
-    public static void addTooltips(IRecipeSlotBuilder slot, int count, NumberProvider provider) {
+    public static void addTooltips(IRecipeSlotBuilder slot, int count, ContextIntProvider provider) {
         ImmutableList.Builder<Component> tooltipLines = new ImmutableList.Builder<>();
 
-        if (provider instanceof BinomialDistributionGenerator(NumberProvider n, NumberProvider p)) {
-            if (n instanceof ConstantValue(float value) && value == 1) {
-                String chance = JeiRecipeUtil.FORMATTER.format(NumberProviderUtil.expected(p) * 100);
+        if (provider instanceof BinomialDistributionGenerator(Holder<ContextIntProvider> n, Holder<ContextFloatProvider> p)) {
+            if (n.value() instanceof ConstantValue(int value) && value == 1) {
+                String chance = JeiRecipeUtil.FORMATTER.format(NumberProviderUtil.expected(p.value()) * 100);
                 tooltipLines.add(Component.translatable("gui.anvilcraft.category.chance", chance)
                     .withStyle(ChatFormatting.GRAY));
             } else {
                 JeiRecipeUtil.addAvgOutput(tooltipLines, count * NumberProviderUtil.expected(provider));
             }
-            JeiRecipeUtil.addMinMax(tooltipLines, 0, JeiRecipeUtil.getMax(n));
+            JeiRecipeUtil.addMinMax(tooltipLines, 0, JeiRecipeUtil.getMax(n.value()));
         } else if (provider.getClass() != ConstantValue.class) {
             double val = count * NumberProviderUtil.expected(provider);
             if (val != -1) {
@@ -126,7 +152,7 @@ public class JeiRecipeUtil {
 
     public static boolean isChance(List<ChanceItemStack> chanceItemStacks) {
         for (ChanceItemStack chanceItemStack : chanceItemStacks) {
-            NumberProvider provider = chanceItemStack.count();
+            ContextIntProvider provider = chanceItemStack.count();
             if (provider instanceof BinomialDistributionGenerator) {
                 return true;
             } else if (provider.getClass() != ConstantValue.class) {
@@ -142,7 +168,7 @@ public class JeiRecipeUtil {
      * <p>必定掉落指数量为 {@link ConstantValue}；二项分布或其他波动数量都视为概率产出。
      */
     public static boolean isChance(ChanceItemStack chanceItemStack) {
-        NumberProvider provider = chanceItemStack.count();
+        ContextIntProvider provider = chanceItemStack.count();
         return provider instanceof BinomialDistributionGenerator || provider.getClass() != ConstantValue.class;
     }
 
@@ -162,19 +188,39 @@ public class JeiRecipeUtil {
         return index -> isChance(results.get(index)) ? chance : guaranteed;
     }
 
-    private static double getMin(NumberProvider provider) {
+    private static double getMin(ContextIntProvider provider) {
         return switch (provider) {
             case ConstantValue value -> value.value();
-            case UniformGenerator uniform -> JeiRecipeUtil.getMin(uniform.min());
+            case UniformGenerator uniform -> JeiRecipeUtil.getMin(uniform.min().value());
             default -> 0;
         };
     }
 
-    private static double getMax(NumberProvider provider) {
+    private static double getMin(ContextFloatProvider provider) {
+        return switch (provider) {
+            case net.minecraft.world.level.storage.loot.providers.number.floats.ConstantValue value -> value.value();
+            case net.minecraft.world.level.storage.loot.providers.number.floats.UniformGenerator uniform -> {
+                yield JeiRecipeUtil.getMin(uniform.min().value());
+            }
+            default -> 0;
+        };
+    }
+
+    private static double getMax(ContextIntProvider provider) {
         return switch (provider) {
             case ConstantValue value -> value.value();
-            case UniformGenerator uniform -> JeiRecipeUtil.getMax(uniform.max());
-            case BinomialDistributionGenerator binomial -> JeiRecipeUtil.getMax(binomial.n());
+            case UniformGenerator uniform -> JeiRecipeUtil.getMax(uniform.max().value());
+            case BinomialDistributionGenerator binomial -> JeiRecipeUtil.getMax(binomial.n().value());
+            default -> 0;
+        };
+    }
+
+    private static double getMax(ContextFloatProvider provider) {
+        return switch (provider) {
+            case net.minecraft.world.level.storage.loot.providers.number.floats.ConstantValue value -> value.value();
+            case net.minecraft.world.level.storage.loot.providers.number.floats.UniformGenerator uniform -> {
+                yield JeiRecipeUtil.getMax(uniform.max().value());
+            }
             default -> 0;
         };
     }

@@ -7,6 +7,7 @@ import dev.dubhe.anvilcraft.network.EnergyWeaponReloadPacket;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtOps;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.util.Prediction;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
@@ -123,7 +124,7 @@ public final class EnergyWeaponReload {
         Session session = SESSIONS.remove(player.getUUID());
         if (session == null) return;
         player.getPersistentData().remove(ESCROW);
-        player.getInventory().placeItemBackInInventory(session.returned);
+        player.getInventory().placeItemBackInInventory(session.returned, Prediction.SERVER_ONLY);
         player.containerMenu.broadcastChanges();
         PacketDistributor.sendToPlayer(player, new EnergyWeaponReloadPacket(ItemStack.EMPTY, ItemStack.EMPTY, -1, DURATION));
     }
@@ -157,7 +158,7 @@ public final class EnergyWeaponReload {
         ItemStack returned = ItemStack.OPTIONAL_CODEC.parse(player.registryAccess().createSerializationContext(NbtOps.INSTANCE),
             data.get(ESCROW)).result().orElse(ItemStack.EMPTY);
         data.remove(ESCROW);
-        if (!returned.isEmpty()) player.getInventory().placeItemBackInInventory(returned);
+        if (!returned.isEmpty()) player.getInventory().placeItemBackInInventory(returned, Prediction.SERVER_ONLY);
     }
 
     private static final class Session {

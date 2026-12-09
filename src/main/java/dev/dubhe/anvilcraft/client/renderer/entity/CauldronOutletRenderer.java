@@ -125,7 +125,7 @@ public class CauldronOutletRenderer extends EntityRenderer<CauldronOutletEntity,
         pose.pushPose();
         pose.translate(state.getDx(), state.getDy(), state.getDz());
         for (Quaternionf rotation : state.getRotation()) {
-            pose.mulPose(rotation);
+            pose.rotate(rotation);
         }
         pose.scale(0.73F, 0.73F, 0.73F);
         collector.submitModel(
@@ -135,8 +135,7 @@ public class CauldronOutletRenderer extends EntityRenderer<CauldronOutletEntity,
             CauldronOutletRenderer.TEXTURE,
             state.lightCoords,
             OverlayTexture.NO_OVERLAY,
-            state.outlineColor,
-            null
+            state.outlineColor
         );
         pose.popPose();
     }

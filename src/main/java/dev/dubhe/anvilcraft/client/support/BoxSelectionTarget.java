@@ -20,7 +20,7 @@ public record BoxSelectionTarget(int menuId, int slotIndex) {
     public void send(ItemStack expected, int selection) {
         var client = Minecraft.getInstance();
         if (this.slotIndex < 0 || client.getConnection() == null
-            || !(client.screen instanceof AbstractContainerScreen<?> screen) || screen instanceof CreativeModeInventoryScreen) return;
+            || !(client.gui.screen() instanceof AbstractContainerScreen<?> screen) || screen instanceof CreativeModeInventoryScreen) return;
         var menu = screen.getMenu();
         if (menu.containerId != this.menuId || this.slotIndex >= menu.slots.size()
             || menu.getSlot(this.slotIndex).getItem() != expected) return;

@@ -33,7 +33,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:item_splitter"
+        "recipes": "anvilcraft:item_splitter"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

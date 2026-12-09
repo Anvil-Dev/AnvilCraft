@@ -46,7 +46,8 @@ public final class ModelCubeGeometry {
                 );
             }
             scaled.add(new CuboidModelElement(
-                from.mul(SCALE), to.mul(SCALE), element.faces(), rotation, element.shade(), element.lightEmission(), element.faceData()
+                from.mul(SCALE), to.mul(SCALE), element.faces(), rotation, element.shadeDirectionOverride(),
+                element.lightEmission(), element.faceData()
             ));
         }
         return CubeModelDecoder.decode(scaled, BlockModelRotation.IDENTITY);

@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:buffer_boots"
+        "recipes": "anvilcraft:buffer_boots"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

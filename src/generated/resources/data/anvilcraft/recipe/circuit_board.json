@@ -1,6 +1,5 @@
 {
   "type": "minecraft:crafting_shaped",
-  "category": "misc",
   "key": {
     "R": "anvilcraft:hardened_resin",
     "W": "anvilcraft:redstone_wire"

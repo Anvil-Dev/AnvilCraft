@@ -2,7 +2,6 @@ package dev.dubhe.anvilcraft.fluid;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.world.item.Item;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.Blocks;
@@ -11,26 +10,14 @@ import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.VoxelShape;
-import net.neoforged.neoforge.fluids.FluidType;
-
-import java.util.function.Supplier;
 
 public class GasFluid extends Fluid {
-    private final FluidType type;
-    private final Supplier<? extends Item> bucket;
-
-    public GasFluid(FluidType type, Supplier<? extends Item> bucket) {
-        this.type = type;
-        this.bucket = bucket;
+    public GasFluid(Fluid.Properties properties) {
+        super(properties);
     }
 
     @Override
-    public Item getBucket() {
-        return this.bucket.get();
-    }
-
-    @Override
-    protected boolean canBeReplacedWith(FluidState state, BlockGetter level, BlockPos pos, Fluid fluid, Direction direction) {
+    protected boolean canBeReplacedWith(FluidState state, BlockGetter level, BlockPos pos, FluidState other, Direction direction) {
         return false;
     }
 
@@ -42,11 +29,6 @@ public class GasFluid extends Fluid {
     @Override
     public int getTickDelay(LevelReader level) {
         return 0;
-    }
-
-    @Override
-    protected float getExplosionResistance() {
-        return 100;
     }
 
     @Override
@@ -70,6 +52,11 @@ public class GasFluid extends Fluid {
     }
 
     @Override
+    public boolean isFalling(FluidState state) {
+        return false;
+    }
+
+    @Override
     public int getAmount(FluidState state) {
         return 8;
     }
@@ -77,10 +64,5 @@ public class GasFluid extends Fluid {
     @Override
     public VoxelShape getShape(FluidState state, BlockGetter level, BlockPos pos) {
         return Blocks.AIR.defaultBlockState().getShape(level, pos);
-    }
-
-    @Override
-    public FluidType getFluidType() {
-        return this.type;
     }
 }

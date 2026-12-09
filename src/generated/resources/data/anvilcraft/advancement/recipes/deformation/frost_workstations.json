@@ -3,7 +3,7 @@
   "criteria": {
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:deformation/frost_workstations"
+        "recipes": "anvilcraft:deformation/frost_workstations"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

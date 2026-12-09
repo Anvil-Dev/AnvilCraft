@@ -3,7 +3,7 @@
   "criteria": {
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:fast_cooking/hardened_resin"
+        "recipes": "anvilcraft:fast_cooking/hardened_resin"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

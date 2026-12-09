@@ -118,7 +118,6 @@ import dev.dubhe.anvilcraft.recipe.JewelCraftingRecipe;
 import dev.dubhe.anvilcraft.saved.setting.mode.BalanceMode;
 import dev.dubhe.anvilcraft.saved.storage.CraftingStorage;
 import dev.dubhe.anvilcraft.util.BlockMiningEffect;
-import dev.dubhe.anvilcraft.util.dummy.DummyHolder;
 import dev.dubhe.anvilcraft.util.registrater.DataGenUtil;
 import dev.dubhe.anvilcraft.util.registrater.ModelProviderUtil;
 import net.minecraft.client.data.models.model.ItemModelUtils;
@@ -129,8 +128,10 @@ import net.minecraft.client.data.models.model.TextureMapping;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.component.DataComponentPatch;
 import net.minecraft.core.component.DataComponents;
+import net.minecraft.core.dispenser.DispenseBehaviorIds;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.data.worldgen.BootstrapContextAccess;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.util.Unit;
@@ -145,6 +146,7 @@ import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.item.enchantment.ItemEnchantments;
 import net.minecraft.world.item.equipment.ArmorType;
 import net.minecraft.world.level.ItemLike;
+import net.minecraft.world.level.storage.loot.providers.number.ints.ContextIntProviders;
 import net.neoforged.neoforge.common.Tags;
 import net.neoforged.neoforge.registries.RegisterEvent;
 
@@ -1157,6 +1159,7 @@ public class ModItems {
     @Deprecated(forRemoval = true)
     public static final ItemEntry<Item> HARDEND_RESIN = ModItems.HARDENED_RESIN;
     public static final ItemEntry<Item> WOOD_FIBER = REGISTRUM.item("wood_fiber", Item::new)
+        .properties(p -> p.cookingFuel(ContextIntProviders.COOKING_TIME_WOOD_BLOCKS))
         .register();
     public static final ItemEntry<Item> CIRCUIT_BOARD = REGISTRUM.item("circuit_board", Item::new)
         .recipe(RegistrumItemRecipeLoader::circuitBoard)
@@ -1486,7 +1489,10 @@ public class ModItems {
 
     public static final ItemEntry<BucketItem> OIL_BUCKET = REGISTRUM.item("oil_bucket", p -> new BucketItem(ModFluids.OIL.get(), p))
         .tag(ModItemTags.OIL_BUCKETS, Tags.Items.BUCKETS)
-        .initialProperties(() -> new Item.Properties().stacksTo(1).craftRemainder(Items.BUCKET))
+        .initialProperties(() -> new Item.Properties()
+            .stacksTo(1)
+            .craftRemainder(Items.BUCKET)
+            .dispensed(DispenseBehaviorIds.FILLED_BUCKET))
         .model(ModelProviderUtil::bucket)
         .register();
 
@@ -1504,7 +1510,7 @@ public class ModItems {
     private static ItemEntry<BucketItem> registerCementBucket(Color color) {
         return REGISTRUM.item("%s_cement_bucket".formatted(color), p -> new BucketItem(ModFluids.SOURCE_CEMENTS.get(color).get(), p))
             .tag(Tags.Items.BUCKETS, ModItemTags.CEMENT_BUCKETS)
-            .properties(properties -> properties.stacksTo(1).craftRemainder(Items.BUCKET))
+            .properties(properties -> properties.stacksTo(1).craftRemainder(Items.BUCKET).dispensed(DispenseBehaviorIds.FILLED_BUCKET))
             .model(ModelProviderUtil::bucket)
             .register();
     }
@@ -1512,7 +1518,7 @@ public class ModItems {
     public static ItemEntry<BucketItem> MELT_GEM_BUCKET = REGISTRUM
         .item("melt_gem_bucket", p -> new BucketItem(ModFluids.MELT_GEM.get(), p))
         .tag(Tags.Items.BUCKETS)
-        .properties(properties -> properties.stacksTo(1).craftRemainder(Items.BUCKET))
+        .properties(properties -> properties.stacksTo(1).craftRemainder(Items.BUCKET).dispensed(DispenseBehaviorIds.FILLED_BUCKET))
         .model(ModelProviderUtil::bucket)
         .register();
 
@@ -1602,10 +1608,24 @@ public class ModItems {
         ItemLike item,
         ResourceKey<Enchantment> enchKey,
         int level,
+        BootstrapContextAccess registries
+    ) {
+        ItemEnchantments.Mutable mutable = new ItemEnchantments.Mutable(ItemEnchantments.EMPTY);
+        mutable.set(registries.lookup(Registries.ENCHANTMENT).getOrThrow(enchKey), level);
+        return new ItemStackTemplate(
+            item.asItem(),
+            DataComponentPatch.builder().set(DataComponents.ENCHANTMENTS, mutable.toImmutable()).build()
+        );
+    }
+
+    public static ItemStackTemplate enchanted(
+        ItemLike item,
+        ResourceKey<Enchantment> enchKey,
+        int level,
         HolderLookup.Provider registries
     ) {
         ItemEnchantments.Mutable mutable = new ItemEnchantments.Mutable(ItemEnchantments.EMPTY);
-        mutable.set(new DummyHolder<>(registries.lookupOrThrow(Registries.ENCHANTMENT), enchKey), level);
+        mutable.set(registries.lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(enchKey), level);
         return new ItemStackTemplate(
             item.asItem(),
             DataComponentPatch.builder().set(DataComponents.ENCHANTMENTS, mutable.toImmutable()).build()

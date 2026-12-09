@@ -4,13 +4,11 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.datafixers.util.Pair;
 import com.mojang.math.Axis;
 import dev.anvilcraft.lib.v2.util.ClientTickRecorder;
-import dev.anvilcraft.lib.v2.util.Util;
 import dev.dubhe.anvilcraft.api.itemhandler.ItemHandlerUtil;
 import dev.dubhe.anvilcraft.block.entity.FishTankBlockEntity;
 import dev.dubhe.anvilcraft.client.init.ModRenderTypes;
 import dev.dubhe.anvilcraft.client.renderer.blockentity.state.FishTankRenderState;
 import dev.dubhe.anvilcraft.client.support.FeatureRendererSupport;
-import dev.dubhe.anvilcraft.mixin.accessor.EntityAccessor;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.block.dispatch.BlockStateModel;
@@ -18,6 +16,7 @@ import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.client.renderer.entity.EntityRenderDispatcher;
 import net.minecraft.client.renderer.entity.state.EntityRenderState;
 import net.minecraft.client.renderer.entity.state.ItemClusterRenderState;
+import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
 import net.minecraft.client.renderer.feature.ModelFeatureRenderer;
 import net.minecraft.client.renderer.item.ItemModelResolver;
 import net.minecraft.client.renderer.rendertype.RenderType;
@@ -27,7 +26,7 @@ import net.minecraft.util.LightCoordsUtil;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.EntitySpawnReason;
-import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.animal.fish.TropicalFish;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
@@ -146,6 +145,9 @@ public class FishTankRenderer extends BaseFluidHandlerHolderRenderer<FishTankBlo
         for (TropicalFish fish : cachedFishes) {
             fish.tickCount = (int) state.getTicks();
             EntityRenderState entityState = this.renderer.extractEntity(fish, partialTicks);
+            if (entityState instanceof LivingEntityRenderState livingState) {
+                livingState.isInWater = true;
+            }
             entityState.lightCoords = state.lightCoords;
             state.getFishes().add(entityState);
         }
@@ -197,10 +199,10 @@ public class FishTankRenderer extends BaseFluidHandlerHolderRenderer<FishTankBlo
 
         pose.pushPose();
         pose.translate(0.5F, FishTankRenderer.TANK_W, 0.5F);
-        pose.mulPose(Axis.YP.rotationDegrees(randomOffsetDeg));
+        pose.rotateDegrees(Axis.YP, randomOffsetDeg);
 
         int itemCount = items.size();
-        float y = Mth.clamp(fill - FishTankRenderer.TANK_W - 1 / 8F, FishTankRenderer.TANK_W, 1 - FishTankRenderer.TANK_W - 1 / 8F);
+        float y = Math.clamp(fill - FishTankRenderer.TANK_W - 1 / 8F, FishTankRenderer.TANK_W, 1 - FishTankRenderer.TANK_W - 1 / 8F);
         float partAngleDeg = 360F / itemCount;
         Vec3 vec = itemCount == 1 ? new Vec3(0, y, 0) : new Vec3(0.125, y, 0);
         for (Pair<ItemStack, ItemClusterRenderState> entry : items) {
@@ -220,7 +222,7 @@ public class FishTankRenderer extends BaseFluidHandlerHolderRenderer<FishTankBlo
             double sin = sourceSin(angle);
             double cos = sourceCos(angle);
             pose.translate(vec.x * cos + vec.z * sin, vec.y, vec.z * cos - vec.x * sin);
-            pose.mulPose(
+            pose.rotate(
                 new Quaternionf()
                     .rotateY(Mth.DEG_TO_RAD * (partAngleDeg * itemCount + 35))
                     .rotateX(Mth.DEG_TO_RAD * 65)
@@ -277,7 +279,7 @@ public class FishTankRenderer extends BaseFluidHandlerHolderRenderer<FishTankBlo
 
             pose.pushPose();
             pose.translate(x, y, z);
-            pose.mulPose(Axis.YP.rotationDegrees(yawDeg));
+            pose.rotateDegrees(Axis.YP, yawDeg);
             pose.scale(0.5F, 0.5F, 0.5F);
             renderer.submit(fishes.get(i), camera, 0, 0, 0, pose, collector);
             pose.popPose();
@@ -299,7 +301,7 @@ public class FishTankRenderer extends BaseFluidHandlerHolderRenderer<FishTankBlo
     private static List<TropicalFish> createTropicalFishEntities(Level level, List<FishTankBlockEntity.TropicalFishData> fishData) {
         List<TropicalFish> fishes = new ArrayList<>();
         for (FishTankBlockEntity.TropicalFishData fishDatum : fishData) {
-            TropicalFish fish = EntityType.TROPICAL_FISH.create(level, EntitySpawnReason.BUCKET);
+            TropicalFish fish = EntityTypes.TROPICAL_FISH.create(level, EntitySpawnReason.BUCKET);
             if (fish == null) continue;
 
             ItemStack bucket = fishDatum.toBucket();
@@ -307,8 +309,6 @@ public class FishTankRenderer extends BaseFluidHandlerHolderRenderer<FishTankBlo
             fish.fromBucket();
             fish.setNoAi(true);
             fish.setSilent(true);
-            EntityAccessor accessor = Util.cast(fish);
-            accessor.setWasTouchingWater(true);
 
             fishes.add(fish);
         }

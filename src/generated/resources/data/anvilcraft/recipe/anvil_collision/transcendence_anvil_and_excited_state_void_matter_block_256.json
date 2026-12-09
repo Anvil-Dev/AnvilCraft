@@ -11,7 +11,7 @@
     {
       "count": {
         "type": "minecraft:binomial",
-        "n": 4.0,
+        "n": 4,
         "p": 1.0
       },
       "id": "anvilcraft:multiphase_matter_block"
@@ -19,7 +19,7 @@
     {
       "count": {
         "type": "minecraft:binomial",
-        "n": 2.0,
+        "n": 2,
         "p": 1.0
       },
       "id": "anvilcraft:negative_matter_block"
@@ -27,7 +27,7 @@
     {
       "count": {
         "type": "minecraft:binomial",
-        "n": 1.0,
+        "n": 1,
         "p": 1.0
       },
       "id": "anvilcraft:neutronium_ingot"

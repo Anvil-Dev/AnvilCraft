@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:frost_metal_nugget"
+        "recipes": "anvilcraft:frost_metal_nugget"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

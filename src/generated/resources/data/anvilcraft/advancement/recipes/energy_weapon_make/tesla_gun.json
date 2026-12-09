@@ -3,7 +3,7 @@
   "criteria": {
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:energy_weapon_make/tesla_gun"
+        "recipes": "anvilcraft:energy_weapon_make/tesla_gun"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

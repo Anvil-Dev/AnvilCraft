@@ -53,7 +53,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:heat_collector"
+        "recipes": "anvilcraft:heat_collector"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

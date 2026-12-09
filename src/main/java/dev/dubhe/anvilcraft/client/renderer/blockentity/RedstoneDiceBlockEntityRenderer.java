@@ -85,11 +85,11 @@ public class RedstoneDiceBlockEntityRenderer
             float extentY = 1.5f * (Math.abs(matrix.m01()) + Math.abs(matrix.m11()) + Math.abs(matrix.m21()));
             float extentZ = 1.5f * (Math.abs(matrix.m02()) + Math.abs(matrix.m12()) + Math.abs(matrix.m22()));
             float phase = (scenario + index * 5) * Mth.PI / 8;
-            float x = Mth.clamp(X[index] + 0.25f * envelope * Mth.sin(phase + progress * Mth.TWO_PI), 3 + extentX, 13 - extentX);
-            float z = Mth.clamp(Z[index] + 0.25f * envelope * Mth.cos(phase + progress * Mth.TWO_PI), 3 + extentZ, 13 - extentZ);
+            float x = Math.clamp(X[index] + 0.25f * envelope * Mth.sin(phase + progress * Mth.TWO_PI), 3 + extentX, 13 - extentX);
+            float z = Math.clamp(Z[index] + 0.25f * envelope * Mth.cos(phase + progress * Mth.TWO_PI), 3 + extentZ, 13 - extentZ);
             pose.pushPose();
             pose.translate(x / 16, (4 + extentY + 0.65f * envelope) / 16, z / 16);
-            pose.mulPose(rotation);
+            pose.rotate(rotation);
             consumer.accept(DICE, pose);
             pose.popPose();
         }

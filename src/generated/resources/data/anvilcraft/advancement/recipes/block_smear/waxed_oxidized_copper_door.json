@@ -3,7 +3,7 @@
   "criteria": {
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:block_smear/waxed_oxidized_copper_door"
+        "recipes": "anvilcraft:block_smear/waxed_oxidized_copper_door"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

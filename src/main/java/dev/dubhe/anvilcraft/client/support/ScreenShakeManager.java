@@ -2,7 +2,6 @@ package dev.dubhe.anvilcraft.client.support;
 
 import dev.dubhe.anvilcraft.network.ScreenShakePacket.ShakeType;
 import net.minecraft.client.Minecraft;
-import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.phys.Vec3;
@@ -38,7 +37,7 @@ public class ScreenShakeManager {
         double dist = mc.player.position().distanceTo(center);
         if (dist > radius) return;
         float falloff = (float) (1.0 - dist / radius);
-        falloff = Mth.clamp(falloff, 0f, 1f);
+        falloff = Math.clamp(falloff, 0f, 1f);
         if (falloff <= 0.01f) return;
         // 取较强的一次（避免连续触发互相削弱）
         if (falloff >= this.intensity || this.remainingTicks <= 0) {
@@ -66,7 +65,7 @@ public class ScreenShakeManager {
     /// 当前帧的衰减系数（含 partialTick 平滑），随剩余时长线性消退。
     private float currentFalloff(float partialTick) {
         float t = (this.remainingTicks - partialTick) / this.activeType.durationTicks;
-        return Mth.clamp(t, 0f, 1f) * this.intensity;
+        return Math.clamp(t, 0f, 1f) * this.intensity;
     }
 
     /// 计算当前帧应叠加到摄像机的 yaw/pitch/roll 偏移（度）。

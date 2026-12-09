@@ -2,7 +2,8 @@ package dev.dubhe.anvilcraft.mixin;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.dispenser.BlockSource;
-import net.minecraft.core.dispenser.OptionalDispenseItemBehavior;
+import net.minecraft.core.dispenser.DispenseBehavior;
+import net.minecraft.core.dispenser.FillBottleDispenseBehavior;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -18,33 +19,34 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
-@Mixin(targets = "net/minecraft/core/dispenser/DispenseItemBehavior$10")
-abstract class DispenseItemEmptyBottleBehaviorMixin extends OptionalDispenseItemBehavior {
+@Mixin(FillBottleDispenseBehavior.class)
+abstract class DispenseItemEmptyBottleBehaviorMixin {
     @Shadow
-    protected abstract ItemStack takeLiquid(BlockSource source, ItemStack empty, ItemStack filled);
+    private DispenseBehavior.DispenseResult takeLiquid(BlockSource source, ItemStack dispensed, ItemStack filledItemStack) {
+        throw new AssertionError();
+    }
 
     @Inject(
         method = "execute(Lnet/minecraft/core/dispenser/BlockSource;Lnet/minecraft/world/item/ItemStack;)"
-                 + "Lnet/minecraft/world/item/ItemStack;",
-        at = @At(
-            value = "INVOKE",
-            target = "Lnet/minecraft/core/dispenser/OptionalDispenseItemBehavior;"
-                     + "execute(Lnet/minecraft/core/dispenser/BlockSource;Lnet/minecraft/world/item/ItemStack;)"
-                     + "Lnet/minecraft/world/item/ItemStack;"
-        ),
+                 + "Lnet/minecraft/core/dispenser/DispenseBehavior$DispenseResult;",
+        at = @At("RETURN"),
         cancellable = true
     )
-    public void takeLiquidFromCauldron(BlockSource source, ItemStack dispensed, CallbackInfoReturnable<ItemStack> cir) {
+    public void takeLiquidFromCauldron(
+        BlockSource source,
+        ItemStack dispensed,
+        CallbackInfoReturnable<DispenseBehavior.DispenseResult> cir
+    ) {
+        if (cir.getReturnValue().shouldStop()) return;
         ServerLevel serverLevel = source.level();
         BlockPos blockPos = source.pos().relative(source.state().getValue(DispenserBlock.FACING));
         BlockState state = serverLevel.getBlockState(blockPos);
         if (state.is(Blocks.WATER_CAULDRON)) {
-            this.setSuccess(true);
             LayeredCauldronBlock.lowerFillLevel(state, serverLevel, blockPos);
             cir.setReturnValue(this.takeLiquid(
                 source,
                 dispensed,
-                PotionContents.createItemStack(Items.POTION.getDefaultInstance().getItem(), Potions.WATER)
+                PotionContents.createItemStack(Items.POTION, Potions.WATER)
             ));
         }
     }

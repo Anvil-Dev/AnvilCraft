@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:fish_tank"
+        "recipes": "anvilcraft:fish_tank"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

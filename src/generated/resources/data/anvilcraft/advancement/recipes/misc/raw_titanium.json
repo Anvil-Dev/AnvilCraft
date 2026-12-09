@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:raw_titanium"
+        "recipes": "anvilcraft:raw_titanium"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

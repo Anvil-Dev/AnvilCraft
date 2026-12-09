@@ -1,4 +1,6 @@
 #version 330
+#extension GL_ARB_separate_shader_objects : require
+
 layout(std140) uniform MunPost {
     mat4 InverseProjection;
     vec4 ProjectionAndSceneTexel;
@@ -18,8 +20,8 @@ layout(std140) uniform MunPost {
 #define Daylight LightSettings.y
 uniform sampler2D Sampler0;
 uniform sampler2D Sampler1;
-in vec2 texCoord;
-out vec4 fragColor;
+layout(location = 0) in vec2 texCoord;
+layout(location = 0) out vec4 fragColor;
 
 const vec2 AO_OFFSETS[24] = vec2[24](
     vec2(0.70710678, 0.00000000),
@@ -58,7 +60,7 @@ vec3 viewPosition(vec2 uv) {
 }
 
 float ambientVisibility(vec3 center, float depth) {
-    if (SampleCount == 0 || depth >= 0.999999) return 1.0;
+    if (SampleCount == 0 || depth <= 0.000001) return 1.0;
     vec3 right = viewPosition(texCoord + vec2(SceneTexelSize.x, 0)) - center;
     vec3 left = center - viewPosition(texCoord - vec2(SceneTexelSize.x, 0));
     vec3 up = viewPosition(texCoord + vec2(0, SceneTexelSize.y)) - center;
@@ -72,7 +74,7 @@ float ambientVisibility(vec3 center, float depth) {
         vec2 uv = texCoord + AO_OFFSETS[index] * radius;
         if (any(lessThan(uv, vec2(0))) || any(greaterThan(uv, vec2(1)))) continue;
         float sampleDepth = texture(Sampler1, uv).r;
-        if (sampleDepth >= 0.999999) continue;
+        if (sampleDepth <= 0.000001) continue;
         vec3 delta = viewPosition(uv, sampleDepth) - center;
         float distance = length(delta);
         if (distance > 0.015 && distance < Radius) {
@@ -107,7 +109,7 @@ void main() {
     vec3 color = texture(Sampler0, texCoord).rgb;
     float brightness = max(max(color.r, color.g), color.b);
     float depth = texture(Sampler1, texCoord).r;
-    float highlight = depth < 0.999999 ? smoothstep(0.55, 0.95, brightness) * mix(0.2, 1.0, Daylight) : 0.0;
+    float highlight = depth > 0.000001 ? smoothstep(0.55, 0.95, brightness) * mix(0.2, 1.0, Daylight) : 0.0;
     float ao = ambientVisibility(viewPosition(texCoord, depth), depth);
     ao = mix(ao, 1.0, smoothstep(0.65, 0.95, brightness) * 0.8);
     fragColor = vec4(color * highlight, ao);

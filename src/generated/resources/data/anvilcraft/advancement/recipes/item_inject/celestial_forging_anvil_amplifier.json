@@ -3,7 +3,7 @@
   "criteria": {
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:item_inject/celestial_forging_anvil_amplifier"
+        "recipes": "anvilcraft:item_inject/celestial_forging_anvil_amplifier"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

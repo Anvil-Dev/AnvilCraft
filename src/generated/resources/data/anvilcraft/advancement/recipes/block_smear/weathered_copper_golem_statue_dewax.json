@@ -3,7 +3,7 @@
   "criteria": {
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:block_smear/weathered_copper_golem_statue_dewax"
+        "recipes": "anvilcraft:block_smear/weathered_copper_golem_statue_dewax"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

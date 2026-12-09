@@ -1,6 +1,5 @@
 package dev.dubhe.anvilcraft.block.logistics.storage;
 
-import com.mojang.serialization.MapCodec;
 import dev.dubhe.anvilcraft.block.entity.StoragePortBlockEntity;
 import dev.dubhe.anvilcraft.init.block.ModBlockEntities;
 import net.minecraft.core.BlockPos;
@@ -9,7 +8,6 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelReader;
-import net.minecraft.world.level.block.BaseEntityBlock;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityTicker;
@@ -54,11 +52,6 @@ public class StoragePortBlock extends AbstractStoragePortBlock {
             }
         }
         return (int) (fullness / buffer.size() * 14) + (fullness > 0 ? 1 : 0);
-    }
-
-    @Override
-    protected MapCodec<? extends BaseEntityBlock> codec() {
-        return simpleCodec(StoragePortBlock::new);
     }
 
     public StoragePortBlock(Properties properties) {

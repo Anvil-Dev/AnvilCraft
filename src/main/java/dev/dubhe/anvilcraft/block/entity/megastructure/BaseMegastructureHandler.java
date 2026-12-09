@@ -7,7 +7,7 @@ import dev.dubhe.anvilcraft.block.entity.CelestialForgingAnvilLogisticsInterface
 import dev.dubhe.anvilcraft.block.entity.CfaInterfaceScanner;
 import dev.dubhe.anvilcraft.init.block.ModFluids;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.HolderLookup;
+import net.minecraft.core.HolderGetter;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
@@ -41,11 +41,11 @@ public abstract class BaseMegastructureHandler implements IMegastructureHandler 
     }
 
     @Override
-    public void writeUpdateTag(CompoundTag tag, HolderLookup.Provider registries) {
+    public void writeUpdateTag(CompoundTag tag, HolderGetter.Provider registries) {
     }
 
     @Override
-    public void readUpdateTag(CompoundTag tag, HolderLookup.Provider registries) {
+    public void readUpdateTag(CompoundTag tag, HolderGetter.Provider registries) {
     }
 
     @Override

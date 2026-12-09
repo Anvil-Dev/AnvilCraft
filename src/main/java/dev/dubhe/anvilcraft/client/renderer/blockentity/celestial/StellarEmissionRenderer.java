@@ -15,6 +15,7 @@ import dev.dubhe.anvilcraft.config.AnvilCraftClientConfig.GraphicsSettings.Celes
 import dev.dubhe.anvilcraft.integration.iris.CelestialIrisRenderer;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.OrderedSubmitNodeCollector;
+import net.minecraft.client.renderer.RenderPassLayouts;
 import net.minecraft.client.renderer.Sheets;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.block.BlockAndTintGetter;
@@ -55,8 +56,9 @@ public final class StellarEmissionRenderer {
         if (!checked) {
             checked = true;
             try {
-                failed = !RenderSystem.getDevice().precompilePipeline(ModRenderPipelines.STELLAR_SURFACE).isValid()
-                    || !RenderSystem.getDevice().precompilePipeline(ModRenderPipelines.STELLAR_CORONA).isValid();
+                var subpass = RenderPassLayouts.COLOR_DEPTH.subpass(0);
+                failed = RenderSystem.getCompiledPipelineNullable(ModRenderPipelines.STELLAR_SURFACE, subpass) == null
+                    || RenderSystem.getCompiledPipelineNullable(ModRenderPipelines.STELLAR_CORONA, subpass) == null;
             } catch (RuntimeException exception) {
                 failed = true;
                 AnvilCraft.LOGGER.warn("Stellar pipeline unavailable; using vanilla stellar rendering", exception);
@@ -111,7 +113,7 @@ public final class StellarEmissionRenderer {
     public static boolean submitBrownDwarf(PoseStack pose, SubmitNodeCollector collector) {
         if (!standard()) return false;
         BlockStateModel cube = Minecraft.getInstance().getModelManager().getBlockStateModelSet()
-            .get(Blocks.WHITE_CONCRETE.defaultBlockState());
+            .get(Blocks.CONCRETE.white().defaultBlockState());
         float[] color = {1.0F, 0.3F, 0.1F};
         drawModel(
             cube, pose, collector, Layers.CORONA,
@@ -147,7 +149,7 @@ public final class StellarEmissionRenderer {
     private static void submitCorona(
         PoseStack pose, SubmitNodeCollector collector, float[] color, float reach, float edgeAlpha, float rimBoost
     ) {
-        var block = Blocks.WHITE_CONCRETE.defaultBlockState();
+        var block = Blocks.CONCRETE.white().defaultBlockState();
         TextureAtlasSprite sprite = Minecraft.getInstance().getModelManager().getBlockStateModelSet().get(block)
             .particleMaterial(BlockAndTintGetter.EMPTY, BlockPos.ZERO, block).sprite();
         Vector3f camera = new Matrix4f(pose.last().pose()).invert().transformPosition(new Vector3f());
@@ -199,13 +201,13 @@ public final class StellarEmissionRenderer {
     private static final class Layers {
         private static final RenderType SURFACE = RenderType.create(
             "anvilcraft:stellar_surface",
-            RenderSetup.builder(ModRenderPipelines.STELLAR_SURFACE)
+            RenderSetup.nonOitBuilder(ModRenderPipelines.STELLAR_SURFACE)
                 .withTexture("Sampler0", Sheets.BLOCKS_MAPPER.sheet()).createRenderSetup()
         );
         private static final RenderType CORONA = RenderType.create(
             "anvilcraft:stellar_corona",
-            RenderSetup.builder(ModRenderPipelines.STELLAR_CORONA)
-                .withTexture("Sampler0", Sheets.BLOCKS_MAPPER.sheet()).bufferSize(8192).createRenderSetup()
+            RenderSetup.nonOitBuilder(ModRenderPipelines.STELLAR_CORONA)
+                .withTexture("Sampler0", Sheets.BLOCKS_MAPPER.sheet()).createRenderSetup()
         );
     }
 }

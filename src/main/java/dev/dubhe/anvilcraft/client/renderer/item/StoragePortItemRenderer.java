@@ -42,10 +42,10 @@ public class StoragePortItemRenderer implements SpecialModelRenderer<StoragePort
             pose.translate(0.5 + direction.getStepX() * 0.4, 0.5 + direction.getStepY() * 0.4, 0.5 + direction.getStepZ() * 0.4);
             pose.scale(0.8F, 0.8F, 0.8F);
             if (direction.getAxis() == Direction.Axis.X) {
-                pose.mulPose(Axis.YP.rotationDegrees(90));
+                pose.rotateDegrees(Axis.YP, 90);
             } else if (direction.getAxis() == Direction.Axis.Y) {
-                pose.mulPose(Axis.XP.rotationDegrees(90));
-                if (direction == Direction.UP) pose.mulPose(Axis.ZP.rotationDegrees(180));
+                pose.rotateDegrees(Axis.XP, 90);
+                if (direction == Direction.UP) pose.rotateDegrees(Axis.ZP, 180);
             }
             argument.item().submit(pose, collector, light, overlay, outlineColor);
             pose.popPose();

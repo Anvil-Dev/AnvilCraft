@@ -1,6 +1,6 @@
 package dev.dubhe.anvilcraft.client.support;
 
-import com.mojang.blaze3d.systems.CommandEncoder;
+import com.mojang.renderpearl.api.commands.CommandEncoder;
 import dev.dubhe.anvilcraft.client.AnvilCraftClient;
 import dev.dubhe.anvilcraft.client.renderer.post.GravitationalLensPostEffect;
 import net.minecraft.client.renderer.state.level.CameraRenderState;

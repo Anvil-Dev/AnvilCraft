@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:smoking_bread"
+        "recipes": "anvilcraft:smoking_bread"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

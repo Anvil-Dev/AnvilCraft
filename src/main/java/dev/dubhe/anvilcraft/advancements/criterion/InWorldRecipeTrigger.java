@@ -3,12 +3,12 @@ package dev.dubhe.anvilcraft.advancements.criterion;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import dev.dubhe.anvilcraft.init.ModCriterionTriggers;
-import net.minecraft.advancements.Criterion;
-import net.minecraft.advancements.criterion.ContextAwarePredicate;
-import net.minecraft.advancements.criterion.EntityPredicate;
-import net.minecraft.advancements.criterion.SimpleCriterionTrigger;
+import net.minecraft.advancements.triggers.Criterion;
+import net.minecraft.advancements.triggers.SimpleCriterionTrigger;
+import net.minecraft.core.Holder;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
 
 import java.util.Optional;
 
@@ -23,10 +23,10 @@ public class InWorldRecipeTrigger extends SimpleCriterionTrigger<InWorldRecipeTr
     }
 
     public record TriggerInstance(
-        Optional<ContextAwarePredicate> player, Optional<Identifier> recipeType, Optional<Identifier> id
+        Optional<Holder<LootItemCondition>> player, Optional<Identifier> recipeType, Optional<Identifier> id
     ) implements SimpleCriterionTrigger.SimpleInstance {
         public static final Codec<TriggerInstance> CODEC = RecordCodecBuilder.create(instance -> instance.group(
-            EntityPredicate.ADVANCEMENT_CODEC.optionalFieldOf("player").forGetter(TriggerInstance::player),
+            LootItemCondition.CODEC.optionalFieldOf("player").forGetter(TriggerInstance::player),
             Identifier.CODEC.optionalFieldOf("recipeType").forGetter(TriggerInstance::recipeType),
             Identifier.CODEC.optionalFieldOf("id").forGetter(TriggerInstance::id)
         ).apply(instance, TriggerInstance::new));

@@ -8,7 +8,7 @@ import dev.dubhe.anvilcraft.util.PistonMoveGuard;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -253,12 +253,12 @@ public class PoweredSlidingRailBlock extends BaseSlidingRailBlock implements IHa
     @Override
     public void stepOn(Level level, BlockPos pos, BlockState state, Entity entity) {
         boolean magnetizedNodeExist = !level.getEntitiesOfClass(MagnetizedNodeEntity.class, new AABB(pos)).isEmpty();
-        if (entity.getType() == EntityType.ITEM && magnetizedNodeExist) return;
-        if (entity.getType() != EntityType.ITEM && !(entity instanceof LivingEntity)) return;
+        if (entity.getType() == EntityTypes.ITEM && magnetizedNodeExist) return;
+        if (entity.getType() != EntityTypes.ITEM && !(entity instanceof LivingEntity)) return;
         boolean isSneakPlayer = entity instanceof Player player && player.isShiftKeyDown();
         if (!state.getValue(PoweredSlidingRailBlock.POWERED)) {
             if (!isSneakPlayer) {
-                Vec3 blockPos = pos.getCenter();
+                Vec3 blockPos = Vec3.atCenterOf(pos);
                 Vec3 entityPos = entity.position();
                 Vector3f acceleration = blockPos.toVector3f()
                     .sub(entityPos.toVector3f())

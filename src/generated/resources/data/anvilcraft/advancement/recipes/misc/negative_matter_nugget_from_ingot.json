@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:negative_matter_nugget_from_ingot"
+        "recipes": "anvilcraft:negative_matter_nugget_from_ingot"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

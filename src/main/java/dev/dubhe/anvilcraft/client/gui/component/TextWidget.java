@@ -47,7 +47,7 @@ public class TextWidget extends StringWidget {
     }
 
     @Override
-    public void extractWidgetRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
+    public void extractWidgetRenderState(GuiGraphicsExtractor graphics) {
         Component component = this.getMessage();
         Font font = this.getFont();
         switch (this.mode) {

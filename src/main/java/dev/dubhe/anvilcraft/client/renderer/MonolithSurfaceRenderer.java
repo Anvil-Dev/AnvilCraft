@@ -43,7 +43,7 @@ public final class MonolithSurfaceRenderer {
     private static final ContextKey<List<Surface>> SURFACES = new ContextKey<>(AnvilCraft.of("monolith_surfaces"));
     private static final Map<BlockStateModel, List<Face>> FACES = new IdentityHashMap<>();
     private static final RenderType SURFACE = RenderType.create("anvilcraft_monolith_surface",
-        RenderSetup.builder(ModRenderPipelines.MONOLITH_SURFACE)
+        RenderSetup.nonOitBuilder(ModRenderPipelines.MONOLITH_SURFACE)
             .withTexture("Sampler0", AbstractEndPortalRenderer.END_SKY_LOCATION)
             .withTexture("Sampler1", AbstractEndPortalRenderer.END_PORTAL_LOCATION)
             .createRenderSetup());
@@ -135,7 +135,7 @@ public final class MonolithSurfaceRenderer {
             return SURFACE;
         }
         return RenderType.create("anvilcraft_monolith_surface_gui",
-            RenderSetup.builder(ModRenderPipelines.MONOLITH_SURFACE_GUI)
+            RenderSetup.nonOitBuilder(ModRenderPipelines.MONOLITH_SURFACE_GUI)
                 .withTexture("Sampler0", AbstractEndPortalRenderer.END_SKY_LOCATION)
                 .withTexture("Sampler1", AbstractEndPortalRenderer.END_PORTAL_LOCATION)
                 .setTextureTransform(new TextureTransform("anvilcraft_monolith_gui", () -> projection))

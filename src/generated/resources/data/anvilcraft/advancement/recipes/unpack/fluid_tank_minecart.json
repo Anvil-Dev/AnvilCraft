@@ -3,7 +3,7 @@
   "criteria": {
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:unpack/fluid_tank_minecart"
+        "recipes": "anvilcraft:unpack/fluid_tank_minecart"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

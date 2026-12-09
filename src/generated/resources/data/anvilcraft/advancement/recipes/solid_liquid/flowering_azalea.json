@@ -3,7 +3,7 @@
   "criteria": {
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:solid_liquid/flowering_azalea"
+        "recipes": "anvilcraft:solid_liquid/flowering_azalea"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

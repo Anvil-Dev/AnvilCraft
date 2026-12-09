@@ -128,7 +128,7 @@ public class SimpleMagneticChuteBlockEntity extends PlatedChuteBlockEntity imple
                     }
                 }
             } else {
-                Vec3 center = this.getBlockPos().relative(facing).getCenter();
+                Vec3 center = Vec3.atCenterOf(this.getBlockPos().relative(facing));
                 AABB aabb = new AABB(
                     center.add(-0.125, -0.125, -0.125),
                     center.add(0.125, 0.125, 0.125)
@@ -246,7 +246,7 @@ public class SimpleMagneticChuteBlockEntity extends PlatedChuteBlockEntity imple
     @Override
     public void preRemoveSideEffects(BlockPos pos, BlockState state) {
         super.preRemoveSideEffects(pos, state);
-        Vec3 center = pos.getCenter();
+        Vec3 center = Vec3.atCenterOf(pos);
         var level = this.level;
         if (level != null) {
             Containers.dropItemStack(level, center.x, center.y, center.z, this.itemHandler.getStack());

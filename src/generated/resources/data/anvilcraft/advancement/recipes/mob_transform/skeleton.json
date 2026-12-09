@@ -3,7 +3,7 @@
   "criteria": {
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:mob_transform/skeleton"
+        "recipes": "anvilcraft:mob_transform/skeleton"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

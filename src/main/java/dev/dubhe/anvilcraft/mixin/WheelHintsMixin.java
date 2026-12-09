@@ -30,7 +30,7 @@ abstract class WheelHintsMixin {
     private static void anvilcraft$showChoiceHint(
         boolean paged, boolean focused, @Nullable WheelFocusSelection directions, int entryIndex, CallbackInfoReturnable<Component> cir
     ) {
-        if (Minecraft.getInstance().screen instanceof IWheelScreenExtension wheel && !wheel.anvilcraft$supportsFocus()) {
+        if (Minecraft.getInstance().gui.screen() instanceof IWheelScreenExtension wheel && !wheel.anvilcraft$supportsFocus()) {
             cir.setReturnValue(Component.translatable(
                 paged ? "screen.anvillib_wheel.hint.pages" : "screen.anvillib_wheel.hint.choose", SCROLL, POINTER
             ));

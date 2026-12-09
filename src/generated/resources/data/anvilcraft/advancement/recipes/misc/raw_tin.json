@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:raw_tin"
+        "recipes": "anvilcraft:raw_tin"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

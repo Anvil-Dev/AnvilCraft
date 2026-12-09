@@ -7,7 +7,7 @@ import net.minecraft.data.worldgen.BootstrapContext;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.item.trading.TradeSet;
 import net.minecraft.world.item.trading.VillagerTrade;
-import net.minecraft.world.level.storage.loot.providers.number.ConstantValue;
+import net.minecraft.world.level.storage.loot.providers.number.ints.ContextIntProviders;
 
 import java.util.Optional;
 
@@ -74,7 +74,7 @@ public class ModTradeSets {
     ) {
         context.register(key, new TradeSet(
             trades,
-            ConstantValue.exactly(count),
+            ContextIntProviders.exactly(count),
             false,
             Optional.of(key.identifier().withPrefix("trade_set/"))
         ));

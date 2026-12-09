@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:ruby_block"
+        "recipes": "anvilcraft:ruby_block"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

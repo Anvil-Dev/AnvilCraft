@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:uranium_pressure_plate_from_ingots_uranium"
+        "recipes": "anvilcraft:uranium_pressure_plate_from_ingots_uranium"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

@@ -10,7 +10,7 @@ import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.sounds.BlockSoundSet;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.gameevent.GameEvent;
 
@@ -32,8 +32,17 @@ public class HeavyIronPlateBlockItem extends BlockItem {
         }
         Player player = context.getPlayer();
         BlockState plate = this.getBlock().defaultBlockState();
-        SoundType sound = plate.getSoundType(level, pos, player);
-        level.playSound(player, pos, sound.getPlaceSound(), SoundSource.BLOCKS, (sound.getVolume() + 1) / 2, sound.getPitch() * 0.8f);
+        BlockSoundSet sound = plate.getSounds(level, pos, player);
+        sound.placeSound().ifPresent(
+            placeSound -> level.playSound(
+                player,
+                pos,
+                placeSound,
+                SoundSource.BLOCKS,
+                (sound.volume() + 1.0F) / 2.0F,
+                sound.pitch() * 0.8F
+            )
+        );
         level.gameEvent(GameEvent.BLOCK_PLACE, pos, GameEvent.Context.of(player, plate));
         context.getItemInHand().consume(1, player);
         return InteractionResult.SUCCESS;

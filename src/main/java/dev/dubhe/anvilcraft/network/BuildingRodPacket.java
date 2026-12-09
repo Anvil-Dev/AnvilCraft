@@ -47,13 +47,13 @@ public record BuildingRodPacket(BlockPos first, BlockPos last, Direction face, b
             buf.writeEnum(packet.mirror);
             buf.writeBoolean(packet.partial);
             buf.writeBoolean(packet.hit != null);
-            if (packet.hit != null) buf.writeBlockHitResult(packet.hit);
+            if (packet.hit != null) BlockHitResult.STREAM_CODEC.encode(buf, packet.hit);
             buf.writeEnum(packet.action);
             buf.writeLong(packet.seed);
         },
         buf -> new BuildingRodPacket(buf.readBlockPos(), buf.readBlockPos(), buf.readEnum(Direction.class),
             buf.readBoolean(), buf.readEnum(Rotation.class), buf.readEnum(Mirror.class), buf.readBoolean(),
-            buf.readBoolean() ? buf.readBlockHitResult() : null, buf.readEnum(Action.class), buf.readLong())
+            buf.readBoolean() ? BlockHitResult.STREAM_CODEC.decode(buf) : null, buf.readEnum(Action.class), buf.readLong())
     );
 
     @Override

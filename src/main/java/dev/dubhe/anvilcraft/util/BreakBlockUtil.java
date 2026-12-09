@@ -285,7 +285,7 @@ public class BreakBlockUtil {
         BlockState state,
         BlockMiningEffect effect
     ) {
-        ExperienceOrb.award(level, pos.getCenter(), BreakBlockUtil.getExperience(level, pos, state, effect));
+        ExperienceOrb.award(level, Vec3.atCenterOf(pos), BreakBlockUtil.getExperience(level, pos, state, effect));
     }
 
     public static ItemStack getDummyDisintegrationTool(ServerLevel level) {

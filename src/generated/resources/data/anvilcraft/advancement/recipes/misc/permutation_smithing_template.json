@@ -23,7 +23,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:permutation_smithing_template"
+        "recipes": "anvilcraft:permutation_smithing_template"
       },
       "trigger": "minecraft:recipe_unlocked"
     },

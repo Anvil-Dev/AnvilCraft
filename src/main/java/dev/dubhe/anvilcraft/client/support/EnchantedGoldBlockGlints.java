@@ -4,12 +4,14 @@ import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.SheetedDecalTextureGenerator;
 import com.mojang.blaze3d.vertex.VertexConsumer;
+import dev.anvilcraft.lib.v2.rendering.foundation.FeatureRendering;
 import dev.dubhe.anvilcraft.AnvilCraft;
 import dev.dubhe.anvilcraft.client.init.ModRenderTypes;
 import dev.dubhe.anvilcraft.init.block.ModBlocks;
 import dev.dubhe.anvilcraft.util.EnchantedGoldBlockPositions;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.SubmitNodeCollector;
+import net.minecraft.client.renderer.SubmitNodeStorage;
 import net.minecraft.client.renderer.block.dispatch.BlockStateModelPart;
 import net.minecraft.client.resources.model.geometry.BakedQuad;
 import net.minecraft.core.Direction;
@@ -27,6 +29,7 @@ import java.util.List;
 @EventBusSubscriber(modid = AnvilCraft.MOD_ID, value = Dist.CLIENT)
 public final class EnchantedGoldBlockGlints {
     private static final EnchantedGoldBlockGlints INSTANCE = new EnchantedGoldBlockGlints();
+    private static final SubmitNodeStorage STORAGE = new SubmitNodeStorage();
     private static final float GLINT_TEXTURE_SCALE = 0.0078125F;
     private final RandomSource random = RandomSource.create();
     private final List<BlockStateModelPart> parts = new ArrayList<>();
@@ -39,21 +42,22 @@ public final class EnchantedGoldBlockGlints {
     }
 
     @SubscribeEvent
-    public static void frame(RenderLevelStageEvent.AfterOpaqueFeatures event) {
+    public static void frame(RenderLevelStageEvent.AfterLevel event) {
+        if (EnchantedGoldBlockPositions.getPositions().isEmpty()) {
+            return;
+        }
+        var mc = Minecraft.getInstance();
         var matrices = RenderSystem.getModelViewStack();
-        matrices.pushMatrix().identity();
-        var pose = new PoseStack();
-        pose.mulPose(event.getModelViewMatrix());
-        var buffers = event.getLevelRenderer().renderBuffers.bufferSource();
+        matrices.pushMatrix().set(event.getModelViewMatrix());
         try {
-            INSTANCE.render(pose, buffers, event.getLevelRenderState().cameraRenderState.pos);
-            buffers.endBatch(ModRenderTypes.ENCHANTED_GOLD_GLINT);
+            INSTANCE.render(new PoseStack(), STORAGE, event.getLevelRenderState().cameraRenderState.pos);
+            FeatureRendering.draw(mc.gameRenderer.featureRenderDispatcher(), STORAGE, mc.gameRenderer.mainRenderTarget());
         } finally {
             matrices.popMatrix();
         }
     }
 
-    public void render(PoseStack pose, MultiBufferSource buffers, Vec3 camera) {
+    public void render(PoseStack pose, SubmitNodeCollector collector, Vec3 camera) {
         var client = Minecraft.getInstance();
         var level = client.level;
         if (level == null) return;
@@ -70,17 +74,19 @@ public final class EnchantedGoldBlockGlints {
             this.parts.clear();
             this.random.setSeed(42);
             client.getModelManager().getBlockStateModelSet().get(state).collectParts(level, pos, state, this.random, this.parts);
+            final List<BlockStateModelPart> snapshot = List.copyOf(this.parts);
             pose.pushPose();
             pose.translate(pos.getX() - camera.x, pos.getY() - camera.y, pos.getZ() - camera.z);
-            var vertices = new SheetedDecalTextureGenerator(buffers.getBuffer(ModRenderTypes.ENCHANTED_GOLD_GLINT),
-                pose.last(), GLINT_TEXTURE_SCALE);
-            for (var part : this.parts) {
-                for (var direction : Direction.values()) {
-                    if (!Block.shouldRenderFace(level, pos, state, level.getBlockState(pos.relative(direction)), direction)) continue;
-                    for (var quad : part.getQuads(direction)) emit(pose.last(), vertices, quad);
+            collector.submitCustomGeometry(pose, ModRenderTypes.ENCHANTED_GOLD_GLINT, (matrix, buffer) -> {
+                var vertices = new SheetedDecalTextureGenerator(buffer, matrix, GLINT_TEXTURE_SCALE);
+                for (var part : snapshot) {
+                    for (var direction : Direction.values()) {
+                        if (!Block.shouldRenderFace(level, pos, state, level.getBlockState(pos.relative(direction)), direction)) continue;
+                        for (var quad : part.getQuads(direction)) emit(matrix, vertices, quad);
+                    }
+                    for (var quad : part.getQuads(null)) emit(matrix, vertices, quad);
                 }
-                for (var quad : part.getQuads(null)) emit(pose.last(), vertices, quad);
-            }
+            });
             pose.popPose();
         }
     }

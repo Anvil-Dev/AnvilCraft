@@ -10,7 +10,6 @@ import dev.dubhe.anvilcraft.init.block.ModBlocks;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.special.SpecialModelRenderer;
-import net.minecraft.util.Mth;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.transfer.fluid.FluidResource;
 import org.jspecify.annotations.Nullable;
@@ -35,7 +34,7 @@ public class FluidTankItemRenderer extends BaseBlockItemRenderer<FluidTankItemRe
         FluidTankItemRenderState state = new FluidTankItemRenderState();
         state.setResource(FluidResource.of(data.fluid()));
         state.setAmount(data.fluid().getAmount());
-        state.setFill(Mth.clamp((float) data.fluid().getAmount() / capacity, 0.0F, 1.0F));
+        state.setFill(Math.clamp((float) data.fluid().getAmount() / capacity, 0.0F, 1.0F));
         return state;
     }
 

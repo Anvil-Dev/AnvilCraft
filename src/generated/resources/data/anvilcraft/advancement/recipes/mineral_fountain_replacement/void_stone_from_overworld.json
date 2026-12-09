@@ -3,7 +3,7 @@
   "criteria": {
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:mineral_fountain_replacement/void_stone_from_overworld"
+        "recipes": "anvilcraft:mineral_fountain_replacement/void_stone_from_overworld"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

@@ -5,7 +5,6 @@ import dev.dubhe.anvilcraft.client.init.ModRenderTypes;
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
 import net.minecraft.client.multiplayer.ClientLevel;
-import net.minecraft.client.renderer.ShapeRenderer;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.core.BlockPos;
@@ -58,6 +57,7 @@ public class BlockHighlightUtil {
         Vec3 cameraPos = cameraRenderState.pos;
         int color = 0xFF8932B8;
         poseStack.pushPose();
+        poseStack.translate(-cameraPos.x, -cameraPos.y, -cameraPos.z);
         for (var iterator = BlockHighlightUtil.SUBCHUNKS.entrySet().iterator(); iterator.hasNext(); ) {
             var entry = iterator.next();
             Vector3ic subchunk = entry.getKey();
@@ -68,24 +68,13 @@ public class BlockHighlightUtil {
             }
             Vector3fc pos1 = new Vector3f(subchunk.mul(16, new Vector3i()));
             Vector3fc pos2 = pos1.add(16, 16, 16, new Vector3f());
-            submitNodeCollector.submitCustomGeometry(
+            submitNodeCollector.submitShapeOutline(
                 poseStack,
+                Shapes.create(new AABB(new Vec3(pos1), new Vec3(pos2))),
                 ModRenderTypes.GEODE_HIGHLIGHT,
-                (pose, buffer) -> {
-                    PoseStack poseStack1 = new PoseStack();
-                    poseStack1.last().set(pose);
-                    AABB aabb = new AABB(new Vec3(pos1), new Vec3(pos2));
-                    ShapeRenderer.renderShape(
-                        poseStack1,
-                        buffer,
-                        Shapes.create(aabb),
-                        -cameraPos.x,
-                        -cameraPos.y,
-                        -cameraPos.z,
-                        color,
-                        7f
-                    );
-                }
+                color,
+                7f,
+                true
             );
         }
         poseStack.popPose();

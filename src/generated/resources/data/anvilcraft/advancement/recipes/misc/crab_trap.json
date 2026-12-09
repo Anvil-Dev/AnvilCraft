@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:crab_trap"
+        "recipes": "anvilcraft:crab_trap"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

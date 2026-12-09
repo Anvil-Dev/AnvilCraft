@@ -3,7 +3,7 @@
   "criteria": {
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:solid_liquid/exposed_cut_copper_stairs"
+        "recipes": "anvilcraft:solid_liquid/exposed_cut_copper_stairs"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

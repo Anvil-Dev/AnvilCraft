@@ -3,7 +3,7 @@
   "criteria": {
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:block_compress/podzol"
+        "recipes": "anvilcraft:block_compress/podzol"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

@@ -3,7 +3,7 @@
   "criteria": {
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:item_crush/shulker_shell_from_shulker_box"
+        "recipes": "anvilcraft:item_crush/shulker_shell_from_shulker_box"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

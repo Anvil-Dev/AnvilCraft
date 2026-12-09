@@ -21,7 +21,7 @@ import net.neoforged.neoforge.common.Tags;
 
 public class MultiBlockRecipeLoader {
     public static void init(RegistrumRecipeProvider provider) {
-        HolderGetter<Block> blocks = provider.getRegistries().lookupOrThrow(Registries.BLOCK);
+        HolderGetter<Block> blocks = provider.getRegistries().lookup(Registries.BLOCK);
 
         MultiblockRecipe.builder(ModBlocks.GIANT_ANVIL)
             .layer("ABA", "CDE", "AFA")

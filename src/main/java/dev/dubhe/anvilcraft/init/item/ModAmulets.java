@@ -22,13 +22,12 @@ import dev.dubhe.anvilcraft.api.amulet.effect.WrapOtherAmuletEffect;
 import dev.dubhe.anvilcraft.init.entity.ModDamageTypeTags;
 import dev.dubhe.anvilcraft.init.registry.ModRegistryKeys;
 import dev.dubhe.anvilcraft.util.Impersonators;
-import net.minecraft.advancements.criterion.EntityTypePredicate;
-import net.minecraft.advancements.criterion.TagPredicate;
+import net.minecraft.advancements.predicates.entity.EntityTypePredicate;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.effect.MobEffectCategory;
 import net.minecraft.world.effect.MobEffects;
-import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.neoforged.bus.api.IEventBus;
@@ -50,13 +49,13 @@ public class ModAmulets {
         "emerald",
         () -> Amulet.of(
             new DiscountAmuletEffect(0.3F),
-            new IgnoreMobTargetAmuletEffect(List.of(EntityTypePredicate.of(BuiltInRegistries.ENTITY_TYPE, EntityType.IRON_GOLEM)))
+            new IgnoreMobTargetAmuletEffect(List.of(EntityTypePredicate.of(BuiltInRegistries.ENTITY_TYPE, EntityTypes.IRON_GOLEM)))
         )
     );
     public static final DeferredHolder<Amulet, Amulet> TOPAZ = REGISTER.register(
         "topaz",
         () -> Amulet.of(
-            new ImmuneTypedDamageAmuletEffect(List.of(TagPredicate.is(ModDamageTypeTags.TOPAZ_AMULET_VALID))),
+            ImmuneTypedDamageAmuletEffect.of(ModDamageTypeTags.TOPAZ_AMULET_VALID),
             GiveMobEffectAmuletEffect.always(MobEffects.HASTE, 0)
         )
     );
@@ -98,7 +97,7 @@ public class ModAmulets {
     public static final DeferredHolder<Amulet, Amulet> FEATHER = REGISTER.register(
         "feather",
         () -> Amulet.of(
-            new ImmuneTypedDamageAmuletEffect(List.of(TagPredicate.is(ModDamageTypeTags.FEATHER_AMULET_VALID))),
+            ImmuneTypedDamageAmuletEffect.of(ModDamageTypeTags.FEATHER_AMULET_VALID),
             ImmuneMobEffectAmuletEffect.whileSneaking(MobEffects.SLOW_FALLING),
             GiveMobEffectAmuletEffect.notSneaking(MobEffects.SLOW_FALLING, 0)
         )
@@ -115,14 +114,14 @@ public class ModAmulets {
         () -> Amulet.of(
             new ActAsScarecrowAmuletEffect<>(Impersonators.CAT),
             ScarePhantomAmuletEffect.INSTANCE,
-            new TameAnimalAmuletEffect(List.of(EntityTypePredicate.of(BuiltInRegistries.ENTITY_TYPE, EntityType.CAT)))
+            new TameAnimalAmuletEffect(List.of(EntityTypePredicate.of(BuiltInRegistries.ENTITY_TYPE, EntityTypes.CAT)))
         )
     );
     public static final DeferredHolder<Amulet, Amulet> DOG = REGISTER.register(
         "dog",
         () -> Amulet.of(
             new ActAsScarecrowAmuletEffect<>(Impersonators.WOLF),
-            new TameAnimalAmuletEffect(List.of(EntityTypePredicate.of(BuiltInRegistries.ENTITY_TYPE, EntityType.WOLF)))
+            new TameAnimalAmuletEffect(List.of(EntityTypePredicate.of(BuiltInRegistries.ENTITY_TYPE, EntityTypes.WOLF)))
         )
     );
     public static final DeferredHolder<Amulet, Amulet> SILENCE = REGISTER.register(

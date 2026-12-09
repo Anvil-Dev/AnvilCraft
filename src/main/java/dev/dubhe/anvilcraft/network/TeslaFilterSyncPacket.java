@@ -34,7 +34,7 @@ public record TeslaFilterSyncPacket(List<FilterData> filters) implements IClient
 
     @Override
     public void handleOnClient(Player player) {
-        if (!(Minecraft.getInstance().screen instanceof TeslaTowerScreen screen)) return;
+        if (!(Minecraft.getInstance().gui.screen() instanceof TeslaTowerScreen screen)) return;
         screen.handleSync(Lists.transform(this.filters, data -> Pair.of(data.filter, data.extra)));
     }
 

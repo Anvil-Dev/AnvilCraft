@@ -3,7 +3,7 @@
   "criteria": {
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:item_crush/block_crush/end_dust_from_end_stone"
+        "recipes": "anvilcraft:item_crush/block_crush/end_dust_from_end_stone"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

@@ -12,6 +12,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.phys.Vec3;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -44,7 +45,7 @@ public final class InfiniteFluidTankBreakProtection {
         }
 
         double maxDistance = player.blockInteractionRange() + InfiniteFluidTankBreakProtection.INTERACTION_DISTANCE_TOLERANCE;
-        if (player.distanceToSqr(pos.getCenter()) > maxDistance * maxDistance) {
+        if (player.distanceToSqr(Vec3.atCenterOf(pos)) > maxDistance * maxDistance) {
             InfiniteFluidTankBreakProtection.MODIFIER_AUTHORIZATIONS.remove(playerId);
             return;
         }

@@ -3,7 +3,7 @@
   "criteria": {
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:anvil_collision/frost_anvil_and_ember_metal_block_32"
+        "recipes": "anvilcraft:anvil_collision/frost_anvil_and_ember_metal_block_32"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

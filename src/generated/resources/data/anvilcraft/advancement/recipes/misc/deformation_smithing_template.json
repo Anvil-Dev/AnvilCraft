@@ -23,7 +23,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:deformation_smithing_template"
+        "recipes": "anvilcraft:deformation_smithing_template"
       },
       "trigger": "minecraft:recipe_unlocked"
     },

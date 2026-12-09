@@ -167,7 +167,8 @@ public final class CelestialForgingAnvilItemRenderer implements SpecialModelRend
                 var block = ModBlocks.CELESTIAL_FORGING_ANVIL.get();
                 List<Part> result = new ArrayList<>();
                 for (var part : block.getParts()) {
-                    result.add(new Part(new BlockPos(part.getOffset()),
+                    var offset = part.getOffset();
+                    result.add(new Part(new BlockPos(offset.getX(), offset.getY(), offset.getZ()),
                         FeatureRendererSupport.initialize(block.placedState(part, block.defaultBlockState()), this.entity)));
                 }
                 this.parts = List.copyOf(result);

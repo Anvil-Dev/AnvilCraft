@@ -2,12 +2,15 @@ package dev.dubhe.anvilcraft.building;
 
 import dev.dubhe.anvilcraft.entity.WeaponBeamEntity;
 import net.minecraft.core.HolderLookup;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.Container;
 import net.minecraft.world.entity.AreaEffectCloud;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.ExperienceOrb;
 import net.minecraft.world.entity.LightningBolt;
@@ -64,17 +67,17 @@ public final class EntityBuildAdapters {
 
     public static boolean isTransient(EntityType<?> type) {
         Class<? extends Entity> base = type.getBaseClass();
-        return type == EntityType.PLAYER || type == EntityType.EXPERIENCE_ORB
-            || type == EntityType.LIGHTNING_BOLT
-            || type == EntityType.AREA_EFFECT_CLOUD || type == EntityType.FISHING_BOBBER || type == EntityType.MARKER
+        return type == EntityTypes.PLAYER || type == EntityTypes.EXPERIENCE_ORB
+            || type == EntityTypes.LIGHTNING_BOLT
+            || type == EntityTypes.AREA_EFFECT_CLOUD || type == EntityTypes.FISHING_BOBBER || type == EntityTypes.MARKER
             || Player.class.isAssignableFrom(base)
             || ExperienceOrb.class.isAssignableFrom(base)
             || LightningBolt.class.isAssignableFrom(base)
             || AreaEffectCloud.class.isAssignableFrom(base)
             || FishingHook.class.isAssignableFrom(base)
             || Marker.class.isAssignableFrom(base)
-            || type == EntityType.EVOKER_FANGS
-            || type == EntityType.INTERACTION;
+            || type == EntityTypes.EVOKER_FANGS
+            || type == EntityTypes.INTERACTION;
     }
 
     public static boolean isTransient(Entity entity) {
@@ -144,7 +147,8 @@ public final class EntityBuildAdapters {
     }
 
     static Optional<EntityType<?>> typeOf(CompoundTag tag) {
-        return EntityType.byString(BlueprintVanillaIds.entityId(tag));
+        return Optional.ofNullable(Identifier.tryParse(BlueprintVanillaIds.entityId(tag)))
+            .flatMap(BuiltInRegistries.ENTITY_TYPE::getOptional);
     }
 
     private static Optional<EntityBuildAdapter> findType(BuildingEntityOp op) {

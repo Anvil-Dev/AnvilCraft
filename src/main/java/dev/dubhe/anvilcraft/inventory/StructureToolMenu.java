@@ -1,6 +1,7 @@
 package dev.dubhe.anvilcraft.inventory;
 
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.util.Prediction;
 import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
@@ -17,20 +18,20 @@ public class StructureToolMenu extends AbstractContainerMenu {
         this.addPlayerInventory(inventory);
         this.addPlayerHotbar(inventory);
 
-        this.addSlot(new Slot(new SimpleContainer(ItemStack.EMPTY), 0, 98, 20));
+        this.addSlot(new Slot(new SimpleContainer(ItemStack.EMPTY), 0, 98, 20, Slot.Section.CONTAINER));
     }
 
     private void addPlayerInventory(Inventory playerInventory) {
         for (int i = 0; i < 3; ++i) {
             for (int l = 0; l < 9; ++l) {
-                this.addSlot(new Slot(playerInventory, l + i * 9 + 9, 8 + l * 18, 84 + i * 18));
+                this.addSlot(new Slot(playerInventory, l + i * 9 + 9, 8 + l * 18, 84 + i * 18, Slot.Section.INVENTORY));
             }
         }
     }
 
     private void addPlayerHotbar(Inventory playerInventory) {
         for (int i = 0; i < 9; ++i) {
-            this.addSlot(new Slot(playerInventory, i, 8 + i * 18, 142));
+            this.addSlot(new Slot(playerInventory, i, 8 + i * 18, 142, Slot.Section.HOTBAR));
         }
     }
 
@@ -68,9 +69,9 @@ public class StructureToolMenu extends AbstractContainerMenu {
             ItemStack slotStack = this.slots.get(4 * 9).getItem();
             if (!slotStack.isEmpty()) {
                 if (serverPlayer.isAlive() && !serverPlayer.hasDisconnected()) {
-                    player.getInventory().placeItemBackInInventory(slotStack);
+                    player.getInventory().placeItemBackInInventory(slotStack, Prediction.SERVER_ONLY);
                 } else {
-                    serverPlayer.drop(slotStack, false);
+                    serverPlayer.drop(slotStack, false, Prediction.SERVER_ONLY);
                 }
             }
         }

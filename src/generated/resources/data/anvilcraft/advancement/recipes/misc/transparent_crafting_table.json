@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:transparent_crafting_table"
+        "recipes": "anvilcraft:transparent_crafting_table"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

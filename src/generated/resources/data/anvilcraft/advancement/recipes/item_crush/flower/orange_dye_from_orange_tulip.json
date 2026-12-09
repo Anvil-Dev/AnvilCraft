@@ -3,7 +3,7 @@
   "criteria": {
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:item_crush/flower/orange_dye_from_orange_tulip"
+        "recipes": "anvilcraft:item_crush/flower/orange_dye_from_orange_tulip"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

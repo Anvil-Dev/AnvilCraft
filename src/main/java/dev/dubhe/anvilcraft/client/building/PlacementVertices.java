@@ -1,6 +1,7 @@
 package dev.dubhe.anvilcraft.client.building;
 
 import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.blaze3d.vertex.QuadInstance;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import it.unimi.dsi.fastutil.ints.IntArrayList;
 import net.minecraft.client.Minecraft;
@@ -9,6 +10,7 @@ import net.minecraft.client.renderer.block.FluidRenderer;
 import net.minecraft.client.renderer.block.ModelBlockRenderer;
 import net.minecraft.client.renderer.block.dispatch.BlockStateModel;
 import net.minecraft.client.renderer.block.dispatch.BlockStateModelPart;
+import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.client.resources.model.geometry.BakedQuad;
 import net.minecraft.client.resources.model.sprite.Material;
 import net.minecraft.core.BlockPos;
@@ -72,10 +74,18 @@ final class PlacementVertices implements VertexConsumer {
     private int bakeFluid(BlueprintRenderView view, FluidRenderer fluids, BlockPos pos, BlockState state, float x, float y, float z) {
         var fluid = state.getFluidState();
         if (!fluid.isEmpty()) {
-            this.dx = x - SectionPos.sectionRelative(pos.getX());
-            this.dy = y - SectionPos.sectionRelative(pos.getY());
-            this.dz = z - SectionPos.sectionRelative(pos.getZ());
-            FluidRenderer.Output output = ignored -> this;
+            var pose = new PoseStack().last();
+            var quadInstance = new QuadInstance();
+            FluidRenderer.Output output = (layer, fx, fy, fz, quad, color, brightness, lightCoords) -> {
+                this.dx = x - SectionPos.sectionRelative(pos.getX()) + fx;
+                this.dy = y - SectionPos.sectionRelative(pos.getY()) + fy;
+                this.dz = z - SectionPos.sectionRelative(pos.getZ()) + fz;
+                quadInstance.setColor(color);
+                quadInstance.setBrightness((short) brightness);
+                quadInstance.setLightCoords(lightCoords);
+                quadInstance.setOverlayCoords(OverlayTexture.NO_OVERLAY);
+                this.putBakedQuad(pose, quad, quadInstance);
+            };
             var custom = Minecraft.getInstance().getModelManager().getFluidStateModelSet().get(fluid).customRenderer();
             if (custom != null && custom.renderFluid(fluids, fluid, view, pos, output, state)) {
                 return this.end();
@@ -85,7 +95,7 @@ final class PlacementVertices implements VertexConsumer {
             int terrainEnd = this.end();
             // 保留真实世界的水面高度与流向，只为缩小后露出的方向补面。
             float[] heights = new float[4];
-            Arrays.fill(heights, fluid.getType().isSame(view.getFluidState(pos.above()).getType()) ? y + 1f : Float.NaN);
+            Arrays.fill(heights, view.getFluidState(pos.above()).is(fluid.getType()) ? y + 1f : Float.NaN);
             int faces = 0;
             for (int index = first; index < terrainEnd; index += 4 * STRIDE) {
                 int face = this.fluidFace(index, x, y, z);
@@ -245,6 +255,11 @@ final class PlacementVertices implements VertexConsumer {
     @Override
     public VertexConsumer setUv2(int u, int v) {
         this.data.set(this.vertex + 6, u | (v << 16));
+        return this;
+    }
+
+    @Override
+    public VertexConsumer setUv3(float u, float v) {
         return this;
     }
 

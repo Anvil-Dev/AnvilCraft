@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:raw_zinc"
+        "recipes": "anvilcraft:raw_zinc"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

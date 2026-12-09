@@ -26,7 +26,6 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.ObserverBlock;
-import net.minecraft.world.level.block.RedStoneWireBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.ChunkAccess;
 import net.neoforged.neoforge.network.PacketDistributor;
@@ -1148,7 +1147,9 @@ public final class RedstoneWireNetworkManager {
                     BlockState inputState = this.level.getBlockState(inputPos);
                     Direction inputDirection = Direction.values()[network.terminalDirections.getByte(index)];
                     if (inputState.is(Blocks.REDSTONE_WIRE) && inputDirection.getAxis().isHorizontal()
-                        && !inputState.getValue(RedStoneWireBlock.PROPERTY_BY_DIRECTION.get(inputDirection.getOpposite())).isConnected()) {
+                        && !inputState.getValue(
+                            net.minecraft.world.level.block.RedstoneWireBlock.PROPERTY_BY_DIRECTION.get(inputDirection.getOpposite())
+                        ).isConnected()) {
                         continue;
                     }
                     int inputPower = this.level.getSignal(inputPos, inputDirection);

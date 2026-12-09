@@ -3,18 +3,21 @@ package dev.dubhe.anvilcraft.data;
 import dev.anvilcraft.lib.v2.integration.IntegrationHook;
 import dev.anvilcraft.lib.v2.multiblock.init.LibRegistries;
 import dev.anvilcraft.lib.v2.registrum.providers.ProviderType;
+import dev.anvilcraft.lib.v2.registrum.providers.RegistrumDatapackProvider;
+import dev.anvilcraft.lib.v2.registrum.providers.RegistrumReloadableDatapackProvider;
 import dev.anvilcraft.lib.v2.registrum.providers.generators.RegistrumRecipeProvider;
 import dev.dubhe.anvilcraft.AnvilCraft;
 import dev.dubhe.anvilcraft.data.advancement.ModAdvancementsHandler;
 import dev.dubhe.anvilcraft.data.lang.LangHandler;
 import dev.dubhe.anvilcraft.data.provider.ModBlockPlacementRuleProvider;
-import dev.dubhe.anvilcraft.data.provider.ModFurnaceFuelProvider;
+import dev.dubhe.anvilcraft.data.provider.ModDataMapProvider;
 import dev.dubhe.anvilcraft.data.provider.ModLootModifierProvider;
 import dev.dubhe.anvilcraft.data.provider.ModLootTableProvider;
 import dev.dubhe.anvilcraft.data.provider.ModParticleDescriptionProvider;
 import dev.dubhe.anvilcraft.data.provider.ModSoundDefinitionsProvider;
 import dev.dubhe.anvilcraft.data.recipe.RecipeHandler;
 import dev.dubhe.anvilcraft.data.tags.TagsHandler;
+import dev.dubhe.anvilcraft.init.block.ModBlockSoundSets;
 import dev.dubhe.anvilcraft.init.block.ModMultiblockDefinitions;
 import dev.dubhe.anvilcraft.init.enchantment.ModEnchantments;
 import dev.dubhe.anvilcraft.init.entity.ModDamageTypes;
@@ -24,9 +27,9 @@ import dev.dubhe.anvilcraft.init.item.ModAmuletDefinitions;
 import dev.dubhe.anvilcraft.init.recipe.ModMathFunctions;
 import dev.dubhe.anvilcraft.init.registry.ModRegistryKeys;
 import dev.dubhe.anvilcraft.init.storage.ModCategories;
-import net.minecraft.advancements.Criterion;
-import net.minecraft.advancements.criterion.InventoryChangeTrigger;
-import net.minecraft.advancements.criterion.ItemPredicate;
+import net.minecraft.advancements.predicates.ItemPredicate;
+import net.minecraft.advancements.triggers.Criterion;
+import net.minecraft.advancements.triggers.InventoryChangeTrigger;
 import net.minecraft.core.HolderGetter;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -36,6 +39,7 @@ import net.minecraft.data.PackOutput;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.ItemLike;
+import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.data.event.GatherDataEvent;
@@ -46,17 +50,26 @@ import static dev.dubhe.anvilcraft.AnvilCraft.REGISTRUM;
 
 @EventBusSubscriber(modid = AnvilCraft.MOD_ID)
 public class AnvilCraftDatagen {
-    @SubscribeEvent
+    @SubscribeEvent(priority = EventPriority.LOW)
     public static void gatherData(GatherDataEvent.Client event) {
         DataGenerator generator = event.getGenerator();
         PackOutput packOutput = generator.getPackOutput();
+        CompletableFuture<HolderLookup.Provider> worldLookup = REGISTRUM.getDataProvider(ProviderType.DYNAMIC)
+            .map(RegistrumDatapackProvider::getFilledProvider)
+            .orElseGet(event::getWorldLookupProvider);
+        CompletableFuture<HolderLookup.Provider> reloadableLookup = REGISTRUM.getDataProvider(ProviderType.RELOADABLE_DYNAMIC)
+            .map(RegistrumReloadableDatapackProvider::getFilledProvider)
+            .orElseGet(event::getReloadableLookupProvider);
 
         generator.addProvider(true, new ModParticleDescriptionProvider(packOutput));
         generator.addProvider(true, new ModSoundDefinitionsProvider(packOutput));
-        generator.addProvider(true, new ModLootTableProvider(packOutput, event.getLookupProvider()));
-        generator.addProvider(true, new ModFurnaceFuelProvider(packOutput, event.getLookupProvider()));
-        generator.addProvider(true, new ModLootModifierProvider(packOutput, event.getLookupProvider()));
+        generator.addProvider(
+            true,
+            ModLootTableProvider.create(packOutput, worldLookup, reloadableLookup)
+        );
+        generator.addProvider(true, new ModLootModifierProvider(packOutput, reloadableLookup));
         generator.addProvider(true, new ModBlockPlacementRuleProvider(packOutput));
+        event.createProvider(ModDataMapProvider::new);
 
         IntegrationHook.setEvent(event);
         AnvilCraft.getINTEGRATION_MANAGER().loadAllClientDataIntegrations();
@@ -65,13 +78,13 @@ public class AnvilCraftDatagen {
     @SubscribeEvent
     public static void gatherData(GatherDataEvent.Server event) {
         DataGenerator generator = event.getGenerator();
-        CompletableFuture<HolderLookup.Provider> lookupProvider = event.getLookupProvider();
+        CompletableFuture<HolderLookup.Provider> lookupProvider = event.getReloadableLookupProvider();
         PackOutput packOutput = generator.getPackOutput();
 
-        generator.addProvider(true, new ModLootTableProvider(packOutput, lookupProvider));
-        generator.addProvider(true, new ModFurnaceFuelProvider(packOutput, lookupProvider));
+        generator.addProvider(true, ModLootTableProvider.create(packOutput, event.getWorldLookupProvider(), lookupProvider));
         generator.addProvider(true, new ModLootModifierProvider(packOutput, lookupProvider));
         generator.addProvider(true, new ModBlockPlacementRuleProvider(packOutput));
+        event.createProvider(ModDataMapProvider::new);
 
         IntegrationHook.setEvent(event);
         AnvilCraft.getINTEGRATION_MANAGER().loadAllServerDataIntegrations();
@@ -80,6 +93,7 @@ public class AnvilCraftDatagen {
     /// 初始化生成器
     public static void init() {
         var genInit = REGISTRUM.getDataGenInitializer();
+        genInit.add(Registries.BLOCK_SOUND_SET, ModBlockSoundSets::bootstrap);
         genInit.add(Registries.ENCHANTMENT, ModEnchantments::bootstrap);
         genInit.add(Registries.DAMAGE_TYPE, ModDamageTypes::bootstrap);
         genInit.add(Registries.VILLAGER_TRADE, ModVillagerTrades::bootstrap);

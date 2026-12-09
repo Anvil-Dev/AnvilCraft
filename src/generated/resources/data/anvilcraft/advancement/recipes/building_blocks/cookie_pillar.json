@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:cookie_pillar"
+        "recipes": "anvilcraft:cookie_pillar"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

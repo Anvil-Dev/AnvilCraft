@@ -12,18 +12,21 @@ import dev.dubhe.anvilcraft.item.template.frost.PermutationTemplateItem;
 import dev.dubhe.anvilcraft.network.multiple.FrostSmithingPackets;
 import dev.dubhe.anvilcraft.recipe.frost.IFrostSmithingRecipe;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
+import net.minecraft.client.gui.components.Tooltip;
+import net.minecraft.client.gui.components.inventory.SlotWidget;
 import net.minecraft.client.gui.screens.inventory.CyclingSlotBackground;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.renderer.entity.layers.HumanoidArmorLayer;
 import net.minecraft.client.renderer.entity.state.ArmorStandRenderState;
 import net.minecraft.client.renderer.item.ItemModelResolver;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
-import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.AbstractContainerMenu;
+import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
@@ -32,6 +35,7 @@ import net.neoforged.neoforge.client.network.ClientPacketDistributor;
 import org.joml.Quaternionf;
 import org.jspecify.annotations.Nullable;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
@@ -73,14 +77,14 @@ public class FrostSmithingScreen extends AdjacentSmithingScreen<FrostSmithingMen
 
     private final ArmorStandRenderState armorStandPreview = new ArmorStandRenderState();
 
-    /// 皇家锻造台 GUI
+    /// 寒霜锻造台 GUI
     ///
     /// @param menu            菜单
     /// @param playerInventory 背包
     /// @param title           标题
     public FrostSmithingScreen(FrostSmithingMenu menu, Inventory playerInventory, Component title) {
         super(menu, playerInventory, title, FrostSmithingScreen.BACKGROUND);
-        this.armorStandPreview.entityType = EntityType.ARMOR_STAND;
+        this.armorStandPreview.entityType = EntityTypes.ARMOR_STAND;
         this.armorStandPreview.showBasePlate = false;
         this.armorStandPreview.showArms = true;
         this.armorStandPreview.xRot = 25.0F;
@@ -88,7 +92,43 @@ public class FrostSmithingScreen extends AdjacentSmithingScreen<FrostSmithingMen
     }
 
     @Override
-    protected void extractLabels(GuiGraphicsExtractor graphics, int xm, int ym) {
+    protected void updateSlotWidgets() {
+        List<SlotWidget> widgets = new ArrayList<>();
+        for (Slot slot : this.menu.slots) {
+            widgets.add(new SlotWidget(
+                slot,
+                this.minecraft,
+                this.getImageWidth(),
+                this.leftPos,
+                this.topPos,
+                SlotWidget.defaultTooltipWithCustomEmpty(this.minecraft, this::createEmptySlotTooltip)
+            ));
+        }
+        this.setSlotWidgets(widgets);
+    }
+
+    private @Nullable Tooltip createEmptySlotTooltip(Slot slot) {
+        ItemStack template = this.menu.getSlot(IFrostSmithingRecipe.TEMPLATE_SLOT).getItem();
+        if (template.isEmpty()) {
+            return slot.index == IFrostSmithingRecipe.TEMPLATE_SLOT ? Tooltip.create(MISSING_TEMPLATE_TOOLTIP) : null;
+        }
+        Item item = template.getItem();
+        if (item instanceof PermutationTemplateItem permutation) {
+            if (slot.index == IFrostSmithingRecipe.INPUT_SLOT) {
+                return Tooltip.create(permutation.getInputTooltip());
+            } else if (slot.index == IFrostSmithingRecipe.MATERIAL_SLOT) {
+                return Tooltip.create(permutation.getMaterialTooltip());
+            }
+        } else if (item instanceof DeformationTemplateItem deformation) {
+            if (slot.index == IFrostSmithingRecipe.INPUT_SLOT) {
+                return Tooltip.create(deformation.getInputTooltip());
+            }
+        }
+        return null;
+    }
+
+    @Override
+    protected void extractLabels(GuiGraphicsExtractor graphics) {
         graphics.text(this.font, this.title, this.titleLabelX, this.titleLabelY, 0xFF404040, false);
     }
 
@@ -169,17 +209,17 @@ public class FrostSmithingScreen extends AdjacentSmithingScreen<FrostSmithingMen
     }
 
     @Override
-    public void extractContents(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
-        super.extractContents(graphics, mouseX, mouseY, a);
-        this.extractOnboardingTooltips(graphics, mouseX, mouseY);
+    public void extractContents(GuiGraphicsExtractor graphics) {
+        super.extractContents(graphics);
+        this.extractErrorTooltip(graphics);
     }
 
     @Override
-    public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
-        super.extractBackground(graphics, mouseX, mouseY, a);
-        this.templateIcon.extractRenderState(this.menu, graphics, a, this.leftPos, this.topPos);
-        this.materialIcon.extractRenderState(this.menu, graphics, a, this.leftPos, this.topPos);
-        this.inputIcon.extractRenderState(this.menu, graphics, a, this.leftPos, this.topPos);
+    public void extractBackground(GuiGraphicsExtractor graphics) {
+        super.extractBackground(graphics);
+        this.templateIcon.extractRenderState(this.menu, graphics, this.leftPos, this.topPos);
+        this.materialIcon.extractRenderState(this.menu, graphics, this.leftPos, this.topPos);
+        this.inputIcon.extractRenderState(this.menu, graphics, this.leftPos, this.topPos);
 
         if (!this.menu.getSlot(0).getItem().isEmpty()) {
             List<RecipeResult> results = this.menu.results;
@@ -196,9 +236,9 @@ public class FrostSmithingScreen extends AdjacentSmithingScreen<FrostSmithingMen
         TexturedButton right = this.right;
         if (left == null || right == null) return;
         left.active = enabled;
-        left.visible = enabled;
+        left.setVisible(enabled);
         right.active = enabled;
-        right.visible = enabled;
+        right.setVisible(enabled);
     }
 
     @Override
@@ -246,11 +286,13 @@ public class FrostSmithingScreen extends AdjacentSmithingScreen<FrostSmithingMen
             (this.menu.getSlot(0).hasItem() && this.menu.getSlot(IFrostSmithingRecipe.INPUT_SLOT).hasItem())
             && !this.menu.getSlot(this.menu.getResultSlot()).hasItem()
         ) {
-            graphics.blit(RenderPipelines.GUI_TEXTURED, SharedTextures.ERROR_SPRITE, x + 83, y + 48, 0, 0, 16, 16, 16, 16);
+            graphics.blit(GuiPipeline.TEXTURED, SharedTextures.ERROR_SPRITE, x + 83, y + 48, 0, 0, 16, 16, 16, 16);
         }
     }
 
-    private void extractOnboardingTooltips(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
+    private void extractErrorTooltip(GuiGraphicsExtractor graphics) {
+        int mouseX = graphics.mouseX();
+        int mouseY = graphics.mouseY();
         if (
             (this.menu.getSlot(IFrostSmithingRecipe.TEMPLATE_SLOT).hasItem()
              && this.menu.getSlot(IFrostSmithingRecipe.INPUT_SLOT).hasItem())
@@ -258,33 +300,6 @@ public class FrostSmithingScreen extends AdjacentSmithingScreen<FrostSmithingMen
             && this.isHovering(83, 48, 16, 16, mouseX, mouseY)
         ) {
             graphics.setTooltipForNextFrame(this.font, this.font.split(ERROR_TOOLTIP, 115), mouseX, mouseY);
-            return;
-        }
-
-        if (this.hoveredSlot == null) return;
-
-        ItemStack template = this.menu.getSlot(IFrostSmithingRecipe.TEMPLATE_SLOT).getItem();
-        if (template.isEmpty()) {
-            if (this.hoveredSlot.index == IFrostSmithingRecipe.TEMPLATE_SLOT) {
-                graphics.setTooltipForNextFrame(this.font, this.font.split(MISSING_TEMPLATE_TOOLTIP, 115), mouseX, mouseY);
-            }
-            return;
-        }
-
-        ItemStack hovered = this.hoveredSlot.getItem();
-        if (!hovered.isEmpty()) return;
-
-        Item item = template.getItem();
-        if (item instanceof PermutationTemplateItem permutation) {
-            if (this.hoveredSlot.index == IFrostSmithingRecipe.INPUT_SLOT) {
-                graphics.setTooltipForNextFrame(this.font, this.font.split(permutation.getInputTooltip(), 115), mouseX, mouseY);
-            } else if (this.hoveredSlot.index == IFrostSmithingRecipe.MATERIAL_SLOT) {
-                graphics.setTooltipForNextFrame(this.font, this.font.split(permutation.getMaterialTooltip(), 115), mouseX, mouseY);
-            }
-        } else if (item instanceof DeformationTemplateItem deformation) {
-            if (this.hoveredSlot.index == IFrostSmithingRecipe.INPUT_SLOT) {
-                graphics.setTooltipForNextFrame(this.font, this.font.split(deformation.getInputTooltip(), 115), mouseX, mouseY);
-            }
         }
     }
 }

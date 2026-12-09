@@ -13,7 +13,7 @@ import dev.dubhe.anvilcraft.saved.WormholeNetwork;
 import lombok.Getter;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.HolderLookup;
+import net.minecraft.core.HolderGetter;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientGamePacketListener;
@@ -703,7 +703,7 @@ public class CelestialForgingAnvilPortalBlockEntity extends BaseLaserBlockEntity
     // === 网络同步（26.1：getUpdateTag 仍基于 CompoundTag）===
 
     @Override
-    public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
+    public CompoundTag getUpdateTag(HolderGetter.Provider registries) {
         CompoundTag tag = super.getUpdateTag(registries);
         tag.putBoolean("emittingGamma", this.emittingGamma);
         tag.putInt("gammaLevel", this.gammaLevel);

@@ -2,13 +2,10 @@
   "type": "minecraft:chest",
   "pools": [
     {
-      "bonus_rolls": 0.0,
-      "conditions": [
-        {
-          "chance": 1.0,
-          "condition": "minecraft:random_chance"
-        }
-      ],
+      "condition": {
+        "type": "minecraft:random_chance",
+        "chance": 1.0
+      },
       "entries": [
         {
           "type": "minecraft:item",
@@ -20,7 +17,7 @@
           "weight": 15
         }
       ],
-      "rolls": 1.0
+      "rolls": 1
     }
   ],
   "random_sequence": "anvilcraft:gameplay/crab_trap/common"

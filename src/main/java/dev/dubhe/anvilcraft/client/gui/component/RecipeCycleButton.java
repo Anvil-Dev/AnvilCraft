@@ -2,8 +2,8 @@ package dev.dubhe.anvilcraft.client.gui.component;
 
 import dev.dubhe.anvilcraft.constant.SharedTextures;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.Button;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 
 public class RecipeCycleButton extends Button {
@@ -20,15 +20,17 @@ public class RecipeCycleButton extends Button {
     }
 
     @Override
-    protected void extractContents(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
+    protected void extractContents(GuiGraphicsExtractor graphics) {
         if (!this.visible) return;
+        int mouseX = graphics.mouseX();
+        int mouseY = graphics.mouseY();
         this.isHovered = this.isMouseOver(mouseX, mouseY);
         if (this.isHovered()) {
             graphics.setTooltipForNextFrame(this.getMessage(), mouseX, mouseY);
         }
         int offsetY = this.active && this.isHovered() ? 16 : 0;
         graphics.blit(
-            RenderPipelines.GUI_TEXTURED,
+            GuiPipeline.TEXTURED,
             SharedTextures.REDO,
             this.getX() + 1,
             this.getY() + 1,

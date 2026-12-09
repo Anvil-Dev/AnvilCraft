@@ -1,6 +1,5 @@
 {
   "type": "minecraft:crafting_shapeless",
-  "category": "misc",
   "group": "anvilcraft:magnet_ingot",
   "ingredients": [
     "anvilcraft:hollow_magnet_block"

@@ -1,6 +1,5 @@
 package dev.dubhe.anvilcraft.block.utility.redstone;
 
-import com.mojang.serialization.MapCodec;
 import dev.anvilcraft.lib.v2.piston.IMoveableEntityBlock;
 import dev.dubhe.anvilcraft.api.hammer.IHammerRemovable;
 import dev.dubhe.anvilcraft.block.entity.BigRedButtonBlockEntity;
@@ -40,7 +39,6 @@ import java.util.EnumMap;
 import java.util.Map;
 
 public class BigRedButtonBlock extends BaseEntityBlock implements IMoveableEntityBlock, IHammerRemovable {
-    public static final MapCodec<BigRedButtonBlock> CODEC = simpleCodec(BigRedButtonBlock::new);
     public static final EnumProperty<Direction> FACING = BlockStateProperties.FACING;
     public static final BooleanProperty PRESSED = BooleanProperty.create("pressed");
     private static final Map<Direction, VoxelShape> SHAPES = createShapes(true);
@@ -49,11 +47,6 @@ public class BigRedButtonBlock extends BaseEntityBlock implements IMoveableEntit
     public BigRedButtonBlock(Properties properties) {
         super(properties);
         this.registerDefaultState(this.stateDefinition.any().setValue(FACING, Direction.UP).setValue(PRESSED, false));
-    }
-
-    @Override
-    protected MapCodec<? extends BaseEntityBlock> codec() {
-        return CODEC;
     }
 
     @Override

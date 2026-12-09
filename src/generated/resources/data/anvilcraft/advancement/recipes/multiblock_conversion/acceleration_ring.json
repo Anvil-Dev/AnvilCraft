@@ -3,7 +3,7 @@
   "criteria": {
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:multiblock_conversion/acceleration_ring"
+        "recipes": "anvilcraft:multiblock_conversion/acceleration_ring"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

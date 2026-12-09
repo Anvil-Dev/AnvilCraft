@@ -3,7 +3,7 @@
   "criteria": {
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:time_warp/raw_tin"
+        "recipes": "anvilcraft:time_warp/raw_tin"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

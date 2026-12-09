@@ -1,6 +1,5 @@
 {
   "type": "minecraft:crafting_shaped",
-  "category": "misc",
   "group": "anvilcraft:bronze_ingot",
   "key": {
     "A": "#c:nuggets/bronze"

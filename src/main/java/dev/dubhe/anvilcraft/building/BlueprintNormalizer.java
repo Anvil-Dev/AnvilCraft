@@ -107,7 +107,8 @@ public final class BlueprintNormalizer {
         complete.replaceAll((pos, block) -> new BlueprintMultiblocks.PlacedBlock(pos,
             OrdinaryBlockAdapter.projectionState(block.state(), pos, packed), block.nbt()));
         BlockPos min = BlockPos.ZERO;
-        BlockPos max = new BlockPos(snapshot.size()).offset(-1, -1, -1);
+        Vec3i snapshotSize = snapshot.size();
+        BlockPos max = new BlockPos(snapshotSize.getX() - 1, snapshotSize.getY() - 1, snapshotSize.getZ() - 1);
         for (BlockPos pos : complete.keySet()) {
             min = new BlockPos(Math.min(min.getX(), pos.getX()), Math.min(min.getY(), pos.getY()), Math.min(min.getZ(), pos.getZ()));
             max = new BlockPos(Math.max(max.getX(), pos.getX()), Math.max(max.getY(), pos.getY()), Math.max(max.getZ(), pos.getZ()));

@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:exclamation_mark"
+        "recipes": "anvilcraft:exclamation_mark"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

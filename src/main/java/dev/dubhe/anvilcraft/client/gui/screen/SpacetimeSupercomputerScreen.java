@@ -13,24 +13,20 @@ import dev.dubhe.anvilcraft.model.CommandInfo;
 import dev.dubhe.anvilcraft.network.SpacetimeSupercomputerExecuteCommandPacket;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.multiplayer.ClientPacketListener;
-import net.minecraft.client.multiplayer.ClientSuggestionProvider;
-import net.minecraft.client.renderer.RenderPipelines;
-import net.minecraft.commands.CommandBuildContext;
-import net.minecraft.commands.SharedSuggestionProvider;
 import net.minecraft.commands.arguments.ResourceOrTagArgument;
-import net.minecraft.commands.arguments.ResourceOrTagKeyArgument;
 import net.minecraft.commands.arguments.TimeArgument;
+import net.minecraft.commands.suggestions.SuggestionContext;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.ARGB;
-import net.minecraft.util.Mth;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -89,51 +85,51 @@ public class SpacetimeSupercomputerScreen extends Screen {
         this.spacetimeSupercomputerBlockEntity = blockEntity;
     }
 
-    private void buildCommand(CommandDispatcher<ClientSuggestionProvider> dispatcher, CommandBuildContext context) {
-        LiteralArgumentBuilder<ClientSuggestionProvider> locate = LiteralArgumentBuilder.literal("locate");
+    private void buildCommand(CommandDispatcher<SuggestionContext> dispatcher) {
+        LiteralArgumentBuilder<SuggestionContext> locate = LiteralArgumentBuilder.literal("locate");
         locate.then(
-            LiteralArgumentBuilder.<ClientSuggestionProvider>literal("biome")
+            LiteralArgumentBuilder.<SuggestionContext>literal("biome")
                 .then(
                     RequiredArgumentBuilder.argument("biome",
-                        ResourceOrTagArgument.resourceOrTag(context, Registries.BIOME))
+                        ResourceOrTagArgument.resourceOrTag(Registries.BIOME))
                 )
         );
         locate.then(
-            LiteralArgumentBuilder.<ClientSuggestionProvider>literal("structure")
+            LiteralArgumentBuilder.<SuggestionContext>literal("structure")
                 .then(
                     RequiredArgumentBuilder.argument("structure",
-                        ResourceOrTagKeyArgument.resourceOrTagKey(Registries.STRUCTURE))
+                        ResourceOrTagArgument.resourceOrTag(Registries.STRUCTURE))
                 )
         );
         locate.then(
-            LiteralArgumentBuilder.<ClientSuggestionProvider>literal("poi")
+            LiteralArgumentBuilder.<SuggestionContext>literal("poi")
                 .then(
                     RequiredArgumentBuilder.argument("poi",
-                        ResourceOrTagArgument.resourceOrTag(context, Registries.POINT_OF_INTEREST_TYPE))
+                        ResourceOrTagArgument.resourceOrTag(Registries.POINT_OF_INTEREST_TYPE))
                 )
         );
         dispatcher.register(locate);
 
         dispatcher.register(
-            LiteralArgumentBuilder.<ClientSuggestionProvider>literal("time")
+            LiteralArgumentBuilder.<SuggestionContext>literal("time")
                 .then(
-                    LiteralArgumentBuilder.<ClientSuggestionProvider>literal("add")
+                    LiteralArgumentBuilder.<SuggestionContext>literal("add")
                         .then(
-                            RequiredArgumentBuilder.argument("time", TimeArgument.time())
+                            RequiredArgumentBuilder.argument("time", TimeArgument.time(0))
                         )
                 )
         );
         dispatcher.register(
-            LiteralArgumentBuilder.<ClientSuggestionProvider>literal("tick")
+            LiteralArgumentBuilder.<SuggestionContext>literal("tick")
                 .then(
-                    LiteralArgumentBuilder.<ClientSuggestionProvider>literal("sprint")
+                    LiteralArgumentBuilder.<SuggestionContext>literal("sprint")
                         .then(
                             LiteralArgumentBuilder.literal("stop")
                         )
                         .then(
-                            RequiredArgumentBuilder.<ClientSuggestionProvider, Integer>argument("time", TimeArgument.time(1))
+                            RequiredArgumentBuilder.<SuggestionContext, Integer>argument("time", TimeArgument.time(1))
                                 .suggests((ctx, builder) ->
-                                    SharedSuggestionProvider.suggest(new String[]{"60s", "1d", "3d"}, builder))
+                                    SuggestionContext.suggest(new String[]{"60s", "1d", "3d"}, builder))
                         )
                 )
         );
@@ -338,7 +334,9 @@ public class SpacetimeSupercomputerScreen extends Screen {
                 return true;
             }
             if (availableCommands.size() > LIST_ROWS) {
-                int newIndex = Mth.clamp(this.currentAvailableCommandButtonIndex + (int) -scrollY, 0, availableCommands.size() - LIST_ROWS);
+                int newIndex = Math.clamp(
+                    this.currentAvailableCommandButtonIndex + (int) -scrollY, 0, availableCommands.size() - LIST_ROWS
+                );
                 this.fillAvailableCommandList(newIndex);
                 this.availableCommandScrollOffset = newIndex;
                 return true;
@@ -350,7 +348,7 @@ public class SpacetimeSupercomputerScreen extends Screen {
                 return true;
             }
             if (historyCommands.size() > LIST_ROWS) {
-                int newIndex = Mth.clamp(this.currentHistoryCommandButtonIndex + (int) -scrollY, 0, historyCommands.size() - LIST_ROWS);
+                int newIndex = Math.clamp(this.currentHistoryCommandButtonIndex + (int) -scrollY, 0, historyCommands.size() - LIST_ROWS);
                 this.fillHistoryCommandList(newIndex);
                 this.historyCommandScrollOffset = newIndex;
                 return true;
@@ -417,7 +415,7 @@ public class SpacetimeSupercomputerScreen extends Screen {
                 int maxIndex = this.spacetimeSupercomputerBlockEntity.getAvailableCommands().size() - LIST_ROWS;
                 if (maxIndex > 0) {
                     this.draggedAvailableCommandScrollBarArea = true;
-                    int newIndex = Mth.clamp((int) ((mouseY - trackY) * (double) maxIndex / trackHeight), 0, maxIndex);
+                    int newIndex = Math.clamp((int) ((mouseY - trackY) * (double) maxIndex / trackHeight), 0, maxIndex);
                     this.availableCommandScrollOffset = newIndex;
                     this.fillAvailableCommandList(newIndex);
                     return true;
@@ -427,7 +425,7 @@ public class SpacetimeSupercomputerScreen extends Screen {
                 int maxIndex = this.spacetimeSupercomputerBlockEntity.getHistoryCommands().size() - LIST_ROWS;
                 if (maxIndex > 0) {
                     this.draggedHistoryCommandScrollBarArea = true;
-                    int newIndex = Mth.clamp((int) ((mouseY - trackY) * (double) maxIndex / trackHeight), 0, maxIndex);
+                    int newIndex = Math.clamp((int) ((mouseY - trackY) * (double) maxIndex / trackHeight), 0, maxIndex);
                     this.historyCommandScrollOffset = newIndex;
                     this.fillHistoryCommandList(newIndex);
                     return true;
@@ -447,7 +445,7 @@ public class SpacetimeSupercomputerScreen extends Screen {
         if (this.draggedAvailableCommandScrollBarArea) {
             int maxIndex = this.spacetimeSupercomputerBlockEntity.getAvailableCommands().size() - LIST_ROWS;
             if (maxIndex > 0) {
-                int newIndex = Mth.clamp((int) ((mouseY - trackY) * (double) maxIndex / trackHeight), 0, maxIndex);
+                int newIndex = Math.clamp((int) ((mouseY - trackY) * (double) maxIndex / trackHeight), 0, maxIndex);
                 this.availableCommandScrollOffset = newIndex;
                 this.fillAvailableCommandList(newIndex);
             }
@@ -456,7 +454,7 @@ public class SpacetimeSupercomputerScreen extends Screen {
         if (this.draggedHistoryCommandScrollBarArea) {
             int maxIndex = this.spacetimeSupercomputerBlockEntity.getHistoryCommands().size() - LIST_ROWS;
             if (maxIndex > 0) {
-                int newIndex = Mth.clamp((int) ((mouseY - trackY) * (double) maxIndex / trackHeight), 0, maxIndex);
+                int newIndex = Math.clamp((int) ((mouseY - trackY) * (double) maxIndex / trackHeight), 0, maxIndex);
                 this.historyCommandScrollOffset = newIndex;
                 this.fillHistoryCommandList(newIndex);
             }
@@ -477,10 +475,10 @@ public class SpacetimeSupercomputerScreen extends Screen {
             int maxY = posY + LIST_TRACK_HEIGHT;
             int maxIndex = totalCount - LIST_ROWS;
             int scrollY = posY + scrollOff * LIST_TRACK_HEIGHT / maxIndex;
-            scrollY = Mth.clamp(scrollY, posY, maxY);
+            scrollY = Math.clamp(scrollY, posY, maxY);
 
             guiGraphics.blitSprite(
-                RenderPipelines.GUI_TEXTURED,
+                GuiPipeline.TEXTURED,
                 SpacetimeSupercomputerScreen.SCROLLER_SPRITE,
                 SCROLLER_WIDTH, SCROLLER_HEIGHT, 0, 0,
                 posX, scrollY, SCROLLER_WIDTH, SCROLLER_HEIGHT
@@ -503,8 +501,8 @@ public class SpacetimeSupercomputerScreen extends Screen {
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTick) {
-        super.extractRenderState(guiGraphics, mouseX, mouseY, partialTick);
+    public void extractRenderState(GuiGraphicsExtractor guiGraphics) {
+        super.extractRenderState(guiGraphics);
         // 渲染标题
         int x = (this.width - 256) / 2;
         int y = (this.height - 166) / 2;
@@ -525,7 +523,7 @@ public class SpacetimeSupercomputerScreen extends Screen {
         // 渲染充能进度条（自下而上：贴图底边锚定在进度条底部，随充能向上展开）
         int chargingBarHeight = this.getChangingProgress();
         guiGraphics.blit(
-            RenderPipelines.GUI_TEXTURED,
+            GuiPipeline.TEXTURED,
             BUTTON_CHARGING_PROGRESS,
             x + 226, y + 108 + (52 - chargingBarHeight),
             0, 52 - chargingBarHeight,
@@ -534,7 +532,7 @@ public class SpacetimeSupercomputerScreen extends Screen {
         );
 
         // 渲染命令建议
-        this.commandSuggestions.extractRenderState(guiGraphics, mouseX, mouseY);
+        this.commandSuggestions.extractRenderState(guiGraphics);
 
         // 渲染滚动条
         this.renderScroller(
@@ -573,11 +571,11 @@ public class SpacetimeSupercomputerScreen extends Screen {
     }
 
     @Override
-    public void extractBackground(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTick) {
+    public void extractBackground(GuiGraphicsExtractor guiGraphics) {
         int x = (this.width - 256) / 2;
         int y = (this.height - 166) / 2;
         this.extractTransparentBackground(guiGraphics);
-        guiGraphics.blit(RenderPipelines.GUI_TEXTURED, BACKGROUND, x, y, 0, 0, 256, 166, 256, 256);
+        guiGraphics.blit(GuiPipeline.TEXTURED, BACKGROUND, x, y, 0, 0, 256, 166, 256, 256);
     }
 
     public void updateGui() {

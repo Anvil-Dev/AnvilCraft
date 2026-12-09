@@ -33,7 +33,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:anvil_hammer"
+        "recipes": "anvilcraft:anvil_hammer"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

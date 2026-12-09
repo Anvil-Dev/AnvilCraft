@@ -55,7 +55,7 @@ import dev.dubhe.anvilcraft.advancements.criterion.VoidEnergyCollectorWorkingTri
 import dev.dubhe.anvilcraft.advancements.criterion.VoidWalkerTrigger;
 import dev.dubhe.anvilcraft.advancements.criterion.WearBreathingHelmetTrigger;
 import dev.dubhe.anvilcraft.advancements.criterion.WormholeDeliveryTrigger;
-import net.minecraft.advancements.CriterionTrigger;
+import net.minecraft.advancements.triggers.CriterionTrigger;
 import net.minecraft.core.registries.Registries;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.registries.DeferredHolder;

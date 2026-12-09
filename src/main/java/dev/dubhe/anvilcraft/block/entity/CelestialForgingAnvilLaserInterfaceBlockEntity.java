@@ -8,7 +8,7 @@ import dev.dubhe.anvilcraft.util.BlockMiningEffect;
 import lombok.Getter;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.HolderLookup;
+import net.minecraft.core.HolderGetter;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.protocol.Packet;
@@ -368,7 +368,7 @@ public class CelestialForgingAnvilLaserInterfaceBlockEntity extends BaseLaserBlo
     // === 网络同步：getUpdateTag 发送标签，客户端经 loadAdditional 读取 ===
 
     @Override
-    public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
+    public CompoundTag getUpdateTag(HolderGetter.Provider registries) {
         CompoundTag tag = super.getUpdateTag(registries);
         tag.putInt("receivedLaserLevel", this.receivedLaserLevel);
         tag.putBoolean("receivedGamma", this.receivedGamma);

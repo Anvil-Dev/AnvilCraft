@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:uranium_ingot"
+        "recipes": "anvilcraft:uranium_ingot"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

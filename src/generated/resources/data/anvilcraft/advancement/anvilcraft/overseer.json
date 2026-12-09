@@ -3,7 +3,7 @@
   "criteria": {
     "craft_overseer": {
       "conditions": {
-        "recipe_id": "anvilcraft:overseer"
+        "recipes": "anvilcraft:overseer"
       },
       "trigger": "minecraft:recipe_crafted"
     }

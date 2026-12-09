@@ -15,7 +15,7 @@ import org.spongepowered.asm.mixin.injection.At;
 @Mixin(TntBlock.class)
 abstract class BlueprintTntOriginMixin {
     @WrapOperation(method = "prime(Lnet/minecraft/world/level/Level;Lnet/minecraft/core/BlockPos;"
-        + "Lnet/minecraft/world/entity/LivingEntity;)Z",
+        + "Lnet/minecraft/world/entity/LivingEntity;Lnet/minecraft/world/item/ItemStack;)Z",
         at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/Level;addFreshEntity(Lnet/minecraft/world/entity/Entity;)Z"))
     private static boolean anvilcraft$trackPrimed(
         Level level, Entity entity, Operation<Boolean> original, @Local(argsOnly = true) BlockPos pos

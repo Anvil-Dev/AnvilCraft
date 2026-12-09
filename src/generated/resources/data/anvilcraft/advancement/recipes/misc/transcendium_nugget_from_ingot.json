@@ -3,7 +3,7 @@
   "criteria": {
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:transcendium_nugget_from_ingot"
+        "recipes": "anvilcraft:transcendium_nugget_from_ingot"
       },
       "trigger": "minecraft:recipe_unlocked"
     },

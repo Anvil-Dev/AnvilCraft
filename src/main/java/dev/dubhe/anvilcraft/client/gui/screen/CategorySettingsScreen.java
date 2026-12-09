@@ -23,10 +23,10 @@ import dev.dubhe.anvilcraft.saved.storage.category.store.CategoryEntry;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.Registry;
@@ -239,9 +239,11 @@ public class CategorySettingsScreen extends Screen {
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
+    public void extractRenderState(GuiGraphicsExtractor graphics) {
+        int mouseX = graphics.mouseX();
+        int mouseY = graphics.mouseY();
         graphics.blit(
-            RenderPipelines.GUI_TEXTURED,
+            GuiPipeline.TEXTURED,
             this.flipped ? FLIPPED_BACKGROUND : CategorySettingsScreen.BACKGROUND,
             this.left,
             this.top,
@@ -258,7 +260,7 @@ public class CategorySettingsScreen extends Screen {
         this.extractPlayerInventory(graphics, mouseX, mouseY);
         this.extractTooltip(graphics, mouseX, mouseY);
 
-        super.extractRenderState(graphics, mouseX, mouseY, a);
+        super.extractRenderState(graphics);
     }
 
     private void extractListedArea(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
@@ -270,7 +272,7 @@ public class CategorySettingsScreen extends Screen {
             int top = this.top + 7 + (i - this.listedHead) * 20;
 
             graphics.blit(
-                RenderPipelines.GUI_TEXTURED,
+                GuiPipeline.TEXTURED,
                 CategoryButton.BACKGROUND,
                 left,
                 top,
@@ -307,7 +309,7 @@ public class CategorySettingsScreen extends Screen {
             int top = this.top + 7;
             int bottom = top + 200;
             graphics.blit(
-                RenderPipelines.GUI_TEXTURED,
+                GuiPipeline.TEXTURED,
                 CategoryList.SMALL_SLIDER,
                 this.sx(95),
                 top + (int) ((float) (bottom - top - 10) * this.listed.getScrollOffs()),
@@ -336,7 +338,7 @@ public class CategorySettingsScreen extends Screen {
             int top = this.top + 7 + (i - this.alternateHead) / 2 * 20;
 
             graphics.blit(
-                RenderPipelines.GUI_TEXTURED,
+                GuiPipeline.TEXTURED,
                 CategoryButton.BACKGROUND,
                 left,
                 top,
@@ -371,7 +373,7 @@ public class CategorySettingsScreen extends Screen {
             int top = this.top + 7;
             int bottom = top + 120;
             graphics.blit(
-                RenderPipelines.GUI_TEXTURED,
+                GuiPipeline.TEXTURED,
                 CategoryList.SMALL_SLIDER,
                 this.sx(289),
                 top + (int) ((float) (bottom - top - 10) * this.alternate.getScrollOffs()),
@@ -421,21 +423,21 @@ public class CategorySettingsScreen extends Screen {
 
     private void extractInventorySlotHighlightBack(GuiGraphicsExtractor graphics, int slot, int x, int y, int mouseX, int mouseY) {
         if (this.selected == slot) {
-            graphics.blitSprite(RenderPipelines.GUI_TEXTURED, CategorySettingsScreen.SLOT_SELECTED_BACK_SPRITE, x - 4, y - 4, 24, 24);
+            graphics.blitSprite(GuiPipeline.TEXTURED, CategorySettingsScreen.SLOT_SELECTED_BACK_SPRITE, x - 4, y - 4, 24, 24);
         }
 
         if (MathUtil.isInRange(mouseX, mouseY, x - 2, y - 2, x + 17, y + 17)) {
-            graphics.blitSprite(RenderPipelines.GUI_TEXTURED, CategorySettingsScreen.SLOT_HIGHLIGHT_BACK_SPRITE, x - 4, y - 4, 24, 24);
+            graphics.blitSprite(GuiPipeline.TEXTURED, CategorySettingsScreen.SLOT_HIGHLIGHT_BACK_SPRITE, x - 4, y - 4, 24, 24);
         }
     }
 
     private void extractInventorySlotHighlightFront(GuiGraphicsExtractor graphics, int slot, int x, int y, int mouseX, int mouseY) {
         if (this.selected == slot) {
-            graphics.blitSprite(RenderPipelines.GUI_TEXTURED, CategorySettingsScreen.SLOT_SELECTED_FRONT_SPRITE, x - 4, y - 4, 24, 24);
+            graphics.blitSprite(GuiPipeline.TEXTURED, CategorySettingsScreen.SLOT_SELECTED_FRONT_SPRITE, x - 4, y - 4, 24, 24);
         }
 
         if (MathUtil.isInRange(mouseX, mouseY, x - 2, y - 2, x + 17, y + 17)) {
-            graphics.blitSprite(RenderPipelines.GUI_TEXTURED, CategorySettingsScreen.SLOT_HIGHLIGHT_FRONT_SPRITE, x - 4, y - 4, 24, 24);
+            graphics.blitSprite(GuiPipeline.TEXTURED, CategorySettingsScreen.SLOT_HIGHLIGHT_FRONT_SPRITE, x - 4, y - 4, 24, 24);
         }
     }
 

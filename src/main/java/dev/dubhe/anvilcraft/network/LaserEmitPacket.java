@@ -8,11 +8,12 @@ import dev.dubhe.anvilcraft.block.entity.CelestialForgingAnvilLaserInterfaceBloc
 import dev.dubhe.anvilcraft.block.entity.CelestialForgingAnvilPortalBlockEntity;
 import dev.dubhe.anvilcraft.block.entity.CreativeLaserBlockEntity;
 import io.netty.buffer.ByteBuf;
-import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.state.BlockState;
 import org.jspecify.annotations.Nullable;
 
 import java.util.Optional;
@@ -58,6 +59,7 @@ public record LaserEmitPacket(int level, BlockPos laserPos, @Nullable BlockPos i
         } else {
             laser.clientUpdate(this.irradiatePos, this.level);
         }
-        Minecraft.getInstance().levelRenderer.setBlockDirty(this.laserPos, false);
+        BlockState state = player.level().getBlockState(this.laserPos);
+        player.level().sendBlockUpdated(this.laserPos, state, state, Block.UPDATE_ALL);
     }
 }

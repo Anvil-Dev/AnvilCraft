@@ -32,8 +32,8 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
+import net.neoforged.neoforge.fluids.FluidInstance;
 import net.neoforged.neoforge.fluids.FluidStack;
-import net.neoforged.neoforge.fluids.FluidType;
 import org.jspecify.annotations.Nullable;
 
 import java.util.List;
@@ -135,7 +135,7 @@ public final class JeiBlockIngredientUtil {
         return states.stream()
             .map(BlockState::getFluidState)
             .filter(state -> !state.isEmpty())
-            .map(state -> new FluidStack(state.getType(), FluidType.BUCKET_VOLUME))
+            .map(state -> new FluidStack(state.getType(), FluidInstance.BUCKET_VOLUME))
             .distinct()
             .toList();
     }
@@ -146,7 +146,7 @@ public final class JeiBlockIngredientUtil {
         FluidStack fluid = ingredient.getIngredient(NeoForgeTypes.FLUID_STACK).orElse(null);
         if (fluid != null) {
             for (BlockState state : states) {
-                if (state.getFluidState().getType().isSame(fluid.getFluid())) return state;
+                if (state.getFluidState().is(fluid.getFluid())) return state;
             }
         }
         ItemStack stack = ingredient.getItemStack().orElse(null);

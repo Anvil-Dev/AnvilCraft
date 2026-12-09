@@ -66,7 +66,7 @@ public class RailgunAnvilRenderer extends EntityRenderer<RailgunAnvilEntity, Rai
         if (state.returning) {
             pose.pushPose();
             pose.translate(0.0, 0.25, 0.0);
-            pose.mulPose(Axis.YP.rotationDegrees(state.ageInTicks * 18.0F));
+            pose.rotateDegrees(Axis.YP, state.ageInTicks * 18.0F);
             state.returnedItem.submit(
                 pose,
                 collector,
@@ -83,7 +83,7 @@ public class RailgunAnvilRenderer extends EntityRenderer<RailgunAnvilEntity, Rai
         if (blockState.getRenderShape() != RenderShape.MODEL) return;
         pose.pushPose();
         pose.translate(-0.5, 0.0, -0.5);
-        collector.submitMovingBlock(pose, state.movingBlockRenderState);
+        collector.submitMovingBlock(pose, state.movingBlockRenderState, state.outlineColor);
         pose.popPose();
         super.submit(state, pose, collector, camera);
     }

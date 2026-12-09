@@ -183,7 +183,7 @@ public final class FishTankRecipes {
             ResourceHandler<ItemResource> source, BlockPos pos
         ) {
             super(context.getLevel());
-            Vec3 center = pos.getCenter();
+            Vec3 center = Vec3.atCenterOf(pos);
             Vec3 size = new Vec3(1, 1, 1);
             this.bounds = Range.of(center, size);
             for (int slot = 0; slot < snapshot.size(); slot++) {

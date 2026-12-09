@@ -3,7 +3,7 @@
   "criteria": {
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:block_smear/stripped_dark_oak_wood_strip"
+        "recipes": "anvilcraft:block_smear/stripped_dark_oak_wood_strip"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

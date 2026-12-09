@@ -12,7 +12,7 @@ import dev.dubhe.anvilcraft.network.ChargeCollectorIncomingChargePacket;
 import lombok.Getter;
 import lombok.Setter;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.HolderLookup;
+import net.minecraft.core.HolderGetter;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
 import net.minecraft.server.level.ServerLevel;
@@ -27,6 +27,7 @@ import net.minecraft.world.level.storage.TagValueOutput;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.network.PacketDistributor;
 import org.jspecify.annotations.Nullable;
 
@@ -106,7 +107,7 @@ public class InfiniteCollectorBlockEntity extends BlockEntity implements IPowerP
     }
 
     @Override
-    public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
+    public CompoundTag getUpdateTag(HolderGetter.Provider registries) {
         TagValueOutput output = TagValueOutput.createWithContext(ProblemReporter.DISCARDING, registries);
         this.saveAdditional(output);
         return output.buildResult();
@@ -242,7 +243,7 @@ public class InfiniteCollectorBlockEntity extends BlockEntity implements IPowerP
     @Override
     public AABB shape() {
         int diameter = AnvilCraft.CONFIG.machines.infiniteCollectorRange * 2 + 1;
-        return AABB.ofSize(this.getBlockPos().getCenter(), diameter, diameter, diameter);
+        return AABB.ofSize(Vec3.atCenterOf(this.getBlockPos()), diameter, diameter, diameter);
     }
 
     @Override

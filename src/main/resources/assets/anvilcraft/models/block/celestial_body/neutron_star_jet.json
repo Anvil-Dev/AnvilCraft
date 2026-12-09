@@ -12,7 +12,7 @@
 		{
 			"from": [7, 10, 7],
 			"to": [9, 32, 9],
-			"shade": false,
+			"shade_direction_override": "up",
 			"rotation": {"angle": 0, "axis": "z", "origin": [8, 8, 8]},
 			"faces": {
 				"north": {"uv": [0, 0, 2, 16], "texture": "#0"},
@@ -24,7 +24,7 @@
 		{
 			"from": [7, -16, 7],
 			"to": [9, 6, 9],
-			"shade": false,
+			"shade_direction_override": "up",
 			"rotation": {"angle": 0, "axis": "z", "origin": [8, 8, 8]},
 			"faces": {
 				"north": {"uv": [0, 16, 2, 0], "texture": "#0"},

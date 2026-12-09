@@ -12,7 +12,6 @@ import net.minecraft.client.renderer.feature.ModelFeatureRenderer;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.core.Direction;
-import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.transfer.fluid.FluidResource;
@@ -58,7 +57,7 @@ public class StorageFluidPortBlockEntityRenderer
         // 标记与罐内内容彼此独立：罐里有流体时也要画出标记图标，与 1.21.1 一致
         FluidStack marked = port.getMarkedFluid();
         state.setMarkedResource(marked.isEmpty() ? null : FluidResource.of(marked));
-        state.setFill(Mth.clamp((float) stored.getAmount() / StorageFluidPortBlockEntity.CAPACITY_MB, 0, 1));
+        state.setFill(Math.clamp((float) stored.getAmount() / StorageFluidPortBlockEntity.CAPACITY_MB, 0F, 1F));
     }
 
     @Override

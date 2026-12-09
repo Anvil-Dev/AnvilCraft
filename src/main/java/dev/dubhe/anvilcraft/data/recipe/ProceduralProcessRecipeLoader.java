@@ -21,7 +21,7 @@ import net.neoforged.neoforge.common.Tags;
 
 public class ProceduralProcessRecipeLoader {
     public static void init(RegistrumRecipeProvider provider) {
-        var blocks = provider.getRegistries().lookupOrThrow(Registries.BLOCK);
+        var blocks = provider.getRegistries().lookup(Registries.BLOCK);
         ProceduralProcessRecipeBuilder.of(BlockStatePredicate.builder().of(blocks, BlockTags.SHULKER_BOXES).build())
             .addStep(
                 BlockCompressRecipe.builder()

@@ -105,14 +105,14 @@ public class MonolithCoreBlockEntityRenderer
         if (age >= AnvilCraft.CONFIG.world.monolithOfferingTicks) return;
         pose.pushPose();
         pose.translate(0.5, 0.5, 0.5);
-        if (axis == Direction.Axis.X) pose.mulPose(Axis.YP.rotationDegrees(90));
+        if (axis == Direction.Axis.X) pose.rotateDegrees(Axis.YP, 90);
         pose.translate(-0.5, -0.5, -0.5);
         if (age < AnvilCraft.CONFIG.world.monolithDissolveTicks) {
-            float progress = Mth.clamp((age - 10) / (AnvilCraft.CONFIG.world.monolithDissolveTicks - 10), 0, 1);
+            float progress = Math.clamp((age - 10) / (AnvilCraft.CONFIG.world.monolithDissolveTicks - 10), 0F, 1F);
             final float alpha = 1 - progress * progress * (3 - 2 * progress);
             pose.pushPose();
             pose.translate(0.5, 0.5, 0.5);
-            if (!giant) pose.mulPose(Axis.YP.rotationDegrees(90));
+            if (!giant) pose.rotateDegrees(Axis.YP, 90);
             pose.scale(0.998F, 0.998F, 0.998F);
             pose.translate(-0.5, -0.5, -0.5);
             this.renderAnvil(offering, alpha, pose, buffers, light, overlay);
@@ -132,7 +132,10 @@ public class MonolithCoreBlockEntityRenderer
             for (ColoredQuad colored : quads) {
                 BakedQuad quad = colored.quad();
                 int tint = colored.tint();
-                float shade = !quad.materialInfo().shade() ? 1 : switch (quad.direction()) {
+                Direction shadeDir = quad.materialInfo().shadeDirectionOverride() != null
+                    ? quad.materialInfo().shadeDirectionOverride()
+                    : quad.direction();
+                float shade = switch (shadeDir) {
                     case DOWN -> 0.5F;
                     case UP -> 1.0F;
                     case NORTH, SOUTH -> 0.8F;

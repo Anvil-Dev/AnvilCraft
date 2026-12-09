@@ -18,7 +18,7 @@ import dev.dubhe.anvilcraft.util.ItemResourceHelper;
 import lombok.Getter;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.HolderLookup;
+import net.minecraft.core.HolderGetter;
 import net.minecraft.core.NonNullList;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.RegistryFriendlyByteBuf;
@@ -162,7 +162,7 @@ public class ItemDetectorBlockEntity extends BlockEntity implements MenuProvider
     }
 
     @Override
-    public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
+    public CompoundTag getUpdateTag(HolderGetter.Provider registries) {
         if (!this.rangeChanged) return new CompoundTag();
         CompoundTag tag = super.getUpdateTag(registries);
         tag.putInt("Range", this.range);
@@ -312,15 +312,15 @@ public class ItemDetectorBlockEntity extends BlockEntity implements MenuProvider
     }
 
     public void increaseRange() {
-        this.range = Mth.clamp(this.range + 1, ItemDetectorBlockEntity.MIN_RANGE, ItemDetectorBlockEntity.MAX_RANGE);
+        this.range = Math.clamp(this.range + 1, ItemDetectorBlockEntity.MIN_RANGE, ItemDetectorBlockEntity.MAX_RANGE);
     }
 
     public void decreaseRange() {
-        this.range = Mth.clamp(this.range - 1, ItemDetectorBlockEntity.MIN_RANGE, ItemDetectorBlockEntity.MAX_RANGE);
+        this.range = Math.clamp(this.range - 1, ItemDetectorBlockEntity.MIN_RANGE, ItemDetectorBlockEntity.MAX_RANGE);
     }
 
     public void setRange(int range) {
-        range = Mth.clamp(range, ItemDetectorBlockEntity.MIN_RANGE, ItemDetectorBlockEntity.MAX_RANGE);
+        range = Math.clamp(range, ItemDetectorBlockEntity.MIN_RANGE, ItemDetectorBlockEntity.MAX_RANGE);
         if (this.range == range) return;
         this.range = range;
         this.recalcDetectionRange();

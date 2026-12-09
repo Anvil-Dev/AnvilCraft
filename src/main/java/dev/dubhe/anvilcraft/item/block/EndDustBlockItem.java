@@ -12,6 +12,7 @@ import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.Vec3;
 
 public class EndDustBlockItem extends BlockItem {
     public EndDustBlockItem(Block block, Properties properties) {
@@ -32,7 +33,7 @@ public class EndDustBlockItem extends BlockItem {
 
         if (!(level.getBlockState(blockPos).is(BlockTags.REPLACEABLE))) return InteractionResult.FAIL;
         BlockHitResult blockHitResult =
-            new BlockHitResult(blockPos.getCenter(), player.getDirection(), blockPos, false);
+            new BlockHitResult(Vec3.atCenterOf(blockPos), player.getDirection(), blockPos, false);
         BlockPlaceContext blockPlaceContext = new BlockPlaceContext(level, player, usedHand, itemStack, blockHitResult);
         if (!this.canPlace(blockPlaceContext, this.getBlock().defaultBlockState())) return InteractionResult.FAIL;
         if (this.place(blockPlaceContext) == InteractionResult.FAIL) return InteractionResult.FAIL;

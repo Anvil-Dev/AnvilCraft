@@ -121,11 +121,11 @@ public abstract class ProcessingItemStackRenderer<T extends BlockEntity & IItemR
                 displayed.addPose(pose.last().pose());
             } else {
                 int remaining = items.size() - index;
-                pose.mulPose(Axis.YP.rotationDegrees(randomOffset));
+                pose.rotateDegrees(Axis.YP, randomOffset);
                 float angle = Mth.DEG_TO_RAD * (partAngle * remaining);
                 float radius = items.size() == 1 ? 0 : 0.125F;
                 pose.translate(radius * Mth.cos(angle), 0, -radius * Mth.sin(angle));
-                pose.mulPose(new Quaternionf().rotateY(Mth.DEG_TO_RAD * (partAngle * remaining + 35))
+                pose.rotate(new Quaternionf().rotateY(Mth.DEG_TO_RAD * (partAngle * remaining + 35))
                     .rotateX(Mth.DEG_TO_RAD * this.getItemBaseXRotationDeg()));
                 for (int layer = 0; layer <= items.get(index).getCount() / 8; layer++) {
                     pose.pushPose();

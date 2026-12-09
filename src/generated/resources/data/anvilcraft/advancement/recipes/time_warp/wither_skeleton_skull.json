@@ -3,7 +3,7 @@
   "criteria": {
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:time_warp/wither_skeleton_skull"
+        "recipes": "anvilcraft:time_warp/wither_skeleton_skull"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

@@ -31,8 +31,7 @@ public record BlockStateModelTessellateState(
             overlayCoords,
             tint,
             null,
-            0,
-            null
+            0
         );
     }
 }

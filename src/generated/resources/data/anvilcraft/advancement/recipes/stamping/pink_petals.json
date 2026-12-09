@@ -3,7 +3,7 @@
   "criteria": {
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:stamping/pink_petals"
+        "recipes": "anvilcraft:stamping/pink_petals"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

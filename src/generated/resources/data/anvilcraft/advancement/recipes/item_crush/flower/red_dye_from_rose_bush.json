@@ -3,7 +3,7 @@
   "criteria": {
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:item_crush/flower/red_dye_from_rose_bush"
+        "recipes": "anvilcraft:item_crush/flower/red_dye_from_rose_bush"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

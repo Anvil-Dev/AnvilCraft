@@ -27,7 +27,8 @@ public record StructureScannerStatusPacket(int containerId, Component message) i
 
     @Override
     public void handleOnClient(Player player) {
-        if (Minecraft.getInstance().screen instanceof StructureScannerScreen screen && screen.getMenu().containerId == this.containerId) {
+        if (Minecraft.getInstance().gui.screen() instanceof StructureScannerScreen screen
+            && screen.getMenu().containerId == this.containerId) {
             screen.showStatus(this.message);
         }
     }

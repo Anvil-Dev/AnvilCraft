@@ -33,7 +33,7 @@ public record CreativeLaserInitPacket(int level, LensType lensType, boolean gamm
 
     @Override
     public void handleOnClient(Player player) {
-        if (!(Minecraft.getInstance().screen instanceof CreativeLaserScreen screen)) return;
+        if (!(Minecraft.getInstance().gui.screen() instanceof CreativeLaserScreen screen)) return;
         screen.setValue(this.level, this.lensType, this.gamma);
     }
 

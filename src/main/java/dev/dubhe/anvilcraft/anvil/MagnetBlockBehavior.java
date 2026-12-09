@@ -11,6 +11,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.Vec3;
 
 import java.util.Collections;
 
@@ -23,7 +24,7 @@ public class MagnetBlockBehavior implements IAnvilBehavior {
             AnvilUtil.dropItems(
                 Collections.singletonList(new ItemStack(ModItems.MAGNET_INGOT.get())),
                 level,
-                hitBlockPos.getCenter()
+                Vec3.atCenterOf(hitBlockPos)
             );
             return true;
         } else if (hitBlockState.is(ModBlocks.FERRITE_CORE_MAGNET_BLOCK.get())) {
@@ -32,7 +33,7 @@ public class MagnetBlockBehavior implements IAnvilBehavior {
             AnvilUtil.dropItems(
                 Collections.singletonList(new ItemStack(Items.IRON_INGOT)),
                 level,
-                hitBlockPos.getCenter()
+                Vec3.atCenterOf(hitBlockPos)
             );
             return true;
         }

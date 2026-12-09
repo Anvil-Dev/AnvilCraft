@@ -7,14 +7,18 @@ import dev.dubhe.anvilcraft.constant.SharedTextures;
 import dev.dubhe.anvilcraft.inventory.EmberSmithingMenu;
 import dev.dubhe.anvilcraft.item.template.mto.BaseMultipleToOneTemplateItem;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
+import net.minecraft.client.gui.components.Tooltip;
+import net.minecraft.client.gui.components.inventory.SlotWidget;
 import net.minecraft.client.gui.screens.inventory.CyclingSlotBackground;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
+import org.jspecify.annotations.Nullable;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
@@ -67,7 +71,46 @@ public class EmberSmithingScreen extends AdjacentSmithingScreen<EmberSmithingMen
     }
 
     @Override
-    protected void extractLabels(GuiGraphicsExtractor graphics, int xm, int ym) {
+    protected void updateSlotWidgets() {
+        List<SlotWidget> widgets = new ArrayList<>();
+        for (Slot slot : this.menu.slots) {
+            widgets.add(new SlotWidget(
+                slot,
+                this.minecraft,
+                this.getImageWidth(),
+                this.leftPos,
+                this.topPos,
+                SlotWidget.defaultTooltipWithCustomEmpty(this.minecraft, this::createEmptySlotTooltip)
+            ));
+        }
+        this.setSlotWidgets(widgets);
+    }
+
+    private @Nullable Tooltip createEmptySlotTooltip(Slot slot) {
+        ItemStack template = this.menu.getSlot(0).getItem();
+        if (template.isEmpty()) {
+            return slot.index == 0 ? Tooltip.create(EmberSmithingScreen.MISSING_TEMPLATE_TOOLTIP) : null;
+        }
+        if (template.getItem() instanceof BaseMultipleToOneTemplateItem templateItem) {
+            if (slot.index == 1) {
+                return Tooltip.create(templateItem.getMaterialTooltip());
+            }
+            ItemStack material = this.menu.getSlot(1).getItem();
+            if (
+                slot.index >= 2 && slot.index <= 9
+                && material.getItem() instanceof IMultipleMaterial materialItem
+                && this.isSlotEnabled(slot.index)
+            ) {
+                return Tooltip.create(materialItem.getInputTooltip(
+                    this.menu.getSlot(0).getItem(), this.menu.getInputStacks()
+                ));
+            }
+        }
+        return null;
+    }
+
+    @Override
+    protected void extractLabels(GuiGraphicsExtractor graphics) {
         graphics.text(this.font, this.title, this.titleLabelX, this.titleLabelY, 0xFF404040, false);
     }
 
@@ -116,23 +159,23 @@ public class EmberSmithingScreen extends AdjacentSmithingScreen<EmberSmithingMen
     }
 
     @Override
-    public void extractContents(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
-        super.extractContents(graphics, mouseX, mouseY, a);
-        this.extractOnboardingTooltips(graphics, mouseX, mouseY);
+    public void extractContents(GuiGraphicsExtractor graphics) {
+        super.extractContents(graphics);
+        this.extractErrorTooltip(graphics);
     }
 
     @Override
-    public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
-        super.extractBackground(graphics, mouseX, mouseY, a);
-        this.templateIcon.extractRenderState(this.menu, graphics, a, this.leftPos, this.topPos);
-        this.materialIcon.extractRenderState(this.menu, graphics, a, this.leftPos, this.topPos);
-        this.inputIcons.forEach(icon -> icon.extractRenderState(this.menu, graphics, a, this.leftPos, this.topPos));
+    public void extractBackground(GuiGraphicsExtractor graphics) {
+        super.extractBackground(graphics);
+        this.templateIcon.extractRenderState(this.menu, graphics, this.leftPos, this.topPos);
+        this.materialIcon.extractRenderState(this.menu, graphics, this.leftPos, this.topPos);
+        this.inputIcons.forEach(icon -> icon.extractRenderState(this.menu, graphics, this.leftPos, this.topPos));
 
         for (int i = 2; i < 10; i++) {
             if (this.isSlotEnabled(i)) continue;
             Slot slot = this.menu.getSlot(i);
             graphics.blit(
-                RenderPipelines.GUI_TEXTURED,
+                GuiPipeline.TEXTURED,
                 SharedTextures.DISABLED_SLOT,
                 this.leftPos + slot.x,
                 this.topPos + slot.y,
@@ -153,37 +196,19 @@ public class EmberSmithingScreen extends AdjacentSmithingScreen<EmberSmithingMen
     @Override
     protected void extractErrorIcon(GuiGraphicsExtractor graphics, int xo, int yo) {
         if (this.menu.canCreateResult()) return;
-        graphics.blit(RenderPipelines.GUI_TEXTURED, SharedTextures.ERROR_SPRITE, xo + 123, yo + 48, 0, 0, 16, 16, 16, 16);
+        graphics.blit(GuiPipeline.TEXTURED, SharedTextures.ERROR_SPRITE, xo + 123, yo + 48, 0, 0, 16, 16, 16, 16);
     }
 
-    private void extractOnboardingTooltips(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
-        Optional<Component> optional = Optional.empty();
+    private void extractErrorTooltip(GuiGraphicsExtractor graphics) {
+        int mouseX = graphics.mouseX();
+        int mouseY = graphics.mouseY();
         if (!this.menu.canCreateResult() && this.isHovering(123, 48, 16, 16, mouseX, mouseY)) {
-            optional = Optional.of(EmberSmithingScreen.ERROR_TOOLTIP);
+            graphics.setTooltipForNextFrame(
+                this.font,
+                this.font.split(EmberSmithingScreen.ERROR_TOOLTIP, 115),
+                mouseX,
+                mouseY
+            );
         }
-        if (this.hoveredSlot != null) {
-            ItemStack template = this.menu.getSlot(0).getItem();
-            ItemStack material = this.menu.getSlot(1).getItem();
-            ItemStack hovered = this.hoveredSlot.getItem();
-            if (template.isEmpty()) {
-                if (this.hoveredSlot.index == 0) {
-                    optional = Optional.of(EmberSmithingScreen.MISSING_TEMPLATE_TOOLTIP);
-                }
-            } else {
-                if (template.getItem() instanceof BaseMultipleToOneTemplateItem templateItem && hovered.isEmpty()) {
-                    if (this.hoveredSlot.index == 1) {
-                        optional = Optional.of(templateItem.getMaterialTooltip());
-                    } else if (
-                        this.hoveredSlot.index >= 2 && this.hoveredSlot.index <= 9
-                            && material.getItem() instanceof IMultipleMaterial materialItem
-                            && this.isSlotEnabled(this.hoveredSlot.index)
-                    ) {
-                        optional = Optional.of(materialItem.getInputTooltip(
-                            this.menu.getSlot(0).getItem(), this.menu.getInputStacks()));
-                    }
-                }
-            }
-        }
-        optional.ifPresent(component -> graphics.setTooltipForNextFrame(this.font, this.font.split(component, 115), mouseX, mouseY));
     }
 }

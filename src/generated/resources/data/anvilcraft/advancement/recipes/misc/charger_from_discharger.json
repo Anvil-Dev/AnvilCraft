@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:charger_from_discharger"
+        "recipes": "anvilcraft:charger_from_discharger"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

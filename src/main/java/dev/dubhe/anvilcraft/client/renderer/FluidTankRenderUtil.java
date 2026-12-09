@@ -4,6 +4,7 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import dev.dubhe.anvilcraft.client.support.FluidRenderHelper;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.rendertype.RenderType;
+import net.neoforged.neoforge.common.Tags;
 import net.neoforged.neoforge.transfer.fluid.FluidResource;
 
 public final class FluidTankRenderUtil {
@@ -23,7 +24,7 @@ public final class FluidTankRenderUtil {
         PoseStack pose, SubmitNodeCollector collector, int light, RenderType type
     ) {
         float inset = INSET + insetPixels / 16F;
-        boolean gas = resource.getFluidType().isLighterThanAir();
+        boolean gas = resource.is(Tags.Fluids.LIGHTER_THAN_AIR);
         float maxY = gas ? 1 - inset : inset + fill * (1 - 2 * inset);
         FluidRenderHelper.submitFluidBox(resource, amount, inset, inset, inset, 1 - inset, maxY, 1 - inset,
             gas ? fill : 1, pose, collector, light, type);

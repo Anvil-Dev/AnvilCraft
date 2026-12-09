@@ -43,7 +43,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:chocolate"
+        "recipes": "anvilcraft:chocolate"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

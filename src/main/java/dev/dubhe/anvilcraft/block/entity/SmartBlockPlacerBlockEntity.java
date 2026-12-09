@@ -31,7 +31,7 @@ import lombok.Getter;
 import lombok.Setter;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.HolderLookup;
+import net.minecraft.core.HolderGetter;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.ByteArrayTag;
 import net.minecraft.nbt.ByteTag;
@@ -1210,7 +1210,7 @@ public class SmartBlockPlacerBlockEntity extends BlockEntity
         }
     }
 
-    private void loadBlueprintData(CompoundTag tag, HolderLookup.Provider registries) {
+    private void loadBlueprintData(CompoundTag tag, HolderGetter.Provider registries) {
         BlockState[] blueprintStates = new BlockState[POSITION_COUNT];
         Arrays.fill(blueprintStates, Blocks.AIR.defaultBlockState());
         var lookup = registries.lookupOrThrow(Registries.BLOCK);
@@ -1264,7 +1264,7 @@ public class SmartBlockPlacerBlockEntity extends BlockEntity
     private static @Nullable Either<ItemStack, BlockState> loadDisplayedBlock(
         CompoundTag tag,
         String key,
-        HolderLookup.Provider registries
+        HolderGetter.Provider registries
     ) {
         if (!(tag.get(key) instanceof CompoundTag)) {
             return null;
@@ -1283,7 +1283,7 @@ public class SmartBlockPlacerBlockEntity extends BlockEntity
         return null;
     }
 
-    private static @Nullable Either<ItemStack, BlockState> loadLegacyDisplayedBlock(CompoundTag tag, HolderLookup.Provider registries) {
+    private static @Nullable Either<ItemStack, BlockState> loadLegacyDisplayedBlock(CompoundTag tag, HolderGetter.Provider registries) {
         if (!(tag.get("missingBlockItem") instanceof CompoundTag)) {
             return null;
         }
@@ -1299,7 +1299,7 @@ public class SmartBlockPlacerBlockEntity extends BlockEntity
         @SuppressWarnings("SameParameterValue")
         String key,
         BlockPos blockEntityPos,
-        HolderLookup.Provider registries
+        HolderGetter.Provider registries
     ) {
         Either<ItemStack, BlockState> displayedBlock = loadDisplayedBlock(tag, key, registries);
         if (displayedBlock == null) {
@@ -1455,7 +1455,7 @@ public class SmartBlockPlacerBlockEntity extends BlockEntity
 
     // region BlockEntity - Update
     @Override
-    public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
+    public CompoundTag getUpdateTag(HolderGetter.Provider registries) {
         CompoundTag tag = this.saveWithoutMetadata(registries);
         tag.putInt("selectionRevision", this.selectionRevision);
         return tag;
@@ -1489,7 +1489,7 @@ public class SmartBlockPlacerBlockEntity extends BlockEntity
         super.loadAdditional(input);
         this.selectionRevision = input.getIntOr("selectionRevision", this.selectionRevision);
         CompoundTag tag = input.read(MapCodec.assumeMapUnsafe(CompoundTag.CODEC)).orElseGet(CompoundTag::new);
-        HolderLookup.Provider registries = input.lookup();
+        HolderGetter.Provider registries = input.lookup();
         RegistryOps<Tag> ops = registries.createSerializationContext(NbtOps.INSTANCE);
         if (tag.contains("operation")) {
             this.operation = OperationMode.CODEC.parse(ops, tag.get("operation")).result().orElse(OperationMode.PICKUP);
@@ -1516,7 +1516,7 @@ public class SmartBlockPlacerBlockEntity extends BlockEntity
         this.pointer = null;
     }
 
-    private void loadBlueprintItem(CompoundTag tag, HolderLookup.Provider registries) {
+    private void loadBlueprintItem(CompoundTag tag, HolderGetter.Provider registries) {
         this.loadingBlueprintInventory = true;
         try {
             if ((tag.get("blueprintInventory") instanceof CompoundTag)) {
@@ -1553,7 +1553,7 @@ public class SmartBlockPlacerBlockEntity extends BlockEntity
         }
     }
 
-    private void loadLegacyBlueprintItem(CompoundTag tag, HolderLookup.Provider registries) {
+    private void loadLegacyBlueprintItem(CompoundTag tag, HolderGetter.Provider registries) {
         ItemStack blueprintItem = ItemStack.EMPTY;
         if ((tag.get("diskInventory") instanceof CompoundTag)) {
             blueprintItem = parseStack(registries, tag.getCompoundOrEmpty("diskInventory"));
@@ -1568,7 +1568,7 @@ public class SmartBlockPlacerBlockEntity extends BlockEntity
         }
     }
 
-    private static ItemStack loadLegacyBlueprintItem(ListTag items, HolderLookup.Provider registries) {
+    private static ItemStack loadLegacyBlueprintItem(ListTag items, HolderGetter.Provider registries) {
         for (int index = 0; index < items.size(); index++) {
             CompoundTag entry = items.getCompoundOrEmpty(index);
             CompoundTag itemTag = (entry.get("Item") instanceof CompoundTag)
@@ -1671,7 +1671,7 @@ public class SmartBlockPlacerBlockEntity extends BlockEntity
         return this.blueprintItemHandler.getResource(0).toStack(this.blueprintItemHandler.getAmountAsInt(0));
     }
 
-    private static ItemStack parseStack(HolderLookup.Provider registries, CompoundTag tag) {
+    private static ItemStack parseStack(HolderGetter.Provider registries, CompoundTag tag) {
         return ItemStack.OPTIONAL_CODEC.parse(registries.createSerializationContext(NbtOps.INSTANCE), tag).result().orElse(ItemStack.EMPTY);
     }
 

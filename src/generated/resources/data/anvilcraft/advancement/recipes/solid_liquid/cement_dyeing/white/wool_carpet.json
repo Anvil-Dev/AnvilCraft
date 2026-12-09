@@ -3,7 +3,7 @@
   "criteria": {
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:solid_liquid/cement_dyeing/white/wool_carpet"
+        "recipes": "anvilcraft:solid_liquid/cement_dyeing/white/wool_carpet"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

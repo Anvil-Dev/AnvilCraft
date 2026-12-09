@@ -5,7 +5,7 @@
 		{
 			"from": [1, 4, 1],
 			"to": [15, 12, 15],
-			"shade": false,
+			"shade_direction_override": "up",
 			"faces": {
 				"north": {"uv": [1, 4, 15, 12], "texture": "#content", "tintindex": 1},
 				"east": {"uv": [1, 4, 15, 12], "texture": "#content", "tintindex": 1},

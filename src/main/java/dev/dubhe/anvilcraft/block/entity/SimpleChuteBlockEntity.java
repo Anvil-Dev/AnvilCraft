@@ -122,7 +122,7 @@ public class SimpleChuteBlockEntity extends PlatedChuteBlockEntity
                     break;
                 }
             } else {
-                Vec3 center = this.getBlockPos().relative(this.getDirection()).getCenter();
+                Vec3 center = Vec3.atCenterOf(this.getBlockPos().relative(this.getDirection()));
                 List<ItemEntity> itemEntities = Objects.requireNonNull(this.getLevel()).getEntitiesOfClass(
                     ItemEntity.class,
                     new AABB(this.getBlockPos().relative(this.getDirection())).expandTowards(0, -0.5, 0),
@@ -228,7 +228,7 @@ public class SimpleChuteBlockEntity extends PlatedChuteBlockEntity
     @Override
     public void preRemoveSideEffects(BlockPos pos, BlockState state) {
         super.preRemoveSideEffects(pos, state);
-        Vec3 center = pos.getCenter();
+        Vec3 center = Vec3.atCenterOf(pos);
         Level level = this.level;
         if (level != null) {
             Containers.dropItemStack(level, center.x, center.y, center.z, this.itemHandler.getStack());

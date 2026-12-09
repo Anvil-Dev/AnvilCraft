@@ -6,11 +6,6 @@
   },
   "laser_strength": 4,
   "priority": -90,
-  "result_block": {
-    "Name": "minecraft:deepslate",
-    "Properties": {
-      "axis": "y"
-    }
-  },
+  "result_block": "minecraft:deepslate",
   "use_block_loot": true
 }

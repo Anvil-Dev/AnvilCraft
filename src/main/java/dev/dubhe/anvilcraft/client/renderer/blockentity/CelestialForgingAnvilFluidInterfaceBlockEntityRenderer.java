@@ -52,7 +52,7 @@ public class CelestialForgingAnvilFluidInterfaceBlockEntityRenderer implements
     public void submit(State state, PoseStack pose, SubmitNodeCollector collector, CameraRenderState camera) {
         pose.pushPose();
         pose.translate(0.5, 0, 0.5);
-        pose.mulPose(Axis.YP.rotationDegrees(180 - state.facing.toYRot()));
+        pose.rotateDegrees(Axis.YP, 180 - state.facing.toYRot());
         pose.translate(-0.5, 0, -0.5);
         for (var layer : state.layers) {
             FluidRenderLayers.submit(layer, 5 / 16F + 0.001F, 17 / 16F + 0.001F, 7 / 16F + 0.001F,

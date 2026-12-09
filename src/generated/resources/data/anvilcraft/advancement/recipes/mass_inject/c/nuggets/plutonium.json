@@ -12,7 +12,7 @@
   "criteria": {
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:mass_inject/c/nuggets/plutonium"
+        "recipes": "anvilcraft:mass_inject/c/nuggets/plutonium"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

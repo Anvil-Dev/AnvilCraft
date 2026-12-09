@@ -23,7 +23,6 @@ import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.client.renderer.feature.ModelFeatureRenderer;
 import net.minecraft.client.renderer.state.level.CameraRenderState;
-import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.transfer.ResourceHandler;
 import net.neoforged.neoforge.transfer.fluid.FluidResource;
@@ -47,7 +46,7 @@ public class FluidTankRenderer extends BaseFluidHandlerHolderRenderer<FluidTankB
 
     @Override
     public float getFill(ResourceHandler<FluidResource> tank) {
-        return Mth.clamp(super.getFill(tank), 0.0F, 1.0F);
+        return Math.clamp(super.getFill(tank), 0.0F, 1.0F);
     }
 
     @Override

@@ -39,7 +39,6 @@ import dev.dubhe.anvilcraft.config.AnvilCraftClientConfig;
 import dev.dubhe.anvilcraft.init.ModMegastructures;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.object.skull.SkullModelBase;
-import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.block.dispatch.BlockStateModel;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
@@ -735,7 +734,7 @@ public class CFARenderer implements BlockEntityRenderer<CelestialForgingAnvilBlo
     public void submitHeadItem(CFARenderState state, PoseStack pose, SubmitNodeCollector collector) {
         this.submitContents(
             state, pose, collector,
-            Minecraft.getInstance().gameRenderer.getGameRenderState().levelRenderState.cameraRenderState, true
+            Minecraft.getInstance().gameRenderer.gameRenderState().levelRenderState.cameraRenderState, true
         );
     }
 
@@ -903,15 +902,15 @@ public class CFARenderer implements BlockEntityRenderer<CelestialForgingAnvilBlo
     }
 
     private static void applyMechanicalRingBone(PoseStack pose, int depth, float rotation) {
-        pose.mulPose(Axis.YP.rotationDegrees(-rotation));
-        pose.mulPose(Axis.XP.rotationDegrees(14.5108f));
-        pose.mulPose(Axis.YP.rotationDegrees(-3.8411f));
-        pose.mulPose(Axis.ZP.rotationDegrees(14.5109f));
+        pose.rotateDegrees(Axis.YP, -rotation);
+        pose.rotateDegrees(Axis.XP, 14.5108f);
+        pose.rotateDegrees(Axis.YP, -3.8411f);
+        pose.rotateDegrees(Axis.ZP, 14.5109f);
         if (depth >= 1) {
-            pose.mulPose(Axis.XP.rotationDegrees(90.0f + rotation));
+            pose.rotateDegrees(Axis.XP, 90.0f + rotation);
         }
         if (depth >= 2) {
-            pose.mulPose(Axis.ZP.rotationDegrees(rotation));
+            pose.rotateDegrees(Axis.ZP, rotation);
         }
     }
 
@@ -985,13 +984,13 @@ public class CFARenderer implements BlockEntityRenderer<CelestialForgingAnvilBlo
         float sphereScale = 6 + (CelestialBodyData.ringSystemScale(body, false) - 6) * state.getRedstoneFactor();
         if (state.getMiddleRingModel() != null) {
             pushRing(pose, state.getCenterY(), sphereScale);
-            pose.mulPose(Axis.YP.rotationDegrees(rotation));
+            pose.rotateDegrees(Axis.YP, rotation);
             this.tessellateModel(state.getMiddleRingModel(), pose, collector);
             pose.popPose();
         }
         if (state.getOuterRingModel() != null) {
             pushRing(pose, state.getCenterY(), state.getRingScale());
-            pose.mulPose(Axis.YP.rotationDegrees(rotation));
+            pose.rotateDegrees(Axis.YP, rotation);
             this.tessellateModel(state.getOuterRingModel(), pose, collector);
             pose.popPose();
         }
@@ -1013,8 +1012,8 @@ public class CFARenderer implements BlockEntityRenderer<CelestialForgingAnvilBlo
         // 戴森球的环与恒星同步旋转，外环也使用恒星同步模型。
         if (state.isDysonSphereR4() || state.isDysonSphereR5()) {
             pushRing(pose, centerY, ringScale);
-            pose.mulPose(Axis.XP.rotationDegrees(tilt));
-            pose.mulPose(Axis.YP.rotationDegrees(bodyRot * visSpeed));
+            pose.rotateDegrees(Axis.XP, tilt);
+            pose.rotateDegrees(Axis.YP, bodyRot * visSpeed);
             if (state.getR4DysonModel() != null) {
                 this.tessellateModel(state.getR4DysonModel(), pose, collector);
             }
@@ -1024,8 +1023,8 @@ public class CFARenderer implements BlockEntityRenderer<CelestialForgingAnvilBlo
             pose.popPose();
             if (state.getDysonOuterRingModel() != null) {
                 pushRing(pose, centerY, ringScale);
-                pose.mulPose(Axis.XP.rotationDegrees(tilt));
-                pose.mulPose(Axis.YP.rotationDegrees(bodyRot * visSpeed));
+                pose.rotateDegrees(Axis.XP, tilt);
+                pose.rotateDegrees(Axis.YP, bodyRot * visSpeed);
                 this.tessellateModel(state.getDysonOuterRingModel(), pose, collector);
                 pose.popPose();
             }
@@ -1035,15 +1034,15 @@ public class CFARenderer implements BlockEntityRenderer<CelestialForgingAnvilBlo
         if (state.isPenroseSphere()) {
             if (state.getPenroseLaserModel() != null) {
                 pushRing(pose, centerY, ringScale);
-                pose.mulPose(Axis.XP.rotationDegrees(tilt));
-                pose.mulPose(Axis.YP.rotationDegrees(-bodyRot * visSpeed));
+                pose.rotateDegrees(Axis.XP, tilt);
+                pose.rotateDegrees(Axis.YP, -bodyRot * visSpeed);
                 this.tessellateModel(state.getPenroseLaserModel(), pose, collector);
                 pose.popPose();
             }
             if (state.getPenroseFixModel() != null) {
                 pushRing(pose, centerY, ringScale);
-                pose.mulPose(Axis.XP.rotationDegrees(tilt));
-                pose.mulPose(Axis.YP.rotationDegrees(bodyRot * visSpeed));
+                pose.rotateDegrees(Axis.XP, tilt);
+                pose.rotateDegrees(Axis.YP, bodyRot * visSpeed);
                 this.tessellateModel(state.getPenroseFixModel(), pose, collector);
                 pose.popPose();
             }
@@ -1074,8 +1073,8 @@ public class CFARenderer implements BlockEntityRenderer<CelestialForgingAnvilBlo
             }
             if (state.getDecompressorFixModel() != null) {
                 pushRing(pose, centerY, ringScale);
-                pose.mulPose(Axis.XP.rotationDegrees(tilt));
-                pose.mulPose(Axis.YP.rotationDegrees(bodyRot * visSpeed));
+                pose.rotateDegrees(Axis.XP, tilt);
+                pose.rotateDegrees(Axis.YP, bodyRot * visSpeed);
                 this.tessellateModel(state.getDecompressorFixModel(), pose, collector);
                 pose.popPose();
             }
@@ -1116,10 +1115,10 @@ public class CFARenderer implements BlockEntityRenderer<CelestialForgingAnvilBlo
         pose.pushPose();
         pose.translate(0.5, centerY, 0.5);
         pose.scale(scale, scale, scale);
-        pose.mulPose(Axis.XP.rotationDegrees(bodyData.axialTilt()));
+        pose.rotateDegrees(Axis.XP, bodyData.axialTilt());
         int visualRotation = bodyData instanceof SpecialCelestialBodyData special && special.isWhiteHole()
             ? 1 : bodyData.rotationSpeed();
-        pose.mulPose(Axis.YP.rotationDegrees(bodyRot * CelestialBodyData.getVisualRotationSpeed(visualRotation)));
+        pose.rotateDegrees(Axis.YP, bodyRot * CelestialBodyData.getVisualRotationSpeed(visualRotation));
         pose.translate(-0.5, -0.5, -0.5);
 
         long seed = state.blockPos.asLong();
@@ -1158,7 +1157,7 @@ public class CFARenderer implements BlockEntityRenderer<CelestialForgingAnvilBlo
         pose.pushPose();
         pose.translate(0.5, 29.0 / 16, 0.5);
         pose.scale(scale, scale, scale);
-        pose.mulPose(Axis.XP.rotationDegrees(body.axialTilt()));
+        pose.rotateDegrees(Axis.XP, body.axialTilt());
         pose.translate(-center.x, -center.y, -center.z);
         if (body instanceof SpecialCelestialBodyData special && special.needsCustomModel()) {
             if (special.isPlayerHead()) {
@@ -1239,8 +1238,8 @@ public class CFARenderer implements BlockEntityRenderer<CelestialForgingAnvilBlo
                 float magneticTilt = star.magneticFieldStrength() >= 5 ? 15f : 10f;
                 pose.pushPose();
                 pose.translate(0.5, 0.5, 0.5);
-                pose.mulPose(Axis.YP.rotationDegrees(extraJetRotation));
-                pose.mulPose(Axis.XP.rotationDegrees(magneticTilt));
+                pose.rotateDegrees(Axis.YP, extraJetRotation);
+                pose.rotateDegrees(Axis.XP, magneticTilt);
                 pose.translate(-0.5, -0.5, -0.5);
                 this.tessellateModel(state.getNeutronJetModel(), pose, collector);
                 pose.popPose();
@@ -1297,8 +1296,8 @@ public class CFARenderer implements BlockEntityRenderer<CelestialForgingAnvilBlo
             bloomPose.translate(x, y, z);
             bloomPose.translate(0.5, centerY, 0.5);
             bloomPose.scale(scale, scale, scale);
-            bloomPose.mulPose(Axis.XP.rotationDegrees(axialTilt));
-            bloomPose.mulPose(Axis.YP.rotationDegrees(rotation));
+            bloomPose.rotateDegrees(Axis.XP, axialTilt);
+            bloomPose.rotateDegrees(Axis.YP, rotation);
             bloomPose.translate(-0.5, -0.5, -0.5);
             bloomPose.translate(0.5, 0.5, 0.5);
             bloomPose.scale(STAR_BLOOM_SCALE, STAR_BLOOM_SCALE, STAR_BLOOM_SCALE);
@@ -1394,9 +1393,9 @@ public class CFARenderer implements BlockEntityRenderer<CelestialForgingAnvilBlo
             return;
         }
         pose.scale(ringScale, ringScale, ringScale);
-        pose.mulPose(Axis.XP.rotationDegrees(bodyData.axialTilt()));
-        pose.mulPose(Axis.YP.rotationDegrees(
-            state.getBodyRotation() * CelestialBodyData.getVisualRotationSpeed(bodyData.rotationSpeed())));
+        pose.rotateDegrees(Axis.XP, bodyData.axialTilt());
+        pose.rotateDegrees(Axis.YP,
+            state.getBodyRotation() * CelestialBodyData.getVisualRotationSpeed(bodyData.rotationSpeed()));
         pose.translate(-0.5, -0.5, -0.5);
 
         collector.submitCustomGeometry(
@@ -1668,13 +1667,16 @@ public class CFARenderer implements BlockEntityRenderer<CelestialForgingAnvilBlo
     /**
      * 在天气与云层完成后渲染本帧收集的锻星砧托举光束。
      */
+    public static boolean hasDeferredTractorBeams() {
+        return !DEFERRED_TRACTOR_BEAMS.isEmpty();
+    }
+
     public static void renderDeferredTractorBeams(
         PoseStack pose,
-        MultiBufferSource.BufferSource bufferSource,
+        SubmitNodeCollector collector,
         Vec3 cameraPosition
     ) {
         if (DEFERRED_TRACTOR_BEAMS.isEmpty()) return;
-        VertexConsumer consumer = bufferSource.getBuffer(ModRenderTypes.STELLAR_BEAM);
         for (TractorBeamData data : DEFERRED_TRACTOR_BEAMS.values()) {
             pose.pushPose();
             pose.translate(
@@ -1682,10 +1684,15 @@ public class CFARenderer implements BlockEntityRenderer<CelestialForgingAnvilBlo
                 data.pos().getY() - cameraPosition.y(),
                 data.pos().getZ() - cameraPosition.z()
             );
-            emitTractorBeam(consumer, pose.last().pose(), data.beamHeight(), data.animationProgress());
+            final float beamHeight = data.beamHeight();
+            final float animProgress = data.animationProgress();
+            collector.submitCustomGeometry(
+                pose,
+                ModRenderTypes.STELLAR_BEAM,
+                (matrix, consumer) -> emitTractorBeam(consumer, matrix.pose(), beamHeight, animProgress)
+            );
             pose.popPose();
         }
-        bufferSource.endBatch(ModRenderTypes.STELLAR_BEAM);
         DEFERRED_TRACTOR_BEAMS.clear();
     }
 

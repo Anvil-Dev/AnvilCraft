@@ -33,7 +33,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:spectral_slingshot"
+        "recipes": "anvilcraft:spectral_slingshot"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

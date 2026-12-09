@@ -9,6 +9,7 @@ import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.InventoryMenu;
 import net.minecraft.world.inventory.Slot;
 import org.spongepowered.asm.mixin.Mixin;
@@ -26,12 +27,9 @@ abstract class PocketInventoryScreenMixin extends AbstractContainerScreen<Invent
         super(menu, inventory, title);
     }
 
-    @Inject(method = "init", at = @At("TAIL"))
-    private void anvilcraft$rememberPockets(CallbackInfo ci) {
-        if (this.minecraft != null && this.minecraft.player != null) {
-            this.anvilcraft$pocketCapacity = PocketInventory.capacity(this.minecraft.player);
-            this.anvilcraft$updatePocketSlots();
-        }
+    @Inject(method = "<init>", at = @At("TAIL"))
+    private void anvilcraft$initPocketCapacity(Player player, CallbackInfo ci) {
+        this.anvilcraft$pocketCapacity = PocketInventory.capacity(player);
     }
 
     @Inject(method = "containerTick", at = @At("TAIL"))
@@ -39,7 +37,9 @@ abstract class PocketInventoryScreenMixin extends AbstractContainerScreen<Invent
         if (this.minecraft == null || this.minecraft.player == null) {
             return;
         }
-        if (this.anvilcraft$pocketCapacity != PocketInventory.capacity(this.minecraft.player)) {
+        int capacity = PocketInventory.capacity(this.minecraft.player);
+        if (this.anvilcraft$pocketCapacity != capacity) {
+            this.anvilcraft$pocketCapacity = capacity;
             this.rebuildWidgets();
             return;
         }
@@ -59,7 +59,7 @@ abstract class PocketInventoryScreenMixin extends AbstractContainerScreen<Invent
     }
 
     @Inject(method = "extractBackground", at = @At("TAIL"))
-    private void anvilcraft$drawPockets(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick, CallbackInfo ci) {
+    private void anvilcraft$drawPockets(GuiGraphicsExtractor graphics, CallbackInfo ci) {
         if (this.minecraft == null || this.minecraft.player == null) {
             return;
         }

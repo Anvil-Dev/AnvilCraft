@@ -1,18 +1,13 @@
 package dev.dubhe.anvilcraft.block.cauldron;
 
-import com.mojang.serialization.MapCodec;
-import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.cauldron.CauldronInteraction;
-import net.minecraft.core.cauldron.CauldronInteractions;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.AbstractCauldronBlock;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.IntegerProperty;
@@ -22,12 +17,6 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 import java.util.Optional;
 
 public class Layered4LevelCauldronBlock extends BaseCauldronBlock {
-    public static final MapCodec<Layered4LevelCauldronBlock> CODEC = RecordCodecBuilder.mapCodec(ins -> ins.group(
-        BlockBehaviour.propertiesCodec(),
-        CauldronInteractions.CODEC
-            .fieldOf("interactions")
-            .forGetter(block -> block.interactions)
-    ).apply(ins, Layered4LevelCauldronBlock::new));
 
     public static final int MAX_LEVEL = 4;
     public static final IntegerProperty LEVEL = IntegerProperty.create("level", 1, Layered4LevelCauldronBlock.MAX_LEVEL);
@@ -47,11 +36,6 @@ public class Layered4LevelCauldronBlock extends BaseCauldronBlock {
         BlockState blockstate = i == 0 ? Blocks.CAULDRON.defaultBlockState() : state.setValue(Layered4LevelCauldronBlock.LEVEL, i);
         level.setBlockAndUpdate(pos, blockstate);
         level.gameEvent(GameEvent.BLOCK_CHANGE, pos, GameEvent.Context.of(blockstate));
-    }
-
-    @Override
-    protected MapCodec<? extends AbstractCauldronBlock> codec() {
-        return Layered4LevelCauldronBlock.CODEC;
     }
 
     @Override

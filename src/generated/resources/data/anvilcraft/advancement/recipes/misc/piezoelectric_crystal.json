@@ -23,7 +23,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:piezoelectric_crystal"
+        "recipes": "anvilcraft:piezoelectric_crystal"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

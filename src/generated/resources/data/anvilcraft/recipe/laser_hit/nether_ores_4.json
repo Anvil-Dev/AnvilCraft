@@ -6,8 +6,6 @@
   },
   "laser_strength": 4,
   "priority": -80,
-  "result_block": {
-    "Name": "minecraft:netherrack"
-  },
+  "result_block": "minecraft:netherrack",
   "use_block_loot": true
 }

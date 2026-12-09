@@ -195,7 +195,7 @@ public interface ISlidingRail extends IBlockExtension {
     }
 
     static void absorbEntity(BlockPos pos, Entity entity) {
-        Vec3 blockPos = pos.getCenter();
+        Vec3 blockPos = Vec3.atCenterOf(pos);
         Vec3 entityPos = entity.position();
         Vector3f acceleration = blockPos.toVector3f()
             .sub(entityPos.toVector3f())

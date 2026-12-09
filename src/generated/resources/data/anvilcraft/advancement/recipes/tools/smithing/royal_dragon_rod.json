@@ -33,7 +33,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:smithing/royal_dragon_rod"
+        "recipes": "anvilcraft:smithing/royal_dragon_rod"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

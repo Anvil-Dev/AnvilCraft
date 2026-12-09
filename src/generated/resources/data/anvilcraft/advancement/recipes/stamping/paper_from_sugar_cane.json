@@ -3,7 +3,7 @@
   "criteria": {
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:stamping/paper_from_sugar_cane"
+        "recipes": "anvilcraft:stamping/paper_from_sugar_cane"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

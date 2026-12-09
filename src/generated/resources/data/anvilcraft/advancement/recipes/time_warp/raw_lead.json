@@ -3,7 +3,7 @@
   "criteria": {
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:time_warp/raw_lead"
+        "recipes": "anvilcraft:time_warp/raw_lead"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

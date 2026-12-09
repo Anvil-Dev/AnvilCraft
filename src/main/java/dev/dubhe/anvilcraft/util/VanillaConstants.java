@@ -1,66 +1,81 @@
 package dev.dubhe.anvilcraft.util;
 
 import com.google.common.collect.ImmutableList;
+import net.minecraft.world.item.DyeColor;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.ConcretePowderBlock;
 import net.minecraft.world.level.block.WeatheringCopper;
+import net.minecraft.world.level.block.WeatheringCopperCollection;
 
 public class VanillaConstants {
     public static final ImmutableList<ConcretePowderBlock> CONCRETE_POWDERS = ImmutableList.of(
-        (ConcretePowderBlock) Blocks.WHITE_CONCRETE_POWDER,
-        (ConcretePowderBlock) Blocks.ORANGE_CONCRETE_POWDER,
-        (ConcretePowderBlock) Blocks.MAGENTA_CONCRETE_POWDER,
-        (ConcretePowderBlock) Blocks.LIGHT_BLUE_CONCRETE_POWDER,
-        (ConcretePowderBlock) Blocks.YELLOW_CONCRETE_POWDER,
-        (ConcretePowderBlock) Blocks.LIME_CONCRETE_POWDER,
-        (ConcretePowderBlock) Blocks.PINK_CONCRETE_POWDER,
-        (ConcretePowderBlock) Blocks.GRAY_CONCRETE_POWDER,
-        (ConcretePowderBlock) Blocks.LIGHT_GRAY_CONCRETE_POWDER,
-        (ConcretePowderBlock) Blocks.CYAN_CONCRETE_POWDER,
-        (ConcretePowderBlock) Blocks.PURPLE_CONCRETE_POWDER,
-        (ConcretePowderBlock) Blocks.BLUE_CONCRETE_POWDER,
-        (ConcretePowderBlock) Blocks.BROWN_CONCRETE_POWDER,
-        (ConcretePowderBlock) Blocks.GREEN_CONCRETE_POWDER,
-        (ConcretePowderBlock) Blocks.RED_CONCRETE_POWDER,
-        (ConcretePowderBlock) Blocks.BLACK_CONCRETE_POWDER
+        (ConcretePowderBlock) Blocks.CONCRETE_POWDER.pick(DyeColor.WHITE),
+        (ConcretePowderBlock) Blocks.CONCRETE_POWDER.pick(DyeColor.ORANGE),
+        (ConcretePowderBlock) Blocks.CONCRETE_POWDER.pick(DyeColor.MAGENTA),
+        (ConcretePowderBlock) Blocks.CONCRETE_POWDER.pick(DyeColor.LIGHT_BLUE),
+        (ConcretePowderBlock) Blocks.CONCRETE_POWDER.pick(DyeColor.YELLOW),
+        (ConcretePowderBlock) Blocks.CONCRETE_POWDER.pick(DyeColor.LIME),
+        (ConcretePowderBlock) Blocks.CONCRETE_POWDER.pick(DyeColor.PINK),
+        (ConcretePowderBlock) Blocks.CONCRETE_POWDER.pick(DyeColor.GRAY),
+        (ConcretePowderBlock) Blocks.CONCRETE_POWDER.pick(DyeColor.LIGHT_GRAY),
+        (ConcretePowderBlock) Blocks.CONCRETE_POWDER.pick(DyeColor.CYAN),
+        (ConcretePowderBlock) Blocks.CONCRETE_POWDER.pick(DyeColor.PURPLE),
+        (ConcretePowderBlock) Blocks.CONCRETE_POWDER.pick(DyeColor.BLUE),
+        (ConcretePowderBlock) Blocks.CONCRETE_POWDER.pick(DyeColor.BROWN),
+        (ConcretePowderBlock) Blocks.CONCRETE_POWDER.pick(DyeColor.GREEN),
+        (ConcretePowderBlock) Blocks.CONCRETE_POWDER.pick(DyeColor.RED),
+        (ConcretePowderBlock) Blocks.CONCRETE_POWDER.pick(DyeColor.BLACK)
+    );
+
+    public static final ImmutableList<WeatheringCopperCollection<Block>> WEATHERING_COPPER_COLLECTIONS = ImmutableList.of(
+        Blocks.COPPER_BLOCK,
+        Blocks.CUT_COPPER,
+        Blocks.CHISELED_COPPER,
+        Blocks.CUT_COPPER_STAIRS,
+        Blocks.CUT_COPPER_SLAB,
+        Blocks.COPPER_DOOR,
+        Blocks.COPPER_TRAPDOOR,
+        Blocks.COPPER_GRATE,
+        Blocks.COPPER_BULB
     );
 
     public static final ImmutableList<WeatheringCopper> WEATHERING_COPPERS = ImmutableList.of(
-        (WeatheringCopper) Blocks.COPPER_BLOCK,
-        (WeatheringCopper) Blocks.EXPOSED_COPPER,
-        (WeatheringCopper) Blocks.WEATHERED_COPPER,
-        (WeatheringCopper) Blocks.OXIDIZED_COPPER,
-        (WeatheringCopper) Blocks.OXIDIZED_CUT_COPPER,
-        (WeatheringCopper) Blocks.WEATHERED_CUT_COPPER,
-        (WeatheringCopper) Blocks.EXPOSED_CUT_COPPER,
-        (WeatheringCopper) Blocks.CUT_COPPER,
-        (WeatheringCopper) Blocks.OXIDIZED_CHISELED_COPPER,
-        (WeatheringCopper) Blocks.WEATHERED_CHISELED_COPPER,
-        (WeatheringCopper) Blocks.EXPOSED_CHISELED_COPPER,
-        (WeatheringCopper) Blocks.CHISELED_COPPER,
-        (WeatheringCopper) Blocks.OXIDIZED_CUT_COPPER_STAIRS,
-        (WeatheringCopper) Blocks.WEATHERED_CUT_COPPER_STAIRS,
-        (WeatheringCopper) Blocks.EXPOSED_CUT_COPPER_STAIRS,
-        (WeatheringCopper) Blocks.CUT_COPPER_STAIRS,
-        (WeatheringCopper) Blocks.OXIDIZED_CUT_COPPER_SLAB,
-        (WeatheringCopper) Blocks.WEATHERED_CUT_COPPER_SLAB,
-        (WeatheringCopper) Blocks.EXPOSED_CUT_COPPER_SLAB,
-        (WeatheringCopper) Blocks.CUT_COPPER_SLAB,
-        (WeatheringCopper) Blocks.COPPER_DOOR,
-        (WeatheringCopper) Blocks.EXPOSED_COPPER_DOOR,
-        (WeatheringCopper) Blocks.OXIDIZED_COPPER_DOOR,
-        (WeatheringCopper) Blocks.WEATHERED_COPPER_DOOR,
-        (WeatheringCopper) Blocks.COPPER_TRAPDOOR,
-        (WeatheringCopper) Blocks.EXPOSED_COPPER_TRAPDOOR,
-        (WeatheringCopper) Blocks.OXIDIZED_COPPER_TRAPDOOR,
-        (WeatheringCopper) Blocks.WEATHERED_COPPER_TRAPDOOR,
-        (WeatheringCopper) Blocks.COPPER_GRATE,
-        (WeatheringCopper) Blocks.EXPOSED_COPPER_GRATE,
-        (WeatheringCopper) Blocks.WEATHERED_COPPER_GRATE,
-        (WeatheringCopper) Blocks.OXIDIZED_COPPER_GRATE,
-        (WeatheringCopper) Blocks.COPPER_BULB,
-        (WeatheringCopper) Blocks.EXPOSED_COPPER_BULB,
-        (WeatheringCopper) Blocks.WEATHERED_COPPER_BULB,
-        (WeatheringCopper) Blocks.OXIDIZED_COPPER_BULB
+        (WeatheringCopper) Blocks.COPPER_BLOCK.weathering().unaffected(),
+        (WeatheringCopper) Blocks.COPPER_BLOCK.weathering().exposed(),
+        (WeatheringCopper) Blocks.COPPER_BLOCK.weathering().weathered(),
+        (WeatheringCopper) Blocks.COPPER_BLOCK.weathering().oxidized(),
+        (WeatheringCopper) Blocks.CUT_COPPER.weathering().oxidized(),
+        (WeatheringCopper) Blocks.CUT_COPPER.weathering().weathered(),
+        (WeatheringCopper) Blocks.CUT_COPPER.weathering().exposed(),
+        (WeatheringCopper) Blocks.CUT_COPPER.weathering().unaffected(),
+        (WeatheringCopper) Blocks.CHISELED_COPPER.weathering().oxidized(),
+        (WeatheringCopper) Blocks.CHISELED_COPPER.weathering().weathered(),
+        (WeatheringCopper) Blocks.CHISELED_COPPER.weathering().exposed(),
+        (WeatheringCopper) Blocks.CHISELED_COPPER.weathering().unaffected(),
+        (WeatheringCopper) Blocks.CUT_COPPER_STAIRS.weathering().oxidized(),
+        (WeatheringCopper) Blocks.CUT_COPPER_STAIRS.weathering().weathered(),
+        (WeatheringCopper) Blocks.CUT_COPPER_STAIRS.weathering().exposed(),
+        (WeatheringCopper) Blocks.CUT_COPPER_STAIRS.weathering().unaffected(),
+        (WeatheringCopper) Blocks.CUT_COPPER_SLAB.weathering().oxidized(),
+        (WeatheringCopper) Blocks.CUT_COPPER_SLAB.weathering().weathered(),
+        (WeatheringCopper) Blocks.CUT_COPPER_SLAB.weathering().exposed(),
+        (WeatheringCopper) Blocks.CUT_COPPER_SLAB.weathering().unaffected(),
+        (WeatheringCopper) Blocks.COPPER_DOOR.weathering().unaffected(),
+        (WeatheringCopper) Blocks.COPPER_DOOR.weathering().exposed(),
+        (WeatheringCopper) Blocks.COPPER_DOOR.weathering().oxidized(),
+        (WeatheringCopper) Blocks.COPPER_DOOR.weathering().weathered(),
+        (WeatheringCopper) Blocks.COPPER_TRAPDOOR.weathering().unaffected(),
+        (WeatheringCopper) Blocks.COPPER_TRAPDOOR.weathering().exposed(),
+        (WeatheringCopper) Blocks.COPPER_TRAPDOOR.weathering().oxidized(),
+        (WeatheringCopper) Blocks.COPPER_TRAPDOOR.weathering().weathered(),
+        (WeatheringCopper) Blocks.COPPER_GRATE.weathering().unaffected(),
+        (WeatheringCopper) Blocks.COPPER_GRATE.weathering().exposed(),
+        (WeatheringCopper) Blocks.COPPER_GRATE.weathering().weathered(),
+        (WeatheringCopper) Blocks.COPPER_GRATE.weathering().oxidized(),
+        (WeatheringCopper) Blocks.COPPER_BULB.weathering().unaffected(),
+        (WeatheringCopper) Blocks.COPPER_BULB.weathering().exposed(),
+        (WeatheringCopper) Blocks.COPPER_BULB.weathering().weathered(),
+        (WeatheringCopper) Blocks.COPPER_BULB.weathering().oxidized()
     );
 }

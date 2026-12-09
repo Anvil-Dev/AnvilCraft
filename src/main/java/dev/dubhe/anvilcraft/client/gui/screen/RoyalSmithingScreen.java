@@ -4,25 +4,30 @@ import dev.dubhe.anvilcraft.constant.Constant;
 import dev.dubhe.anvilcraft.constant.SharedTextures;
 import dev.dubhe.anvilcraft.inventory.RoyalSmithingMenu;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
+import net.minecraft.client.gui.components.Tooltip;
+import net.minecraft.client.gui.components.inventory.SlotWidget;
 import net.minecraft.client.gui.screens.inventory.CyclingSlotBackground;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.renderer.entity.layers.HumanoidArmorLayer;
 import net.minecraft.client.renderer.entity.state.ArmorStandRenderState;
 import net.minecraft.client.renderer.item.ItemModelResolver;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
-import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.AbstractContainerMenu;
+import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.SmithingTemplateItem;
 import net.minecraft.world.item.equipment.Equippable;
 import org.joml.Quaternionf;
+import org.jspecify.annotations.Nullable;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
@@ -55,7 +60,7 @@ public class RoyalSmithingScreen extends AdjacentSmithingScreen<RoyalSmithingMen
     /// @param title           标题
     public RoyalSmithingScreen(RoyalSmithingMenu menu, Inventory playerInventory, Component title) {
         super(menu, playerInventory, title, RoyalSmithingScreen.SMITHING_LOCATION);
-        this.armorStandPreview.entityType = EntityType.ARMOR_STAND;
+        this.armorStandPreview.entityType = EntityTypes.ARMOR_STAND;
         this.armorStandPreview.showBasePlate = false;
         this.armorStandPreview.showArms = true;
         this.armorStandPreview.xRot = 25.0F;
@@ -63,7 +68,34 @@ public class RoyalSmithingScreen extends AdjacentSmithingScreen<RoyalSmithingMen
     }
 
     @Override
-    protected void extractLabels(GuiGraphicsExtractor graphics, int xm, int ym) {
+    protected void updateSlotWidgets() {
+        List<SlotWidget> widgets = new ArrayList<>();
+        for (Slot slot : this.menu.slots) {
+            widgets.add(new SlotWidget(
+                slot,
+                this.minecraft,
+                this.getImageWidth(),
+                this.leftPos,
+                this.topPos,
+                SlotWidget.defaultTooltipWithCustomEmpty(this.minecraft, this::createEmptySlotTooltip)
+            ));
+        }
+        this.setSlotWidgets(widgets);
+    }
+
+    private @Nullable Tooltip createEmptySlotTooltip(Slot slot) {
+        Optional<SmithingTemplateItem> template = this.getTemplateItem();
+        if (template.isEmpty()) {
+            return slot.index == 0 ? Tooltip.create(RoyalSmithingScreen.MISSING_TEMPLATE_TOOLTIP) : null;
+        }
+        if (slot.index == 1) {
+            return Tooltip.create(template.get().getBaseSlotDescription());
+        }
+        return slot.index == 2 ? Tooltip.create(template.get().getAdditionSlotDescription()) : null;
+    }
+
+    @Override
+    protected void extractLabels(GuiGraphicsExtractor graphics) {
         graphics.text(this.font, this.title, this.titleLabelX, this.titleLabelY, 0xFF404040, false);
     }
 
@@ -101,17 +133,17 @@ public class RoyalSmithingScreen extends AdjacentSmithingScreen<RoyalSmithingMen
     }
 
     @Override
-    public void extractContents(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
-        super.extractContents(graphics, mouseX, mouseY, a);
-        this.extractOnboardingTooltips(graphics, mouseX, mouseY);
+    public void extractContents(GuiGraphicsExtractor graphics) {
+        super.extractContents(graphics);
+        this.extractErrorTooltip(graphics);
     }
 
     @Override
-    public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
-        super.extractBackground(graphics, mouseX, mouseY, a);
-        this.templateIcon.extractRenderState(this.menu, graphics, a, this.leftPos, this.topPos);
-        this.baseIcon.extractRenderState(this.menu, graphics, a, this.leftPos, this.topPos);
-        this.additionalIcon.extractRenderState(this.menu, graphics, a, this.leftPos, this.topPos);
+    public void extractBackground(GuiGraphicsExtractor graphics) {
+        super.extractBackground(graphics);
+        this.templateIcon.extractRenderState(this.menu, graphics, this.leftPos, this.topPos);
+        this.baseIcon.extractRenderState(this.menu, graphics, this.leftPos, this.topPos);
+        this.additionalIcon.extractRenderState(this.menu, graphics, this.leftPos, this.topPos);
 
         SmithingPreview.extract(graphics, this.armorStandPreview, RoyalSmithingScreen.ARMOR_STAND_ANGLE, this.leftPos, this.topPos);
     }
@@ -158,41 +190,21 @@ public class RoyalSmithingScreen extends AdjacentSmithingScreen<RoyalSmithingMen
     @Override
     protected void extractErrorIcon(GuiGraphicsExtractor graphics, int x, int y) {
         if (this.hasRecipeError()) {
-            graphics.blit(RenderPipelines.GUI_TEXTURED, SharedTextures.ERROR_SPRITE, x + 83, y + 48, 0, 0, 16, 16, 16, 16);
+            graphics.blit(GuiPipeline.TEXTURED, SharedTextures.ERROR_SPRITE, x + 83, y + 48, 0, 0, 16, 16, 16, 16);
         }
     }
 
-    private void extractOnboardingTooltips(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
-        Optional<Component> optional = Optional.empty();
+    private void extractErrorTooltip(GuiGraphicsExtractor graphics) {
+        int mouseX = graphics.mouseX();
+        int mouseY = graphics.mouseY();
         if (this.hasRecipeError() && this.isHovering(83, 48, 16, 16, mouseX, mouseY)) {
-            optional = Optional.of(RoyalSmithingScreen.ERROR_TOOLTIP);
+            graphics.setTooltipForNextFrame(
+                this.font,
+                this.font.split(RoyalSmithingScreen.ERROR_TOOLTIP, 115),
+                mouseX,
+                mouseY
+            );
         }
-        if (this.hoveredSlot != null) {
-            ItemStack itemStack = this.menu.getSlot(0).getItem();
-            ItemStack itemStack2 = this.hoveredSlot.getItem();
-            if (itemStack.isEmpty()) {
-                if (this.hoveredSlot.index == 0) {
-                    optional = Optional.of(RoyalSmithingScreen.MISSING_TEMPLATE_TOOLTIP);
-                }
-            } else {
-                Item item = itemStack.getItem();
-                if (item instanceof SmithingTemplateItem smithingTemplateItem) {
-                    if (itemStack2.isEmpty()) {
-                        if (this.hoveredSlot.index == 1) {
-                            optional = Optional.of(smithingTemplateItem.getBaseSlotDescription());
-                        } else if (this.hoveredSlot.index == 2) {
-                            optional = Optional.of(smithingTemplateItem.getAdditionSlotDescription());
-                        }
-                    }
-                }
-            }
-        }
-        optional.ifPresent(component -> graphics.setTooltipForNextFrame(
-            this.font,
-            this.font.split(component, 115),
-            mouseX,
-            mouseY
-        ));
     }
 
     private boolean hasRecipeError() {

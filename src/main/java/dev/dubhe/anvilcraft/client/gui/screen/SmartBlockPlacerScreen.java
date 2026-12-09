@@ -31,13 +31,16 @@ import dev.dubhe.anvilcraft.util.StructureLoadUtil;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.gui.components.Tooltip;
+import net.minecraft.client.gui.components.inventory.SlotWidget;
+import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.input.InputWithModifiers;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.multiplayer.ClientLevel;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.client.sounds.SoundManager;
 import net.minecraft.core.BlockPos;
@@ -48,6 +51,7 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Blocks;
@@ -372,17 +376,17 @@ public class SmartBlockPlacerScreen extends AbstractContainerScreen<SmartBlockPl
         }
 
         @Override
-        protected void extractContents(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
+        protected void extractContents(GuiGraphicsExtractor graphics) {
             int frame = this.pressState.frame(this.active, this.isHovered(), this.selected);
             int color = this.active ? -1 : 0xFF727272;
-            graphics.blit(RenderPipelines.GUI_TEXTURED, this.texture, this.getX(), this.getY(), 0, frame * 16,
+            graphics.blit(GuiPipeline.TEXTURED, this.texture, this.getX(), this.getY(), 0, frame * 16,
                 this.width, this.height, 16, 16, 16, 16 * this.frames, color);
         }
 
         @Override
         public void onClick(MouseButtonEvent event, boolean doubleClick) {
             SmartBlockPlacerScreen.this.cancelModeButtonPress();
-            if (this.pressState.press(0, this.active && this.visible)) SmartBlockPlacerScreen.this.pressedModeButton = this;
+            if (this.pressState.press(0, this.active && this.isVisible())) SmartBlockPlacerScreen.this.pressedModeButton = this;
         }
 
         @Override
@@ -398,13 +402,13 @@ public class SmartBlockPlacerScreen extends AbstractContainerScreen<SmartBlockPl
         @Override
         public boolean mouseReleased(MouseButtonEvent event) {
             if (event.button() != 0 || !this.pressState.pressedBy(0)) return false;
-            if (this.pressState.release(0, this.active && this.visible, this.isMouseOver(event.x(), event.y()))) this.activate(event);
+            if (this.pressState.release(0, this.active && this.isVisible(), this.isMouseOver(event.x(), event.y()))) this.activate(event);
             return true;
         }
 
         @Override
         public boolean keyPressed(KeyEvent event) {
-            if (!this.active || !this.visible || !event.isSelection()) return false;
+            if (!this.active || !this.isVisible() || !event.isSelection()) return false;
             this.pressState.press(event.key(), true);
             return true;
         }
@@ -412,7 +416,7 @@ public class SmartBlockPlacerScreen extends AbstractContainerScreen<SmartBlockPl
         @Override
         public boolean keyReleased(KeyEvent event) {
             if (!event.isSelection() || !this.pressState.pressedBy(event.key())) return false;
-            if (this.pressState.release(event.key(), this.active && this.visible, this.isFocused())) this.activate(event);
+            if (this.pressState.release(event.key(), this.active && this.isVisible(), this.isFocused())) this.activate(event);
             return true;
         }
 
@@ -674,7 +678,7 @@ public class SmartBlockPlacerScreen extends AbstractContainerScreen<SmartBlockPl
                     this.previewWindowWidth, this.previewWindowHeight, event.x() - this.previewWindowX, event.y() - this.previewWindowY,
                     Integer.MIN_VALUE, Integer.MAX_VALUE, this.handbookPanX, this.handbookPanY);
                 if (pos != null) {
-                    this.minecraft.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1));
+                    this.minecraft.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK));
                     if (event.button() == 1 && (!this.isBlueprintMode || this.cachedBlueprintSnapshot != null)) {
                         var anchor = this.previewBlockCenter(pos);
                         this.structureGuiPreview.open(this, this.previewScene.template(), pos, anchor.x, anchor.y);
@@ -751,7 +755,7 @@ public class SmartBlockPlacerScreen extends AbstractContainerScreen<SmartBlockPl
             } else {
                 this.previewCamera.setRotationY(this.previewCamera.getRotationY()
                     + deltaX * AnvilCraft.CLIENT_CONFIG.controls.previewRotationSensitivity);
-                this.previewCamera.setRotationX(Mth.clamp(this.previewCamera.getRotationX()
+                this.previewCamera.setRotationX(Math.clamp(this.previewCamera.getRotationX()
                     + deltaY * AnvilCraft.CLIENT_CONFIG.controls.previewRotationSensitivity, -89.9f, 89.9f));
             }
             this.lastMouseX = currentMouseX;
@@ -785,17 +789,41 @@ public class SmartBlockPlacerScreen extends AbstractContainerScreen<SmartBlockPl
     }
 
     @Override
-    public void extractBackground(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTick) {
-        super.extractBackground(guiGraphics, mouseX, mouseY, partialTick);
+    protected void updateSlotWidgets() {
+        SlotWidget.TooltipProvider tooltipProvider = new SlotWidget.TooltipProvider.WithDefaultFilledSlot(this.minecraft) {
+            @Override
+            public @Nullable Tooltip forSlot(Slot slot) {
+                if (slot.index == 0) {
+                    return Tooltip.create(Component.translatable("screen.anvilcraft.smart_block_placer.disk_slot"));
+                }
+                return super.forSlot(slot);
+            }
+        };
+        List<SlotWidget> widgets = new ArrayList<>();
+        for (Slot slot : this.menu.slots) {
+            widgets.add(new SlotWidget(slot, this.minecraft, this.imageWidth, this.leftPos, this.topPos, tooltipProvider) {
+                @Override
+                protected void extractTooltipForNextRenderPass(GuiGraphicsExtractor graphics) {
+                    if (SmartBlockPlacerScreen.this.structureGuiPreview.contains(graphics.mouseX(), graphics.mouseY())) return;
+                    super.extractTooltipForNextRenderPass(graphics);
+                }
+            });
+        }
+        this.setSlotWidgets(widgets);
+    }
+
+    @Override
+    public void extractBackground(GuiGraphicsExtractor guiGraphics) {
+        super.extractBackground(guiGraphics);
         int i = (this.width - this.imageWidth) / 2;
         int j = (this.height - this.imageHeight) / 2;
-        guiGraphics.blit(RenderPipelines.GUI_TEXTURED, BACKGROUND, i, j, 0, 0, this.imageWidth, this.imageHeight, 256, 256);
+        guiGraphics.blit(GuiPipeline.TEXTURED, BACKGROUND, i, j, 0, 0, this.imageWidth, this.imageHeight, 256, 256);
 
         // 蓝图模式下渲染额外贴图（128×128）
         if (this.isBlueprintMode) {
             int blueprintX = i + (this.imageWidth - 128) / 2 - 60;
             int blueprintY = j + (this.imageHeight - 128) / 2 - 19;
-            guiGraphics.blit(RenderPipelines.GUI_TEXTURED, BLUEPRINT_MODE_BG, blueprintX, blueprintY, 0, 0, 128, 128, 128, 128);
+            guiGraphics.blit(GuiPipeline.TEXTURED, BLUEPRINT_MODE_BG, blueprintX, blueprintY, 0, 0, 128, 128, 128, 128);
         }
 
         // 渲染磁盘槽位的虚影（当槽位为空时）
@@ -829,7 +857,7 @@ public class SmartBlockPlacerScreen extends AbstractContainerScreen<SmartBlockPl
     private void collectButtonTooltips(List<TooltipRenderInfo> tooltipsToRender, int mouseX, int mouseY) {
         // 收集Layer按钮的tooltip
         for (TriStateButton button : this.layerButtons) {
-            if (button != null && button.visible && button.isMouseOver(mouseX, mouseY)) {
+            if (button != null && button.isVisible() && button.isMouseOver(mouseX, mouseY)) {
                 if (!button.getTooltips().isEmpty()) {
                     tooltipsToRender.add(new TooltipRenderInfo(this.font, button.getTooltips(), mouseX, mouseY));
                 }
@@ -840,7 +868,7 @@ public class SmartBlockPlacerScreen extends AbstractContainerScreen<SmartBlockPl
         for (int row = 0; row < 5; row++) {
             for (int col = 0; col < 5; col++) {
                 TriStateButton button = this.positionButtons[row][col];
-                if (button != null && button.visible && button.isMouseOver(mouseX, mouseY)) {
+                if (button != null && button.isVisible() && button.isMouseOver(mouseX, mouseY)) {
                     if (!button.getTooltips().isEmpty()) {
                         tooltipsToRender.add(new TooltipRenderInfo(this.font, button.getTooltips(), mouseX, mouseY));
                     }
@@ -849,28 +877,30 @@ public class SmartBlockPlacerScreen extends AbstractContainerScreen<SmartBlockPl
         }
 
         // 收集分层显示切换按钮的tooltip
-        if (this.layerModeButton != null && this.layerModeButton.visible && this.layerModeButton.isMouseOver(mouseX, mouseY)) {
+        if (this.layerModeButton != null && this.layerModeButton.isVisible() && this.layerModeButton.isMouseOver(mouseX, mouseY)) {
             if (!this.layerModeButton.getTooltips().isEmpty()) {
                 tooltipsToRender.add(new TooltipRenderInfo(this.font, this.layerModeButton.getTooltips(), mouseX, mouseY));
             }
         }
 
         // 收集取物/移动模式按钮的tooltip
-        if (this.operationModeButton != null && this.operationModeButton.visible && this.operationModeButton.isMouseOver(mouseX, mouseY)) {
+        if (this.operationModeButton != null
+            && this.operationModeButton.isVisible()
+            && this.operationModeButton.isMouseOver(mouseX, mouseY)) {
             if (!this.operationModeButton.getTooltips().isEmpty()) {
                 tooltipsToRender.add(new TooltipRenderInfo(this.font, this.operationModeButton.getTooltips(), mouseX, mouseY));
             }
         }
 
         // 收集跳过缺少方块按钮的tooltip
-        if (this.skipMissingButton != null && this.skipMissingButton.visible && this.skipMissingButton.isMouseOver(mouseX, mouseY)) {
+        if (this.skipMissingButton != null && this.skipMissingButton.isVisible() && this.skipMissingButton.isMouseOver(mouseX, mouseY)) {
             if (!this.skipMissingButton.getTooltips().isEmpty()) {
                 tooltipsToRender.add(new TooltipRenderInfo(this.font, this.skipMissingButton.getTooltips(), mouseX, mouseY));
             }
         }
 
         // 收集停止在缺少方块按钮的tooltip
-        if (this.stopMissingButton != null && this.stopMissingButton.visible && this.stopMissingButton.isMouseOver(mouseX, mouseY)) {
+        if (this.stopMissingButton != null && this.stopMissingButton.isVisible() && this.stopMissingButton.isMouseOver(mouseX, mouseY)) {
             if (!this.stopMissingButton.getTooltips().isEmpty()) {
                 tooltipsToRender.add(new TooltipRenderInfo(this.font, this.stopMissingButton.getTooltips(), mouseX, mouseY));
             }
@@ -878,7 +908,7 @@ public class SmartBlockPlacerScreen extends AbstractContainerScreen<SmartBlockPl
     }
 
     @Override
-    protected void extractLabels(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY) {
+    protected void extractLabels(GuiGraphicsExtractor guiGraphics) {
         // 只渲染标题（方块名称），不渲染“物品栏”文字
         guiGraphics.text(this.font, this.title, this.titleLabelX, this.titleLabelY, 0xFF404040, false);
     }
@@ -896,8 +926,8 @@ public class SmartBlockPlacerScreen extends AbstractContainerScreen<SmartBlockPl
     private void renderDisplayedBlock(GuiGraphicsExtractor graphics, Either<ItemStack, BlockState> displayedBlock, int x, int y) {
         displayedBlock.ifLeft(stack -> graphics.item(stack, x, y)).ifRight(state -> {
             PoseStack pose = new PoseStack();
-            pose.mulPose(Axis.XP.rotationDegrees(30));
-            pose.mulPose(Axis.YP.rotationDegrees(45));
+            pose.rotateDegrees(Axis.XP, 30);
+            pose.rotateDegrees(Axis.YP, 45);
             GuiRenderExtras.tessellateBlock(graphics, state, null, null, x, y, x + 16, y + 16, false, pose);
         });
     }
@@ -961,14 +991,10 @@ public class SmartBlockPlacerScreen extends AbstractContainerScreen<SmartBlockPl
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTick) {
+    public void extractRenderState(GuiGraphicsExtractor guiGraphics) {
         this.structureGuiPreview.beginFrame();
-        if (this.structureGuiPreview.contains(mouseX, mouseY)) {
-            mouseX = -100000;
-            mouseY = -100000;
-        }
         for (var child : this.children()) {
-            if (child instanceof ModeButton button && (!button.active || !button.visible)) button.pressState.cancel();
+            if (child instanceof ModeButton button && (!button.active || !button.isVisible())) button.pressState.cancel();
         }
         // 检测蓝图模式变化(containerTick已经处理,这里作为备用)
         SmartBlockPlacerBlockEntity blockEntity = this.menu.getBlockEntity();
@@ -976,94 +1002,61 @@ public class SmartBlockPlacerScreen extends AbstractContainerScreen<SmartBlockPl
             this.updateBlueprintMode(blockEntity);
         }
 
-        super.extractRenderState(guiGraphics, mouseX, mouseY, partialTick);
+        super.extractRenderState(guiGraphics);
 
         // 渲染3D预览
         this.renderPreview(guiGraphics);
 
-        // 最后统一渲染所有tooltip，确保在所有元素上方
-        // 收集所有需要渲染的tooltip
-        List<TooltipRenderInfo> tooltipsToRender = new ArrayList<>();
+        int mouseX = guiGraphics.mouseX();
+        int mouseY = guiGraphics.mouseY();
+        if (!this.structureGuiPreview.contains(mouseX, mouseY)) {
+            List<TooltipRenderInfo> tooltipsToRender = new ArrayList<>();
+            this.collectButtonTooltips(tooltipsToRender, mouseX, mouseY);
 
-        // 收集所有按钮的tooltip
-        this.collectButtonTooltips(tooltipsToRender, mouseX, mouseY);
+            // 检查书槽位tooltip（仅在蓝图模式下）
+            if (this.isBlueprintMode) {
+                int bookSlotX = this.leftPos + 8;
+                int bookSlotY = this.topPos + 101;
+                int bookSlotWidth = 16;
+                int bookSlotHeight = 16;
 
-        // 检查鼠标是否在Disk槽位上
-        int diskSlotX = this.leftPos + 8;
-        int diskSlotY = this.topPos + 119;
-        int diskSlotWidth = 16;
-        int diskSlotHeight = 16;
-        boolean isMouseOnDiskSlot =
-            mouseX >= diskSlotX && mouseX < diskSlotX + diskSlotWidth && mouseY >= diskSlotY && mouseY < diskSlotY + diskSlotHeight;
-
-        // 如果鼠标不在Disk槽位上，添加默认tooltip
-        if (!isMouseOnDiskSlot) {
-            // 获取鼠标悬停位置的slot的tooltip
-            if (this.hoveredSlot != null && this.hoveredSlot.hasItem()) {
-                tooltipsToRender.add(new TooltipRenderInfo(
-                    this.font,
-                    this.getTooltipFromContainerItem(this.hoveredSlot.getItem()),
-                    mouseX,
-                    mouseY
-                ));
-            }
-        }
-
-        // 检查Disk槽位tooltip
-        if (isMouseOnDiskSlot) {
-            tooltipsToRender.add(new TooltipRenderInfo(
-                this.font,
-                List.of(Component.translatable("screen.anvilcraft.smart_block_placer.disk_slot")),
-                mouseX,
-                mouseY
-            ));
-        }
-
-        // 检查书槽位tooltip（仅在蓝图模式下）
-        if (this.isBlueprintMode) {
-            int bookSlotX = this.leftPos + 8;
-            int bookSlotY = this.topPos + 101;
-            int bookSlotWidth = 16;
-            int bookSlotHeight = 16;
-
-            if (mouseX >= bookSlotX && mouseX < bookSlotX + bookSlotWidth && mouseY >= bookSlotY && mouseY < bookSlotY + bookSlotHeight) {
-                tooltipsToRender.add(new TooltipRenderInfo(
-                    this.font,
-                    List.of(Component.translatable("screen.anvilcraft.smart_block_placer.book_slot")),
-                    mouseX,
-                    mouseY
-                ));
-            }
-        }
-
-        // 检查缺失方块图标的tooltip
-        if (blockEntity != null) {
-            Either<ItemStack, BlockState> missingBlock = blockEntity.getMissingBlock();
-            if (missingBlock != null) {
-                int textX = this.structureInfoBaseX + 4;
-                int textY = this.structureInfoBaseY;
-                Component missingText = Component.translatable("screen.anvilcraft.smart_block_placer.missing.block");
-                int iconX = textX + this.font.width(missingText) + 4;
-                int iconY = textY + 18;
-                int iconWidth = 16;
-                int iconHeight = 16;
-
-                if (mouseX >= iconX && mouseX < iconX + iconWidth && mouseY >= iconY && mouseY < iconY + iconHeight) {
-                    List<Component> tooltip = missingBlock.map(
-                        this::getTooltipFromContainerItem,
-                        state -> List.of(state.getBlock().getName())
-                    );
-                    tooltipsToRender.add(new TooltipRenderInfo(this.font, tooltip, mouseX, mouseY));
+                if (mouseX >= bookSlotX && mouseX < bookSlotX + bookSlotWidth
+                    && mouseY >= bookSlotY && mouseY < bookSlotY + bookSlotHeight) {
+                    tooltipsToRender.add(new TooltipRenderInfo(
+                        this.font,
+                        List.of(Component.translatable("screen.anvilcraft.smart_block_placer.book_slot")),
+                        mouseX,
+                        mouseY
+                    ));
                 }
             }
-        }
 
-        // 统一渲染所有tooltip，使用高Z轴确保在最上层
-        for (TooltipRenderInfo tooltipInfo : tooltipsToRender) {
-            guiGraphics.pose().pushMatrix();
-            guiGraphics.pose().translate(0, 0);  // 使用更高的Z轴层级
-            guiGraphics.setTooltipForNextFrame(tooltipInfo.font, tooltipInfo.tooltip, Optional.empty(), tooltipInfo.x, tooltipInfo.y);
-            guiGraphics.pose().popMatrix();
+            // 检查缺失方块图标的tooltip
+            if (blockEntity != null) {
+                Either<ItemStack, BlockState> missingBlock = blockEntity.getMissingBlock();
+                if (missingBlock != null) {
+                    int textX = this.structureInfoBaseX + 4;
+                    int textY = this.structureInfoBaseY;
+                    Component missingText = Component.translatable("screen.anvilcraft.smart_block_placer.missing.block");
+                    int iconX = textX + this.font.width(missingText) + 4;
+                    int iconY = textY + 18;
+                    int iconWidth = 16;
+                    int iconHeight = 16;
+
+                    if (mouseX >= iconX && mouseX < iconX + iconWidth && mouseY >= iconY && mouseY < iconY + iconHeight) {
+                        List<Component> tooltip = missingBlock.map(
+                            stack -> Screen.getTooltipFromItem(this.minecraft, stack),
+                            state -> List.of(state.getBlock().getName())
+                        );
+                        tooltipsToRender.add(new TooltipRenderInfo(this.font, tooltip, mouseX, mouseY));
+                    }
+                }
+            }
+
+            for (TooltipRenderInfo tooltipInfo : tooltipsToRender) {
+                guiGraphics.setTooltipForNextFrame(
+                    tooltipInfo.font, tooltipInfo.tooltip, Optional.empty(), tooltipInfo.x, tooltipInfo.y);
+            }
         }
         BlockPos anchor = this.structureGuiPreview.blockFor(this);
         if (anchor != null) {
@@ -1152,8 +1145,8 @@ public class SmartBlockPlacerScreen extends AbstractContainerScreen<SmartBlockPl
             return;
         }
 
-        double mouseX = minecraft.mouseHandler.xpos() * (double) this.width / minecraft.getWindow().getWidth();
-        double mouseY = minecraft.mouseHandler.ypos() * (double) this.height / minecraft.getWindow().getHeight();
+        int mouseX = guiGraphics.mouseX();
+        int mouseY = guiGraphics.mouseY();
         boolean structureNameHovered = mouseX >= textX && mouseX <= textX + STRUCTURE_INFO_MAX_WIDTH
                                        && mouseY >= textY && mouseY <= textY + 10;
         if (!structureName.equals(this.lastRenderedStructureName)) {
@@ -1249,17 +1242,10 @@ public class SmartBlockPlacerScreen extends AbstractContainerScreen<SmartBlockPl
             return true;
         }
         if (this.isMouseInPreviewWindow(mouseX, mouseY) && scrollY != 0) {
-            this.previewZoom = Mth.clamp(this.previewZoom * (float) Math.pow(1.15, scrollY), 0.25f, 8);
+            this.previewZoom = Math.clamp(this.previewZoom * (float) Math.pow(1.15, scrollY), 0.25f, 8f);
             return true;
         }
         return super.mouseScrolled(mouseX, mouseY, scrollX, scrollY);
-    }
-
-    @Override
-    protected void extractTooltip(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
-        if (!this.structureGuiPreview.contains(mouseX, mouseY)) {
-            super.extractTooltip(graphics, mouseX, mouseY);
-        }
     }
 
     private AABB getPreviewBounds(VoxelShape rangeShape) {
@@ -1425,8 +1411,8 @@ public class SmartBlockPlacerScreen extends AbstractContainerScreen<SmartBlockPl
         long gameTime = level.getGameTime();
         boolean useGreenGlass = (gameTime / (PREVIEW_BLOCK_SWITCH_INTERVAL * 2)) % 2 == 0;
         BlockState previewBlockState = useGreenGlass
-                                       ? Blocks.LIME_STAINED_GLASS.defaultBlockState()
-                                       : Blocks.LIME_CONCRETE.defaultBlockState();
+                                       ? Blocks.STAINED_GLASS.lime().defaultBlockState()
+                                       : Blocks.CONCRETE.lime().defaultBlockState();
 
         // 设置预览方块
         for (int layer = 0; layer < SmartBlockPlacerBlockEntity.POSITION_GRID_SIZE; layer++) {

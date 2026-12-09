@@ -20,6 +20,7 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.entity.EntitySpawnRequest;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
@@ -179,7 +180,7 @@ public record MobTransformWithItemRecipe(
         Entity newEntity = EntityType.loadEntityRecursive(
             tag,
             level,
-            EntitySpawnReason.CONVERSION,
+            new EntitySpawnRequest(EntitySpawnReason.CONVERSION, false),
             e -> {
                 e.copyPosition(livingEntity);
                 return e;

@@ -11,12 +11,15 @@ import dev.dubhe.anvilcraft.item.template.frost.PermutationTemplateItem;
 import dev.dubhe.anvilcraft.item.template.mto.BaseMultipleToOneTemplateItem;
 import dev.dubhe.anvilcraft.network.multiple.TranscendenceSmithingPackets;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.EditBox;
+import net.minecraft.client.gui.components.Tooltip;
+import net.minecraft.client.gui.components.inventory.SlotWidget;
+import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.gui.screens.inventory.CyclingSlotBackground;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.renderer.Rect2i;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.renderer.entity.layers.HumanoidArmorLayer;
 import net.minecraft.client.renderer.entity.state.ArmorStandRenderState;
 import net.minecraft.client.renderer.item.ItemModelResolver;
@@ -26,8 +29,7 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.SoundEvents;
-import net.minecraft.util.Mth;
-import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.AbstractContainerMenu;
@@ -42,6 +44,7 @@ import net.neoforged.neoforge.client.network.ClientPacketDistributor;
 import org.joml.Quaternionf;
 import org.jspecify.annotations.Nullable;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
@@ -132,7 +135,7 @@ public class TranscendenceSmithingScreen extends AbstractContainerScreen<Transce
         Component title
     ) {
         super(menu, playerInventory, title);
-        this.armorStandPreview.entityType = EntityType.ARMOR_STAND;
+        this.armorStandPreview.entityType = EntityTypes.ARMOR_STAND;
         this.armorStandPreview.showBasePlate = false;
         this.armorStandPreview.showArms = true;
         this.armorStandPreview.xRot = 25.0F;
@@ -287,17 +290,38 @@ public class TranscendenceSmithingScreen extends AbstractContainerScreen<Transce
         boolean visible = this.menu.getMode() == TranscendenceSmithingMenu.Mode.FROST
             && this.menu.getSelectedFrostResult() >= 0
             && this.menu.getFrostResults().size() > 1;
-        this.leftButton.visible = visible;
+        this.leftButton.setVisible(visible);
         this.leftButton.active = visible;
-        this.rightButton.visible = visible;
+        this.rightButton.setVisible(visible);
         this.rightButton.active = visible;
     }
 
     @Override
-    public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
-        super.extractBackground(graphics, mouseX, mouseY, partialTick);
+    protected void updateSlotWidgets() {
+        SlotWidget.TooltipProvider tooltipProvider = new SlotWidget.TooltipProvider.WithDefaultFilledSlot(this.minecraft) {
+            @Override
+            public @Nullable Tooltip forEmptySlot(Slot slot) {
+                return TranscendenceSmithingScreen.this.createEmptySlotTooltip(slot);
+            }
+        };
+        List<SlotWidget> widgets = new ArrayList<>();
+        for (Slot slot : this.menu.slots) {
+            widgets.add(new SlotWidget(slot, this.minecraft, this.imageWidth, this.leftPos, this.topPos, tooltipProvider) {
+                @Override
+                protected void extractTooltipForNextRenderPass(GuiGraphicsExtractor graphics) {
+                    if (TranscendenceSmithingScreen.this.draggingTemplate) return;
+                    super.extractTooltipForNextRenderPass(graphics);
+                }
+            });
+        }
+        this.setSlotWidgets(widgets);
+    }
+
+    @Override
+    public void extractBackground(GuiGraphicsExtractor graphics) {
+        super.extractBackground(graphics);
         graphics.blit(
-            RenderPipelines.GUI_TEXTURED,
+            GuiPipeline.TEXTURED,
             TranscendenceSmithingScreen.BACKGROUND,
             this.leftPos,
             this.topPos,
@@ -309,7 +333,7 @@ public class TranscendenceSmithingScreen extends AbstractContainerScreen<Transce
             256
         );
         graphics.blit(
-            RenderPipelines.GUI_TEXTURED,
+            GuiPipeline.TEXTURED,
             this.modeOverlay(),
             this.leftPos,
             this.topPos,
@@ -322,7 +346,7 @@ public class TranscendenceSmithingScreen extends AbstractContainerScreen<Transce
         );
         this.extractTemplatePanel(graphics);
         this.extractVirtualTemplate(graphics);
-        this.extractSlotIcons(graphics, partialTick);
+        this.extractSlotIcons(graphics);
         this.extractDisabledEmberSlots(graphics);
         this.extractErrorIcon(graphics);
         this.extractArmorStand(graphics);
@@ -338,7 +362,7 @@ public class TranscendenceSmithingScreen extends AbstractContainerScreen<Transce
 
     private void extractTemplatePanel(GuiGraphicsExtractor graphics) {
         graphics.blit(
-            RenderPipelines.GUI_TEXTURED,
+            GuiPipeline.TEXTURED,
             TranscendenceSmithingScreen.TEMPLATE_PANEL,
             this.panelX(),
             this.panelY(),
@@ -352,7 +376,7 @@ public class TranscendenceSmithingScreen extends AbstractContainerScreen<Transce
         int maxScrollRow = this.maxScrollRow();
         if (maxScrollRow > 0) {
             graphics.blit(
-                RenderPipelines.GUI_TEXTURED,
+                GuiPipeline.TEXTURED,
                 SharedTextures.SWITCH_TABLE_SLIDER,
                 this.panelX() + TranscendenceSmithingScreen.SLIDER_X,
                 this.sliderY(maxScrollRow),
@@ -380,11 +404,11 @@ public class TranscendenceSmithingScreen extends AbstractContainerScreen<Transce
                     + visibleIndex / TranscendenceSmithingScreen.COLUMN_COUNT * TranscendenceSmithingScreen.TEMPLATE_SLOT_SIZE;
             ItemStack template = templates.get(index);
             if (this.isFavorite(template)) {
-                graphics.fill(RenderPipelines.GUI, x, y, x + 16, y + 16, 0x66FFFF00);
+                graphics.fill(GuiPipeline.DEFAULT, x, y, x + 16, y + 16, 0x66FFFF00);
             }
             graphics.item(template, x, y, index);
             if (this.menu.isSelectedTemplate(template)) {
-                graphics.fill(RenderPipelines.GUI, x, y, x + 16, y + 16, 0x80909090);
+                graphics.fill(GuiPipeline.DEFAULT, x, y, x + 16, y + 16, 0x80909090);
             }
         }
     }
@@ -401,16 +425,16 @@ public class TranscendenceSmithingScreen extends AbstractContainerScreen<Transce
         );
     }
 
-    private void extractSlotIcons(GuiGraphicsExtractor graphics, float partialTick) {
+    private void extractSlotIcons(GuiGraphicsExtractor graphics) {
         if (!this.menu.hasSelectedTemplate()) return;
         if (this.menu.getMode() == TranscendenceSmithingMenu.Mode.EMBER) {
-            this.emberMaterialIcon.extractRenderState(this.menu, graphics, partialTick, this.leftPos, this.topPos);
+            this.emberMaterialIcon.extractRenderState(this.menu, graphics, this.leftPos, this.topPos);
             this.emberInputIcons.forEach(icon ->
-                icon.extractRenderState(this.menu, graphics, partialTick, this.leftPos, this.topPos));
+                icon.extractRenderState(this.menu, graphics, this.leftPos, this.topPos));
             return;
         }
-        this.firstInputIcon.extractRenderState(this.menu, graphics, partialTick, this.leftPos, this.topPos);
-        this.secondInputIcon.extractRenderState(this.menu, graphics, partialTick, this.leftPos, this.topPos);
+        this.firstInputIcon.extractRenderState(this.menu, graphics, this.leftPos, this.topPos);
+        this.secondInputIcon.extractRenderState(this.menu, graphics, this.leftPos, this.topPos);
     }
 
     private void extractDisabledEmberSlots(GuiGraphicsExtractor graphics) {
@@ -422,7 +446,7 @@ public class TranscendenceSmithingScreen extends AbstractContainerScreen<Transce
             if (index - TranscendenceSmithingMenu.EMBER_INPUT_SLOT_START < inputSize) continue;
             Slot slot = this.menu.getSlot(index);
             graphics.blit(
-                RenderPipelines.GUI_TEXTURED,
+                GuiPipeline.TEXTURED,
                 SharedTextures.DISABLED_SLOT,
                 this.leftPos + slot.x,
                 this.topPos + slot.y,
@@ -440,7 +464,7 @@ public class TranscendenceSmithingScreen extends AbstractContainerScreen<Transce
         if (this.menu.getMode() == TranscendenceSmithingMenu.Mode.EMBER) {
             if (this.hasCompleteEmberInput() && this.menu.getActiveResult().isEmpty()) {
                 graphics.blit(
-                    RenderPipelines.GUI_TEXTURED,
+                    GuiPipeline.TEXTURED,
                     SharedTextures.ERROR_SPRITE,
                     this.leftPos + 123,
                     this.topPos + 48,
@@ -456,7 +480,7 @@ public class TranscendenceSmithingScreen extends AbstractContainerScreen<Transce
         }
         if (this.hasCompleteRoyalFrostInput() && this.menu.getActiveResult().isEmpty()) {
             graphics.blit(
-                RenderPipelines.GUI_TEXTURED,
+                GuiPipeline.TEXTURED,
                 SharedTextures.ERROR_SPRITE,
                 this.leftPos + 83,
                 this.topPos + 48,
@@ -477,13 +501,15 @@ public class TranscendenceSmithingScreen extends AbstractContainerScreen<Transce
     }
 
     @Override
-    protected void extractLabels(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
+    protected void extractLabels(GuiGraphicsExtractor graphics) {
         graphics.text(this.font, this.title, this.titleLabelX, this.titleLabelY, 0xFF404040, false);
     }
 
     @Override
-    public void extractContents(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
-        super.extractContents(graphics, mouseX, mouseY, partialTick);
+    public void extractContents(GuiGraphicsExtractor graphics) {
+        super.extractContents(graphics);
+        int mouseX = graphics.mouseX();
+        int mouseY = graphics.mouseY();
         if (this.draggingTemplate) {
             int x = mouseX - 8;
             int y = mouseY - 8;
@@ -493,18 +519,10 @@ public class TranscendenceSmithingScreen extends AbstractContainerScreen<Transce
                 graphics.nextStratum();
                 graphics.fill(x, y, x + 16, y + 16, 0x80FF0000);
             }
-        }
-    }
-
-    @Override
-    protected void extractTooltip(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
-        if (this.draggingTemplate) {
             return;
         }
-        super.extractTooltip(graphics, mouseX, mouseY);
         this.extractTemplateTooltip(graphics, mouseX, mouseY);
-        this.extractVirtualTemplateTooltip(graphics, mouseX, mouseY);
-        this.extractOnboardingTooltip(graphics, mouseX, mouseY);
+        this.extractErrorTooltip(graphics, mouseX, mouseY);
     }
 
     private void extractTemplateTooltip(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
@@ -512,7 +530,7 @@ public class TranscendenceSmithingScreen extends AbstractContainerScreen<Transce
         if (hovered.isEmpty()) return;
         graphics.setTooltipForNextFrame(
             this.font,
-            this.getTooltipFromContainerItem(hovered),
+            Screen.getTooltipFromItem(this.minecraft, hovered),
             hovered.getTooltipImage(),
             hovered,
             mouseX,
@@ -520,89 +538,58 @@ public class TranscendenceSmithingScreen extends AbstractContainerScreen<Transce
         );
     }
 
-    private void extractVirtualTemplateTooltip(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
-        if (this.menu.getSlot(TranscendenceSmithingMenu.TEMPLATE_SLOT).hasItem()) {
-            return;
+    private @Nullable Tooltip createEmptySlotTooltip(Slot hoveredSlot) {
+        if (hoveredSlot.index == TranscendenceSmithingMenu.TEMPLATE_SLOT) {
+            ItemStack template = this.menu.getSelectedTemplate();
+            if (template.isEmpty()) {
+                return Tooltip.create(TranscendenceSmithingScreen.MISSING_TEMPLATE_TOOLTIP);
+            }
+            return Tooltip.createForItem(Screen.getTooltipFromItem(this.minecraft, template), template);
         }
-        if (!this.isHovering(
-            TranscendenceSmithingScreen.VIRTUAL_TEMPLATE_X, TranscendenceSmithingScreen.VIRTUAL_TEMPLATE_Y, 16, 16, mouseX, mouseY)) {
-            return;
-        }
-        ItemStack template = this.menu.getSelectedTemplate();
-        if (template.isEmpty()) {
-            graphics.setTooltipForNextFrame(
-                this.font, this.font.split(TranscendenceSmithingScreen.MISSING_TEMPLATE_TOOLTIP, 115), mouseX, mouseY);
-            return;
-        }
-        graphics.setTooltipForNextFrame(
-            this.font,
-            this.getTooltipFromContainerItem(template),
-            template.getTooltipImage(),
-            template,
-            mouseX,
-            mouseY
-        );
-    }
-
-    private void extractOnboardingTooltip(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
-        if (this.extractErrorTooltip(graphics, mouseX, mouseY)) return;
-        Slot hoveredSlot = this.hoveredSlot;
-        if (hoveredSlot == null || !hoveredSlot.getItem().isEmpty()) return;
-        switch (this.menu.getMode()) {
-            case ROYAL -> this.extractRoyalSlotTooltip(graphics, mouseX, mouseY, hoveredSlot);
-            case EMBER -> this.extractEmberSlotTooltip(graphics, mouseX, mouseY, hoveredSlot);
-            case FROST -> this.extractFrostSlotTooltip(graphics, mouseX, mouseY);
+        return switch (this.menu.getMode()) {
+            case ROYAL -> this.createRoyalSlotTooltip(hoveredSlot);
+            case EMBER -> this.createEmberSlotTooltip(hoveredSlot);
+            case FROST -> this.createFrostSlotTooltip(hoveredSlot);
             default -> throw new IllegalStateException("Unknown smithing mode: " + this.menu.getMode());
-        }
+        };
     }
 
-    private boolean extractErrorTooltip(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
+    private void extractErrorTooltip(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
         if (this.menu.getMode() == TranscendenceSmithingMenu.Mode.EMBER) {
             if (this.hasCompleteEmberInput()
                 && this.menu.getActiveResult().isEmpty()
                 && this.isHovering(123, 48, 16, 16, mouseX, mouseY)) {
                 graphics.setTooltipForNextFrame(this.font, this.font.split(TranscendenceSmithingScreen.ERROR_TOOLTIP, 115), mouseX, mouseY);
-                return true;
             }
-            return false;
+            return;
         }
         if (this.hasCompleteRoyalFrostInput()
             && this.menu.getActiveResult().isEmpty()
             && this.isHovering(83, 48, 16, 16, mouseX, mouseY)) {
             graphics.setTooltipForNextFrame(this.font, this.font.split(TranscendenceSmithingScreen.ERROR_TOOLTIP, 115), mouseX, mouseY);
-            return true;
         }
-        return false;
     }
 
-    private void extractRoyalSlotTooltip(GuiGraphicsExtractor graphics, int mouseX, int mouseY, Slot hoveredSlot) {
+    private @Nullable Tooltip createRoyalSlotTooltip(Slot hoveredSlot) {
         Item item = this.menu.getSelectedTemplate().getItem();
-        if (!(item instanceof SmithingTemplateItem template)) return;
+        if (!(item instanceof SmithingTemplateItem template)) return null;
         Component tooltip = switch (hoveredSlot.index) {
             case TranscendenceSmithingMenu.ROYAL_FROST_FIRST_INPUT_SLOT -> template.getBaseSlotDescription();
             case TranscendenceSmithingMenu.ROYAL_FROST_SECOND_INPUT_SLOT -> template.getAdditionSlotDescription();
             default -> null;
         };
-        if (tooltip != null) {
-            graphics.setTooltipForNextFrame(this.font, this.font.split(tooltip, 115), mouseX, mouseY);
-        }
+        return tooltip != null ? Tooltip.create(tooltip) : null;
     }
 
-    private void extractEmberSlotTooltip(GuiGraphicsExtractor graphics, int mouseX, int mouseY, Slot hoveredSlot) {
+    private @Nullable Tooltip createEmberSlotTooltip(Slot hoveredSlot) {
         Item item = this.menu.getSelectedTemplate().getItem();
-        if (!(item instanceof BaseMultipleToOneTemplateItem template)) return;
+        if (!(item instanceof BaseMultipleToOneTemplateItem template)) return null;
         if (hoveredSlot.index == TranscendenceSmithingMenu.EMBER_MATERIAL_SLOT) {
-            graphics.setTooltipForNextFrame(
-                this.font,
-                this.font.split(template.getMaterialTooltip(), 115),
-                mouseX,
-                mouseY
-            );
-            return;
+            return Tooltip.create(template.getMaterialTooltip());
         }
         if (hoveredSlot.index < TranscendenceSmithingMenu.EMBER_INPUT_SLOT_START
             || hoveredSlot.index >= TranscendenceSmithingMenu.EMBER_INPUT_SLOT_END) {
-            return;
+            return null;
         }
         ItemStack material = this.menu.getEmberMaterial();
         if (material.getItem() instanceof IMultipleMaterial multipleMaterial) {
@@ -610,41 +597,26 @@ public class TranscendenceSmithingScreen extends AbstractContainerScreen<Transce
                 this.menu.getSelectedTemplate(),
                 this.menu.getEmberInputStacks()
             );
-            graphics.setTooltipForNextFrame(this.font, this.font.split(tooltip, 115), mouseX, mouseY);
+            return Tooltip.create(tooltip);
         }
+        return null;
     }
 
-    private void extractFrostSlotTooltip(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
+    private @Nullable Tooltip createFrostSlotTooltip(Slot hoveredSlot) {
         Item item = this.menu.getSelectedTemplate().getItem();
         if (item instanceof PermutationTemplateItem permutation) {
-            if (this.hoveredSlot == null) return;
-            if (this.hoveredSlot.index == TranscendenceSmithingMenu.ROYAL_FROST_FIRST_INPUT_SLOT) {
-                graphics.setTooltipForNextFrame(
-                    this.font,
-                    this.font.split(permutation.getInputTooltip(), 115),
-                    mouseX,
-                    mouseY
-                );
-            } else if (this.hoveredSlot.index == TranscendenceSmithingMenu.ROYAL_FROST_SECOND_INPUT_SLOT) {
-                graphics.setTooltipForNextFrame(
-                    this.font,
-                    this.font.split(permutation.getMaterialTooltip(), 115),
-                    mouseX,
-                    mouseY
-                );
+            if (hoveredSlot.index == TranscendenceSmithingMenu.ROYAL_FROST_FIRST_INPUT_SLOT) {
+                return Tooltip.create(permutation.getInputTooltip());
+            } else if (hoveredSlot.index == TranscendenceSmithingMenu.ROYAL_FROST_SECOND_INPUT_SLOT) {
+                return Tooltip.create(permutation.getMaterialTooltip());
             }
         } else if (
             item instanceof DeformationTemplateItem deformation
-            && this.hoveredSlot != null
-            && this.hoveredSlot.index == TranscendenceSmithingMenu.ROYAL_FROST_FIRST_INPUT_SLOT
+            && hoveredSlot.index == TranscendenceSmithingMenu.ROYAL_FROST_FIRST_INPUT_SLOT
         ) {
-            graphics.setTooltipForNextFrame(
-                this.font,
-                this.font.split(deformation.getInputTooltip(), 115),
-                mouseX,
-                mouseY
-            );
+            return Tooltip.create(deformation.getInputTooltip());
         }
+        return null;
     }
 
     private boolean hasCompleteRoyalFrostInput() {
@@ -664,8 +636,8 @@ public class TranscendenceSmithingScreen extends AbstractContainerScreen<Transce
     }
 
     @Override
-    protected boolean hasClickedOutside(double mouseX, double mouseY, int guiLeft, int guiTop) {
-        return super.hasClickedOutside(mouseX, mouseY, guiLeft, guiTop)
+    protected boolean hasClickedOutside(double mouseX, double mouseY) {
+        return super.hasClickedOutside(mouseX, mouseY)
             && !this.isOverTemplatePanel(mouseX, mouseY);
     }
 
@@ -752,7 +724,7 @@ public class TranscendenceSmithingScreen extends AbstractContainerScreen<Transce
     }
 
     private void playTemplateClickSound() {
-        this.minecraft.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.0f));
+        this.minecraft.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK));
     }
 
     @Override
@@ -783,7 +755,7 @@ public class TranscendenceSmithingScreen extends AbstractContainerScreen<Transce
         }
         int maxScrollRow = this.maxScrollRow();
         if (maxScrollRow > 0 && scrollY != 0) {
-            this.scrollRow = Mth.clamp(this.scrollRow - (int) Math.signum(scrollY), 0, maxScrollRow);
+            this.scrollRow = Math.clamp(this.scrollRow - (int) Math.signum(scrollY), 0, maxScrollRow);
         }
         return true;
     }
@@ -822,7 +794,7 @@ public class TranscendenceSmithingScreen extends AbstractContainerScreen<Transce
     }
 
     private void clampScrollRow() {
-        this.scrollRow = Mth.clamp(this.scrollRow, 0, this.maxScrollRow());
+        this.scrollRow = Math.clamp(this.scrollRow, 0, this.maxScrollRow());
     }
 
     private int maxScrollRow() {
@@ -843,9 +815,9 @@ public class TranscendenceSmithingScreen extends AbstractContainerScreen<Transce
             return;
         }
         double sliderCenter = mouseY - this.panelY() - TranscendenceSmithingScreen.SLIDER_MIN_Y - 6;
-        double progress = Mth.clamp(
+        double progress = Math.clamp(
             sliderCenter / (TranscendenceSmithingScreen.SLIDER_MAX_Y - TranscendenceSmithingScreen.SLIDER_MIN_Y), 0.0, 1.0);
-        this.scrollRow = Mth.clamp((int) Math.round(progress * maxScrollRow), 0, maxScrollRow);
+        this.scrollRow = Math.clamp((int) Math.round(progress * maxScrollRow), 0, maxScrollRow);
     }
 
     private boolean isOverTemplateGrid(double mouseX, double mouseY) {

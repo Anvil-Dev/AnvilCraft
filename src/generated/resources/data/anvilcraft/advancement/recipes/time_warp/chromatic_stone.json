@@ -3,7 +3,7 @@
   "criteria": {
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:time_warp/chromatic_stone"
+        "recipes": "anvilcraft:time_warp/chromatic_stone"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

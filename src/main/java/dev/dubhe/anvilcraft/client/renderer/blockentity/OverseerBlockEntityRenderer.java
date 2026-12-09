@@ -106,7 +106,7 @@ public class OverseerBlockEntityRenderer
 
     private static void applyHeadPose(PoseStack pose, float time) {
         pose.translate(0.5, getHeadBobOffset(time), 0.5);
-        pose.mulPose(Axis.YP.rotationDegrees(time * HEAD_ROTATION_DEGREES_PER_TICK));
+        pose.rotateDegrees(Axis.YP, time * HEAD_ROTATION_DEGREES_PER_TICK);
         pose.translate(-0.5, 0, -0.5);
     }
 

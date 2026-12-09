@@ -23,7 +23,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:totem_of_recovery"
+        "recipes": "anvilcraft:totem_of_recovery"
       },
       "trigger": "minecraft:recipe_unlocked"
     },

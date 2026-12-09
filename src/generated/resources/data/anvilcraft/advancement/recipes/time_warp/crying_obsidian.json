@@ -3,7 +3,7 @@
   "criteria": {
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:time_warp/crying_obsidian"
+        "recipes": "anvilcraft:time_warp/crying_obsidian"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

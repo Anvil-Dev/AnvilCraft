@@ -30,13 +30,13 @@ public class StonecuttingRecipeLoader {
 
         this.stonecuttingRecipe(
             RecipeCategory.BUILDING_BLOCKS,
-            Ingredient.of(ModItems.EMBER_METAL_NUGGET),
+            Ingredient.of(ModItems.EMBER_METAL_NUGGET.asItem()),
             ModBlocks.EMBER_DECO_BLOCK,
             16
         );
         this.stonecuttingRecipe(
             RecipeCategory.BUILDING_BLOCKS,
-            Ingredient.of(ModItems.EMBER_METAL_NUGGET),
+            Ingredient.of(ModItems.EMBER_METAL_NUGGET.asItem()),
             ModBlocks.EMBER_DECO_OUTLINE,
             16
         );

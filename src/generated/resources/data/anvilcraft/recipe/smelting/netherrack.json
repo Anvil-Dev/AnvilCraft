@@ -2,7 +2,6 @@
   "type": "minecraft:smelting",
   "category": "blocks",
   "cookingtime": 200,
-  "experience": 0.0,
   "ingredient": "#c:storage_blocks/rotten_flesh",
   "result": {
     "id": "minecraft:netherrack"

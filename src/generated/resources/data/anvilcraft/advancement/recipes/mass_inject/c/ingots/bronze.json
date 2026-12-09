@@ -12,7 +12,7 @@
   "criteria": {
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:mass_inject/c/ingots/bronze"
+        "recipes": "anvilcraft:mass_inject/c/ingots/bronze"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

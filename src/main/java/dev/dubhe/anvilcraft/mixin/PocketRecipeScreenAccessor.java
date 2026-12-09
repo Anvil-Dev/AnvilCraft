@@ -7,9 +7,6 @@ import org.spongepowered.asm.mixin.gen.Accessor;
 
 @Mixin(AbstractRecipeBookScreen.class)
 public interface PocketRecipeScreenAccessor {
-    @Accessor("widthTooNarrow")
-    boolean anvilcraft$isWidthTooNarrow();
-
     @Accessor("recipeBookComponent")
     RecipeBookComponent<?> anvilcraft$getRecipeBookComponent();
 }

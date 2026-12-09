@@ -2,7 +2,10 @@ package dev.dubhe.anvilcraft.mixin;
 
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
+import com.llamalad7.mixinextras.sugar.Local;
+import dev.dubhe.anvilcraft.block.entity.RuinsBlockEntity;
 import dev.dubhe.anvilcraft.block.multipart.AbstractMultiPartBlock;
+import dev.dubhe.anvilcraft.client.renderer.blockentity.RuinsBlockEntityRenderer;
 import dev.dubhe.anvilcraft.client.renderer.mun.MunClientSky;
 import dev.dubhe.anvilcraft.client.support.OverworldLikeClientState;
 import dev.dubhe.anvilcraft.client.support.PowerGridSupport;
@@ -10,7 +13,8 @@ import dev.dubhe.anvilcraft.util.EnchantedGoldBlockPositions;
 import dev.dubhe.anvilcraft.util.MonolithBlockPositions;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.multiplayer.ClientPacketListener;
-import net.minecraft.client.renderer.LevelRenderer;
+import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
+import net.minecraft.client.renderer.extract.LevelExtractor;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
@@ -19,10 +23,10 @@ import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelReader;
+import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.level.dimension.DimensionType;
-import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import org.jspecify.annotations.Nullable;
 import org.spongepowered.asm.mixin.Mixin;
@@ -42,9 +46,7 @@ abstract class ClientLevelMixin implements LevelReader {
         Holder<DimensionType> dimensionType,
         int serverChunkRadius,
         int serverSimulationDistance,
-        LevelRenderer levelRenderer,
-        boolean isDebug,
-        long biomeZoomSeed,
+        LevelExtractor levelExtractor,
         int seaLevel,
         CallbackInfo ci
     ) {
@@ -55,12 +57,26 @@ abstract class ClientLevelMixin implements LevelReader {
         MunClientSky.clear();
     }
 
-    @Inject(method = "addBreakingBlockEffect(Lnet/minecraft/core/BlockPos;Lnet/minecraft/core/Direction;"
-        + "Lnet/minecraft/world/phys/HitResult;)V", at = @At("HEAD"), cancellable = true)
-    private void cancelHitEffectForEmptyBlock(BlockPos pos, Direction direction, HitResult hitResult, CallbackInfo ci) {
-        BlockState state = this.getBlockState(pos);
-        VoxelShape partShape = ClientLevelMixin.anvilcraft$partShape(state);
-        if ((partShape == null ? state.getShape(this, pos) : partShape).isEmpty()) {
+    @WrapOperation(
+        method = "onBlockEntityAdded",
+        at = @At(
+            value = "INVOKE",
+            target = "Lnet/minecraft/client/renderer/blockentity/BlockEntityRenderer;shouldRenderOffScreen()Z"
+        )
+    )
+    private boolean anvilcraft$ruinsVisibility(
+        BlockEntityRenderer<?, ?> renderer,
+        Operation<Boolean> original,
+        @Local(argsOnly = true) BlockEntity blockEntity
+    ) {
+        return renderer instanceof RuinsBlockEntityRenderer display && blockEntity instanceof RuinsBlockEntity ruins
+            ? display.shouldRenderOffScreen(ruins) : original.call(renderer);
+    }
+
+    @Inject(method = "addBreakingParticles", at = @At("HEAD"), cancellable = true)
+    private void cancelHitEffectForEmptyBlock(BlockPos pos, Direction direction, BlockState blockState, CallbackInfo ci) {
+        VoxelShape partShape = ClientLevelMixin.anvilcraft$partShape(blockState);
+        if ((partShape == null ? blockState.getShape(this, pos) : partShape).isEmpty()) {
             ci.cancel();
         }
     }
@@ -68,7 +84,7 @@ abstract class ClientLevelMixin implements LevelReader {
     @WrapOperation(
         method = {
             "addDestroyBlockEffect",
-            "addBreakingBlockEffect(Lnet/minecraft/core/BlockPos;Lnet/minecraft/core/Direction;Lnet/minecraft/world/phys/HitResult;)V"
+            "addBreakingParticles"
         },
         at = @At(
             value = "INVOKE",

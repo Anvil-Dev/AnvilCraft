@@ -3,7 +3,7 @@
   "criteria": {
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:item_crush/wood_fiber"
+        "recipes": "anvilcraft:item_crush/wood_fiber"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

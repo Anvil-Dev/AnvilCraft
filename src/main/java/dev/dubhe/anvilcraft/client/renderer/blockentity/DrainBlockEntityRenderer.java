@@ -10,7 +10,6 @@ import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.client.renderer.feature.ModelFeatureRenderer;
 import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.core.BlockPos;
-import net.minecraft.util.Mth;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.transfer.fluid.FluidResource;
@@ -36,7 +35,7 @@ public class DrainBlockEntityRenderer
     ) {
         state.setColumnMinY(0);
         super.extractRenderState(be, state, partialTicks, cameraPosition, breakProgress);
-        state.setFill(Mth.clamp(state.getFill(), 0, 1));
+        state.setFill(Math.clamp(state.getFill(), 0F, 1F));
     }
 
     @Override

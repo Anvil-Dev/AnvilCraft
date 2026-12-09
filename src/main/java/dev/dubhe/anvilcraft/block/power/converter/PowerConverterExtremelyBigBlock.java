@@ -1,10 +1,8 @@
 package dev.dubhe.anvilcraft.block.power.converter;
 
-import com.mojang.serialization.MapCodec;
 import dev.dubhe.anvilcraft.api.hammer.IHammerRemovable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.BlockGetter;
-import net.minecraft.world.level.block.BaseEntityBlock;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.shapes.CollisionContext;
@@ -22,11 +20,6 @@ public class PowerConverterExtremelyBigBlock extends BasePowerConverterBlock imp
 
     public PowerConverterExtremelyBigBlock(Properties properties) {
         super(properties, INPUT_TIME);
-    }
-
-    @Override
-    protected MapCodec<? extends BaseEntityBlock> codec() {
-        return simpleCodec(PowerConverterExtremelyBigBlock::new);
     }
 
     @Override

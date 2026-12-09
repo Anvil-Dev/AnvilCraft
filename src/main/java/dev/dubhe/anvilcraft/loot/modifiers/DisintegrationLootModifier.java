@@ -4,6 +4,7 @@ import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import dev.dubhe.anvilcraft.init.enchantment.ModEnchantments;
 import it.unimi.dsi.fastutil.objects.ObjectArrayList;
+import net.minecraft.core.Holder;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.server.level.ServerLevel;
@@ -23,21 +24,21 @@ public class DisintegrationLootModifier extends LootModifier {
         inst -> LootModifier.codecStart(inst).apply(inst, DisintegrationLootModifier::new)
     );
 
-    public DisintegrationLootModifier(LootItemCondition[] conditionsIn, int priority) {
+    public DisintegrationLootModifier(Optional<Holder<LootItemCondition>> conditionsIn, int priority) {
         super(conditionsIn, priority);
     }
 
     @Override
     protected ObjectArrayList<ItemStack> doApply(ObjectArrayList<ItemStack> generatedLoot, LootContext ctx) {
         final ServerLevel level = ctx.getLevel();
-        ItemStack tool = ctx.getOptionalParameter(LootContextParams.TOOL) instanceof ItemStack s ? s : null;
+        ItemStack tool = ctx.getOptional(LootContextParams.TOOL) instanceof ItemStack s ? s : null;
         if (tool == null) {
-            tool = Optional.ofNullable(ctx.getOptionalParameter(LootContextParams.DIRECT_ATTACKING_ENTITY))
+            tool = Optional.ofNullable(ctx.getOptional(LootContextParams.DIRECT_ATTACKING_ENTITY))
                 .map(Entity::getWeaponItem)
                 .orElse(null);
         }
         if (tool == null) {
-            tool = Optional.ofNullable(ctx.getOptionalParameter(LootContextParams.ATTACKING_ENTITY))
+            tool = Optional.ofNullable(ctx.getOptional(LootContextParams.ATTACKING_ENTITY))
                 .map(Entity::getWeaponItem)
                 .orElse(null);
         }

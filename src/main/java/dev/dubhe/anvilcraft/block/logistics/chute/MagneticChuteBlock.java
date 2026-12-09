@@ -1,6 +1,5 @@
 package dev.dubhe.anvilcraft.block.logistics.chute;
 
-import com.mojang.serialization.MapCodec;
 import dev.dubhe.anvilcraft.api.hammer.HammerRotateBehavior;
 import dev.dubhe.anvilcraft.api.hammer.IHammerRemovable;
 import dev.dubhe.anvilcraft.block.entity.ChutePlates;
@@ -35,7 +34,6 @@ import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityTicker;
 import net.minecraft.world.level.block.entity.BlockEntityType;
-import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
@@ -95,11 +93,6 @@ public class MagneticChuteBlock extends WaterloggedChuteBlock implements HammerR
             .setValue(MagneticChuteBlock.FACING, Direction.DOWN)
             .setValue(MagneticChuteBlock.ENABLED, true)
             .setValue(MagneticChuteBlock.HEAD, false));
-    }
-
-    @Override
-    protected MapCodec<? extends BaseEntityBlock> codec() {
-        return BlockBehaviour.simpleCodec(MagneticChuteBlock::new);
     }
 
     @Override

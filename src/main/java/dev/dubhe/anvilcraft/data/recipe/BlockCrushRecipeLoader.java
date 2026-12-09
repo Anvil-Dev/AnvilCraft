@@ -31,7 +31,7 @@ public class BlockCrushRecipeLoader {
     }
 
     private static void blockCrush(RegistrumRecipeProvider provider, TagKey<Block> input, Block result) {
-        var blocks = provider.getRegistries().lookupOrThrow(Registries.BLOCK);
+        var blocks = provider.getRegistries().lookup(Registries.BLOCK);
         BlockCrushRecipe.builder().input(blocks, input).result(result).save(provider);
     }
 

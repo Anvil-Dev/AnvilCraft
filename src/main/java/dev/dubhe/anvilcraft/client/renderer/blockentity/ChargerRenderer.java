@@ -51,7 +51,7 @@ public class ChargerRenderer extends BaseShowItemRenderer<ChargerBlockEntity, Ba
 
         // 先平移到计算好的位置，再进行旋转
         poseStack.translate(x, y, z);
-        poseStack.mulPose(Axis.XP.rotationDegrees(90.0F));
+        poseStack.rotateDegrees(Axis.XP, 90.0F);
 
         item.submit(poseStack, submitNodeCollector, state.lightCoords, OverlayTexture.NO_OVERLAY, cluster.outlineColor);
         poseStack.popPose();

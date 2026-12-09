@@ -3,7 +3,7 @@
   "criteria": {
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:deformation/ember_workstations"
+        "recipes": "anvilcraft:deformation/ember_workstations"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

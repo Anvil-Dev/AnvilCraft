@@ -3,31 +3,31 @@
   "criteria": {
     "royal_steel_axe": {
       "conditions": {
-        "recipe_id": "anvilcraft:smithing/royal_steel_axe"
+        "recipes": "anvilcraft:smithing/royal_steel_axe"
       },
       "trigger": "minecraft:recipe_crafted"
     },
     "royal_steel_hoe": {
       "conditions": {
-        "recipe_id": "anvilcraft:smithing/royal_steel_hoe"
+        "recipes": "anvilcraft:smithing/royal_steel_hoe"
       },
       "trigger": "minecraft:recipe_crafted"
     },
     "royal_steel_pickaxe": {
       "conditions": {
-        "recipe_id": "anvilcraft:smithing/royal_steel_pickaxe"
+        "recipes": "anvilcraft:smithing/royal_steel_pickaxe"
       },
       "trigger": "minecraft:recipe_crafted"
     },
     "royal_steel_shovel": {
       "conditions": {
-        "recipe_id": "anvilcraft:smithing/royal_steel_shovel"
+        "recipes": "anvilcraft:smithing/royal_steel_shovel"
       },
       "trigger": "minecraft:recipe_crafted"
     },
     "royal_steel_sword": {
       "conditions": {
-        "recipe_id": "anvilcraft:smithing/royal_steel_sword"
+        "recipes": "anvilcraft:smithing/royal_steel_sword"
       },
       "trigger": "minecraft:recipe_crafted"
     }

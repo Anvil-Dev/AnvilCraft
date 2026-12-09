@@ -23,7 +23,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:load_monitor"
+        "recipes": "anvilcraft:load_monitor"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

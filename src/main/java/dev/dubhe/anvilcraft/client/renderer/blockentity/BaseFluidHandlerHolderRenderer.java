@@ -5,16 +5,18 @@ import dev.dubhe.anvilcraft.AnvilCraft;
 import dev.dubhe.anvilcraft.api.fluid.IFluidResourceHandlerHolder;
 import dev.dubhe.anvilcraft.client.renderer.blockentity.state.FluidHandlerRenderState;
 import dev.dubhe.anvilcraft.client.support.FluidRenderHelper;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.client.renderer.feature.ModelFeatureRenderer;
+import net.minecraft.client.renderer.pipeline.RenderPipelines;
+import net.minecraft.client.renderer.pipeline.variant.BlockRenderPipelineVariant;
 import net.minecraft.client.renderer.rendertype.RenderSetup;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.client.renderer.texture.TextureAtlas;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.common.Tags;
 import net.neoforged.neoforge.transfer.ResourceHandler;
 import net.neoforged.neoforge.transfer.fluid.FluidResource;
 import org.jspecify.annotations.NullMarked;
@@ -27,7 +29,7 @@ public abstract class BaseFluidHandlerHolderRenderer<B extends BlockEntity & IFl
     @SuppressWarnings("deprecation")
     protected static final RenderType FLUID_RENDER_TYPE = RenderType.create(
         AnvilCraft.of("fluid_tank").toString(),
-        RenderSetup.builder(RenderPipelines.TRANSLUCENT_BLOCK)
+        RenderSetup.nonOitBuilder(RenderPipelines.block(new RenderPipelines.BlockParameters(BlockRenderPipelineVariant.TRANSLUCENT, null)))
             .withTexture("Sampler0", TextureAtlas.LOCATION_BLOCKS)
             .useLightmap()
             .sortOnUpload()
@@ -80,7 +82,7 @@ public abstract class BaseFluidHandlerHolderRenderer<B extends BlockEntity & IFl
         FluidResource resource = state.getResource();
         if (resource == null) return;
         float minY = state.getMinY();
-        boolean gas = resource.getFluidType().isLighterThanAir();
+        boolean gas = resource.is(Tags.Fluids.LIGHTER_THAN_AIR);
         float maxY = gas ? state.getMaxY() : minY + (state.getMaxY() - minY) * state.getFill();
         FluidRenderHelper.submitFluidBox(resource, state.getAmount(), state.getMinX(), minY, state.getMinZ(),
             state.getMaxX(), maxY, state.getMaxZ(), gas ? state.getFill() : 1,

@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:chocolate_slab"
+        "recipes": "anvilcraft:chocolate_slab"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

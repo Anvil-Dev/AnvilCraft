@@ -11,6 +11,7 @@ import dev.dubhe.anvilcraft.init.block.ModBlockEntities;
 import dev.dubhe.anvilcraft.init.block.ModBlocks;
 import dev.dubhe.anvilcraft.util.TankUtil;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.HolderGetter;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.Vec3i;
 import net.minecraft.core.component.DataComponents;
@@ -18,7 +19,6 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientGamePacketListener;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
-import net.minecraft.util.Mth;
 import net.minecraft.util.ProblemReporter;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.player.Player;
@@ -35,8 +35,8 @@ import net.minecraft.world.level.storage.TagValueOutput;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.neoforged.neoforge.common.world.AuxiliaryLightManager;
+import net.neoforged.neoforge.fluids.FluidInstance;
 import net.neoforged.neoforge.fluids.FluidStack;
-import net.neoforged.neoforge.fluids.FluidType;
 import net.neoforged.neoforge.transfer.ResourceHandler;
 import net.neoforged.neoforge.transfer.fluid.FluidResource;
 import net.neoforged.neoforge.transfer.fluid.FluidUtil;
@@ -45,7 +45,7 @@ import net.neoforged.neoforge.transfer.transaction.Transaction;
 import java.util.List;
 
 public class LargeFluidTankBlockEntity extends BlockEntity implements IFluidResourceHandlerHolder {
-    public static final int BASE_CAPACITY = 512 * FluidType.BUCKET_VOLUME;
+    public static final int BASE_CAPACITY = 512 * FluidInstance.BUCKET_VOLUME;
     /**
      * 储罐被视为无限的容量阈值（mB），运行时读取配置。
      */
@@ -132,7 +132,7 @@ public class LargeFluidTankBlockEntity extends BlockEntity implements IFluidReso
     private int computeLightLevel() {
         int lightLevel = 0;
         for (FluidStack stack : this.tank.copyFluids()) {
-            lightLevel = Math.max(lightLevel, stack.getFluidType().getLightLevel(stack));
+            lightLevel = Math.max(lightLevel, stack.getFluid().getLightEmission());
         }
         long renderCapacity = this.tank.isEnhanced()
             ? LargeFluidTankBlockEntity.infinityThreshold()
@@ -154,7 +154,7 @@ public class LargeFluidTankBlockEntity extends BlockEntity implements IFluidReso
     }
 
     @Override
-    public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
+    public CompoundTag getUpdateTag(HolderGetter.Provider registries) {
         CompoundTag tag = super.getUpdateTag(registries);
         TagValueOutput output = TagValueOutput.createWithContext(ProblemReporter.DISCARDING, registries);
         this.tank.serialize(output);
@@ -363,7 +363,7 @@ public class LargeFluidTankBlockEntity extends BlockEntity implements IFluidReso
         int strength = amount == 0
             ? 0
             : (int) (Math.min(amount, capacity) * (Redstone.SIGNAL_MAX - 1) / capacity) + 1;
-        return Mth.clamp(strength, Redstone.SIGNAL_MIN, Redstone.SIGNAL_MAX);
+        return Math.clamp(strength, Redstone.SIGNAL_MIN, Redstone.SIGNAL_MAX);
     }
 
     @Override

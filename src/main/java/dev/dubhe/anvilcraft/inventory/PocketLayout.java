@@ -1,6 +1,5 @@
 package dev.dubhe.anvilcraft.inventory;
 
-import net.minecraft.util.Mth;
 
 import java.util.List;
 
@@ -55,7 +54,7 @@ public record PocketLayout(
     private static final int RECIPE_BOOK_GAP = 2;
 
     public static PocketLayout of(int capacity, int side, int imageWidth, int top) {
-        int total = Mth.clamp(capacity, 0, PocketInventory.MAX_SIZE);
+        int total = Math.clamp(capacity, 0, PocketInventory.MAX_SIZE);
         int perSide = (total + 1) / 2;
         int slots = side == 0 ? perSide : total - perSide;
         if (slots <= 0) {

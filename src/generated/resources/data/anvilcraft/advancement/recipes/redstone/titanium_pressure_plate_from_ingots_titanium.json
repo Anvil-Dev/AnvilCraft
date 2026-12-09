@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:titanium_pressure_plate_from_ingots_titanium"
+        "recipes": "anvilcraft:titanium_pressure_plate_from_ingots_titanium"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

@@ -7,6 +7,7 @@ import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.util.Mth;
+import net.minecraft.util.Prediction;
 import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
@@ -52,7 +53,7 @@ public class PocketInventory extends SimpleContainer {
         if (instance == null) {
             return 0;
         }
-        return Mth.clamp(Mth.floor(instance.getValue()), 0, PocketInventory.MAX_SIZE);
+        return Math.clamp(Mth.floor(instance.getValue()), 0, PocketInventory.MAX_SIZE);
     }
 
     /**
@@ -62,7 +63,7 @@ public class PocketInventory extends SimpleContainer {
      * @param target 将要穿上的护腿，取出时为 {@link ItemStack#EMPTY}
      */
     public static boolean blocksLeggingsChange(Player player, ItemStack target) {
-        int next = Mth.clamp(PocketInventory.capacityWithoutLeggings(player) + PocketInventory.pocketCountOf(target), 0, MAX_SIZE);
+        int next = Math.clamp(PocketInventory.capacityWithoutLeggings(player) + PocketInventory.pocketCountOf(target), 0, MAX_SIZE);
         PocketInventory pockets = PocketInventory.get(player);
         for (int slot = next; slot < MAX_SIZE; slot++) {
             if (!pockets.getItem(slot).isEmpty()) {
@@ -80,7 +81,7 @@ public class PocketInventory extends SimpleContainer {
         if (stack.isEmpty()) {
             return 0;
         }
-        return Mth.clamp(Mth.floor(PocketInventory.pocketCountOf(stack.getAttributeModifiers())), 0, MAX_SIZE);
+        return Math.clamp(Mth.floor(PocketInventory.pocketCountOf(stack.getAttributeModifiers())), 0, MAX_SIZE);
     }
 
     private static double pocketCountOf(ItemAttributeModifiers modifiers) {
@@ -133,7 +134,7 @@ public class PocketInventory extends SimpleContainer {
         for (int slot = retained; slot < PocketInventory.MAX_SIZE; slot++) {
             ItemStack returned = this.removeItemNoUpdate(slot);
             if (!returned.isEmpty()) {
-                player.getInventory().placeItemBackInInventory(returned);
+                player.getInventory().placeItemBackInInventory(returned, Prediction.SERVER_ONLY);
             }
         }
         for (int slot = 0; slot < capacity; slot++) {
@@ -166,7 +167,7 @@ public class PocketInventory extends SimpleContainer {
         for (int slot = 0; slot < PocketInventory.MAX_SIZE; slot++) {
             ItemStack stack = this.removeItemNoUpdate(slot);
             if (!stack.isEmpty()) {
-                player.drop(stack, true, false);
+                player.drop(stack, true, Prediction.SERVER_ONLY);
             }
         }
     }

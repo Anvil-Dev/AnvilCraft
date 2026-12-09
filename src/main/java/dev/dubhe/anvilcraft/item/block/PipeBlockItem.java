@@ -6,9 +6,10 @@ import dev.dubhe.anvilcraft.block.fluid.PipeCornerBlock;
 import dev.dubhe.anvilcraft.block.fluid.PipeNodeBlock;
 import dev.dubhe.anvilcraft.block.fluid.PipeStraightBlock;
 import dev.dubhe.anvilcraft.init.block.ModBlocks;
-import net.minecraft.advancements.CriteriaTriggers;
+import net.minecraft.advancements.triggers.CriteriaTriggers;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.Holder;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
@@ -25,8 +26,8 @@ import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.sounds.BlockSoundSet;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.level.material.Fluids;
@@ -326,7 +327,7 @@ public class PipeBlockItem extends Item implements IBlockItem {
 
     public boolean place(Level level, BlockPos pos, Player player, InteractionHand hand, @Nullable BlockState requiredState) {
         BlockPlaceContext context = new BlockPlaceContext(level, player, hand, player.getItemInHand(hand),
-            new BlockHitResult(pos.getCenter(), player.getDirection(), pos, false));
+            new BlockHitResult(Vec3.atCenterOf(pos), player.getDirection(), pos, false));
         return context.getClickedPos().equals(pos) && this.place(context, requiredState).consumesAction();
     }
 
@@ -364,15 +365,18 @@ public class PipeBlockItem extends Item implements IBlockItem {
                 CriteriaTriggers.PLACED_BLOCK.trigger((ServerPlayer) player, blockpos, itemstack);
             }
         }
-        SoundType soundtype = blockstate1.getSoundType(level, blockpos, context.getPlayer());
-        level.playSound(
-            player,
-            blockpos,
-            this.getPlaceSound(blockstate1, level, blockpos, context.getPlayer()),
-            SoundSource.BLOCKS,
-            (soundtype.getVolume() + 1.0F) / 2.0F,
-            soundtype.getPitch() * 0.8F
-        );
+        BlockSoundSet soundtype = blockstate1.getSounds(level, blockpos, context.getPlayer());
+        Holder<SoundEvent> placeSound = this.getPlaceSound(blockstate1, level, blockpos, context.getPlayer());
+        if (placeSound != null) {
+            level.playSound(
+                player,
+                blockpos,
+                placeSound,
+                SoundSource.BLOCKS,
+                (soundtype.volume() + 1.0F) / 2.0F,
+                soundtype.pitch() * 0.8F
+            );
+        }
         level.gameEvent(GameEvent.BLOCK_PLACE, blockpos, GameEvent.Context.of(player, blockstate1));
         itemstack.consume(1, player);
         return level.isClientSide() ? InteractionResult.SUCCESS : InteractionResult.CONSUME;
@@ -594,14 +598,16 @@ public class PipeBlockItem extends Item implements IBlockItem {
      * 播放方块放置音效和 GameEvent（用于修改已有方块时）
      */
     private static void playPlaceSound(Level level, BlockPos pos, BlockState state, @Nullable Player player) {
-        SoundType soundtype = state.getSoundType(level, pos, player);
-        level.playSound(
-            player,
-            pos,
-            soundtype.getPlaceSound(),
-            SoundSource.BLOCKS,
-            (soundtype.getVolume() + 1.0F) / 2.0F,
-            soundtype.getPitch() * 0.8F
+        BlockSoundSet soundtype = state.getSounds(level, pos, player);
+        soundtype.placeSound().ifPresent(
+            sound -> level.playSound(
+                player,
+                pos,
+                sound,
+                SoundSource.BLOCKS,
+                (soundtype.volume() + 1.0F) / 2.0F,
+                soundtype.pitch() * 0.8F
+            )
         );
         level.gameEvent(GameEvent.BLOCK_PLACE, pos, GameEvent.Context.of(player, state));
     }
@@ -630,8 +636,8 @@ public class PipeBlockItem extends Item implements IBlockItem {
         return true;
     }
 
-    protected SoundEvent getPlaceSound(BlockState blockState, Level world, BlockPos pos, @Nullable Player entity) {
-        return blockState.getSoundType(world, pos, entity).getPlaceSound();
+    protected @Nullable Holder<SoundEvent> getPlaceSound(BlockState blockState, Level world, BlockPos pos, @Nullable Player entity) {
+        return blockState.getSounds(world, pos, entity).placeSound().orElse(null);
     }
 
     protected boolean placeBlock(BlockPlaceContext context, BlockState state) {

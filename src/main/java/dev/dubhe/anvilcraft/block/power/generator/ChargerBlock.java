@@ -1,6 +1,5 @@
 package dev.dubhe.anvilcraft.block.power.generator;
 
-import com.mojang.serialization.MapCodec;
 import dev.dubhe.anvilcraft.api.hammer.IHammerChangeable;
 import dev.dubhe.anvilcraft.api.hammer.IHammerRemovable;
 import dev.dubhe.anvilcraft.api.itemhandler.FilteredItemStackHandler;
@@ -15,6 +14,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.util.Prediction;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -28,7 +28,6 @@ import net.minecraft.world.level.block.RenderShape;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityTicker;
 import net.minecraft.world.level.block.entity.BlockEntityType;
-import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
@@ -51,11 +50,6 @@ public class ChargerBlock extends BaseEntityBlock implements IHammerRemovable, I
                 .setValue(ChargerBlock.POWERED, false)
                 .setValue(ChargerBlock.OVERLOAD, true)
         );
-    }
-
-    @Override
-    protected MapCodec<? extends BaseEntityBlock> codec() {
-        return BlockBehaviour.simpleCodec(ChargerBlock::new);
     }
 
     @Nullable
@@ -221,7 +215,7 @@ public class ChargerBlock extends BaseEntityBlock implements IHammerRemovable, I
                     if (be instanceof ChargerBlockEntity charger) charger.stopProcessing();
                     if (be instanceof DischargerBlockEntity discharger) discharger.stopProcessing();
                 }
-                player.getInventory().placeItemBackInInventory(resourceIn.toStack(count));
+                player.getInventory().placeItemBackInInventory(resourceIn.toStack(count), Prediction.SERVER_ONLY);
                 level.playSound(null, pos, SoundEvents.ITEM_PICKUP,
                     SoundSource.PLAYERS, .2F, 1F + level.getRandom().nextFloat());
                 return InteractionResult.SUCCESS;

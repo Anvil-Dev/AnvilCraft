@@ -1,5 +1,6 @@
 package dev.dubhe.anvilcraft.item;
 
+import com.mojang.serialization.MapCodec;
 import dev.dubhe.anvilcraft.api.tooltip.FluidTankItemTooltip;
 import dev.dubhe.anvilcraft.api.tooltip.providers.IItemTooltipProvider;
 import dev.dubhe.anvilcraft.entity.FluidTankMinecartEntity;
@@ -7,14 +8,15 @@ import dev.dubhe.anvilcraft.init.entity.ModEntities;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.dispenser.BlockSource;
-import net.minecraft.core.dispenser.DefaultDispenseItemBehavior;
+import net.minecraft.core.dispenser.DispenseBehavior;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.entity.vehicle.minecart.AbstractMinecart;
+import net.minecraft.world.entity.vehicle.minecart.NewMinecartBehavior;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
@@ -33,9 +35,10 @@ import java.util.function.Consumer;
 
 /// 放置与发射储罐矿车的物品
 public class FluidTankMinecartItem extends Item implements IItemTooltipProvider {
+    public static final FluidTankMinecartDispenseBehavior DISPENSE_BEHAVIOR = new FluidTankMinecartDispenseBehavior();
+
     public FluidTankMinecartItem(Properties properties) {
         super(properties.stacksTo(1));
-        DispenserBlock.registerBehavior(this, new DispenseBehavior());
     }
 
     @Override
@@ -62,17 +65,17 @@ public class FluidTankMinecartItem extends Item implements IItemTooltipProvider 
         ItemStack stack,
         @Nullable Player player
     ) {
-        FluidTankMinecartEntity cart = AbstractMinecart.createMinecart(
-            level,
-            x,
-            y,
-            z,
-            ModEntities.FLUID_TANK_MINECART.get(),
-            EntitySpawnReason.DISPENSER,
-            stack,
-            player
-        );
-        if (cart != null) cart.loadTankFromItem(stack);
+        FluidTankMinecartEntity cart = ModEntities.FLUID_TANK_MINECART.get().create(level, EntitySpawnReason.DISPENSER);
+        if (cart != null) {
+            cart.setInitialPos(x, y, z);
+            EntityType.<FluidTankMinecartEntity>createDefaultStackConfig(level, stack, player).apply(cart);
+            if (cart.getBehavior() instanceof NewMinecartBehavior newMinecartBehavior) {
+                BlockPos currentPos = cart.getCurrentBlockPosOrRailBelow();
+                BlockState currentState = level.getBlockState(currentPos);
+                newMinecartBehavior.adjustToRails(currentPos, currentState, true);
+            }
+            cart.loadTankFromItem(stack);
+        }
         return cart;
     }
 
@@ -112,11 +115,12 @@ public class FluidTankMinecartItem extends Item implements IItemTooltipProvider 
             : RailShape.NORTH_SOUTH;
     }
 
-    private static final class DispenseBehavior extends DefaultDispenseItemBehavior {
-        private final DefaultDispenseItemBehavior fallback = new DefaultDispenseItemBehavior();
+    public static final class FluidTankMinecartDispenseBehavior implements DispenseBehavior {
+        public static final MapCodec<FluidTankMinecartDispenseBehavior> MAP_CODEC =
+            MapCodec.unit(() -> FluidTankMinecartItem.DISPENSE_BEHAVIOR);
 
         @Override
-        public ItemStack execute(BlockSource source, ItemStack stack) {
+        public DispenseBehavior.DispenseResult execute(BlockSource source, ItemStack stack) {
             Direction direction = source.state().getValue(DispenserBlock.FACING);
             ServerLevel level = source.level();
             Vec3 center = source.center();
@@ -129,24 +133,24 @@ public class FluidTankMinecartItem extends Item implements IItemTooltipProvider 
             if (state.is(BlockTags.RAILS)) {
                 yoffset = FluidTankMinecartItem.railShape(state, level, pos).isSlope() ? 0.6D : 0.1D;
             } else {
-                if (!state.isAir()) return this.fallback.dispense(source, stack);
+                if (!state.isAir()) return DispenseBehavior.DispenseResult.failure();
                 BlockState below = level.getBlockState(pos.below());
-                if (!below.is(BlockTags.RAILS)) return this.fallback.dispense(source, stack);
+                if (!below.is(BlockTags.RAILS)) return DispenseBehavior.DispenseResult.failure();
                 yoffset = direction != Direction.DOWN && FluidTankMinecartItem.railShape(below, level, pos.below()).isSlope()
                     ? -0.4D
                     : -0.9D;
             }
 
             FluidTankMinecartEntity cart = FluidTankMinecartItem.createMinecart(level, x, y + yoffset, z, stack, null);
-            if (cart == null) return stack;
+            if (cart == null) return DispenseBehavior.DispenseResult.failure();
             level.addFreshEntity(cart);
             stack.shrink(1);
-            return stack;
+            return DispenseBehavior.DispenseResult.success(stack);
         }
 
         @Override
-        protected void playSound(BlockSource source) {
-            source.level().levelEvent(1000, source.pos(), 0);
+        public MapCodec<FluidTankMinecartDispenseBehavior> codec() {
+            return MAP_CODEC;
         }
     }
 }

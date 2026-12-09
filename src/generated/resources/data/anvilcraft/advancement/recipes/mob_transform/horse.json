@@ -3,7 +3,7 @@
   "criteria": {
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:mob_transform/horse"
+        "recipes": "anvilcraft:mob_transform/horse"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

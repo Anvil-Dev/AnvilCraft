@@ -39,6 +39,7 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
@@ -69,13 +70,13 @@ public class MobTransformCategory implements IRecipeCategory<MobTransformJeiReci
     private static final Quaternionf ENTITY_ANGLE = new Quaternionf().rotationXYZ(0.43633232f, 0.0f, (float) Math.PI);
     private static final EntityPreviewSettings DEFAULT_PREVIEW_SETTINGS = new EntityPreviewSettings(1.0f, 0, 0);
     private static final Map<EntityType<?>, EntityPreviewSettings> ENTITY_PREVIEW_SETTINGS = Map.of(
-        EntityType.PHANTOM, new EntityPreviewSettings(0.55f, 0, 0),
-        EntityType.ELDER_GUARDIAN, new EntityPreviewSettings(1.0f, 0, 16),
-        EntityType.GIANT, new EntityPreviewSettings(3.0f, 13, -7),
-        EntityType.ALLAY, new EntityPreviewSettings(1.4f, -6, 0),
-        EntityType.VEX, new EntityPreviewSettings(1.4f, -6, 0),
-        EntityType.IRON_GOLEM, new EntityPreviewSettings(1.35f, 0, 0),
-        EntityType.WARDEN, new EntityPreviewSettings(1.4f, 0, 0)
+        EntityTypes.PHANTOM, new EntityPreviewSettings(0.55f, 0, 0),
+        EntityTypes.ELDER_GUARDIAN, new EntityPreviewSettings(1.0f, 0, 16),
+        EntityTypes.GIANT, new EntityPreviewSettings(3.0f, 13, -7),
+        EntityTypes.ALLAY, new EntityPreviewSettings(1.4f, -6, 0),
+        EntityTypes.VEX, new EntityPreviewSettings(1.4f, -6, 0),
+        EntityTypes.IRON_GOLEM, new EntityPreviewSettings(1.35f, 0, 0),
+        EntityTypes.WARDEN, new EntityPreviewSettings(1.4f, 0, 0)
     );
 
     private final IDrawable icon;
@@ -224,8 +225,8 @@ public class MobTransformCategory implements IRecipeCategory<MobTransformJeiReci
             x + settings.inwardOffset() * inwardDirection, y + settings.yoffset(), new Vector2f());
         final float guiScale = (float) Math.hypot(guiGraphics.pose().m00(), guiGraphics.pose().m01());
         float maxSize = Math.max(entity.getBbWidth(), entity.getBbHeight());
-        int baseScale = Mth.clamp((int) (30.0f / maxSize), 2, 24);
-        int scale = Mth.clamp(Math.round(baseScale * settings.scaleMultiplier()), 2, 32);
+        int baseScale = Math.clamp((int) (30.0f / maxSize), 2, 24);
+        int scale = Math.clamp(Math.round(baseScale * settings.scaleMultiplier()), 2, 32);
         int extent = Mth.ceil(Math.max(48, maxSize * scale + 8) * guiScale);
         guiGraphics.entity(renderState, scale * guiScale, new Vector3f(), ENTITY_ANGLE, null,
             Mth.floor(center.x) - extent, Mth.floor(center.y) - extent,

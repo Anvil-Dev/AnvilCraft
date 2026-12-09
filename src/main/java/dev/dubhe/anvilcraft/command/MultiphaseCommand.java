@@ -1,6 +1,5 @@
 package dev.dubhe.anvilcraft.command;
 
-import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
@@ -9,11 +8,12 @@ import dev.dubhe.anvilcraft.init.item.ModComponents;
 import dev.dubhe.anvilcraft.item.property.component.Multiphase;
 import dev.dubhe.anvilcraft.util.CommandUtil;
 import net.minecraft.ChatFormatting;
+import net.minecraft.commands.CommandPermissionLevels;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
+import net.minecraft.commands.arguments.IntegerArgument;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
-import net.minecraft.server.permissions.Permissions;
 import net.minecraft.world.item.ItemStack;
 
 import java.util.Objects;
@@ -29,17 +29,17 @@ public class MultiphaseCommand {
     public static void registerCommand(LiteralArgumentBuilder<CommandSourceStack> parent) {
         parent.then(
             Commands.literal("multiphase")
-                .requires(source -> source.permissions().hasPermission(Permissions.COMMANDS_GAMEMASTER))
+                .requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS))
                 .executes(MultiphaseCommand::showInfo)
                 .then(Commands.literal("info").executes(MultiphaseCommand::showInfo))
                 .then(
                     Commands.literal("add")
                         .executes(context -> MultiphaseCommand.addPhases(context, 1))
                         .then(
-                            Commands.argument("count", IntegerArgumentType.integer(1, Multiphase.MAX_PHASE_COUNT))
+                            Commands.argument("count", IntegerArgument.integer(1, Multiphase.MAX_PHASE_COUNT))
                                 .executes(context -> MultiphaseCommand.addPhases(
                                     context,
-                                    IntegerArgumentType.getInteger(context, "count")
+                                    IntegerArgument.getInteger(context, "count")
                                 ))
                         )
                 )

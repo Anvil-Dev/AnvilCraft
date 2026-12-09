@@ -23,7 +23,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:pill_box"
+        "recipes": "anvilcraft:pill_box"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

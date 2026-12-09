@@ -21,7 +21,9 @@ import java.util.List;
 public record BuildingRodResultPacket(boolean complete, ItemStack placed, long seed, List<Change> changes) implements IClientboundPacket {
     public record Change(BlockPos pos, BlockState state) {
         private static final StreamCodec<RegistryFriendlyByteBuf, Change> CODEC = StreamCodec.composite(
-            BlockPos.STREAM_CODEC, Change::pos, ByteBufCodecs.idMapper(Block.BLOCK_STATE_REGISTRY), Change::state, Change::new);
+            BlockPos.STREAM_CODEC, Change::pos,
+            ByteBufCodecs.idMapper(Block.BLOCK_STATE_REGISTRY::byIdOrThrow, Block.BLOCK_STATE_REGISTRY::getId), Change::state,
+            Change::new);
     }
 
     public BuildingRodResultPacket(boolean complete, ItemStack placed) {
@@ -48,7 +50,7 @@ public record BuildingRodResultPacket(boolean complete, ItemStack placed, long s
     public void handleOnClient(Player player) {
         if (this.complete) {
             BuildingRodClient.cancel();
-            Minecraft.getInstance().gui.setOverlayMessage(
+            Minecraft.getInstance().gui.hud.setOverlayMessage(
                 Component.translatable("message.anvilcraft.building_rod.placed"), false);
         } else if (!this.placed.isEmpty()) {
             BuildingRodItemRenderer.placedOffhand(this.placed);

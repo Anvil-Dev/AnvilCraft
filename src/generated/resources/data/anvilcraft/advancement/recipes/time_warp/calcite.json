@@ -3,7 +3,7 @@
   "criteria": {
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:time_warp/calcite"
+        "recipes": "anvilcraft:time_warp/calcite"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

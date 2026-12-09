@@ -25,7 +25,6 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.item.CreativeModeTabs;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Blocks;
-import net.neoforged.neoforge.registries.holdersets.AnyHolderSet;
 
 import java.util.List;
 import java.util.Map;
@@ -57,7 +56,7 @@ public class ModCategories {
                     DataComponentPredicate.AnyValueType.create(DataComponents.FOOD),
                     EnchantmentsPredicate.enchantments(List.of()), // ignored
                     DataComponentPredicates.POTIONS,
-                    PotionsPredicate.potions(new AnyHolderSet<>(Registries.POTION, ctx.holderLookup(Registries.POTION).orElseThrow()))
+                    PotionsPredicate.ofPotions(ctx.lookup(Registries.POTION).getCompleteHolderSetOrThrow())
                 )
             )
         );

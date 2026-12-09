@@ -31,7 +31,7 @@ import lombok.Getter;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
-import net.minecraft.core.HolderLookup;
+import net.minecraft.core.HolderGetter;
 import net.minecraft.core.NonNullList;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.nbt.CompoundTag;
@@ -43,11 +43,12 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.stats.Stats;
+import net.minecraft.util.Prediction;
 import net.minecraft.util.ProblemReporter;
 import net.minecraft.util.TriState;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.InsideBlockEffectApplier;
 import net.minecraft.world.entity.InsideBlockEffectType;
 import net.minecraft.world.entity.animal.fish.TropicalFish;
@@ -153,7 +154,7 @@ public class FishTankBlockEntity extends BlockEntity implements IItemResourceHan
 
         private void updateContentArea() {
             double diffY = FishTankBlockEntity.FLUID_CONTENT_AREA_HEIGHT * (1.0 - (double) this.getFill());
-            Vec3 pos = FishTankBlockEntity.this.getBlockPos().getBottomCenter().subtract(0.5, 0, 0.5);
+            Vec3 pos = Vec3.atBottomCenterOf(FishTankBlockEntity.this.getBlockPos()).subtract(0.5, 0, 0.5);
             FishTankBlockEntity.this.fluidContentArea = new AABB(
                 FishTankBlockEntity.FLUID_CONTENT_AREA_MIN.add(pos),
                 FishTankBlockEntity.FLUID_CONTENT_AREA_MAX.subtract(0, diffY, 0).add(pos)
@@ -449,7 +450,7 @@ public class FishTankBlockEntity extends BlockEntity implements IItemResourceHan
 
     private int computeLightLevel() {
         FluidStack stack = this.fluidHandler.getStack();
-        return (int) Math.ceil(stack.getFluidType().getLightLevel(stack) * this.fluidHandler.getFill());
+        return (int) Math.ceil(stack.getFluid().getLightEmission() * this.fluidHandler.getFill());
     }
 
     @Override
@@ -606,7 +607,7 @@ public class FishTankBlockEntity extends BlockEntity implements IItemResourceHan
     // endregion
 
     @Override
-    public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
+    public CompoundTag getUpdateTag(HolderGetter.Provider registries) {
         TagValueOutput output = TagValueOutput.createWithContext(new ProblemReporter.Collector(this.problemPath()), registries);
 
         this.fluidHandler.serialize(output.child("Fluid"));
@@ -664,7 +665,7 @@ public class FishTankBlockEntity extends BlockEntity implements IItemResourceHan
         if (first.getMaxStackSize() == 1) {
             player.setItemInHand(hand, first);
             for (int i = 1; i < stacks.size(); i++) {
-                inventory.placeItemBackInInventory(stacks.get(i));
+                inventory.placeItemBackInInventory(stacks.get(i), Prediction.SERVER_ONLY);
             }
             return true;
         }
@@ -674,13 +675,13 @@ public class FishTankBlockEntity extends BlockEntity implements IItemResourceHan
         if (slot == -1) {
             player.setItemInHand(hand, first);
             for (int i = 1; i < stacks.size(); i++) {
-                inventory.placeItemBackInInventory(stacks.get(i));
+                inventory.placeItemBackInInventory(stacks.get(i), Prediction.SERVER_ONLY);
             }
             return true;
         }
 
         for (ItemStack stack : stacks) {
-            inventory.placeItemBackInInventory(stack);
+            inventory.placeItemBackInInventory(stack, Prediction.SERVER_ONLY);
         }
         return true;
     }
@@ -899,7 +900,7 @@ public class FishTankBlockEntity extends BlockEntity implements IItemResourceHan
         int stepX = direction.getStepX();
         int stepY = direction.getStepY();
         int stepZ = direction.getStepZ();
-        double extra = 0.5 + (double) EntityType.ITEM.getWidth() / 2.0;
+        double extra = 0.5 + (double) EntityTypes.ITEM.getWidth() / 2.0;
         double posX = (double) pos.getX() + 0.5 + stepX * extra;
         double posY = (double) pos.getY() + 0.5 + stepY * extra;
         double posZ = (double) pos.getZ() + 0.5 + stepZ * extra;
@@ -1087,7 +1088,7 @@ public class FishTankBlockEntity extends BlockEntity implements IItemResourceHan
             });
         } else if (stack.is(Fluids.LAVA)) {
             effectApplier.apply(InsideBlockEffectType.LAVA_IGNITE);
-        } else if (entity.canFluidExtinguish(stack.getFluidType()) && entity.isOnFire()) {
+        } else if (entity.canFluidExtinguish(stack.getFluid()) && entity.isOnFire()) {
             effectApplier.apply(InsideBlockEffectType.EXTINGUISH);
             FluidResource resource = FluidResource.of(stack);
             try (Transaction transaction = Transaction.openRoot()) {

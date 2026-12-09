@@ -1,18 +1,17 @@
 package dev.dubhe.anvilcraft.client.renderer.mun;
 
-import com.mojang.blaze3d.opengl.GlStateManager;
-import com.mojang.blaze3d.opengl.GlTexture;
-import com.mojang.blaze3d.pipeline.BlendFunction;
 import com.mojang.blaze3d.vertex.BufferBuilder;
 import com.mojang.blaze3d.vertex.ByteBufferBuilder;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
-import com.mojang.blaze3d.vertex.VertexFormat;
-import com.mojang.blaze3d.vertex.VertexFormatElement;
+import com.mojang.renderpearl.api.commands.RenderPass;
+import com.mojang.renderpearl.api.pipeline.BlendFunction;
+import com.mojang.renderpearl.api.pipeline.ColorTargetState;
+import com.mojang.renderpearl.api.pipeline.PrimitiveTopology;
+import com.mojang.renderpearl.api.textures.GpuSampler;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
-import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.client.renderer.blockentity.state.BlockEntityRenderState;
 import net.minecraft.client.renderer.rendertype.RenderType;
@@ -25,18 +24,16 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
-import org.lwjgl.opengl.GL13C;
-import org.lwjgl.opengl.GL30C;
-import org.lwjgl.opengl.GL33C;
 
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 
 /** 采集实体和方块实体的实际渲染顶点，每帧只构建一次，供所有阴影级联复用。 */
-final class MunEntityShadows implements MultiBufferSource, AutoCloseable {
+final class MunEntityShadows implements AutoCloseable {
     private static final int MAX_BUFFERS = 64;
     private static final int BUFFER_RETENTION_FRAMES = 60;
     private static final int[] QUAD_INDICES = {0, 1, 2, 0, 2, 3};
@@ -66,7 +63,7 @@ final class MunEntityShadows implements MultiBufferSource, AutoCloseable {
             } finally {
                 profiler.pop();
             }
-            if (this.features == null) this.features = new MunShadowFeatures(this, this.discard);
+            if (this.features == null) this.features = new MunShadowFeatures(this);
             try {
                 this.captureCandidates(level, origin, partialTick, profile, profiler);
                 profiler.push("upload");
@@ -146,7 +143,7 @@ final class MunEntityShadows implements MultiBufferSource, AutoCloseable {
     private <E extends BlockEntity, S extends BlockEntityRenderState>
         void captureBlock(E entity, float partialTick, Vec3 origin, BlockEntityRenderer<E, S> renderer) {
         if (this.features == null) return;
-        var camera = Minecraft.getInstance().gameRenderer.getGameRenderState().levelRenderState.cameraRenderState;
+        var camera = Minecraft.getInstance().gameRenderer.gameRenderState().levelRenderState.cameraRenderState;
         S state = renderer.createRenderState();
         renderer.extractRenderState(entity, state, partialTick, camera.pos, null);
         state.lightCoords = LightCoordsUtil.FULL_BRIGHT;
@@ -167,23 +164,34 @@ final class MunEntityShadows implements MultiBufferSource, AutoCloseable {
         var dispatcher = client.getEntityRenderDispatcher();
         var state = dispatcher.extractEntity(entity, partialTick);
         state.lightCoords = LightCoordsUtil.FULL_BRIGHT;
-        var camera = client.gameRenderer.getGameRenderState().levelRenderState.cameraRenderState;
+        var camera = client.gameRenderer.gameRenderState().levelRenderState.cameraRenderState;
         dispatcher.submit(state, camera, state.x - origin.x, state.y - origin.y, state.z - origin.z,
             new PoseStack(), this.features.submits);
     }
 
-    @Override
     public VertexConsumer getBuffer(RenderType type) {
         if (this.remainingVertices < 3 || type.isOutline()
-            || type.format() != DefaultVertexFormat.BLOCK && !type.format().getElements().contains(VertexFormatElement.NORMAL)
-            || type.mode() != VertexFormat.Mode.QUADS && type.mode() != VertexFormat.Mode.TRIANGLES) return this.discard;
-        var blend = type.pipeline().getColorTargetState().blendFunction();
-        if (blend.isPresent() && !blend.get().equals(BlendFunction.TRANSLUCENT)) return this.discard;
+            || type.format() != DefaultVertexFormat.BLOCK
+            && type.format().getElements().stream().noneMatch(e -> DefaultVertexFormat.NORMAL_SEMANTIC_NAME.equals(e.name()))
+            || type.primitiveTopology() != PrimitiveTopology.QUADS && type.primitiveTopology() != PrimitiveTopology.TRIANGLES) {
+            return this.discard;
+        }
+        var pipeline = type.nonOitPipeline != null ? type.nonOitPipeline : type.state.pipelineProvider.apply(null);
+        Optional<BlendFunction> blend = pipeline == null || pipeline.getColorTargetStates().isEmpty()
+            ? Optional.empty()
+            : Optional.ofNullable(pipeline.getColorTargetStates().getFirst()).flatMap(ColorTargetState::blendFunction);
+        if (blend.isPresent() && !blend.get().equals(BlendFunction.TRANSLUCENT)) {
+            return this.discard;
+        }
         var texture = type.state.textures.get("Sampler0");
-        if (texture == null) return this.discard;
-        if (!this.buffers.containsKey(type) && this.buffers.size() >= MAX_BUFFERS && !this.evictIdleBuffer()) return this.discard;
+        if (texture == null) {
+            return this.discard;
+        }
+        if (!this.buffers.containsKey(type) && this.buffers.size() >= MAX_BUFFERS && !this.evictIdleBuffer()) {
+            return this.discard;
+        }
         ShadowBuffer buffer = this.buffers.computeIfAbsent(type, key -> new ShadowBuffer(texture.location(),
-            type.mode() == VertexFormat.Mode.QUADS ? 4 : 3));
+            type.primitiveTopology() == PrimitiveTopology.QUADS ? 4 : 3));
         buffer.idleFrames = 0;
         return buffer;
     }
@@ -192,13 +200,19 @@ final class MunEntityShadows implements MultiBufferSource, AutoCloseable {
         RenderType oldest = null;
         int age = 0;
         for (var entry : this.buffers.entrySet()) {
-            if (entry.getValue().idleFrames <= age) continue;
+            if (entry.getValue().idleFrames <= age) {
+                continue;
+            }
             oldest = entry.getKey();
             age = entry.getValue().idleFrames;
         }
-        if (oldest == null) return false;
+        if (oldest == null) {
+            return false;
+        }
         ShadowBuffer buffer = this.buffers.remove(oldest);
-        if (buffer != null) buffer.close();
+        if (buffer != null) {
+            buffer.close();
+        }
         return true;
     }
 
@@ -206,23 +220,12 @@ final class MunEntityShadows implements MultiBufferSource, AutoCloseable {
         return this.meshes.isEmpty();
     }
 
-    void draw() {
-        try (var outer = new MunShadowGlScope()) {
-            GlStateManager._activeTexture(GL13C.GL_TEXTURE0);
-            try (var ignored = new MunShadowGlScope()) {
-                int sampler = GL30C.glGetIntegeri(GL33C.GL_SAMPLER_BINDING, 0);
-                GL33C.glBindSampler(0, 0);
-                try {
-                    for (TexturedMesh mesh : this.meshes) {
-                        var texture = Minecraft.getInstance().getTextureManager().getTexture(mesh.texture).getTexture();
-                        if (!(texture instanceof GlTexture gl)) throw new IllegalStateException("Mun caster requires OpenGL textures");
-                        GlStateManager._bindTexture(gl.glId());
-                        mesh.buffer.draw();
-                    }
-                } finally {
-                    GL33C.glBindSampler(0, sampler);
-                }
-            }
+    void draw(RenderPass pass, GpuSampler sampler) {
+        var textures = Minecraft.getInstance().getTextureManager();
+        for (TexturedMesh mesh : this.meshes) {
+            var texture = textures.getTexture(mesh.texture);
+            pass.setUniform("Sampler0", texture.textureView(), sampler);
+            mesh.buffer.draw(pass);
         }
     }
 
@@ -307,6 +310,11 @@ final class MunEntityShadows implements MultiBufferSource, AutoCloseable {
         }
 
         @Override
+        public VertexConsumer setUv3(float u, float v) {
+            return this;
+        }
+
+        @Override
         public VertexConsumer setNormal(float x, float y, float z) {
             return this;
         }
@@ -316,7 +324,7 @@ final class MunEntityShadows implements MultiBufferSource, AutoCloseable {
             if (this.count == this.primitiveSize && this.texture != null && MunEntityShadows.this.remainingVertices >= indices.length) {
                 if (this.vertices == null) {
                     if (this.storage == null) this.storage = new ByteBufferBuilder(4096);
-                    this.vertices = new BufferBuilder(this.storage, VertexFormat.Mode.TRIANGLES, DefaultVertexFormat.POSITION_TEX_COLOR);
+                    this.vertices = new BufferBuilder(this.storage, PrimitiveTopology.TRIANGLES, DefaultVertexFormat.POSITION_TEX_COLOR);
                 }
                 for (int vertex : indices) {
                     int index = vertex * 6;

@@ -54,6 +54,11 @@ public class VertexConsumerWithPose implements VertexConsumer {
     }
 
     @Override
+    public VertexConsumer setUv3(float u, float v) {
+        return this.parent.setUv3(u, v);
+    }
+
+    @Override
     public VertexConsumer setNormal(float x, float y, float z) {
         return this.parent.setNormal(this.pose, x, y, z);
     }

@@ -14,7 +14,7 @@ import lombok.Setter;
 import net.minecraft.ChatFormatting;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.HolderLookup;
+import net.minecraft.core.HolderGetter;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.Connection;
@@ -221,7 +221,7 @@ public class SpacetimeSupercomputerBlockEntity extends BlockEntity implements IP
     }
 
     @Override
-    public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
+    public CompoundTag getUpdateTag(HolderGetter.Provider registries) {
         TagValueOutput output = TagValueOutput.createWithContext(ProblemReporter.DISCARDING, registries);
         this.saveCommandState(output, true);
         this.saveProcessing(output);
@@ -340,10 +340,8 @@ public class SpacetimeSupercomputerBlockEntity extends BlockEntity implements IP
             Vec2.ZERO,
             serverLevel,
             LevelBasedPermissionSet.OWNER,
-            "Server",
             Component.literal("Server"),
-            server,
-            null
+            server
         ) {
             @Override
             public void sendSuccess(Supplier<Component> messageSupplier, boolean allowLogging) {
@@ -731,7 +729,7 @@ public class SpacetimeSupercomputerBlockEntity extends BlockEntity implements IP
         List<ItemStack> drops = new ArrayList<>(this.pendingDrops);
         this.pendingDrops.clear();
 
-        AnvilUtil.dropItems(drops, serverLevel, this.getBlockPos().below().getCenter());
+        AnvilUtil.dropItems(drops, serverLevel, Vec3.atCenterOf(this.getBlockPos().below()));
         this.processingRecipe = null;
         this.processingStep = -1;
         this.processingSize = -1;

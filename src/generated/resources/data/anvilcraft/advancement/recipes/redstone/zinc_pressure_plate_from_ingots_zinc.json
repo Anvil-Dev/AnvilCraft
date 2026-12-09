@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:zinc_pressure_plate_from_ingots_zinc"
+        "recipes": "anvilcraft:zinc_pressure_plate_from_ingots_zinc"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

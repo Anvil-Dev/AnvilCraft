@@ -6,6 +6,7 @@ import dev.dubhe.anvilcraft.block.RedstoneWireClientPowerCache;
 import dev.dubhe.anvilcraft.init.block.ModBlocks;
 import net.minecraft.client.color.block.BlockTintSource;
 import net.minecraft.client.color.item.ItemTintSource;
+import net.minecraft.client.core.registries.ClientRegistries;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.block.BlockAndTintGetter;
 import net.minecraft.core.BlockPos;
@@ -15,16 +16,18 @@ import net.minecraft.util.ARGB;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.alchemy.PotionContents;
-import net.minecraft.world.level.block.RedStoneWireBlock;
+import net.minecraft.world.level.block.RedstoneWireBlock;
 import net.minecraft.world.level.block.state.BlockState;
+import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.RegisterColorHandlersEvent;
+import net.neoforged.neoforge.registries.RegisterEvent;
 import org.jspecify.annotations.Nullable;
 
 import java.util.List;
 
-@EventBusSubscriber
+@EventBusSubscriber(modid = AnvilCraft.MOD_ID, value = Dist.CLIENT)
 public class ModColorHandlers {
     public static final Identifier PILL = AnvilCraft.of("pill");
 
@@ -35,20 +38,20 @@ public class ModColorHandlers {
     }
 
     @SubscribeEvent
-    public static void registerItemColorHandlersEvent(RegisterColorHandlersEvent.ItemTintSources event) {
-        event.register(ModColorHandlers.PILL, Pill.MAP_CODEC);
+    public static void registerItemColorHandlersEvent(RegisterEvent event) {
+        event.register(ClientRegistries.ITEM_TINT_SOURCE_TYPE, ModColorHandlers.PILL, () -> Pill.MAP_CODEC);
     }
 
     /// 复用原版红石粉的强度到颜色映射，功率取自 [RedstoneWireClientPowerCache]
     public static class RedstoneWireTintSource implements BlockTintSource {
         @Override
         public int color(BlockState state) {
-            return RedStoneWireBlock.getColorForPower(0);
+            return RedstoneWireBlock.getColorForPower(0);
         }
 
         @Override
         public int colorInWorld(BlockState state, BlockAndTintGetter level, BlockPos pos) {
-            return RedStoneWireBlock.getColorForPower(RedstoneWireClientPowerCache.getCurrent(pos));
+            return RedstoneWireBlock.getColorForPower(RedstoneWireClientPowerCache.getCurrent(pos));
         }
     }
 

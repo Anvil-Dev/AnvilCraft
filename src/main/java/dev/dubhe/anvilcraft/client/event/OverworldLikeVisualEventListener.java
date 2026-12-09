@@ -19,7 +19,7 @@ public final class OverworldLikeVisualEventListener {
 
     @SubscribeEvent
     public static void onComputeFogColor(ViewportEvent.ComputeFogColor event) {
-        if (event.getCamera().getFluidInCamera() != FogType.NONE) return;
+        if (event.getCamera().getFogType() != FogType.NONE) return;
         ClientLevel level = Minecraft.getInstance().level;
         if (level == null || !CelestialTravelManager.isOverworldLike(level.dimension())) return;
         float multiplier = OverworldLikeClientState.environmentColorMultiplier(level);

@@ -127,7 +127,7 @@ public class SapphireItem extends Item {
         level.playSound(
             null,
             pos,
-            SoundEvents.GLASS_BREAK,
+            SoundEvents.GLASS.breakSound().orElseThrow().value(),
             SoundSource.BLOCKS,
             1.0f,
             (level.getRandom().nextFloat() - level.getRandom().nextFloat()) * 0.2f + 1.0f
@@ -138,7 +138,7 @@ public class SapphireItem extends Item {
         level.playSound(
             null,
             pos,
-            SoundEvents.SNOW_PLACE,
+            SoundEvents.SNOW.placeSound().orElseThrow().value(),
             SoundSource.BLOCKS,
             1.0f,
             (level.getRandom().nextFloat() - level.getRandom().nextFloat()) * 0.2f + 1.0f

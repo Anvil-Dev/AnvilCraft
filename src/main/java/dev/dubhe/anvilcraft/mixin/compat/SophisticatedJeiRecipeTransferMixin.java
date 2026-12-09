@@ -64,7 +64,7 @@ public abstract class SophisticatedJeiRecipeTransferMixin {
             () -> {
                 IRecipeTransferError error = handler.transferRecipe(container, recipe, recipeSlots, player, maxTransfer, true);
                 Minecraft client = Minecraft.getInstance();
-                if (error == null && client.screen instanceof AbstractContainerScreen<?> screen && screen.getMenu() == container) {
+                if (error == null && client.gui.screen() instanceof AbstractContainerScreen<?> screen && screen.getMenu() == container) {
                     // The asynchronous retry can open an upgrade tab after JEI has already restored this screen.
                     screen.resize(client.getWindow().getGuiScaledWidth(), client.getWindow().getGuiScaledHeight());
                 }

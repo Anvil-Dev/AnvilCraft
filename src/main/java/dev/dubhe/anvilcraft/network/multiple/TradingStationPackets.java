@@ -14,6 +14,7 @@ import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.Vec3;
 
 import java.util.Optional;
 
@@ -23,7 +24,7 @@ public class TradingStationPackets {
     }
 
     private static Optional<TradingStationBlockEntity> getOpenStation(Player player, BlockPos pos) {
-        if (player.distanceToSqr(pos.getCenter()) > 64.0) return Optional.empty();
+        if (player.distanceToSqr(Vec3.atCenterOf(pos)) > 64.0) return Optional.empty();
         if (!(player.containerMenu instanceof TradingStationMenu menu)) return Optional.empty();
         TradingStationBlockEntity menuBlockEntity = menu.getBe();
         if (!menuBlockEntity.getBlockPos().equals(pos) || !menuBlockEntity.isOwner(player)) {

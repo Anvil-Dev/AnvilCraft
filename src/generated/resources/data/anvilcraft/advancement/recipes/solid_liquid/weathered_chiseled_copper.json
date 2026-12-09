@@ -3,7 +3,7 @@
   "criteria": {
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:solid_liquid/weathered_chiseled_copper"
+        "recipes": "anvilcraft:solid_liquid/weathered_chiseled_copper"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

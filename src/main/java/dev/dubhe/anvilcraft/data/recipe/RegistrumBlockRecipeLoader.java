@@ -304,7 +304,7 @@ public class RegistrumBlockRecipeLoader {
     public static <T extends Block> void frostAnvil(DataGenContext<Block, T> ctx, RegistrumRecipeProvider provider) {
         HolderGetter<Item> lookup = provider.getItems();
         SmithingTransformRecipeBuilder.smithing(
-            Ingredient.of(ModItems.FROST_METAL_UPGRADE_SMITHING_TEMPLATE),
+            Ingredient.of(ModItems.FROST_METAL_UPGRADE_SMITHING_TEMPLATE.asItem()),
             Ingredient.of(ModBlocks.ROYAL_ANVIL),
             Ingredient.of(lookup.getOrThrow(ModItemTags.STORAGE_BLOCKS_FROST_METAL)),
             RecipeCategory.MISC,
@@ -318,7 +318,7 @@ public class RegistrumBlockRecipeLoader {
     public static <T extends Block> void frostGrindstone(DataGenContext<Block, T> ctx, RegistrumRecipeProvider provider) {
         HolderGetter<Item> lookup = provider.getItems();
         SmithingTransformRecipeBuilder.smithing(
-            Ingredient.of(ModItems.FROST_METAL_UPGRADE_SMITHING_TEMPLATE),
+            Ingredient.of(ModItems.FROST_METAL_UPGRADE_SMITHING_TEMPLATE.asItem()),
             Ingredient.of(ModBlocks.ROYAL_GRINDSTONE),
             Ingredient.of(lookup.getOrThrow(ModItemTags.STORAGE_BLOCKS_FROST_METAL)),
             RecipeCategory.MISC,
@@ -332,7 +332,7 @@ public class RegistrumBlockRecipeLoader {
     public static <T extends Block> void frostSmithingTable(DataGenContext<Block, T> ctx, RegistrumRecipeProvider provider) {
         HolderGetter<Item> lookup = provider.getItems();
         SmithingTransformRecipeBuilder.smithing(
-            Ingredient.of(ModItems.FROST_METAL_UPGRADE_SMITHING_TEMPLATE),
+            Ingredient.of(ModItems.FROST_METAL_UPGRADE_SMITHING_TEMPLATE.asItem()),
             Ingredient.of(ModBlocks.ROYAL_SMITHING_TABLE),
             Ingredient.of(lookup.getOrThrow(ModItemTags.STORAGE_BLOCKS_FROST_METAL)),
             RecipeCategory.MISC,
@@ -549,7 +549,7 @@ public class RegistrumBlockRecipeLoader {
             .pattern("BBB")
             .define('A', CompoundIngredient.of(
                 Ingredient.of(lookup.getOrThrow(ModItemTags.UNCHARGED_NEUTRONIUM_INGOTS)),
-                Ingredient.of(ModItems.CHARGED_NEUTRONIUM_INGOT)
+                Ingredient.of(ModItems.CHARGED_NEUTRONIUM_INGOT.asItem())
             ))
             .define('B', ModItems.NEGATIVE_MATTER)
             .unlockedBy(
@@ -570,7 +570,7 @@ public class RegistrumBlockRecipeLoader {
     public static <T extends Block> void royalAnvil(DataGenContext<Block, T> ctx, RegistrumRecipeProvider provider) {
         HolderGetter<Item> lookup = provider.getItems();
         SmithingTransformRecipeBuilder.smithing(
-            Ingredient.of(ModItems.ROYAL_STEEL_UPGRADE_SMITHING_TEMPLATE),
+            Ingredient.of(ModItems.ROYAL_STEEL_UPGRADE_SMITHING_TEMPLATE.asItem()),
             Ingredient.of(Items.ANVIL),
             Ingredient.of(ModBlocks.ROYAL_STEEL_BLOCK),
             RecipeCategory.MISC,
@@ -584,7 +584,7 @@ public class RegistrumBlockRecipeLoader {
     public static <T extends Block> void royalGrindstone(DataGenContext<Block, T> ctx, RegistrumRecipeProvider provider) {
         HolderGetter<Item> lookup = provider.getItems();
         SmithingTransformRecipeBuilder.smithing(
-            Ingredient.of(ModItems.ROYAL_STEEL_UPGRADE_SMITHING_TEMPLATE),
+            Ingredient.of(ModItems.ROYAL_STEEL_UPGRADE_SMITHING_TEMPLATE.asItem()),
             Ingredient.of(Items.GRINDSTONE),
             Ingredient.of(ModBlocks.ROYAL_STEEL_BLOCK),
             RecipeCategory.MISC,
@@ -598,7 +598,7 @@ public class RegistrumBlockRecipeLoader {
     public static <T extends Block> void royalSmithingTable(DataGenContext<Block, T> ctx, RegistrumRecipeProvider provider) {
         HolderGetter<Item> lookup = provider.getItems();
         SmithingTransformRecipeBuilder.smithing(
-           Ingredient.of(ModItems.ROYAL_STEEL_UPGRADE_SMITHING_TEMPLATE),
+           Ingredient.of(ModItems.ROYAL_STEEL_UPGRADE_SMITHING_TEMPLATE.asItem()),
            Ingredient.of(Items.SMITHING_TABLE),
            Ingredient.of(ModBlocks.ROYAL_STEEL_BLOCK),
            RecipeCategory.MISC,
@@ -612,7 +612,7 @@ public class RegistrumBlockRecipeLoader {
     public static <T extends Block> void emberAnvil(DataGenContext<Block, T> ctx, RegistrumRecipeProvider provider) {
         HolderGetter<Item> lookup = provider.getItems();
         SmithingTransformRecipeBuilder.smithing(
-            Ingredient.of(ModItems.EMBER_METAL_UPGRADE_SMITHING_TEMPLATE),
+            Ingredient.of(ModItems.EMBER_METAL_UPGRADE_SMITHING_TEMPLATE.asItem()),
             Ingredient.of(ModBlocks.ROYAL_ANVIL),
             Ingredient.of(ModBlocks.EMBER_METAL_BLOCK),
             RecipeCategory.MISC,
@@ -626,7 +626,7 @@ public class RegistrumBlockRecipeLoader {
     public static <T extends Block> void emberGrindstone(DataGenContext<Block, T> ctx, RegistrumRecipeProvider provider) {
         HolderGetter<Item> lookup = provider.getItems();
         SmithingTransformRecipeBuilder.smithing(
-            Ingredient.of(ModItems.EMBER_METAL_UPGRADE_SMITHING_TEMPLATE),
+            Ingredient.of(ModItems.EMBER_METAL_UPGRADE_SMITHING_TEMPLATE.asItem()),
             Ingredient.of(ModBlocks.ROYAL_GRINDSTONE),
             Ingredient.of(ModBlocks.EMBER_METAL_BLOCK),
             RecipeCategory.MISC,
@@ -640,7 +640,7 @@ public class RegistrumBlockRecipeLoader {
     public static <T extends Block> void emberSmithingTable(DataGenContext<Block, T> ctx, RegistrumRecipeProvider provider) {
         HolderGetter<Item> lookup = provider.getItems();
         SmithingTransformRecipeBuilder.smithing(
-            Ingredient.of(ModItems.EMBER_METAL_UPGRADE_SMITHING_TEMPLATE),
+            Ingredient.of(ModItems.EMBER_METAL_UPGRADE_SMITHING_TEMPLATE.asItem()),
             Ingredient.of(ModBlocks.ROYAL_SMITHING_TABLE),
             Ingredient.of(ModBlocks.EMBER_METAL_BLOCK),
             RecipeCategory.MISC,
@@ -676,13 +676,16 @@ public class RegistrumBlockRecipeLoader {
             .pattern("B")
             .pattern("C")
             .define('A', ModBlocks.MAGNETO_ELECTRIC_CORE_BLOCK)
-            .define('B', Items.LIGHTNING_ROD)
+            .define('B', Items.LIGHTNING_ROD.weathering().unaffected())
             .define('C', Tags.Items.STORAGE_BLOCKS_IRON)
             .unlockedBy(
                 AnvilCraftDatagen.hasItem(ModBlocks.MAGNETO_ELECTRIC_CORE_BLOCK),
                 AnvilCraftDatagen.has(lookup, ModBlocks.MAGNETO_ELECTRIC_CORE_BLOCK)
             )
-            .unlockedBy(AnvilCraftDatagen.hasItem(Items.LIGHTNING_ROD), AnvilCraftDatagen.has(lookup, Items.LIGHTNING_ROD))
+            .unlockedBy(
+                AnvilCraftDatagen.hasItem(Items.LIGHTNING_ROD.weathering().unaffected()),
+                AnvilCraftDatagen.has(lookup, Items.LIGHTNING_ROD.weathering().unaffected())
+            )
             .unlockedBy(AnvilCraftDatagen.hasItem(Items.IRON_BLOCK), AnvilCraftDatagen.has(lookup, Tags.Items.STORAGE_BLOCKS_IRON))
             .save(provider);
     }

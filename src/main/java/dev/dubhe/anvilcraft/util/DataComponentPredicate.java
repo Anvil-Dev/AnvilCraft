@@ -10,8 +10,6 @@ import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import org.jspecify.annotations.Nullable;
 
-import java.util.Map;
-import java.util.Optional;
 import java.util.function.Predicate;
 
 public record DataComponentPredicate(DataComponentPatch patch, boolean isNegate) implements Predicate<DataComponentMap> {
@@ -37,13 +35,12 @@ public record DataComponentPredicate(DataComponentPatch patch, boolean isNegate)
 
     @Override
     public boolean test(DataComponentMap components) {
-        for (Map.Entry<DataComponentType<?>, Optional<?>> entry : this.patch.entrySet()) {
-            DataComponentType<?> type = entry.getKey();
+        for (DataComponentType<?> type : this.patch.keySet()) {
             Object value = components.get(type);
-            Optional<?> expect = entry.getValue();
+            Object expect = this.patch.getPatch(type);
             if (
-                expect.isEmpty() && value != null
-                || expect.isPresent() && !expect.get().equals(value)
+                expect == null && value != null
+                || expect != null && !expect.equals(value)
             ) {
                 return this.isNegate;
             }

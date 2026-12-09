@@ -3,7 +3,7 @@
   "criteria": {
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:super_heating/lime_powder/lime_powder_from_calcite"
+        "recipes": "anvilcraft:super_heating/lime_powder/lime_powder_from_calcite"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

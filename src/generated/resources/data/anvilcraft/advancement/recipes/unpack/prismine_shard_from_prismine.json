@@ -3,7 +3,7 @@
   "criteria": {
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:unpack/prismine_shard_from_prismine"
+        "recipes": "anvilcraft:unpack/prismine_shard_from_prismine"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

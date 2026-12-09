@@ -11,15 +11,14 @@ import it.unimi.dsi.fastutil.Pair;
 import lombok.Getter;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
-import net.minecraft.util.Mth;
 import net.minecraft.world.entity.player.Inventory;
 import net.neoforged.neoforge.client.network.ClientPacketDistributor;
 import org.jspecify.annotations.Nullable;
@@ -291,13 +290,13 @@ public class TeslaTowerScreen extends AbstractContainerScreen<TeslaTowerMenu> {
         int topPos = (this.height - this.getImageHeight()) / 2;
         if (this.mouseInLeft(mouseX, mouseY, leftPos, topPos)) {
             if (this.filteredFilters.size() > 8) {
-                this.leftScrollOff = (int) Mth.clamp(this.leftScrollOff - scrollY, 0, this.filteredFilters.size() - 7);
+                this.leftScrollOff = (int) Math.clamp(this.leftScrollOff - scrollY, 0, this.filteredFilters.size() - 7);
             }
         } else {
             if (this.mouseInRight(mouseX, mouseY, leftPos, topPos)) {
                 if (this.whiteFilters.size() > 8) {
                     this.rightScrollOff =
-                        (int) Mth.clamp(this.rightScrollOff - scrollY, 0, this.whiteFilters.size() - 7);
+                        (int) Math.clamp(this.rightScrollOff - scrollY, 0, this.whiteFilters.size() - 7);
                 }
             }
         }
@@ -317,7 +316,7 @@ public class TeslaTowerScreen extends AbstractContainerScreen<TeslaTowerMenu> {
                 int dragMax = i - 7;
                 float scroll = (float) ((event.y() - j - 13.5F) / ((k - j) - 27.0F));
                 scroll = scroll * dragMax + 0.5F;
-                this.leftScrollOff = Mth.clamp((int) scroll, 0, dragMax);
+                this.leftScrollOff = Math.clamp((int) scroll, 0, dragMax);
                 return true;
             } else {
                 return super.mouseDragged(event, dragX, dragY);
@@ -331,7 +330,7 @@ public class TeslaTowerScreen extends AbstractContainerScreen<TeslaTowerMenu> {
                     int dragMax = i - 7;
                     float scroll = (float) ((event.y() - j - 13.5F) / ((k - j) - 27.0F));
                     scroll = scroll * dragMax + 0.5F;
-                    this.rightScrollOff = Mth.clamp((int) scroll, 0, dragMax);
+                    this.rightScrollOff = Math.clamp((int) scroll, 0, dragMax);
                     return true;
                 } else {
                     return super.mouseDragged(event, dragX, dragY);
@@ -368,17 +367,17 @@ public class TeslaTowerScreen extends AbstractContainerScreen<TeslaTowerMenu> {
         if (i > 1) {
             int maxY = posY + TeslaTowerScreen.SCROLL_BAR_HEIGHT - TeslaTowerScreen.SCROLLER_HEIGHT;
             int scrollY = (int) (posY + (scrollOff / (float) totalCount) * TeslaTowerScreen.SCROLL_BAR_HEIGHT);
-            scrollY = Mth.clamp(scrollY, posY, maxY);
+            scrollY = Math.clamp(scrollY, posY, maxY);
 
-            graphics.blit(RenderPipelines.GUI_TEXTURED, SharedTextures.SMALL_MACHINE_SLIDER, posX, scrollY, 0, 0, 5, 9, 10, 9);
+            graphics.blit(GuiPipeline.TEXTURED, SharedTextures.SMALL_MACHINE_SLIDER, posX, scrollY, 0, 0, 5, 9, 10, 9);
         } else {
-            graphics.blit(RenderPipelines.GUI_TEXTURED, SharedTextures.SMALL_MACHINE_SLIDER, posX, posY, 0, 0, 5, 9, 10, 9);
+            graphics.blit(GuiPipeline.TEXTURED, SharedTextures.SMALL_MACHINE_SLIDER, posX, posY, 0, 0, 5, 9, 10, 9);
         }
     }
 
     @Override
-    public void extractContents(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
-        super.extractContents(graphics, mouseX, mouseY, a);
+    public void extractContents(GuiGraphicsExtractor graphics) {
+        super.extractContents(graphics);
         this.extractScroller(graphics, this.leftPos + 119, this.topPos + 35, this.filteredFilters.size(), this.leftScrollOff);
         this.extractScroller(graphics, this.leftPos + 245, this.topPos + 35, this.whiteFilters.size(), this.rightScrollOff);
     }
@@ -393,15 +392,15 @@ public class TeslaTowerScreen extends AbstractContainerScreen<TeslaTowerMenu> {
     }
 
     @Override
-    protected void extractLabels(GuiGraphicsExtractor graphics, int xm, int ym) {
+    protected void extractLabels(GuiGraphicsExtractor graphics) {
         graphics.text(this.font, this.title, this.titleLabelX, this.titleLabelY, 0xFF404040, false);
     }
 
     @Override
-    public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
-        super.extractBackground(graphics, mouseX, mouseY, a);
+    public void extractBackground(GuiGraphicsExtractor graphics) {
+        super.extractBackground(graphics);
         graphics.blit(
-            RenderPipelines.GUI_TEXTURED,
+            GuiPipeline.TEXTURED,
             TeslaTowerScreen.BACKGROUND,
             this.leftPos,
             this.topPos,

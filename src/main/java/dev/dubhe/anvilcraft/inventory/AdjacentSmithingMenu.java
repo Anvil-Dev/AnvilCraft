@@ -117,7 +117,7 @@ public abstract class AdjacentSmithingMenu extends ItemCombinerMenu {
 
     protected void setInputPlacementPredicate(int index, Predicate<ItemStack> predicate) {
         Slot original = this.getSlot(index);
-        Slot replacement = new Slot(this.inputSlots, original.getContainerSlot(), original.x, original.y) {
+        Slot replacement = new Slot(this.inputSlots, original.getContainerSlot(), original.x, original.y, original.getSection()) {
             @Override
             public boolean mayPlace(ItemStack stack) {
                 return predicate.test(stack);

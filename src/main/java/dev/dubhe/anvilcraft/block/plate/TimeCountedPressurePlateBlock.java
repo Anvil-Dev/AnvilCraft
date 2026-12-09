@@ -4,11 +4,14 @@ import dev.dubhe.anvilcraft.block.entity.plate.TimeCountedPressurePlateBlockEnti
 import dev.dubhe.anvilcraft.init.block.ModBlockEntities;
 import dev.dubhe.anvilcraft.util.registrater.PropertiesProviderUtil;
 import net.minecraft.core.BlockPos;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.EntityBlock;
 import net.minecraft.world.level.block.PressurePlateBlock;
-import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.sounds.BlockSoundSet;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityTicker;
 import net.minecraft.world.level.block.entity.BlockEntityType;
@@ -18,6 +21,8 @@ import net.minecraft.world.level.block.state.properties.BlockSetType;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.IntegerProperty;
 import org.jspecify.annotations.Nullable;
+
+import java.util.Optional;
 
 public class TimeCountedPressurePlateBlock extends PressurePlateBlock implements EntityBlock {
     public final int needTick;
@@ -34,8 +39,8 @@ public class TimeCountedPressurePlateBlock extends PressurePlateBlock implements
     }
 
     @Override
-    protected SoundType getSoundType(BlockState state) {
-        return PropertiesProviderUtil.metalSound(super.getSoundType(state));
+    public Optional<ResourceKey<BlockSoundSet>> getSounds(BlockState state, LevelReader level, BlockPos pos, @Nullable Entity entity) {
+        return PropertiesProviderUtil.metalSound(this.blockSoundSet);
     }
 
     @Override

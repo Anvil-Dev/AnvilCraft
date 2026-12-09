@@ -3,12 +3,12 @@ package dev.dubhe.anvilcraft.mixin;
 import com.llamalad7.mixinextras.injector.ModifyReturnValue;
 import dev.dubhe.anvilcraft.client.gui.component.PocketEffectLayout;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.Gui;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
+import net.minecraft.client.gui.Hud;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.gui.screens.inventory.EffectsInInventory;
 import net.minecraft.client.renderer.Rect2i;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.effect.MobEffectInstance;
@@ -43,10 +43,12 @@ abstract class PocketEffectScreenMixin {
     }
 
     @Inject(method = "extractRenderState", at = @At("HEAD"), cancellable = true)
-    private void anvilcraft$effectsAbovePockets(GuiGraphicsExtractor graphics, int mouseX, int mouseY, CallbackInfo ci) {
+    private void anvilcraft$effectsAbovePockets(GuiGraphicsExtractor graphics, CallbackInfo ci) {
         if (!PocketEffectLayout.isEnabled(this.screen) || this.minecraft.level == null) return;
         ci.cancel();
         if (PocketEffectLayout.isHiddenByRecipeBook(this.screen)) return;
+        int mouseX = graphics.mouseX();
+        int mouseY = graphics.mouseY();
         List<MobEffectInstance> effects = PocketEffectLayout.visibleEffects();
         List<Rect2i> areas = PocketEffectLayout.areas(this.screen, effects.size());
         for (int index = 0; index < effects.size(); index++) {
@@ -56,10 +58,10 @@ abstract class PocketEffectScreenMixin {
             graphics.pose().translate(area.getX(), area.getY());
             float scale = area.getWidth() / 32.0F;
             graphics.pose().scale(scale, scale);
-            graphics.blitSprite(RenderPipelines.GUI_TEXTURED, Identifier.withDefaultNamespace(effect.isAmbient()
+            graphics.blitSprite(GuiPipeline.TEXTURED, Identifier.withDefaultNamespace(effect.isAmbient()
                 ? "container/inventory/effect_background_ambient" : "container/inventory/effect_background"), 0, 0, 32, 32);
-            if (!IClientMobEffectExtensions.of(effect).renderInventoryIcon(effect, this.screen, graphics, 7, 0, 0)) {
-                graphics.blitSprite(RenderPipelines.GUI_TEXTURED, Gui.getMobEffectSprite(effect.getEffect()), 7, 7, 18, 18);
+            if (!IClientMobEffectExtensions.of(effect).extractInventoryIcon(effect, this.screen, graphics, 7, 7, 18, 18, -1)) {
+                graphics.blitSprite(GuiPipeline.TEXTURED, Hud.getMobEffectSprite(effect.getEffect()), 7, 7, 18, 18);
             }
             graphics.pose().popMatrix();
         }

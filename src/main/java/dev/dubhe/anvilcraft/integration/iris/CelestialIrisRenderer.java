@@ -1,30 +1,34 @@
 package dev.dubhe.anvilcraft.integration.iris;
 
 import com.mojang.blaze3d.ProjectionType;
-import com.mojang.blaze3d.buffers.GpuBufferSlice;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.blaze3d.vertex.Tesselator;
+import com.mojang.renderpearl.api.buffers.GpuBufferSlice;
+import dev.anvilcraft.lib.v2.rendering.foundation.FeatureRendering;
 import dev.dubhe.anvilcraft.AnvilCraft;
 import net.irisshaders.iris.pathways.HandRenderer;
 import net.irisshaders.iris.shadows.ShadowRenderingState;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.OrderedSubmitNodeCollector;
 import net.minecraft.client.renderer.SubmitNodeCollector;
+import net.minecraft.client.renderer.SubmitNodeStorage;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.ModelEvent;
 import org.joml.Matrix4f;
+import org.jspecify.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 
 /** Keeps celestial emission and atmosphere out of the shader pack's color processing. */
 @EventBusSubscriber(modid = AnvilCraft.MOD_ID, value = Dist.CLIENT)
 public final class CelestialIrisRenderer {
     private static final int MAX_DRAWS = 8192;
+    private static final SubmitNodeStorage STORAGE = new SubmitNodeStorage();
     private static final List<Draw> DRAWS = new ArrayList<>();
     private static final List<Draw> ATMOSPHERES = new ArrayList<>();
     private static boolean collecting;
@@ -36,6 +40,7 @@ public final class CelestialIrisRenderer {
     public static void beginFrame() {
         DRAWS.clear();
         ATMOSPHERES.clear();
+        FeatureRendering.clear(STORAGE);
         collecting = !failed;
     }
 
@@ -61,7 +66,7 @@ public final class CelestialIrisRenderer {
         var fog = RenderSystem.getShaderFog();
         if (projection == null || fog == null || DRAWS.size() + ATMOSPHERES.size() >= MAX_DRAWS) return false;
         var target = atmosphere ? ATMOSPHERES : DRAWS;
-        target.add(new Draw(pose.copy(), type, renderer, new Matrix4f(RenderSystem.getModelViewMatrix()),
+        target.add(new Draw(pose.copy(), type, renderer, RenderSystem.getModelViewMatrixCopy(),
             projection, RenderSystem.getProjectionType(), fog));
         return true;
     }
@@ -72,16 +77,11 @@ public final class CelestialIrisRenderer {
         var projection = RenderSystem.getProjectionMatrixBuffer();
         var projectionType = RenderSystem.getProjectionType();
         var fog = RenderSystem.getShaderFog();
-        var color = RenderSystem.outputColorTextureOverride;
-        var depth = RenderSystem.outputDepthTextureOverride;
         var modelView = RenderSystem.getModelViewStack();
         modelView.pushMatrix();
         try {
-            var target = Minecraft.getInstance().getMainRenderTarget();
-            RenderSystem.outputColorTextureOverride = target.getColorTextureView();
-            RenderSystem.outputDepthTextureOverride = target.getDepthTextureView();
-            for (Draw draw : DRAWS) draw.render();
-            for (Draw draw : ATMOSPHERES) draw.render();
+            flushList(DRAWS);
+            flushList(ATMOSPHERES);
         } catch (RuntimeException exception) {
             failed = true;
             AnvilCraft.LOGGER.warn("Celestial Iris composition unavailable; using native rendering", exception);
@@ -89,11 +89,39 @@ public final class CelestialIrisRenderer {
             modelView.popMatrix();
             if (projection != null) RenderSystem.setProjectionMatrix(projection, projectionType);
             if (fog != null) RenderSystem.setShaderFog(fog);
-            RenderSystem.outputColorTextureOverride = color;
-            RenderSystem.outputDepthTextureOverride = depth;
+            FeatureRendering.clear(STORAGE);
             DRAWS.clear();
             ATMOSPHERES.clear();
         }
+    }
+
+    private static void flushList(List<Draw> draws) {
+        if (draws.isEmpty()) return;
+        var client = Minecraft.getInstance();
+        var dispatcher = client.gameRenderer.featureRenderDispatcher();
+        var target = client.gameRenderer.mainRenderTarget();
+        var stack = new PoseStack();
+        @Nullable Draw currentState = null;
+        for (Draw draw : draws) {
+            if (currentState != null && !draw.sameUniforms(currentState)) {
+                FeatureRendering.draw(dispatcher, STORAGE, target);
+            }
+            if (currentState == null || !draw.sameUniforms(currentState)) {
+                RenderSystem.getModelViewStack().set(draw.modelView);
+                RenderSystem.setProjectionMatrix(draw.projection, draw.projectionType);
+                RenderSystem.setShaderFog(draw.fog);
+                currentState = draw;
+            }
+            stack.pushPose();
+            try {
+                stack.last().pose().set(draw.pose.pose());
+                stack.last().normal().set(draw.pose.normal());
+                STORAGE.submitCustomGeometry(stack, draw.type, draw.geometry);
+            } finally {
+                stack.popPose();
+            }
+        }
+        FeatureRendering.draw(dispatcher, STORAGE, target);
     }
 
     @SubscribeEvent
@@ -104,20 +132,18 @@ public final class CelestialIrisRenderer {
     public static void reset() {
         DRAWS.clear();
         ATMOSPHERES.clear();
+        FeatureRendering.clear(STORAGE);
         collecting = false;
         failed = false;
     }
 
     private record Draw(PoseStack.Pose pose, RenderType type, SubmitNodeCollector.CustomGeometryRenderer geometry,
                         Matrix4f modelView, GpuBufferSlice projection, ProjectionType projectionType, GpuBufferSlice fog) {
-        private void render() {
-            RenderSystem.getModelViewStack().set(this.modelView);
-            RenderSystem.setProjectionMatrix(this.projection, this.projectionType);
-            RenderSystem.setShaderFog(this.fog);
-            var vertices = Tesselator.getInstance().begin(this.type.mode(), this.type.format());
-            this.geometry.render(this.pose, vertices);
-            var mesh = vertices.build();
-            if (mesh != null) this.type.draw(mesh);
+        private boolean sameUniforms(Draw other) {
+            return this.projectionType == other.projectionType
+                && Objects.equals(this.projection, other.projection)
+                && Objects.equals(this.fog, other.fog)
+                && this.modelView.equals(other.modelView);
         }
     }
 }

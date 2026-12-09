@@ -3,7 +3,7 @@
   "criteria": {
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:permutation/ember_metal_hoe"
+        "recipes": "anvilcraft:permutation/ember_metal_hoe"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

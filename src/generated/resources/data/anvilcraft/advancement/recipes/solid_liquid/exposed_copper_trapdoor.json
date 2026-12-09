@@ -3,7 +3,7 @@
   "criteria": {
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:solid_liquid/exposed_copper_trapdoor"
+        "recipes": "anvilcraft:solid_liquid/exposed_copper_trapdoor"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

@@ -1,6 +1,6 @@
 #ifndef ANVILCRAFT_MUN_SOLAR
 #define ANVILCRAFT_MUN_SOLAR
-#moj_import <anvilcraft:mun/mun_sun.glsl>
+#include <anvilcraft:mun/mun_sun.glsl>
 
 // This field depends on world position and time, never on the viewer's solar direction.
 void solarFrame(vec3 position, vec3 reference, vec3 origin, vec2 horizon[8], out vec3 sun, out vec3 latitude) {
@@ -41,6 +41,7 @@ vec3 solarProject(vec3 position) {
     return solarProject(position, solarDirection(position));
 }
 
+#ifndef MUN_SHADOW_CASTER
 void solarAreaVertex(vec2 point, inout bool started, inout vec2 first, inout vec2 last, inout float area) {
     if (!started) { first = point; started = true; }
     else area += last.x * point.y - last.y * point.x;
@@ -81,4 +82,5 @@ float solarDaylight(vec3 sun, vec3 latitude) {
     if (SolarEclipseCount >= 3) area -= solarClippedArea(plane, true);
     return clamp(area / SUN_DISC_AREA, 0.0, 1.0);
 }
+#endif
 #endif

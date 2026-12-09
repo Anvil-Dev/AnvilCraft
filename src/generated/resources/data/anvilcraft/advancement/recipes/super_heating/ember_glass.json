@@ -3,7 +3,7 @@
   "criteria": {
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:super_heating/ember_glass"
+        "recipes": "anvilcraft:super_heating/ember_glass"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

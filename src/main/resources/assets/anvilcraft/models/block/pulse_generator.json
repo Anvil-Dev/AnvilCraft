@@ -63,7 +63,7 @@
 		{
 			"from": [7, 6.3, 6.4],
 			"to": [8, 7.3, 7.4],
-			"shade": false,
+			"shade_direction_override": "up",
 			"rotation": {"angle": 45, "axis": "y", "origin": [8, 6.3, 6.4]},
 			"faces": {
 				"north": {"uv": [8, 1, 9, 2], "texture": "#1"},

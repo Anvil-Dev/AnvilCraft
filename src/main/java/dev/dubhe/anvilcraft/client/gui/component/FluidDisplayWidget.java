@@ -4,11 +4,11 @@ import dev.dubhe.anvilcraft.client.support.FluidRenderHelper;
 import dev.dubhe.anvilcraft.util.FluidUtil;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.input.MouseButtonInfo;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.TooltipFlag;
 import net.neoforged.neoforge.transfer.ResourceHandler;
@@ -27,7 +27,7 @@ public class FluidDisplayWidget extends AbstractWidget {
     }
 
     @Override
-    protected void extractWidgetRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
+    protected void extractWidgetRenderState(GuiGraphicsExtractor graphics) {
         var resource = this.handler.getResource(0);
         int amount = this.handler.getAmountAsInt(0);
         int capacity = this.handler.getCapacityAsInt(0, resource);
@@ -43,16 +43,16 @@ public class FluidDisplayWidget extends AbstractWidget {
                 int tileHeight = Math.min(16, filled - y);
                 int tileTop = bottom - y - tileHeight;
                 graphics.enableScissor(this.getX() + x, tileTop, Math.min(this.getRight(), this.getX() + x + 16), tileTop + tileHeight);
-                graphics.blitSprite(RenderPipelines.GUI_TEXTURED, model.stillMaterial().sprite(),
+                graphics.blitSprite(GuiPipeline.TEXTURED, model.stillMaterial().sprite(),
                     this.getX() + x, tileTop, 16, 16, color);
                 graphics.disableScissor();
             }
         }
         if (this.isHovered()) {
-            graphics.fill(RenderPipelines.GUI, this.getX(), this.getY(), this.getRight(), bottom, 0x80FFFFFF);
+            graphics.fill(GuiPipeline.DEFAULT, this.getX(), this.getY(), this.getRight(), bottom, 0x80FFFFFF);
             graphics.setTooltipForNextFrame(client.font, FluidUtil.getTooltip(stack, capacity,
                 client.options.advancedItemTooltips ? TooltipFlag.ADVANCED.asCreative() : TooltipFlag.NORMAL.asCreative()),
-                Optional.empty(), mouseX, mouseY);
+                Optional.empty(), graphics.mouseX(), graphics.mouseY());
         }
     }
 

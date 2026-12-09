@@ -12,7 +12,7 @@ import dev.dubhe.anvilcraft.recipe.anvil.procedural.ProceduralProcessStep;
 import dev.dubhe.anvilcraft.recipe.anvil.wrap.AbstractProcessRecipe;
 import dev.dubhe.anvilcraft.util.AgeratumUtil;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.Util;
@@ -65,7 +65,7 @@ public class MDProceduralProcessRecipeComponent extends MDRecipeComponent {
         if (this.recipe.loop() > 1) {
             Component text = Component.literal((displayedLoop + 1) + "/" + this.recipe.loop()).withColor(0xB08E82);
             AgeratumUtil.renderText(graphics, text, STEP_X + 140, FLOW_Y + 4, 1.2F);
-            graphics.blit(RenderPipelines.GUI_TEXTURED, CYCLE, STEP_X + 122, FLOW_Y, 0, 0, 16, 16, 16, 16);
+            graphics.blit(GuiPipeline.TEXTURED, CYCLE, STEP_X + 122, FLOW_Y, 0, 0, 16, 16, 16, 16);
             renderArrowLong(graphics, WIDTH / 2 - ARROW_LONG_LENGTH / 2 - 20, FLOW_Y);
         } else {
             renderArrowLong(graphics, WIDTH / 2 - ARROW_LONG_LENGTH / 2 - 10, FLOW_Y);
@@ -74,7 +74,7 @@ public class MDProceduralProcessRecipeComponent extends MDRecipeComponent {
     }
 
     public static void renderArrowLong(GuiGraphicsExtractor graphics, int x, int y) {
-        graphics.blit(RenderPipelines.GUI_TEXTURED, ARROW_LONG, x, y, 0, 0, ARROW_LONG_LENGTH, 14, ARROW_LONG_LENGTH, 14);
+        graphics.blit(GuiPipeline.TEXTURED, ARROW_LONG, x, y, 0, 0, ARROW_LONG_LENGTH, 14, ARROW_LONG_LENGTH, 14);
     }
 
     protected void renderStep(

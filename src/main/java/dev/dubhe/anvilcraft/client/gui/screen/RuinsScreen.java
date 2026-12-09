@@ -10,7 +10,7 @@ import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.commands.SharedSuggestionProvider;
+import net.minecraft.commands.suggestions.SuggestionContext;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
@@ -37,7 +37,7 @@ public class RuinsScreen extends Screen {
     }
 
     public static void open(BlockPos pos, String drops, boolean fragile, List<String> lootTables) {
-        Minecraft.getInstance().setScreen(new RuinsScreen(pos, drops, fragile, lootTables));
+        Minecraft.getInstance().gui.setScreen(new RuinsScreen(pos, drops, fragile, lootTables));
     }
 
     @Override
@@ -81,12 +81,12 @@ public class RuinsScreen extends Screen {
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
-        super.extractRenderState(graphics, mouseX, mouseY, partialTick);
+    public void extractRenderState(GuiGraphicsExtractor graphics) {
+        super.extractRenderState(graphics);
         graphics.centeredText(this.font, this.title, this.width / 2, this.height / 2 - 100, 0xFFFFFFFF);
         graphics.text(this.font, Component.translatable("screen.anvilcraft.ruins.loot_table"),
             this.width / 2 - 150, this.height / 2 - 75, 0xFFFFFFFF, true);
-        this.suggestions.extractRenderState(graphics, mouseX, mouseY);
+        this.suggestions.extractRenderState(graphics);
     }
 
     @Override
@@ -120,17 +120,17 @@ public class RuinsScreen extends Screen {
             this.input.setSuggestion(null);
             this.suggestions = null;
             String text = this.input.getValue().substring(0, this.input.getCursorPosition());
-            this.pendingSuggestions = SharedSuggestionProvider.suggestResource(
+            this.pendingSuggestions = SuggestionContext.suggestResource(
                 RuinsScreen.this.lootTables.stream().map(Identifier::parse), new SuggestionsBuilder(text, 0));
             this.showSuggestions(false);
         }
 
         @Override
-        public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
+        public void extractRenderState(GuiGraphicsExtractor graphics) {
             int offset = this.input.getY() + this.input.getHeight() + 2 - 72;
             graphics.pose().pushMatrix();
             graphics.pose().translate(0, offset);
-            super.extractRenderState(graphics, mouseX, mouseY - offset);
+            super.extractRenderState(graphics);
             graphics.pose().popMatrix();
         }
 

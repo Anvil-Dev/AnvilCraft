@@ -34,11 +34,11 @@ public class CommandEntry extends TexturedButton {
     }
 
     @Override
-    protected void extractContents(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
+    protected void extractContents(GuiGraphicsExtractor graphics) {
         if (!this.visible) {
             return;
         }
-        this.isHovered = this.isMouseOver(mouseX, mouseY);
+        this.isHovered = this.isMouseOver(graphics.mouseX(), graphics.mouseY());
         if (this.isFocused()) {
             graphics.horizontalLine(this.getX(), this.getX() + this.width, this.getY(), -1);
             graphics.horizontalLine(this.getX(), this.getX() + this.width, this.getY() + this.height, -1);

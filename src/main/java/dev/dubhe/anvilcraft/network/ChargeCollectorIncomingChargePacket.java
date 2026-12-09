@@ -35,8 +35,8 @@ public record ChargeCollectorIncomingChargePacket(BlockPos srcPos, BlockPos dstP
     @Override
     public void handleOnClient(Player player) {
         ClientLevel level = (ClientLevel) player.level();
-        Vec3 srcPos = this.srcPos.getCenter();
-        Vec3 dstPos = this.dstPos.getCenter();
+        Vec3 srcPos = Vec3.atCenterOf(this.srcPos);
+        Vec3 dstPos = Vec3.atCenterOf(this.dstPos);
         Vec3 offset = dstPos.subtract(srcPos);
         ChargeCollectorIncomingChargePacket.RANDOM.setSeed(System.nanoTime());
         final double dRandom = Math.clamp(ChargeCollectorIncomingChargePacket.RANDOM.nextGaussian() + 1, 1, 1.5);

@@ -3,7 +3,7 @@
   "criteria": {
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:jewel_crafting/heavy_core"
+        "recipes": "anvilcraft:jewel_crafting/heavy_core"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

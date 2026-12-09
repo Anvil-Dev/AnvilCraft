@@ -14,6 +14,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.tags.EnchantmentTags;
 import net.minecraft.util.Mth;
+import net.minecraft.util.Prediction;
 import net.minecraft.world.Container;
 import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.entity.player.Inventory;
@@ -77,7 +78,7 @@ public class EmberGrindstoneMenu extends AbstractContainerMenu {
         };
         this.resultBook = new ResultContainer();
         this.access = access;
-        this.addSlot(new Slot(this.tool, 0, 25, 24) {
+        this.addSlot(new Slot(this.tool, 0, 25, 24, Slot.Section.INPUT) {
             public boolean mayPlace(ItemStack stack) {
                 return stack.isDamageableItem() || stack.is(Items.ENCHANTED_BOOK) || stack.isEnchanted();
             }
@@ -87,12 +88,12 @@ public class EmberGrindstoneMenu extends AbstractContainerMenu {
                 EmberGrindstoneMenu.this.refreshEnchantments();
             }
         });
-        this.addSlot(new Slot(this.book, 0, 25, 42) {
+        this.addSlot(new Slot(this.book, 0, 25, 42, Slot.Section.SECOND_INPUT) {
             public boolean mayPlace(ItemStack stack) {
                 return stack.is(Items.BOOK);
             }
         });
-        this.addSlot(new Slot(this.resultBook, 0, 145, 34) {
+        this.addSlot(new Slot(this.resultBook, 0, 145, 34, Slot.Section.RESULT) {
             public boolean mayPlace(ItemStack stack) {
                 return false;
             }
@@ -136,12 +137,12 @@ public class EmberGrindstoneMenu extends AbstractContainerMenu {
         int i;
         for (i = 0; i < 3; ++i) {
             for (int j = 0; j < 9; ++j) {
-                this.addSlot(new Slot(playerInventory, j + i * 9 + 9, 8 + j * 18, 84 + i * 18));
+                this.addSlot(new Slot(playerInventory, j + i * 9 + 9, 8 + j * 18, 84 + i * 18, Slot.Section.INVENTORY));
             }
         }
 
         for (i = 0; i < 9; ++i) {
-            this.addSlot(new Slot(playerInventory, i, 8 + i * 18, 142));
+            this.addSlot(new Slot(playerInventory, i, 8 + i * 18, 142, Slot.Section.HOTBAR));
         }
     }
 
@@ -293,14 +294,14 @@ public class EmberGrindstoneMenu extends AbstractContainerMenu {
         int i;
         if (!player.isAlive() || player instanceof ServerPlayer && ((ServerPlayer) player).hasDisconnected()) {
             for (i = 0; i < container.getContainerSize(); ++i) {
-                player.drop(container.removeItemNoUpdate(i), false);
+                player.drop(container.removeItemNoUpdate(i), false, Prediction.SERVER_ONLY);
             }
 
         } else {
             for (i = 0; i < container.getContainerSize(); ++i) {
                 Inventory inventory = player.getInventory();
                 if (inventory.player instanceof ServerPlayer) {
-                    inventory.placeItemBackInInventory(container.removeItemNoUpdate(i));
+                    inventory.placeItemBackInInventory(container.removeItemNoUpdate(i), Prediction.SERVER_ONLY);
                 }
             }
         }
@@ -315,11 +316,11 @@ public class EmberGrindstoneMenu extends AbstractContainerMenu {
     }
 
     public float getScrollForRowIndex(int rowIndex) {
-        return Mth.clamp((float) rowIndex / this.calculateMaxRowIndex(), 0.0F, 1.0F);
+        return Math.clamp((float) rowIndex / this.calculateMaxRowIndex(), 0.0F, 1.0F);
     }
 
     public float subtractInputFromScroll(float scrollOffs, double input) {
-        return Mth.clamp(scrollOffs - (float) (input / this.calculateMaxRowIndex()), 0.0F, 1.0F);
+        return Math.clamp(scrollOffs - (float) (input / this.calculateMaxRowIndex()), 0.0F, 1.0F);
     }
 
     public boolean canScroll() {

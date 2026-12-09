@@ -26,14 +26,14 @@ public final class TerminalKeyMappingEventListener {
     @SubscribeEvent
     public static void onKeyPressed(InputEvent.Key event) {
         if (ModKeyMappings.shouldIgnoreForDebugChord(event.getAction())) return;
-        if (Minecraft.getInstance().screen == null && event.getAction() == InputConstants.PRESS) {
+        if (Minecraft.getInstance().gui.screen() == null && event.getAction() == InputConstants.PRESS) {
             tryOpenTerminal(InputConstants.getKey(event.getKeyEvent()));
         }
     }
 
     @SubscribeEvent
     public static void onMousePressed(InputEvent.MouseButton.Post event) {
-        if (Minecraft.getInstance().screen == null && event.getAction() == InputConstants.PRESS) {
+        if (Minecraft.getInstance().gui.screen() == null && event.getAction() == InputConstants.PRESS) {
             tryOpenTerminal(InputConstants.Type.MOUSE.getOrCreate(event.getMouseButtonInfo().button()));
         }
     }

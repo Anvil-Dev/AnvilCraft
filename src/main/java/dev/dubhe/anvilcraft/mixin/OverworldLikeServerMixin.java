@@ -28,7 +28,7 @@ abstract class OverworldLikeServerMixin {
         target = "Lnet/minecraft/server/level/ServerLevel;<init>(Lnet/minecraft/server/MinecraftServer;"
             + "Ljava/util/concurrent/Executor;Lnet/minecraft/world/level/storage/LevelStorageSource$LevelStorageAccess;"
             + "Lnet/minecraft/world/level/storage/ServerLevelData;Lnet/minecraft/resources/ResourceKey;"
-            + "Lnet/minecraft/world/level/dimension/LevelStem;ZJLjava/util/List;Z)V"))
+            + "Lnet/minecraft/world/level/dimension/LevelStem;Ljava/util/List;Z)V"))
     private void anvilcraft$seedGeneration(Args args) {
         if (CelestialTravelManager.OVERWORLD_LIKE_LEVEL.equals(args.get(4))) {
             args.set(5, OverworldLikeGenerationBootstrap.seededStem(args.get(0), args.get(5)));

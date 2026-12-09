@@ -3,7 +3,7 @@
   "criteria": {
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:stamping/tin_can_from_plate"
+        "recipes": "anvilcraft:stamping/tin_can_from_plate"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

@@ -158,11 +158,11 @@ public class DeflectionRingBlockEntity extends BlockEntity implements IPowerCons
                             || state.getValue(DeflectionRingBlock.OVERLOAD)) {
                             continue;
                         }
-                        Vec3 toCenter = pos.getCenter().subtract(start);
+                        Vec3 toCenter = Vec3.atCenterOf(pos).subtract(start);
                         double progress = toCenter.dot(movement) / movementSqr;
                         if (progress <= 0 || progress > 1 || progress >= nearestProgress) continue;
                         Vec3 closest = start.add(movement.scale(progress));
-                        if (closest.distanceToSqr(pos.getCenter()) <= DeflectionRingBlockEntity.DEFLECTION_RADIUS_SQR) {
+                        if (closest.distanceToSqr(Vec3.atCenterOf(pos)) <= DeflectionRingBlockEntity.DEFLECTION_RADIUS_SQR) {
                             nearestProgress = progress;
                             nearestRing = pos;
                         }
@@ -367,7 +367,7 @@ public class DeflectionRingBlockEntity extends BlockEntity implements IPowerCons
                 entity.setYRot(Mth.wrapDegrees((float) (Mth.atan2(d2, d0) * 180.0F / (float) Math.PI) - 90.0F));
                 entity.setYHeadRot(entity.getYRot());
             }
-            Vec3 blockCenter = this.getBlockPos().getCenter();
+            Vec3 blockCenter = Vec3.atCenterOf(this.getBlockPos());
             entity.setPos(fixedPos.add(blockCenter));
         }
         Direction.Axis axis = this.getBlockState().getValue(DeflectionRingBlock.FACING).getAxis();
@@ -421,7 +421,7 @@ public class DeflectionRingBlockEntity extends BlockEntity implements IPowerCons
             }
             checkPos.move(Direction.DOWN);
         }
-        Vector2d vector2d = new Vector2d(this.getBlockPos().getCenter().x, this.getBlockPos().getCenter().z);
+        Vector2d vector2d = new Vector2d(Vec3.atCenterOf(this.getBlockPos()).x, Vec3.atCenterOf(this.getBlockPos()).z);
         Optional<FallingGiantAnvilEntity> fallingGiantAnvilEntity = this.level.getEntitiesOfClass(FallingGiantAnvilEntity.class, new AABB(
                 this.getBlockPos().getX(),
                 this.getBlockPos().getY() - 2,
@@ -430,14 +430,14 @@ public class DeflectionRingBlockEntity extends BlockEntity implements IPowerCons
                 this.getBlockPos().getY() - 12,
                 this.getBlockPos().getZ() + 1
                 )).stream()
-                .sorted((e1, e2) -> new DistanceComparator(this.getBlockPos().getCenter()).compare(e1.position(), e2.position()))
+                .sorted((e1, e2) -> new DistanceComparator(Vec3.atCenterOf(this.getBlockPos())).compare(e1.position(), e2.position()))
                 .filter(entity -> vector2d.distance(entity.position().x, entity.position().z) <= 0.25)
                 .findFirst();
         if (fallingGiantAnvilEntity.isPresent()) {
             if (
                 giantAnvilPos != null
-                && fallingGiantAnvilEntity.get().position().distanceTo(this.getBlockPos().getCenter())
-                   < giantAnvilPos.getCenter().distanceTo(this.getBlockPos().getCenter())
+                && fallingGiantAnvilEntity.get().position().distanceTo(Vec3.atCenterOf(this.getBlockPos()))
+                   < Vec3.atCenterOf(giantAnvilPos).distanceTo(Vec3.atCenterOf(this.getBlockPos()))
             ) {
                 giantAnvilPos = BlockPos.containing(fallingGiantAnvilEntity.get().position());
             } else if (giantAnvilPos == null) {

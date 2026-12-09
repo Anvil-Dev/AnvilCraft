@@ -3,7 +3,7 @@
   "criteria": {
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:anvil_collision/anvil_tier_0_and_giant_anvil_128"
+        "recipes": "anvilcraft:anvil_collision/anvil_tier_0_and_giant_anvil_128"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

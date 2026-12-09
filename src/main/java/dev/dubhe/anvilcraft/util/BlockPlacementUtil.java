@@ -49,6 +49,7 @@ import net.minecraft.world.level.block.state.properties.RotationSegment;
 import net.minecraft.world.level.block.state.properties.SlabType;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.Shapes;
 import org.jspecify.annotations.Nullable;
 
@@ -153,7 +154,7 @@ public final class BlockPlacementUtil {
             player,
             hand,
             player.getItemInHand(hand),
-            new BlockHitResult(pos.getCenter(), attachmentDirection.getOpposite(), pos, false)
+            new BlockHitResult(Vec3.atCenterOf(pos), attachmentDirection.getOpposite(), pos, false)
         ) {
             @Override
             public Direction[] getNearestLookingDirections() {

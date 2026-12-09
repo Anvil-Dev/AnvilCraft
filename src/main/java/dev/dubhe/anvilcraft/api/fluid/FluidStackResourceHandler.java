@@ -5,8 +5,8 @@ import lombok.Setter;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.neoforged.neoforge.common.util.ValueIOSerializable;
+import net.neoforged.neoforge.fluids.FluidInstance;
 import net.neoforged.neoforge.fluids.FluidStack;
-import net.neoforged.neoforge.fluids.FluidType;
 import net.neoforged.neoforge.transfer.ResourceHandler;
 import net.neoforged.neoforge.transfer.TransferPreconditions;
 import net.neoforged.neoforge.transfer.fluid.FluidResource;
@@ -24,7 +24,7 @@ public class FluidStackResourceHandler implements ResourceHandler<FluidResource>
     private final StackJournal snapshotJournal = new StackJournal();
 
     public FluidStackResourceHandler() {
-        this(FluidType.BUCKET_VOLUME);
+        this(FluidInstance.BUCKET_VOLUME);
     }
 
     public FluidStackResourceHandler(int capacity) {

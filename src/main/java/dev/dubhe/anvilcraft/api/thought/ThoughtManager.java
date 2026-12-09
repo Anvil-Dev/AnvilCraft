@@ -30,12 +30,12 @@ public class ThoughtManager {
         }
         if (ThoughtManager.onThought) return;
         ThoughtManager.onThought = true;
-        ThoughtManager.lastThoughtTime = Minecraft.getInstance().gui.getGuiTicks();
+        ThoughtManager.lastThoughtTime = Minecraft.getInstance().gui.hud.getGuiTicks();
     }
 
     private static boolean check() {
-        if (!(Minecraft.getInstance().screen instanceof AbstractContainerScreen<?> screen)) return false;
-        Slot slot = screen.getHoveredSlot();
+        if (!(Minecraft.getInstance().gui.screen() instanceof AbstractContainerScreen<?> screen)) return false;
+        Slot slot = screen.getRawHoveredSlot();
         if (slot == null) return false;
         return slot.hasItem() && slot.getItem().getItem() instanceof Thinkable;
     }
@@ -47,8 +47,8 @@ public class ThoughtManager {
     }
 
     public static void onPostThought() {
-        if (!(Minecraft.getInstance().screen instanceof AbstractContainerScreen<?> screen)) return;
-        Slot slot = screen.getHoveredSlot();
+        if (!(Minecraft.getInstance().gui.screen() instanceof AbstractContainerScreen<?> screen)) return;
+        Slot slot = screen.getRawHoveredSlot();
         if (slot == null) return;
         if (slot.hasItem() && slot.getItem().getItem() instanceof Thinkable thinkable) {
             thinkable.onThought();

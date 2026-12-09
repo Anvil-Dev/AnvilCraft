@@ -1,6 +1,5 @@
 {
   "type": "minecraft:crafting_shapeless",
-  "category": "misc",
   "group": "anvilcraft:ember_metal_ingot",
   "ingredients": [
     "anvilcraft:ember_metal_block"

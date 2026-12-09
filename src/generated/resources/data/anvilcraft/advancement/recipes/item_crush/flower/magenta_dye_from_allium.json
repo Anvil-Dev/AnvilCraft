@@ -3,7 +3,7 @@
   "criteria": {
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:item_crush/flower/magenta_dye_from_allium"
+        "recipes": "anvilcraft:item_crush/flower/magenta_dye_from_allium"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

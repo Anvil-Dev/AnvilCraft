@@ -119,14 +119,14 @@ public final class TooltipHoverWindow {
 
     public static void render(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
         Minecraft minecraft = Minecraft.getInstance();
-        if (!(minecraft.screen instanceof AbstractContainerScreen<?> container)) return;
+        if (!(minecraft.gui.screen() instanceof AbstractContainerScreen<?> container)) return;
         if (!container.getMenu().getCarried().isEmpty()) {
             TooltipHoverWindow.runResets(null);
             return;
         }
         ItemStack stack = TooltipHoverWindow.hoveredStack;
         if (stack == null) {
-            Slot hoveredSlot = container.getHoveredSlot();
+            Slot hoveredSlot = container.getRawHoveredSlot();
             stack = hoveredSlot != null ? hoveredSlot.getItem() : ItemStack.EMPTY;
         }
         Entry entry = TooltipHoverWindow.WINDOWS.get(stack.getItem());

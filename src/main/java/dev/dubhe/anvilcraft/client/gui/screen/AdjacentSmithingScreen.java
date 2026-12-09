@@ -4,16 +4,16 @@ import dev.dubhe.anvilcraft.constant.SharedTextures;
 import dev.dubhe.anvilcraft.inventory.AdjacentSmithingMenu;
 import dev.dubhe.anvilcraft.network.multiple.SmithingTemplatePackets;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.EditBox;
+import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.ItemCombinerScreen;
 import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.SoundEvents;
-import net.minecraft.util.Mth;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.client.network.ClientPacketDistributor;
@@ -71,7 +71,7 @@ public abstract class AdjacentSmithingScreen<M extends AdjacentSmithingMenu> ext
         this.searchBox.setTextShadow(true);
         this.searchBox.setResponder(value -> this.scrollRow = 0);
         this.searchBox.setFocused(false);
-        this.searchBox.visible = this.isTemplatePanelVisible();
+        this.searchBox.setVisible(this.isTemplatePanelVisible());
         this.addRenderableWidget(this.searchBox);
     }
 
@@ -79,8 +79,8 @@ public abstract class AdjacentSmithingScreen<M extends AdjacentSmithingMenu> ext
     public void containerTick() {
         super.containerTick();
         if (this.searchBox == null) return;
-        this.searchBox.visible = this.isTemplatePanelVisible();
-        if (!this.searchBox.visible) {
+        this.searchBox.setVisible(this.isTemplatePanelVisible());
+        if (!this.searchBox.isVisible()) {
             this.searchBox.setFocused(false);
             this.draggingSlider = false;
         }
@@ -88,11 +88,11 @@ public abstract class AdjacentSmithingScreen<M extends AdjacentSmithingMenu> ext
     }
 
     @Override
-    public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
-        super.extractBackground(graphics, mouseX, mouseY, partialTick);
+    public void extractBackground(GuiGraphicsExtractor graphics) {
+        super.extractBackground(graphics);
         if (!this.isTemplatePanelVisible()) return;
         graphics.blit(
-            RenderPipelines.GUI_TEXTURED,
+            GuiPipeline.TEXTURED,
             AdjacentSmithingScreen.TEMPLATE_PANEL,
             this.panelX(),
             this.panelY(),
@@ -106,7 +106,7 @@ public abstract class AdjacentSmithingScreen<M extends AdjacentSmithingMenu> ext
         int maxScrollRow = this.maxScrollRow();
         if (maxScrollRow > 0) {
             graphics.blit(
-                RenderPipelines.GUI_TEXTURED,
+                GuiPipeline.TEXTURED,
                 SharedTextures.SWITCH_TABLE_SLIDER,
                 this.panelX() + AdjacentSmithingScreen.SLIDER_X,
                 this.sliderY(maxScrollRow),
@@ -122,15 +122,16 @@ public abstract class AdjacentSmithingScreen<M extends AdjacentSmithingMenu> ext
     }
 
     @Override
-    protected void extractTooltip(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
+    public void extractContents(GuiGraphicsExtractor graphics) {
+        super.extractContents(graphics);
+        if (!this.isTemplatePanelVisible()) return;
+        int mouseX = graphics.mouseX();
+        int mouseY = graphics.mouseY();
         ItemStack hovered = this.templateAt(mouseX, mouseY);
-        if (hovered.isEmpty()) {
-            super.extractTooltip(graphics, mouseX, mouseY);
-            return;
-        }
+        if (hovered.isEmpty()) return;
         graphics.setTooltipForNextFrame(
             this.font,
-            this.getTooltipFromContainerItem(hovered),
+            Screen.getTooltipFromItem(this.minecraft, hovered),
             hovered.getTooltipImage(),
             hovered,
             mouseX,
@@ -139,8 +140,8 @@ public abstract class AdjacentSmithingScreen<M extends AdjacentSmithingMenu> ext
     }
 
     @Override
-    protected boolean hasClickedOutside(double mouseX, double mouseY, int guiLeft, int guiTop) {
-        return super.hasClickedOutside(mouseX, mouseY, guiLeft, guiTop)
+    protected boolean hasClickedOutside(double mouseX, double mouseY) {
+        return super.hasClickedOutside(mouseX, mouseY)
             && (!this.isTemplatePanelVisible() || !this.isOverTemplatePanel(mouseX, mouseY));
     }
 
@@ -177,7 +178,7 @@ public abstract class AdjacentSmithingScreen<M extends AdjacentSmithingMenu> ext
     }
 
     private void playTemplateClickSound() {
-        this.minecraft.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.0F));
+        this.minecraft.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK));
     }
 
     @Override
@@ -202,7 +203,7 @@ public abstract class AdjacentSmithingScreen<M extends AdjacentSmithingMenu> ext
         }
         int maxScrollRow = this.maxScrollRow();
         if (maxScrollRow > 0 && scrollY != 0) {
-            this.scrollRow = Mth.clamp(this.scrollRow - (int) Math.signum(scrollY), 0, maxScrollRow);
+            this.scrollRow = Math.clamp(this.scrollRow - (int) Math.signum(scrollY), 0, maxScrollRow);
         }
         return true;
     }
@@ -219,11 +220,11 @@ public abstract class AdjacentSmithingScreen<M extends AdjacentSmithingMenu> ext
                     + visibleIndex / AdjacentSmithingScreen.COLUMN_COUNT * AdjacentSmithingScreen.SLOT_SIZE;
             ItemStack template = templates.get(index);
             if (this.isFavorite(template)) {
-                graphics.fill(RenderPipelines.GUI, x, y, x + 16, y + 16, 0x66FFFF00);
+                graphics.fill(GuiPipeline.DEFAULT, x, y, x + 16, y + 16, 0x66FFFF00);
             }
             graphics.item(template, x, y, index);
             if (this.menu.isBorrowedTemplate(template)) {
-                graphics.fill(RenderPipelines.GUI, x, y, x + 16, y + 16, 0x80909090);
+                graphics.fill(GuiPipeline.DEFAULT, x, y, x + 16, y + 16, 0x80909090);
             }
         }
     }
@@ -254,7 +255,7 @@ public abstract class AdjacentSmithingScreen<M extends AdjacentSmithingMenu> ext
     }
 
     private void clampScrollRow() {
-        this.scrollRow = Mth.clamp(this.scrollRow, 0, this.maxScrollRow());
+        this.scrollRow = Math.clamp(this.scrollRow, 0, this.maxScrollRow());
     }
 
     private int maxScrollRow() {
@@ -274,8 +275,8 @@ public abstract class AdjacentSmithingScreen<M extends AdjacentSmithingMenu> ext
             return;
         }
         double sliderCenter = mouseY - this.panelY() - AdjacentSmithingScreen.SLIDER_MIN_Y - 6;
-        double progress = Mth.clamp(sliderCenter / (AdjacentSmithingScreen.SLIDER_MAX_Y - AdjacentSmithingScreen.SLIDER_MIN_Y), 0.0, 1.0);
-        this.scrollRow = Mth.clamp((int) Math.round(progress * maxScrollRow), 0, maxScrollRow);
+        double progress = Math.clamp(sliderCenter / (AdjacentSmithingScreen.SLIDER_MAX_Y - AdjacentSmithingScreen.SLIDER_MIN_Y), 0.0, 1.0);
+        this.scrollRow = Math.clamp((int) Math.round(progress * maxScrollRow), 0, maxScrollRow);
     }
 
     private boolean isFavorite(ItemStack template) {

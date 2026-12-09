@@ -2,6 +2,7 @@ package dev.dubhe.anvilcraft.client.renderer.item;
 
 import com.mojang.serialization.MapCodec;
 import dev.dubhe.anvilcraft.AnvilCraft;
+import net.minecraft.client.core.registries.ClientRegistries;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.item.properties.conditional.ConditionalItemModelProperty;
 import net.minecraft.core.component.DataComponents;
@@ -12,7 +13,7 @@ import net.minecraft.world.item.component.CustomModelData;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.neoforge.client.event.RegisterConditionalItemModelPropertyEvent;
+import net.neoforged.neoforge.registries.RegisterEvent;
 import org.jspecify.annotations.Nullable;
 
 @EventBusSubscriber(modid = AnvilCraft.MOD_ID, value = Dist.CLIENT)
@@ -32,7 +33,7 @@ public final class EnergyWeaponExhaustedProperty implements ConditionalItemModel
     }
 
     @SubscribeEvent
-    public static void register(RegisterConditionalItemModelPropertyEvent event) {
-        event.register(AnvilCraft.of("energy_weapon_exhausted"), CODEC);
+    public static void register(RegisterEvent event) {
+        event.register(ClientRegistries.CONDITIONAL_ITEM_MODEL_PROPERTY_TYPE, AnvilCraft.of("energy_weapon_exhausted"), () -> CODEC);
     }
 }

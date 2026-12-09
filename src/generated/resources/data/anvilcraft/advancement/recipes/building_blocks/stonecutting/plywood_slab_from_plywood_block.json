@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:stonecutting/plywood_slab_from_plywood_block"
+        "recipes": "anvilcraft:stonecutting/plywood_slab_from_plywood_block"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

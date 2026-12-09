@@ -3,7 +3,7 @@
   "criteria": {
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:stamping/cream"
+        "recipes": "anvilcraft:stamping/cream"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

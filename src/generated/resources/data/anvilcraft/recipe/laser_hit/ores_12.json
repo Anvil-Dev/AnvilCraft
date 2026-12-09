@@ -6,8 +6,6 @@
   },
   "laser_strength": 12,
   "priority": -100,
-  "result_block": {
-    "Name": "minecraft:stone"
-  },
+  "result_block": "minecraft:stone",
   "use_block_loot": true
 }

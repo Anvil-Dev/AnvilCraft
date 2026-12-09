@@ -20,15 +20,8 @@ public class BlockTagLoader {
     ///
     /// @param provider 提供器
     public static void init(RegistrumTagsProvider<Block> provider) {
-        provider.rawBuilder(ModBlockTags.COPPER_BLOCKS)
-            .addElement(BlockTagLoader.findId(Blocks.COPPER_BLOCK))
-            .addElement(BlockTagLoader.findId(Blocks.EXPOSED_COPPER))
-            .addElement(BlockTagLoader.findId(Blocks.WEATHERED_COPPER))
-            .addElement(BlockTagLoader.findId(Blocks.OXIDIZED_COPPER))
-            .addElement(BlockTagLoader.findId(Blocks.WAXED_COPPER_BLOCK))
-            .addElement(BlockTagLoader.findId(Blocks.WAXED_EXPOSED_COPPER))
-            .addElement(BlockTagLoader.findId(Blocks.WAXED_WEATHERED_COPPER))
-            .addElement(BlockTagLoader.findId(Blocks.WAXED_OXIDIZED_COPPER));
+        var copperBlocks = provider.rawBuilder(ModBlockTags.COPPER_BLOCKS);
+        Blocks.COPPER_BLOCK.forEach(block -> copperBlocks.addElement(BlockTagLoader.findId(block)));
         provider.rawBuilder(ModBlockTags.REDSTONE_TORCH)
             .addElement(BlockTagLoader.findId(Blocks.REDSTONE_WALL_TORCH))
             .addElement(BlockTagLoader.findId(Blocks.REDSTONE_TORCH));
@@ -38,15 +31,15 @@ public class BlockTagLoader {
             .addElement(BlockTagLoader.findId(Blocks.RED_MUSHROOM_BLOCK))
             .addElement(BlockTagLoader.findId(Blocks.MUSHROOM_STEM));
 
-        provider.rawBuilder(ModBlockTags.HAMMER_CHANGEABLE)
+        var hammerChangeable = provider.rawBuilder(ModBlockTags.HAMMER_CHANGEABLE)
             .addElement(BlockTagLoader.findId(Blocks.OBSERVER))
             .addElement(BlockTagLoader.findId(Blocks.HOPPER))
             .addElement(BlockTagLoader.findId(Blocks.DROPPER))
             .addElement(BlockTagLoader.findId(Blocks.DISPENSER))
-            .addElement(BlockTagLoader.findId(Blocks.CRAFTER))
-            .addElement(BlockTagLoader.findId(Blocks.LIGHTNING_ROD));
+            .addElement(BlockTagLoader.findId(Blocks.CRAFTER));
+        Blocks.LIGHTNING_ROD.forEach(block -> hammerChangeable.addElement(BlockTagLoader.findId(block)));
 
-        provider.rawBuilder(ModBlockTags.HAMMER_REMOVABLE)
+        var hammerRemovable = provider.rawBuilder(ModBlockTags.HAMMER_REMOVABLE)
             .addTag(BlockTags.TRAPDOORS.location())
             .addTag(BlockTags.DOORS.location())
             .addTag(BlockTags.BUTTONS.location())
@@ -72,7 +65,6 @@ public class BlockTagLoader {
             .addElement(BlockTagLoader.findId(Blocks.PISTON))
             .addElement(BlockTagLoader.findId(Blocks.STICKY_PISTON))
             .addElement(BlockTagLoader.findId(Blocks.PISTON_HEAD))
-            .addElement(BlockTagLoader.findId(Blocks.LIGHTNING_ROD))
             .addElement(BlockTagLoader.findId(Blocks.DAYLIGHT_DETECTOR))
             .addElement(BlockTagLoader.findId(Blocks.LECTERN))
             .addElement(BlockTagLoader.findId(Blocks.TRIPWIRE_HOOK))
@@ -87,14 +79,6 @@ public class BlockTagLoader {
             .addElement(BlockTagLoader.findId(Blocks.REPEATER))
             .addElement(BlockTagLoader.findId(Blocks.COMPARATOR))
             .addElement(BlockTagLoader.findId(Blocks.TARGET))
-            .addElement(BlockTagLoader.findId(Blocks.COPPER_BULB))
-            .addElement(BlockTagLoader.findId(Blocks.EXPOSED_COPPER_BULB))
-            .addElement(BlockTagLoader.findId(Blocks.WEATHERED_COPPER_BULB))
-            .addElement(BlockTagLoader.findId(Blocks.OXIDIZED_COPPER_BULB))
-            .addElement(BlockTagLoader.findId(Blocks.WAXED_COPPER_BULB))
-            .addElement(BlockTagLoader.findId(Blocks.WAXED_EXPOSED_COPPER_BULB))
-            .addElement(BlockTagLoader.findId(Blocks.WAXED_WEATHERED_COPPER_BULB))
-            .addElement(BlockTagLoader.findId(Blocks.WAXED_OXIDIZED_COPPER_BULB))
             .addElement(BlockTagLoader.findId(Blocks.CAULDRON))
             .addElement(BlockTagLoader.findId(Blocks.LAVA_CAULDRON))
             .addElement(BlockTagLoader.findId(Blocks.WATER_CAULDRON))
@@ -126,6 +110,8 @@ public class BlockTagLoader {
             .addElement(ModBlocks.POLISHED_HEAVY_IRON_SLAB.getId())
             .addElement(ModBlocks.POLISHED_HEAVY_IRON_STAIRS.getId())
             .addTag(BlockTags.SHULKER_BOXES.location());
+        Blocks.LIGHTNING_ROD.forEach(block -> hammerRemovable.addElement(BlockTagLoader.findId(block)));
+        Blocks.COPPER_BULB.forEach(block -> hammerRemovable.addElement(BlockTagLoader.findId(block)));
 
         provider.rawBuilder(ModBlockTags.UNDER_CAULDRON)
             .addElement(BlockTagLoader.findId(Blocks.CAMPFIRE))
@@ -187,7 +173,7 @@ public class BlockTagLoader {
             .addElement(BlockTagLoader.findId(Blocks.END_STONE))
             .addElement(BlockTagLoader.findId(Blocks.ICE))
             .addElement(BlockTagLoader.findId(Blocks.RAW_IRON_BLOCK))
-            .addElement(BlockTagLoader.findId(Blocks.OXIDIZED_COPPER))
+            .addElement(BlockTagLoader.findId(Blocks.COPPER_BLOCK.weathering().oxidized()))
             .addElement(BlockTagLoader.findId(Blocks.IRON_ORE))
             .addElement(BlockTagLoader.findId(Blocks.DEEPSLATE_IRON_ORE))
             .addElement(BlockTagLoader.findId(Blocks.COPPER_ORE))
@@ -318,18 +304,18 @@ public class BlockTagLoader {
         provider.rawBuilder(ModBlockTags.BROKEN_CRYSTALS_CLUSTERS)
             .addElement(BlockTagLoader.findId(Blocks.AMETHYST_CLUSTER));
 
-        provider.rawBuilder(ModBlockTags.SPECTRAL_CAN_THROUGH)
+        var spectralCanThrough = provider.rawBuilder(ModBlockTags.SPECTRAL_CAN_THROUGH)
             .addTag(Tags.Blocks.GLASS_BLOCKS.location())
             .addTag(Tags.Blocks.GLASS_PANES.location())
             .addTag(BlockTags.LEAVES.location())
             .addElement(BlockTagLoader.findId(Blocks.IRON_BARS))
             .addElement(BlockTagLoader.findId(Blocks.MANGROVE_ROOTS))
-            .addElement(BlockTagLoader.findId(Blocks.COPPER_GRATE))
             .addOptionalTag(ModBlockTags.AE2_GLASS_CABLE.location())
             .addOptionalTag(ModBlockTags.AE2_COVERED_CABLE.location())
             .addOptionalTag(ModBlockTags.AE2_SMART_CABLE.location())
             .addOptionalTag(ModBlockTags.AE2_COVERED_DENSE_CABLE.location())
             .addOptionalTag(ModBlockTags.AE2_SMART_DENSE_CABLE.location());
+        Blocks.COPPER_GRATE.forEach(block -> spectralCanThrough.addElement(BlockTagLoader.findId(block)));
 
         provider.rawBuilder(ModBlockTags.HEATABLE_BLOCKS)
             .addTag(ModBlockTags.STORAGE_BLOCKS_TUNGSTEN.location())

@@ -3,7 +3,7 @@
   "criteria": {
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:mob_transform/guardian"
+        "recipes": "anvilcraft:mob_transform/guardian"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

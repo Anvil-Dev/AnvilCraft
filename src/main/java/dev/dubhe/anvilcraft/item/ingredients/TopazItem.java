@@ -7,7 +7,7 @@ import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.InteractionResult;
-import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.LightningBolt;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
@@ -30,9 +30,9 @@ public class TopazItem extends Item {
         BlockPos clickedPos = context.getClickedPos();
         BlockState state = level.getBlockState(clickedPos);
         if (state.getBlock() instanceof LightningRodBlock) {
-            LightningBolt lightningBolt = new LightningBolt(EntityType.LIGHTNING_BOLT, level);
+            LightningBolt lightningBolt = new LightningBolt(EntityTypes.LIGHTNING_BOLT, level);
             Player player = context.getPlayer();
-            lightningBolt.setPos(clickedPos.getCenter());
+            lightningBolt.setPos(Vec3.atCenterOf(clickedPos));
             level.addFreshEntity(lightningBolt);
             if (player instanceof ServerPlayer serverPlayer) {
                 ModCriterionTriggers.USE_ITEM.get().trigger(serverPlayer, this);

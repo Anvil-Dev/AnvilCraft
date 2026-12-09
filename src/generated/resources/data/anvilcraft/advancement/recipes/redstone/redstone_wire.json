@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:redstone_wire"
+        "recipes": "anvilcraft:redstone_wire"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

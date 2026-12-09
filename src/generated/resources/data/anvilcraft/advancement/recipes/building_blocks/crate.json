@@ -23,7 +23,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:crate"
+        "recipes": "anvilcraft:crate"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

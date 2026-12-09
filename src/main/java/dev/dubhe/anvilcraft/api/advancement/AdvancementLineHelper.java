@@ -62,22 +62,25 @@ import net.minecraft.advancements.AdvancementHolder;
 import net.minecraft.advancements.AdvancementRequirements;
 import net.minecraft.advancements.AdvancementRewards;
 import net.minecraft.advancements.AdvancementType;
-import net.minecraft.advancements.Criterion;
 import net.minecraft.advancements.DisplayInfo;
-import net.minecraft.advancements.criterion.ConsumeItemTrigger;
-import net.minecraft.advancements.criterion.DamagePredicate;
-import net.minecraft.advancements.criterion.DamageSourcePredicate;
-import net.minecraft.advancements.criterion.DataComponentMatchers;
-import net.minecraft.advancements.criterion.EntityPredicate;
-import net.minecraft.advancements.criterion.InventoryChangeTrigger;
-import net.minecraft.advancements.criterion.ItemPredicate;
-import net.minecraft.advancements.criterion.ItemUsedOnLocationTrigger;
-import net.minecraft.advancements.criterion.MinMaxBounds;
-import net.minecraft.advancements.criterion.PlayerHurtEntityTrigger;
-import net.minecraft.advancements.criterion.PlayerTrigger;
-import net.minecraft.advancements.criterion.RecipeCraftedTrigger;
-import net.minecraft.advancements.criterion.SlotsPredicate;
+import net.minecraft.advancements.predicates.DamagePredicate;
+import net.minecraft.advancements.predicates.DamageSourcePredicate;
+import net.minecraft.advancements.predicates.DataComponentMatchers;
+import net.minecraft.advancements.predicates.ItemPredicate;
+import net.minecraft.advancements.predicates.MinMaxBounds;
+import net.minecraft.advancements.predicates.SlotsPredicate;
+import net.minecraft.advancements.predicates.entity.EntityPredicate;
+import net.minecraft.advancements.triggers.ConsumeItemTrigger;
+import net.minecraft.advancements.triggers.Criterion;
+import net.minecraft.advancements.triggers.InventoryChangeTrigger;
+import net.minecraft.advancements.triggers.ItemUsedOnLocationTrigger;
+import net.minecraft.advancements.triggers.PlayerHurtEntityTrigger;
+import net.minecraft.advancements.triggers.PlayerTrigger;
+import net.minecraft.advancements.triggers.RecipeCraftedTrigger;
+import net.minecraft.core.Holder;
 import net.minecraft.core.HolderGetter;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.core.HolderOwner;
 import net.minecraft.core.HolderSet;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
@@ -103,10 +106,25 @@ import java.util.function.Supplier;
 
 public class AdvancementLineHelper {
     private final String namespace;
+    private final HolderLookup.Provider registries;
     private @Nullable AdvancementHolder parent;
 
-    public AdvancementLineHelper(String namespace) {
+    public AdvancementLineHelper(String namespace, HolderLookup.Provider registries) {
         this.namespace = namespace;
+        this.registries = registries;
+    }
+
+    private <T> Holder<T> resolveOrStandAlone(ResourceKey<T> key) {
+        HolderLookup.RegistryLookup<T> lookup = this.registries.lookupOrThrow(key.registryKey());
+        Optional<Holder.Reference<T>> existing = lookup.get(key);
+        if (existing.isPresent()) {
+            return existing.get();
+        }
+        HolderOwner<T> owner = lookup;
+        while (owner instanceof HolderLookup.RegistryLookup.Delegate<T> delegate) {
+            owner = delegate.parent();
+        }
+        return Holder.Reference.createStandAlone(owner, key);
     }
 
     public AdvancementHelper next() {
@@ -114,11 +132,11 @@ public class AdvancementLineHelper {
     }
 
     public AdvancementLineHelper createBranch() {
-        AdvancementLineHelper branch = new AdvancementLineHelper(this.namespace);
+        AdvancementLineHelper branch = new AdvancementLineHelper(this.namespace, this.registries);
         branch.parent = this.parent;
         return branch;
     }
-    
+
     public static class AdvancementHelper {
         private final AdvancementLineHelper lineHelper;
         private final Advancement.Builder current;
@@ -144,7 +162,11 @@ public class AdvancementLineHelper {
             boolean announceChat,
             boolean hidden
         ) {
-            this.current.display(icon, title, description, background, type, showToast, announceChat, hidden);
+            if (background != null) {
+                this.current.rootDisplay(icon, title, description, background, type, showToast, announceChat, hidden);
+            } else {
+                this.current.display(icon, title, description, type, showToast, announceChat, hidden);
+            }
             return this;
         }
 
@@ -158,7 +180,11 @@ public class AdvancementLineHelper {
             boolean announceChat,
             boolean hidden
         ) {
-            this.current.display(icon, title, description, background, type, showToast, announceChat, hidden);
+            if (background != null) {
+                this.current.rootDisplay(icon.asItem(), title, description, background, type, showToast, announceChat, hidden);
+            } else {
+                this.current.display(icon.asItem(), title, description, type, showToast, announceChat, hidden);
+            }
             return this;
         }
 
@@ -169,7 +195,7 @@ public class AdvancementLineHelper {
             AdvancementType type,
             boolean hidden
         ) {
-            this.current.display(icon, title, description, null, type, true, true, hidden);
+            this.current.display(icon, title, description, type, true, true, hidden);
             return this;
         }
 
@@ -180,7 +206,7 @@ public class AdvancementLineHelper {
             AdvancementType type,
             boolean hidden
         ) {
-            this.current.display(icon, title, description, null, type, true, true, hidden);
+            this.current.display(icon.asItem(), title, description, type, true, true, hidden);
             return this;
         }
 
@@ -218,7 +244,7 @@ public class AdvancementLineHelper {
         }
 
         public AdvancementHelper rewardLoot(ResourceKey<LootTable> tableKey) {
-            return this.rewards(AdvancementRewards.Builder.loot(tableKey));
+            return this.rewards(AdvancementRewards.Builder.loot(this.lineHelper.resolveOrStandAlone(tableKey)));
         }
 
         // Requirements
@@ -308,7 +334,7 @@ public class AdvancementLineHelper {
 
         public AdvancementHelper recipe(String key, Identifier recipeId) {
             return this.addCriterion(key, RecipeCraftedTrigger.TriggerInstance.craftedItem(
-                ResourceKey.create(Registries.RECIPE, recipeId)
+                HolderSet.direct(this.lineHelper.resolveOrStandAlone(ResourceKey.create(Registries.RECIPE, recipeId)))
             ));
         }
 
@@ -369,11 +395,23 @@ public class AdvancementLineHelper {
         }
 
         public AdvancementHelper playerPlace(String key, Block block) {
-            return this.addCriterion(key, ItemUsedOnLocationTrigger.TriggerInstance.placedBlock(block));
+            return this.addCriterion(
+                key,
+                ItemUsedOnLocationTrigger.TriggerInstance.placedBlock(
+                    this.lineHelper.registries.lookupOrThrow(Registries.BLOCK),
+                    block
+                )
+            );
         }
 
         public AdvancementHelper playerPlace(String key, Supplier<? extends Block> block) {
-            return this.addCriterion(key, ItemUsedOnLocationTrigger.TriggerInstance.placedBlock(block.get()));
+            return this.addCriterion(
+                key,
+                ItemUsedOnLocationTrigger.TriggerInstance.placedBlock(
+                    this.lineHelper.registries.lookupOrThrow(Registries.BLOCK),
+                    block.get()
+                )
+            );
         }
 
         public AdvancementHelper placerPlace(String key, Block block) {

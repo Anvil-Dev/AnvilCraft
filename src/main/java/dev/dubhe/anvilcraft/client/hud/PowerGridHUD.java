@@ -2,7 +2,6 @@ package dev.dubhe.anvilcraft.client.hud;
 
 import dev.dubhe.anvilcraft.AnvilCraft;
 import dev.dubhe.anvilcraft.init.ModDataAttachments;
-import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.player.LocalPlayer;
@@ -36,17 +35,17 @@ public class PowerGridHUD {
         if (trackedPlayer == null || minecraft.level == null || minecraft.isPaused()) return;
         previousVisibility = visibility;
         boolean inGrid = trackedPlayer.getData(ModDataAttachments.IN_POWER_GRID);
-        visibility = Mth.clamp(visibility + (inGrid ? 1f : -1f) / TRANSITION_TICKS, 0, 1);
+        visibility = Math.clamp(visibility + (inGrid ? 1f : -1f) / TRANSITION_TICKS, 0F, 1F);
         if (inGrid) {
             color = trackedPlayer.getData(ModDataAttachments.POWER_GRID_OVERLOADED) ? OVERLOADED_COLOR : NORMAL_COLOR;
         }
     }
 
-    public static void render(GuiGraphicsExtractor graphics, DeltaTracker deltaTracker) {
+    public static void render(GuiGraphicsExtractor graphics) {
         Minecraft minecraft = Minecraft.getInstance();
-        if (minecraft.options.hideGui || minecraft.player == null || minecraft.level == null
+        if (minecraft.gui.hud.isHidden() || minecraft.player == null || minecraft.level == null
             || trackedPlayer != minecraft.player || minecraft.player.isCreative() || minecraft.player.isSpectator()) return;
-        float partialTick = minecraft.isPaused() ? 1 : deltaTracker.getGameTimeDeltaPartialTick(false);
+        float partialTick = minecraft.isPaused() ? 1 : graphics.deltaTracker().getGameTimeDeltaPartialTick(false);
         float amount = Mth.lerp(partialTick, previousVisibility, visibility);
         int alpha = Math.round(amount * 255);
         if (alpha == 0) return;

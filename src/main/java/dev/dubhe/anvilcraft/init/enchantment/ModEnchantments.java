@@ -6,7 +6,7 @@ import dev.dubhe.anvilcraft.enchantment.HarvestLeftClickEffect;
 import dev.dubhe.anvilcraft.enchantment.HarvestRightClickEffect;
 import dev.dubhe.anvilcraft.enchantment.InRangeModifyEffect;
 import dev.dubhe.anvilcraft.init.item.ModItemTags;
-import net.minecraft.advancements.criterion.ItemPredicate;
+import net.minecraft.advancements.predicates.ItemPredicate;
 import net.minecraft.core.HolderGetter;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.data.worldgen.BootstrapContext;

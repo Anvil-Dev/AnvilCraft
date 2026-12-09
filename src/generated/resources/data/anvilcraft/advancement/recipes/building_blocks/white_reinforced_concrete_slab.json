@@ -3,7 +3,7 @@
   "criteria": {
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:white_reinforced_concrete_slab"
+        "recipes": "anvilcraft:white_reinforced_concrete_slab"
       },
       "trigger": "minecraft:recipe_unlocked"
     },

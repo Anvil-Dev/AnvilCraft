@@ -33,7 +33,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:smart_block_placer"
+        "recipes": "anvilcraft:smart_block_placer"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

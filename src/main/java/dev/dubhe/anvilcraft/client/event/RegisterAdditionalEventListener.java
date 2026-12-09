@@ -2,7 +2,6 @@ package dev.dubhe.anvilcraft.client.event;
 
 import dev.dubhe.anvilcraft.AnvilCraft;
 import dev.dubhe.anvilcraft.client.gui.screen.cfa.CfaPreviewPipRenderer;
-import dev.dubhe.anvilcraft.client.init.ModRenderTypes;
 import dev.dubhe.anvilcraft.client.renderer.blockentity.AdvancedComparatorRenderer;
 import dev.dubhe.anvilcraft.client.renderer.blockentity.BigRedButtonBlockEntityRenderer;
 import dev.dubhe.anvilcraft.client.renderer.blockentity.CFARenderer;
@@ -45,15 +44,15 @@ import dev.dubhe.anvilcraft.client.support.ProcessOverlayRenderer;
 import dev.dubhe.anvilcraft.client.support.TransparentItemRenderer;
 import dev.dubhe.anvilcraft.init.registry.ModRegistries;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.core.registries.ClientRegistries;
 import net.minecraft.resources.Identifier;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.ModelEvent;
 import net.neoforged.neoforge.client.event.RegisterPictureInPictureRenderersEvent;
-import net.neoforged.neoforge.client.event.RegisterRenderBuffersEvent;
-import net.neoforged.neoforge.client.event.RegisterSpecialModelRendererEvent;
 import net.neoforged.neoforge.client.model.standalone.SimpleUnbakedStandaloneModel;
+import net.neoforged.neoforge.registries.RegisterEvent;
 
 import java.util.HashSet;
 import java.util.List;
@@ -61,12 +60,6 @@ import java.util.Set;
 
 @EventBusSubscriber(modid = AnvilCraft.MOD_ID, value = Dist.CLIENT)
 public class RegisterAdditionalEventListener {
-
-    @SubscribeEvent
-    public static void registerRenderBuffers(RegisterRenderBuffersEvent event) {
-        event.registerRenderBuffer(ModRenderTypes.CUTOUT_BLOCK);
-        event.registerRenderBuffer(ModRenderTypes.TRANSLUCENT_BLOCK);
-    }
 
     /// 注册模型
     @SubscribeEvent
@@ -393,22 +386,23 @@ public class RegisterAdditionalEventListener {
     }
 
     @SubscribeEvent
-    public static void registerSpecialRenderers(RegisterSpecialModelRendererEvent event) {
-        event.register(AnvilCraft.of("celestial_forging_anvil"),
-            CelestialForgingAnvilItemRenderer.Unbaked.CODEC);
-        event.register(AnvilCraft.of("filter"), FilterItemRenderer.Unbaked.CODEC);
-        event.register(AnvilCraft.of("disk"), DiskItemRenderer.Unbaked.CODEC);
-        event.register(AnvilCraft.of("spectral_slingshot"), SpectralSlingshotRenderer.Unbaked.CODEC);
-        event.register(AnvilCraft.of("spectral_weapon_launcher"), SpectralWeaponLauncherRenderer.Unbaked.CODEC);
-        event.register(AnvilCraft.of("creative_crate"), CreativeCrateItemRenderer.Unbaked.CODEC);
-        event.register(AnvilCraft.of("creative_fluid_tank"), CreativeFluidTankItemRenderer.Unbaked.CODEC);
-        event.register(AnvilCraft.of("fluid_tank"), FluidTankItemRenderer.Unbaked.CODEC);
-        event.register(AnvilCraft.of("has_mob_block"), HasMobBlockItemRenderer.Unbaked.CODEC);
-        event.register(AnvilCraft.of("large_fluid_tank"), LargeFluidTankItemRenderer.Unbaked.CODEC);
-        event.register(AnvilCraft.of("storage_port"), StoragePortItemRenderer.Unbaked.CODEC);
-        event.register(AnvilCraft.of("storage_fluid_port"), StorageFluidPortItemRenderer.Unbaked.CODEC);
-        event.register(AnvilCraft.of("ruins_block"), RuinsBlockItemRenderer.Unbaked.CODEC);
-        event.register(AnvilCraft.of("monolith"), MonolithItemRenderer.Unbaked.CODEC);
+    public static void registerSpecialRenderers(RegisterEvent event) {
+        event.register(ClientRegistries.SPECIAL_MODEL_RENDERER_TYPE, helper -> {
+            helper.register(AnvilCraft.of("celestial_forging_anvil"), CelestialForgingAnvilItemRenderer.Unbaked.CODEC);
+            helper.register(AnvilCraft.of("filter"), FilterItemRenderer.Unbaked.CODEC);
+            helper.register(AnvilCraft.of("disk"), DiskItemRenderer.Unbaked.CODEC);
+            helper.register(AnvilCraft.of("spectral_slingshot"), SpectralSlingshotRenderer.Unbaked.CODEC);
+            helper.register(AnvilCraft.of("spectral_weapon_launcher"), SpectralWeaponLauncherRenderer.Unbaked.CODEC);
+            helper.register(AnvilCraft.of("creative_crate"), CreativeCrateItemRenderer.Unbaked.CODEC);
+            helper.register(AnvilCraft.of("creative_fluid_tank"), CreativeFluidTankItemRenderer.Unbaked.CODEC);
+            helper.register(AnvilCraft.of("fluid_tank"), FluidTankItemRenderer.Unbaked.CODEC);
+            helper.register(AnvilCraft.of("has_mob_block"), HasMobBlockItemRenderer.Unbaked.CODEC);
+            helper.register(AnvilCraft.of("large_fluid_tank"), LargeFluidTankItemRenderer.Unbaked.CODEC);
+            helper.register(AnvilCraft.of("storage_port"), StoragePortItemRenderer.Unbaked.CODEC);
+            helper.register(AnvilCraft.of("storage_fluid_port"), StorageFluidPortItemRenderer.Unbaked.CODEC);
+            helper.register(AnvilCraft.of("ruins_block"), RuinsBlockItemRenderer.Unbaked.CODEC);
+            helper.register(AnvilCraft.of("monolith"), MonolithItemRenderer.Unbaked.CODEC);
+        });
     }
 
     /** 注册锻星砧界面使用的画中画渲染器。 */

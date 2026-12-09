@@ -12,6 +12,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.level.block.state.properties.EnumProperty;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
 import java.util.Optional;
@@ -31,7 +32,7 @@ public interface IPowerComponent extends Comparable<IPowerComponent> {
 
     default AABB getShape() {
         float range = this.getRange() * 2 + 1;
-        return AABB.ofSize(this.getPos().getCenter(), range, range, range);
+        return AABB.ofSize(Vec3.atCenterOf(this.getPos()), range, range, range);
     }
 
     default int getRange() {

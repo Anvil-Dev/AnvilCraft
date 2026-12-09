@@ -1,18 +1,21 @@
 package dev.dubhe.anvilcraft.client.renderer.post;
 
-import com.mojang.blaze3d.buffers.GpuBuffer;
 import com.mojang.blaze3d.pipeline.RenderPipeline;
 import com.mojang.blaze3d.pipeline.RenderTarget;
 import com.mojang.blaze3d.pipeline.TextureTarget;
-import com.mojang.blaze3d.shaders.UniformType;
 import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.blaze3d.textures.FilterMode;
-import com.mojang.blaze3d.textures.GpuTextureView;
-import com.mojang.blaze3d.vertex.DefaultVertexFormat;
-import com.mojang.blaze3d.vertex.VertexFormat;
+import com.mojang.renderpearl.api.GpuFormat;
+import com.mojang.renderpearl.api.buffers.GpuBuffer;
+import com.mojang.renderpearl.api.pipeline.BindGroupLayout;
+import com.mojang.renderpearl.api.pipeline.ColorTargetState;
+import com.mojang.renderpearl.api.pipeline.PrimitiveTopology;
+import com.mojang.renderpearl.api.pipeline.UniformType;
+import com.mojang.renderpearl.api.textures.FilterMode;
 import dev.dubhe.anvilcraft.AnvilCraft;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.RenderPassLayouts;
 import net.neoforged.api.distmarker.Dist;
+import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
@@ -20,35 +23,48 @@ import net.neoforged.neoforge.client.event.RegisterRenderPipelinesEvent;
 import net.neoforged.neoforge.client.event.RenderFrameEvent;
 import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
 import net.neoforged.neoforge.event.GameShuttingDownEvent;
+import org.joml.Vector4f;
 import org.jspecify.annotations.Nullable;
 import org.lwjgl.system.MemoryStack;
 
 import java.util.Objects;
 import java.util.Optional;
-import java.util.OptionalInt;
 
 @EventBusSubscriber(modid = AnvilCraft.MOD_ID, value = Dist.CLIENT)
 public final class LaserBloomPostEffect implements AutoCloseable {
     private static final RenderPipeline BLUR = RenderPipeline.builder()
         .withLocation(AnvilCraft.of("pipeline/laser_bloom_blur"))
-        .withVertexShader("core/screenquad").withFragmentShader(AnvilCraft.of("core/laser_bloom_blur"))
-        .withSampler("DiffuseSampler").withUniform("BlurDirection", UniformType.UNIFORM_BUFFER)
-        .withVertexFormat(DefaultVertexFormat.EMPTY, VertexFormat.Mode.TRIANGLES)
-        .withDepthStencilState(Optional.empty()).withCull(false).build();
+        .withVertexShader("core/screentriangle")
+        .withFragmentShader(AnvilCraft.of("core/laser_bloom_blur"))
+        .withBindGroupLayout(BindGroupLayout.builder()
+            .withUniform("DiffuseSampler", UniformType.COMBINED_IMAGE_SAMPLER)
+            .withUniform("BlurDirection", UniformType.UNIFORM_BUFFER)
+            .build())
+        .withPrimitiveTopology(PrimitiveTopology.TRIANGLES)
+        .withColorTargetState(ColorTargetState.DEFAULT)
+        .withDepthStencilState(Optional.empty())
+        .withCull(false)
+        .build();
     private static final RenderPipeline APPLY = RenderPipeline.builder()
         .withLocation(AnvilCraft.of("pipeline/laser_bloom_apply"))
-        .withVertexShader("core/screenquad").withFragmentShader(AnvilCraft.of("core/laser_bloom_apply"))
-        .withSampler("DiffuseSampler").withSampler("BloomSampler")
-        .withVertexFormat(DefaultVertexFormat.EMPTY, VertexFormat.Mode.TRIANGLES)
-        .withDepthStencilState(Optional.empty()).withCull(false).build();
+        .withVertexShader("core/screentriangle")
+        .withFragmentShader(AnvilCraft.of("core/laser_bloom_apply"))
+        .withBindGroupLayout(BindGroupLayout.builder()
+            .withUniform("DiffuseSampler", UniformType.COMBINED_IMAGE_SAMPLER)
+            .withUniform("BloomSampler", UniformType.COMBINED_IMAGE_SAMPLER)
+            .build())
+        .withPrimitiveTopology(PrimitiveTopology.TRIANGLES)
+        .withColorTargetState(ColorTargetState.DEFAULT)
+        .withDepthStencilState(Optional.empty())
+        .withCull(false)
+        .build();
     private static final LaserBloomPostEffect INSTANCE = new LaserBloomPostEffect();
     private @Nullable TextureTarget input;
     private @Nullable TextureTarget first;
     private @Nullable TextureTarget second;
     private @Nullable GpuBuffer horizontal;
     private @Nullable GpuBuffer vertical;
-    private @Nullable GpuTextureView previousColor;
-    private @Nullable GpuTextureView previousDepth;
+    private int targetOverrideDepth;
     private boolean dirty;
 
     private LaserBloomPostEffect() {
@@ -56,16 +72,17 @@ public final class LaserBloomPostEffect implements AutoCloseable {
 
     @SubscribeEvent
     public static void register(RegisterRenderPipelinesEvent event) {
-        event.registerPipeline(BLUR);
-        event.registerPipeline(APPLY);
+        event.registerStaticPipeline(BLUR, RenderPassLayouts.COLOR_ONLY);
+        event.registerStaticPipeline(APPLY, RenderPassLayouts.COLOR_ONLY);
     }
 
     @SubscribeEvent
     public static void beginFrame(RenderFrameEvent.Pre event) {
         INSTANCE.dirty = false;
+        INSTANCE.targetOverrideDepth = 0;
     }
 
-    @SubscribeEvent
+    @SubscribeEvent(priority = EventPriority.LOW)
     public static void afterLevel(RenderLevelStageEvent.AfterLevel event) {
         INSTANCE.process();
     }
@@ -82,38 +99,37 @@ public final class LaserBloomPostEffect implements AutoCloseable {
 
     public static RenderTarget lineTarget() {
         INSTANCE.prepare();
-        var input = Objects.requireNonNull(INSTANCE.input);
-        input.copyDepthFrom(Minecraft.getInstance().getMainRenderTarget());
-        return input;
+        return Objects.requireNonNull(INSTANCE.input);
     }
 
-    public static void beginDraw() {
-        var input = lineTarget();
-        INSTANCE.previousColor = RenderSystem.outputColorTextureOverride;
-        INSTANCE.previousDepth = RenderSystem.outputDepthTextureOverride;
-        RenderSystem.outputColorTextureOverride = input.getColorTextureView();
-        RenderSystem.outputDepthTextureOverride = input.getDepthTextureView();
+    public static void beginTargetOverride() {
+        INSTANCE.targetOverrideDepth++;
     }
 
-    public static void endDraw() {
-        RenderSystem.outputColorTextureOverride = INSTANCE.previousColor;
-        RenderSystem.outputDepthTextureOverride = INSTANCE.previousDepth;
-        INSTANCE.previousColor = null;
-        INSTANCE.previousDepth = null;
+    public static void endTargetOverride() {
+        INSTANCE.targetOverrideDepth = Math.max(0, INSTANCE.targetOverrideDepth - 1);
+    }
+
+    public static boolean isTargetOverrideActive() {
+        return INSTANCE.targetOverrideDepth > 0;
     }
 
     private void prepare() {
-        final var main = Minecraft.getInstance().getMainRenderTarget();
+        final var main = Minecraft.getInstance().gameRenderer.mainRenderTarget();
         if (this.input == null || this.input.width != main.width || this.input.height != main.height) {
-            this.close();
-            this.input = new TextureTarget("Laser bloom input", main.width, main.height, true);
-            this.first = new TextureTarget("Laser bloom first", main.width, main.height, false);
-            this.second = new TextureTarget("Laser bloom second", main.width, main.height, false);
-            this.horizontal = direction(1, 0);
-            this.vertical = direction(0, 1);
+            this.releaseBuffers();
+            this.input = new TextureTarget("Laser bloom input", main.width, main.height, GpuFormat.RGBA8_UNORM, GpuFormat.D32_FLOAT);
+            this.first = new TextureTarget("Laser bloom first", main.width, main.height, GpuFormat.RGBA8_UNORM, null);
+            this.second = new TextureTarget("Laser bloom second", main.width, main.height, GpuFormat.RGBA8_UNORM, null);
+            this.horizontal = LaserBloomPostEffect.direction(1, 0);
+            this.vertical = LaserBloomPostEffect.direction(0, 1);
         }
         if (!this.dirty) {
-            RenderSystem.getDevice().createCommandEncoder().clearColorTexture(Objects.requireNonNull(this.input.getColorTexture()), 0);
+            RenderSystem.getDevice().createCommandEncoder().clearColorTexture(
+                Objects.requireNonNull(this.input.getColorTexture()),
+                new Vector4f()
+            );
+            this.input.copyDepthFrom(main);
             this.dirty = true;
         }
     }
@@ -126,50 +142,80 @@ public final class LaserBloomPostEffect implements AutoCloseable {
     }
 
     private void process() {
-        if (!this.dirty) return;
+        if (!this.dirty) {
+            return;
+        }
         var input = Objects.requireNonNull(this.input);
         var first = Objects.requireNonNull(this.first);
         var second = Objects.requireNonNull(this.second);
-        final var main = Minecraft.getInstance().getMainRenderTarget();
-        draw(BLUR, input, null, first, this.horizontal);
-        draw(BLUR, first, null, second, this.vertical);
-        draw(BLUR, second, null, first, this.horizontal);
-        draw(BLUR, first, null, second, this.vertical);
-        draw(APPLY, main, second, first, null);
+        final var main = Minecraft.getInstance().gameRenderer.mainRenderTarget();
+        LaserBloomPostEffect.draw(BLUR, input, null, first, this.horizontal);
+        LaserBloomPostEffect.draw(BLUR, first, null, second, this.vertical);
+        LaserBloomPostEffect.draw(BLUR, second, null, first, this.horizontal);
+        LaserBloomPostEffect.draw(BLUR, first, null, second, this.vertical);
+        LaserBloomPostEffect.draw(APPLY, main, second, first, null);
         RenderSystem.getDevice().createCommandEncoder().copyTextureToTexture(
-            Objects.requireNonNull(first.getColorTexture()), Objects.requireNonNull(main.getColorTexture()),
+            Objects.requireNonNull(first.getColorTexture()),
+            Objects.requireNonNull(main.getColorTexture()),
             0, 0, 0, 0, 0, main.width, main.height
         );
         this.dirty = false;
     }
 
     private static void draw(
-        RenderPipeline pipeline, RenderTarget source,
-        @Nullable TextureTarget bloom, TextureTarget output, @Nullable GpuBuffer direction
+        RenderPipeline pipeline,
+        RenderTarget source,
+        @Nullable TextureTarget bloom,
+        TextureTarget output,
+        @Nullable GpuBuffer direction
     ) {
         var encoder = RenderSystem.getDevice().createCommandEncoder();
         var sampler = RenderSystem.getSamplerCache().getClampToEdge(FilterMode.NEAREST);
-        try (var pass = encoder.createRenderPass(() -> "AnvilCraft laser bloom", output.getColorTextureView(), OptionalInt.empty())) {
-            pass.setPipeline(pipeline);
-            pass.bindTexture("DiffuseSampler", Objects.requireNonNull(source.getColorTextureView()), sampler);
-            if (bloom != null) pass.bindTexture("BloomSampler", Objects.requireNonNull(bloom.getColorTextureView()), sampler);
-            if (direction != null) pass.setUniform("BlurDirection", direction);
-            pass.draw(0, 3);
+        try (var pass = encoder.createRenderPass(
+            () -> "AnvilCraft laser bloom",
+            RenderPassLayouts.COLOR_ONLY,
+            Objects.requireNonNull(output.getColorTextureView()),
+            Optional.empty()
+        )) {
+            pass.setPipeline(RenderSystem.getCompiledPipeline(pipeline, pass.activeSubpass()));
+            pass.setUniform("DiffuseSampler", Objects.requireNonNull(source.getColorTextureView()), sampler);
+            if (bloom != null) {
+                pass.setUniform("BloomSampler", Objects.requireNonNull(bloom.getColorTextureView()), sampler);
+            }
+            if (direction != null) {
+                pass.setUniform("BlurDirection", direction);
+            }
+            pass.draw(3, 1, 0, 0);
         }
     }
 
-    @Override
-    public void close() {
-        if (this.input != null) this.input.destroyBuffers();
-        if (this.first != null) this.first.destroyBuffers();
-        if (this.second != null) this.second.destroyBuffers();
-        if (this.horizontal != null) this.horizontal.close();
-        if (this.vertical != null) this.vertical.close();
+    private void releaseBuffers() {
+        if (this.input != null) {
+            this.input.destroyBuffers();
+        }
+        if (this.first != null) {
+            this.first.destroyBuffers();
+        }
+        if (this.second != null) {
+            this.second.destroyBuffers();
+        }
+        if (this.horizontal != null) {
+            this.horizontal.close();
+        }
+        if (this.vertical != null) {
+            this.vertical.close();
+        }
         this.input = null;
         this.first = null;
         this.second = null;
         this.horizontal = null;
         this.vertical = null;
         this.dirty = false;
+    }
+
+    @Override
+    public void close() {
+        this.releaseBuffers();
+        this.targetOverrideDepth = 0;
     }
 }

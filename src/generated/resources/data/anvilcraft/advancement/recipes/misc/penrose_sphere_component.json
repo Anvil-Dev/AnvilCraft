@@ -3,7 +3,7 @@
   "criteria": {
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:penrose_sphere_component"
+        "recipes": "anvilcraft:penrose_sphere_component"
       },
       "trigger": "minecraft:recipe_unlocked"
     },

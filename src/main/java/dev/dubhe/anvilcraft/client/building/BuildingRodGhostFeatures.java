@@ -1,16 +1,15 @@
 package dev.dubhe.anvilcraft.client.building;
 
-import com.mojang.blaze3d.vertex.ByteBufferBuilder;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import dev.anvilcraft.lib.v2.rendering.cachedber.renderer.CachedBlockEntityRenderDispatcher;
+import dev.anvilcraft.lib.v2.rendering.foundation.FeatureRendering;
+import dev.dubhe.anvilcraft.client.support.FeatureBufferInterceptor;
 import dev.dubhe.anvilcraft.client.support.HammerPreviewEntity;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.SubmitNodeStorage;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.client.renderer.blockentity.state.BlockEntityRenderState;
-import net.minecraft.client.renderer.feature.FeatureRenderDispatcher;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.util.ARGB;
@@ -21,27 +20,48 @@ import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.client.model.pipeline.VertexConsumerWrapper;
 
 import java.util.IdentityHashMap;
-import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
 final class BuildingRodGhostFeatures {
     private final SubmitNodeStorage nodes = new SubmitNodeStorage();
-    private final GhostBuffers buffers = new GhostBuffers();
-    private final FeatureRenderDispatcher features;
     private final Map<BlockEntity, BlockEntityRenderState> states = new IdentityHashMap<>();
+    private int alpha;
+    private boolean placed;
+    private final FeatureBufferInterceptor.Handler handler = new FeatureBufferInterceptor.Handler() {
+        @Override
+        public RenderType remapRenderType(RenderType renderType) {
+            return BuildingRodRenderTypes.ghost(renderType);
+        }
+
+        @Override
+        public VertexConsumer wrapConsumer(RenderType originalType, RenderType remappedType, VertexConsumer delegate) {
+            if (BuildingRodGhostFeatures.this.placed) {
+                final int placedAlpha = BuildingRodGhostFeatures.this.alpha;
+                return new VertexConsumerWrapper(delegate) {
+                    @Override
+                    public VertexConsumer setColor(int color) {
+                        this.parent.setColor(ARGB.color(ARGB.alpha(color) * placedAlpha / 255, color));
+                        return this;
+                    }
+
+                    @Override
+                    public VertexConsumer setColor(int red, int green, int blue, int opacity) {
+                        this.parent.setColor(red, green, blue, opacity * placedAlpha / 255);
+                        return this;
+                    }
+                };
+            }
+            return new BuildingRodRenderer.GhostConsumer(delegate, null, BuildingRodGhostFeatures.this.alpha);
+        }
+    };
 
     BuildingRodGhostFeatures() {
-        var client = Minecraft.getInstance();
-        var renderBuffers = client.renderBuffers();
-        this.features = new FeatureRenderDispatcher(this.nodes, client.getModelManager(), this.buffers, client.getAtlasManager(),
-            renderBuffers.outlineBufferSource(), renderBuffers.crumblingBufferSource(),
-            client.font, client.gameRenderer.getGameRenderState());
     }
 
     void clear() {
         this.states.clear();
-        this.nodes.clear();
+        FeatureRendering.clear(this.nodes);
     }
 
     @SuppressWarnings({"rawtypes", "unchecked"})
@@ -49,8 +69,8 @@ final class BuildingRodGhostFeatures {
         List<BlockEntity> blockEntities, List<Entity> entities, PoseStack pose, CameraRenderState camera, Vec3 cameraPos, int alpha
     ) {
         var client = Minecraft.getInstance();
-        this.buffers.alpha = alpha;
-        this.buffers.placed = false;
+        this.alpha = alpha;
+        this.placed = false;
         for (BlockEntity entity : blockEntities) {
             BlockEntityRenderer renderer = client.getBlockEntityRenderDispatcher().getRenderer(entity);
             pose.pushPose();
@@ -88,58 +108,26 @@ final class BuildingRodGhostFeatures {
     }
 
     private void submitCached(BlockEntity entity, PoseStack pose, CameraRenderState camera, float partialTick) {
-        var cached = HammerPreviewEntity.extractCached(entity, partialTick, Minecraft.getInstance().gameRenderer.getMainCamera());
+        var cached = HammerPreviewEntity.extractCached(entity, partialTick, Minecraft.getInstance().gameRenderer.mainCamera());
         if (cached != null) {
             CachedBlockEntityRenderDispatcher.INSTANCE.submit(cached, pose, this.nodes, camera);
         }
     }
 
     void drawPlaced(int alpha) {
-        this.buffers.alpha = alpha;
-        this.buffers.placed = true;
+        this.alpha = alpha;
+        this.placed = true;
         this.flush();
     }
 
     void close() {
         this.clear();
-        this.features.close();
-        this.buffers.sharedBuffer.close();
     }
 
     private void flush() {
-        this.features.renderAllFeatures();
-        this.buffers.endBatch();
-        this.features.endFrame();
-        this.nodes.endFrame();
-    }
-
-    private static final class GhostBuffers extends MultiBufferSource.BufferSource {
-        private int alpha;
-        private boolean placed;
-
-        private GhostBuffers() {
-            super(new ByteBufferBuilder(256), new LinkedHashMap<>());
-        }
-
-        @Override
-        public VertexConsumer getBuffer(RenderType type) {
-            var target = super.getBuffer(BuildingRodRenderTypes.ghost(type));
-            if (this.placed) {
-                return new VertexConsumerWrapper(target) {
-                    @Override
-                    public VertexConsumer setColor(int color) {
-                        this.parent.setColor(ARGB.color(ARGB.alpha(color) * GhostBuffers.this.alpha / 255, color));
-                        return this;
-                    }
-
-                    @Override
-                    public VertexConsumer setColor(int red, int green, int blue, int opacity) {
-                        this.parent.setColor(red, green, blue, opacity * GhostBuffers.this.alpha / 255);
-                        return this;
-                    }
-                };
-            }
-            return new BuildingRodRenderer.GhostConsumer(target, null, this.alpha);
+        var client = Minecraft.getInstance();
+        try (var ignored = FeatureBufferInterceptor.scoped(this.handler)) {
+            FeatureRendering.draw(client.gameRenderer.featureRenderDispatcher(), this.nodes, client.gameRenderer.mainRenderTarget());
         }
     }
 }

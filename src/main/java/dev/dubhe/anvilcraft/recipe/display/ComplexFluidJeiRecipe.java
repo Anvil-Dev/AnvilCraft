@@ -25,8 +25,8 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.level.material.Fluid;
+import net.neoforged.neoforge.fluids.FluidInstance;
 import net.neoforged.neoforge.fluids.FluidStack;
-import net.neoforged.neoforge.fluids.FluidType;
 import net.neoforged.neoforge.fluids.crafting.SizedFluidIngredient;
 import org.jspecify.annotations.Nullable;
 
@@ -86,8 +86,8 @@ public final class ComplexFluidJeiRecipe extends FluidMixingRecipe {
 
     public static boolean isComplex(SolidLiquidRecipe recipe) {
         HasCauldronSimple cauldron = recipe.getHasCauldron();
-        return cauldron.consume() > FluidType.BUCKET_VOLUME
-               || cauldron.produce() > FluidType.BUCKET_VOLUME;
+        return cauldron.consume() > FluidInstance.BUCKET_VOLUME
+               || cauldron.produce() > FluidInstance.BUCKET_VOLUME;
     }
 
     public static ComplexFluidJeiRecipe fromSolidLiquid(SolidLiquidRecipe recipe) {
@@ -260,7 +260,7 @@ public final class ComplexFluidJeiRecipe extends FluidMixingRecipe {
     }
 
     private static int displayAmount(int amount) {
-        return amount > 0 ? amount : FluidType.BUCKET_VOLUME;
+        return amount > 0 ? amount : FluidInstance.BUCKET_VOLUME;
     }
 
     private static List<FluidStack> createFluidStacks(

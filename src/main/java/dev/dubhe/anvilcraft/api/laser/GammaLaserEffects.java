@@ -37,8 +37,8 @@ final class GammaLaserEffects {
         if (!(level instanceof ServerLevel serverLevel)) return;
         int damage = Math.min(16, gammaLevel - 4) * 16;
         if (damage <= 0) return;
-        Vec3 start = origin.relative(direction).getCenter().add(-0.0625, -0.0625, -0.0625);
-        Vec3 end = target.relative(direction.getOpposite()).getCenter().add(0.0625, 0.0625, 0.0625);
+        Vec3 start = Vec3.atCenterOf(origin.relative(direction)).add(-0.0625, -0.0625, -0.0625);
+        Vec3 end = Vec3.atCenterOf(target.relative(direction.getOpposite())).add(0.0625, 0.0625, 0.0625);
         level.getEntities(EntityTypeTest.forClass(LivingEntity.class), new AABB(start, end), Entity::isAlive)
             .forEach(entity -> entity.hurtServer(serverLevel, ModDamageTypes.gammaLaser(level), damage));
     }

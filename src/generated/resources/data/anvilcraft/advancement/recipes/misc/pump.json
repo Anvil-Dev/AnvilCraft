@@ -33,7 +33,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:pump"
+        "recipes": "anvilcraft:pump"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

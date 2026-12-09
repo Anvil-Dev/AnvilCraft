@@ -16,8 +16,8 @@ abstract class CreativePocketSlotMixin extends Slot {
     @Final
     private Slot target;
 
-    protected CreativePocketSlotMixin(Container container, int slot, int x, int y) {
-        super(container, slot, x, y);
+    protected CreativePocketSlotMixin(Container container, int slot, int x, int y, Slot.Section section) {
+        super(container, slot, x, y, section);
     }
 
     @ModifyReturnValue(method = "isActive", at = @At("RETURN"))

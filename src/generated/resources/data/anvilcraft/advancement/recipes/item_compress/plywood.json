@@ -3,7 +3,7 @@
   "criteria": {
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:item_compress/plywood"
+        "recipes": "anvilcraft:item_compress/plywood"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

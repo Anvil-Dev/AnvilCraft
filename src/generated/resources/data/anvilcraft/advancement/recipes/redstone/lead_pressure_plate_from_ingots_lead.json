@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:lead_pressure_plate_from_ingots_lead"
+        "recipes": "anvilcraft:lead_pressure_plate_from_ingots_lead"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

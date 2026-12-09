@@ -25,7 +25,7 @@ public record SliderInitPacket(int value) implements IClientboundPacket {
 
     @Override
     public void handleOnClient(Player player) {
-        if (!(Minecraft.getInstance().screen instanceof SliderScreen screen)) return;
+        if (!(Minecraft.getInstance().gui.screen() instanceof SliderScreen screen)) return;
         screen.setValue(this.value);
     }
 }

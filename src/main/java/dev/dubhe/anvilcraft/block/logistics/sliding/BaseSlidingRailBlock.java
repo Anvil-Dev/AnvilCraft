@@ -137,7 +137,7 @@ public abstract class BaseSlidingRailBlock extends Block implements ISlidingRail
                     Direction facing = railState.getValue(PoweredSlidingRailBlock.FACING);
                     entity.setDeltaMovement(Vec3.ZERO.relative(facing, AnvilCraft.CONFIG.world.slidingRailLaunchSpeed));
                 } else {
-                    Vec3 blockPos = pos.getCenter();
+                    Vec3 blockPos = Vec3.atCenterOf(pos);
                     Vec3 entityPos = entity.position();
                     Vector3f acceleration = blockPos.toVector3f()
                         .sub(entityPos.toVector3f())

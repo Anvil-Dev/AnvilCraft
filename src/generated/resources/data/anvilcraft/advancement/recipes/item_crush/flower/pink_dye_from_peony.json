@@ -3,7 +3,7 @@
   "criteria": {
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:item_crush/flower/pink_dye_from_peony"
+        "recipes": "anvilcraft:item_crush/flower/pink_dye_from_peony"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

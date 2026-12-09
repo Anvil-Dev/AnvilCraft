@@ -10,6 +10,7 @@ import dev.dubhe.anvilcraft.init.item.ModComponents;
 import dev.dubhe.anvilcraft.inventory.PocketInventory;
 import dev.dubhe.anvilcraft.item.property.component.StoredEnergy;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.util.Prediction;
 import net.minecraft.world.item.ItemStack;
 
 public class WeatherproofChestplateItem extends IonoCraftBackpackItem implements ICapacitorChargeable {
@@ -117,7 +118,7 @@ public class WeatherproofChestplateItem extends IonoCraftBackpackItem implements
             ItemStack empty = capacitor.getEmpty(source);
             armor.onCharged(stack, capacitor, source.copy());
             source.shrink(1);
-            player.getInventory().placeItemBackInInventory(empty);
+            player.getInventory().placeItemBackInInventory(empty, Prediction.SERVER_ONLY);
             break;
         }
     }

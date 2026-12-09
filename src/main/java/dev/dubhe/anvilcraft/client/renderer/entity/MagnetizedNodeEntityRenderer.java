@@ -50,8 +50,7 @@ public class MagnetizedNodeEntityRenderer extends EntityRenderer<MagnetizedNodeE
             MagnetizedNodeEntityRenderer.TEXTURE,
             state.lightCoords,
             OverlayTexture.NO_OVERLAY,
-            state.outlineColor,
-            null
+            state.outlineColor
         );
         pose.popPose();
         super.submit(state, pose, collector, camera);

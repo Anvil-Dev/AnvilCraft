@@ -38,9 +38,8 @@ import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.storage.loot.providers.number.BinomialDistributionGenerator;
-import net.minecraft.world.level.storage.loot.providers.number.ConstantValue;
-import net.minecraft.world.level.storage.loot.providers.number.NumberProvider;
+import net.minecraft.world.level.storage.loot.providers.number.ints.BinomialDistributionGenerator;
+import net.minecraft.world.level.storage.loot.providers.number.ints.ConstantValue;
 import org.joml.Matrix3x2fStack;
 import org.jspecify.annotations.Nullable;
 
@@ -166,9 +165,12 @@ public class AnvilCollisionCraftCategory implements IRecipeCategory<RecipeHolder
     private static List<ChanceItemStack> getChanceItemStacks(AnvilCollisionCraftRecipe recipe) {
         List<ChanceItemStack> chanceItemStacks = new ArrayList<>();
         for (ChanceItemStack outputItem : recipe.outputItems()) {
-            if (outputItem.count() instanceof BinomialDistributionGenerator(NumberProvider n, NumberProvider p)) {
-                if (p instanceof ConstantValue(float value) && value < 1 && n instanceof ConstantValue(float count)) {
-                    chanceItemStacks.add(ChanceItemStack.of(outputItem.stack(), (int) count, value));
+            if (outputItem.count() instanceof BinomialDistributionGenerator count) {
+                var chance = count.p().value();
+                if (chance instanceof net.minecraft.world.level.storage.loot.providers.number.floats.ConstantValue constant
+                    && constant.value() < 1
+                    && count.n().value() instanceof ConstantValue(int itemCount)) {
+                    chanceItemStacks.add(ChanceItemStack.of(outputItem.stack(), itemCount, constant.value()));
                 } else {
                     chanceItemStacks.add(ChanceItemStack.of(outputItem.stack(), outputItem.getMaxCount()));
                 }

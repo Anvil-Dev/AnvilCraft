@@ -11,7 +11,7 @@
     {
       "count": {
         "type": "minecraft:binomial",
-        "n": 64.0,
+        "n": 64,
         "p": 1.0
       },
       "id": "anvilcraft:legacy_essence"

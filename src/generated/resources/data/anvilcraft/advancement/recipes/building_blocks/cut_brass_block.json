@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:cut_brass_block"
+        "recipes": "anvilcraft:cut_brass_block"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

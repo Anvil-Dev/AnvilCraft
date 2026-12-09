@@ -5,12 +5,11 @@ import dev.dubhe.anvilcraft.block.entity.TradingStationBlockEntity;
 import dev.dubhe.anvilcraft.constant.SharedTextures;
 import dev.dubhe.anvilcraft.init.block.ModBlockEntities;
 import dev.dubhe.anvilcraft.inventory.container.FilterOnlyContainer;
-import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.player.LocalPlayer;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.resources.Identifier;
@@ -24,9 +23,9 @@ import java.util.Optional;
 public class TradingStationHUD {
     private static final Identifier HUD = SharedTextures.textureGui("machine/trading_station/hud");
 
-    public static void render(GuiGraphicsExtractor graphics, DeltaTracker partialTick) {
+    public static void render(GuiGraphicsExtractor graphics) {
         Minecraft mc = Minecraft.getInstance();
-        if (mc.options.hideGui) return;
+        if (mc.gui.hud.isHidden()) return;
         LocalPlayer player = mc.player;
         if (player == null) return;
         Level level = player.level();
@@ -47,15 +46,15 @@ public class TradingStationHUD {
         if (noProviding && noRequesting) return;
         int left = (mc.getWindow().getGuiScaledWidth() - 84) / 2;
         int top = (mc.getWindow().getGuiScaledHeight() - 26) / 28 * 21;
-        graphics.blit(RenderPipelines.GUI_TEXTURED, TradingStationHUD.HUD, left, top, 0, 0, 41, 26, 64, 64);
-        graphics.blit(RenderPipelines.GUI_TEXTURED, TradingStationHUD.HUD, left + 42, top, 0, 26, 42, 26, 64, 64);
+        graphics.blit(GuiPipeline.TEXTURED, TradingStationHUD.HUD, left, top, 0, 0, 41, 26, 64, 64);
+        graphics.blit(GuiPipeline.TEXTURED, TradingStationHUD.HUD, left + 42, top, 0, 26, 42, 26, 64, 64);
         TradingStationHUD.renderItem(graphics, mc.font, request, left + 4, top + 4);
         TradingStationHUD.renderItem(graphics, mc.font, provide, left + 46, top + 4);
         TradingStationHUD.renderItem(graphics, mc.font, provide1, left + 64, top + 4);
         boolean providingMultiple = TradingStationBlockEntity.isProvideMultiple(be.getFilters());
         if (providingMultiple || noRequesting) {
             graphics.blit(
-                RenderPipelines.GUI_TEXTURED,
+                GuiPipeline.TEXTURED,
                 SharedTextures.ERROR_SPRITE,
                 left + 24,
                 top + 5,

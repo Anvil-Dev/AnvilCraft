@@ -3,6 +3,7 @@ package dev.dubhe.anvilcraft.item.utility;
 import dev.dubhe.anvilcraft.init.item.ModItemTags;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.util.Prediction;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -39,7 +40,9 @@ public class SeedsPackItem extends Item {
         if (this.items.isEmpty()) return InteractionResult.FAIL;
         if (!level.isClientSide()) {
             RandomSource random = level.getRandom();
-            player.getInventory().placeItemBackInInventory(new ItemStack(this.items.get(random.nextInt(this.items.size()))));
+            player.getInventory().placeItemBackInInventory(
+                new ItemStack(this.items.get(random.nextInt(this.items.size()))), Prediction.SERVER_ONLY
+            );
         }
         ItemStack stack = player.getItemInHand(usedHand);
         stack.shrink(1);

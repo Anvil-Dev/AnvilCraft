@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:plutonium_pressure_plate_from_ingots_plutonium"
+        "recipes": "anvilcraft:plutonium_pressure_plate_from_ingots_plutonium"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

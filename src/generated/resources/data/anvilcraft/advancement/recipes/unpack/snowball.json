@@ -3,7 +3,7 @@
   "criteria": {
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:unpack/snowball"
+        "recipes": "anvilcraft:unpack/snowball"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

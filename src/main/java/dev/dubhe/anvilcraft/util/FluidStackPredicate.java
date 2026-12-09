@@ -4,11 +4,11 @@ import com.google.common.collect.Lists;
 import com.mojang.datafixers.util.Either;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-import net.minecraft.advancements.criterion.MinMaxBounds;
+import net.minecraft.advancements.predicates.MinMaxBounds;
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderGetter;
 import net.minecraft.core.HolderSet;
-import net.minecraft.core.RegistryCodecs;
+import net.minecraft.core.registries.codec.RegistryCodecs;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.RegistryFriendlyByteBuf;
@@ -31,7 +31,7 @@ public record FluidStackPredicate(
     Optional<MinMaxBounds.Ints> amount,
     boolean isNegate
 ) implements Predicate<FluidStack> {
-    public static final Codec<FluidStackPredicate> INLINE_CODEC = RegistryCodecs.homogeneousList(Registries.FLUID).xmap(
+    public static final Codec<FluidStackPredicate> INLINE_CODEC = RegistryCodecs.holderSet(Registries.FLUID).xmap(
         fluids -> new FluidStackPredicate(
             fluids.size() == 0 ? Optional.empty() : Optional.of(fluids),
             Optional.empty(),
@@ -41,7 +41,7 @@ public record FluidStackPredicate(
         predicate -> predicate.fluids().orElse(HolderSet.empty())
     );
     public static final Codec<FluidStackPredicate> FULL_CODEC = RecordCodecBuilder.create(instance -> instance.group(
-        RegistryCodecs.homogeneousList(Registries.FLUID).optionalFieldOf("fluids").forGetter(FluidStackPredicate::fluids),
+        RegistryCodecs.holderSet(Registries.FLUID).optionalFieldOf("fluids").forGetter(FluidStackPredicate::fluids),
         DataComponentPredicate.CODEC.optionalFieldOf("components").forGetter(FluidStackPredicate::component),
         MinMaxBounds.Ints.CODEC.optionalFieldOf("amount").forGetter(FluidStackPredicate::amount),
         Codec.BOOL.optionalFieldOf("negate", false).forGetter(FluidStackPredicate::isNegate)

@@ -5,6 +5,7 @@ import com.mojang.serialization.MapCodec;
 import dev.dubhe.anvilcraft.AnvilCraft;
 import dev.dubhe.anvilcraft.init.ModDataAttachments;
 import dev.dubhe.anvilcraft.item.armor.WeatherproofChestplateItem;
+import net.minecraft.client.core.registries.ClientRegistries;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.entity.LivingEntityRenderer;
 import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
@@ -16,8 +17,8 @@ import net.minecraft.world.item.ItemStack;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.neoforge.client.event.RegisterConditionalItemModelPropertyEvent;
 import net.neoforged.neoforge.client.renderstate.RegisterRenderStateModifiersEvent;
+import net.neoforged.neoforge.registries.RegisterEvent;
 import org.jspecify.annotations.Nullable;
 
 @EventBusSubscriber(modid = AnvilCraft.MOD_ID, value = Dist.CLIENT)
@@ -38,8 +39,8 @@ public final class EquipmentPoweredProperty implements ConditionalItemModelPrope
     }
 
     @SubscribeEvent
-    public static void register(RegisterConditionalItemModelPropertyEvent event) {
-        event.register(AnvilCraft.of("equipment_powered"), CODEC);
+    public static void register(RegisterEvent event) {
+        event.register(ClientRegistries.CONDITIONAL_ITEM_MODEL_PROPERTY_TYPE, AnvilCraft.of("equipment_powered"), () -> CODEC);
     }
 
     @SubscribeEvent

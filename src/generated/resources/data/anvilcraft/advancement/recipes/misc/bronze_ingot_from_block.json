@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:bronze_ingot_from_block"
+        "recipes": "anvilcraft:bronze_ingot_from_block"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

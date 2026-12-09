@@ -15,6 +15,7 @@ import net.minecraft.core.component.DataComponents;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.EnchantmentTags;
+import net.minecraft.util.Prediction;
 import net.minecraft.world.Container;
 import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.entity.ExperienceOrb;
@@ -75,7 +76,7 @@ public class FrostGrindstoneMenu extends AbstractContainerMenu {
     ) {
         super(type, containerId);
         this.access = access;
-        this.addSlot(new Slot(this.input, 0, 25, 34) {
+        this.addSlot(new Slot(this.input, 0, 25, 34, Slot.Section.INPUT) {
             @Override
             public boolean mayPlace(ItemStack stack) {
                 for (DataComponentType<ItemEnchantments> type : CompatUtil.ENCHANTMENTS_TYPES) {
@@ -93,7 +94,7 @@ public class FrostGrindstoneMenu extends AbstractContainerMenu {
                 FrostGrindstoneMenu.this.refreshEnchantments();
             }
         });
-        this.addSlot(new Slot(this.result, 0, 145, 34) {
+        this.addSlot(new Slot(this.result, 0, 145, 34, Slot.Section.RESULT) {
             @Override
             public boolean mayPlace(ItemStack stack) {
                 return false;
@@ -141,12 +142,12 @@ public class FrostGrindstoneMenu extends AbstractContainerMenu {
         int row;
         for (row = 0; row < 3; row++) {
             for (int colomn = 0; colomn < 9; colomn++) {
-                this.addSlot(new Slot(playerInventory, colomn + row * 9 + 9, 8 + colomn * 18, 84 + row * 18));
+                this.addSlot(new Slot(playerInventory, colomn + row * 9 + 9, 8 + colomn * 18, 84 + row * 18, Slot.Section.INVENTORY));
             }
         }
 
         for (row = 0; row < 9; row++) {
-            this.addSlot(new Slot(playerInventory, row, 8 + row * 18, 142));
+            this.addSlot(new Slot(playerInventory, row, 8 + row * 18, 142, Slot.Section.HOTBAR));
         }
     }
 
@@ -279,14 +280,14 @@ public class FrostGrindstoneMenu extends AbstractContainerMenu {
         int i;
         if (!player.isAlive() || player instanceof ServerPlayer && ((ServerPlayer) player).hasDisconnected()) {
             for (i = 0; i < container.getContainerSize(); ++i) {
-                player.drop(container.removeItemNoUpdate(i), false);
+                player.drop(container.removeItemNoUpdate(i), false, Prediction.SERVER_ONLY);
             }
 
         } else {
             for (i = 0; i < container.getContainerSize(); ++i) {
                 Inventory inventory = player.getInventory();
                 if (inventory.player instanceof ServerPlayer) {
-                    inventory.placeItemBackInInventory(container.removeItemNoUpdate(i));
+                    inventory.placeItemBackInInventory(container.removeItemNoUpdate(i), Prediction.SERVER_ONLY);
                 }
             }
         }

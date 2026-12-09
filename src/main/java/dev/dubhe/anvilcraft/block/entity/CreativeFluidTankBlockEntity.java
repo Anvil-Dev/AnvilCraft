@@ -7,7 +7,7 @@ import dev.dubhe.anvilcraft.init.item.ModComponents;
 import dev.dubhe.anvilcraft.item.property.component.StoredFluids;
 import dev.dubhe.anvilcraft.util.LiquidEnchantmentUtil;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.HolderLookup;
+import net.minecraft.core.HolderGetter;
 import net.minecraft.core.component.DataComponentGetter;
 import net.minecraft.core.component.DataComponentMap;
 import net.minecraft.nbt.CompoundTag;
@@ -86,7 +86,7 @@ public class CreativeFluidTankBlockEntity extends BlockEntity implements IFluidR
     }
 
     @Override
-    public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
+    public CompoundTag getUpdateTag(HolderGetter.Provider registries) {
         return this.saveWithoutMetadata(registries);
     }
 
@@ -108,7 +108,7 @@ public class CreativeFluidTankBlockEntity extends BlockEntity implements IFluidR
             this.fluidHandler.replaceStacks(List.of(bookFluid.copyWithAmount(Integer.MAX_VALUE)));
             this.setChanged();
             this.level.sendBlockUpdated(this.getBlockPos(), this.getBlockState(), this.getBlockState(), Block.UPDATE_CLIENTS);
-            var sound = bookFluid.getFluidType().getSound(SoundActions.BUCKET_EMPTY);
+            var sound = bookFluid.getFluid().getSound(SoundActions.BUCKET_EMPTY);
             if (sound != null) this.level.playSound(null, this.getBlockPos(), sound, SoundSource.BLOCKS, 1.0F, 1.0F);
             return true;
         }
@@ -141,7 +141,9 @@ public class CreativeFluidTankBlockEntity extends BlockEntity implements IFluidR
         this.setChanged();
         this.level.sendBlockUpdated(this.getBlockPos(), this.getBlockState(), this.getBlockState(), Block.UPDATE_CLIENTS);
         if (!soundFluid.isEmpty()) {
-            var sound = soundFluid.getFluidType().getSound(taking ? SoundActions.BUCKET_FILL : SoundActions.BUCKET_EMPTY);
+            var sound = taking
+                ? soundFluid.getFluid().getPickupSound().orElse(null)
+                : soundFluid.getFluid().getSound(SoundActions.BUCKET_EMPTY);
             if (sound != null) this.level.playSound(null, this.getBlockPos(), sound, SoundSource.BLOCKS, 1.0F, 1.0F);
         }
         return true;

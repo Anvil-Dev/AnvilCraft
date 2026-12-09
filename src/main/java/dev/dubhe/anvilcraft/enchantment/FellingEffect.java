@@ -8,9 +8,8 @@ import dev.dubhe.anvilcraft.AnvilCraft;
 import dev.dubhe.anvilcraft.init.block.ModBlockTags;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.enchantment.EnchantedItemInUse;
 import net.minecraft.world.item.enchantment.effects.EnchantmentEntityEffect;
@@ -33,7 +32,7 @@ public record FellingEffect(int range) implements EnchantmentEntityEffect {
         if (!level.getBlockState(BlockPos.containing(vec3)).is(ModBlockTags.FELLING_APPLICABLE)) return;
         if (entity.isShiftKeyDown()) return;
         int max = (i * AnvilCraft.CONFIG.equipment.fellingBlockPerLevel) + 1;
-        if (!(entity instanceof Player player)) return;
+        if (!(entity instanceof ServerPlayer player)) return;
         FellingEffect.chainMine(
             level,
             player,
@@ -54,7 +53,14 @@ public record FellingEffect(int range) implements EnchantmentEntityEffect {
     /// @param level       世界
     /// @param sourceBlock 源方块坐标
     /// @param max         最大采集数量
-    private static void chainMine(ServerLevel level, Player player, BlockPos sourceBlock, int max, ItemStack tool, Consumer<Item> onBreak) {
+    private static void chainMine(
+        ServerLevel level,
+        ServerPlayer player,
+        BlockPos sourceBlock,
+        int max,
+        ItemStack tool,
+        Consumer<ItemStack> onBreak
+    ) {
         BlockPos.breadthFirstTraversal(
             sourceBlock,
             Integer.MAX_VALUE,

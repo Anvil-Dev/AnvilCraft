@@ -4,13 +4,15 @@ import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import dev.dubhe.anvilcraft.init.block.ModBlocks;
 import dev.dubhe.anvilcraft.init.item.ModItems;
+import net.minecraft.core.Holder;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.storage.loot.LootContext;
+import net.minecraft.world.level.storage.loot.ValidationContext;
 import net.minecraft.world.level.storage.loot.functions.LootItemConditionalFunction;
 import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
 
-import java.util.List;
+import java.util.Optional;
 
 public class CurseLootItemFunction extends LootItemConditionalFunction {
 
@@ -18,13 +20,17 @@ public class CurseLootItemFunction extends LootItemConditionalFunction {
         ins -> LootItemConditionalFunction.commonFields(ins).apply(ins, CurseLootItemFunction::new)
     );
 
-    public CurseLootItemFunction(List<LootItemCondition> predicates) {
-        super(predicates);
+    public CurseLootItemFunction(Optional<Holder<LootItemCondition>> condition) {
+        super(condition);
     }
 
     @Override
     public MapCodec<? extends LootItemConditionalFunction> codec() {
         return CurseLootItemFunction.CODEC;
+    }
+
+    @Override
+    protected void validateCustom(ValidationContext context) {
     }
 
     @Override

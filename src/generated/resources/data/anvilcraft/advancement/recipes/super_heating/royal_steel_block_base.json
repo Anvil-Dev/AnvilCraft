@@ -3,7 +3,7 @@
   "criteria": {
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:super_heating/royal_steel_block_base"
+        "recipes": "anvilcraft:super_heating/royal_steel_block_base"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

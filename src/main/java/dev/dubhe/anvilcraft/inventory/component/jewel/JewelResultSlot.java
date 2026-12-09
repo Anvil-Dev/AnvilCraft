@@ -20,7 +20,7 @@ public class JewelResultSlot extends Slot {
         int x,
         int y
     ) {
-        super(container, slot, x, y);
+        super(container, slot, x, y, Slot.Section.RESULT);
         this.sourceContainer = sourceContainer;
         this.craftSlots = craftSlots;
     }

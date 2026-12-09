@@ -3,7 +3,7 @@
   "criteria": {
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:unpack/clay_ball"
+        "recipes": "anvilcraft:unpack/clay_ball"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

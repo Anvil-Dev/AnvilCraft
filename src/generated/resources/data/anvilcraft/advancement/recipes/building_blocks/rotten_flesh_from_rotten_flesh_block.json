@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:rotten_flesh_from_rotten_flesh_block"
+        "recipes": "anvilcraft:rotten_flesh_from_rotten_flesh_block"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

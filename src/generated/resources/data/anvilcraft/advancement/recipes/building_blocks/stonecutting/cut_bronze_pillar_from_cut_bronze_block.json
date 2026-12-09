@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:stonecutting/cut_bronze_pillar_from_cut_bronze_block"
+        "recipes": "anvilcraft:stonecutting/cut_bronze_pillar_from_cut_bronze_block"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

@@ -4,8 +4,8 @@ import dev.dubhe.anvilcraft.inventory.tooltip.FilterTooltip;
 import dev.dubhe.anvilcraft.item.property.component.FilterContent;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipComponent;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStack;
 
@@ -46,7 +46,7 @@ public class ClientFilterTooltip implements ClientTooltipComponent {
 
     private void extractSlot(int x, int y, GuiGraphicsExtractor graphics) {
         graphics.blitSprite(
-            RenderPipelines.GUI_TEXTURED,
+            GuiPipeline.TEXTURED,
             Identifier.withDefaultNamespace("container/bundle/slot"),
             x,
             y,

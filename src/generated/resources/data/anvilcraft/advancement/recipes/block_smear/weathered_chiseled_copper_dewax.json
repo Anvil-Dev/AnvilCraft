@@ -3,7 +3,7 @@
   "criteria": {
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:block_smear/weathered_chiseled_copper_dewax"
+        "recipes": "anvilcraft:block_smear/weathered_chiseled_copper_dewax"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

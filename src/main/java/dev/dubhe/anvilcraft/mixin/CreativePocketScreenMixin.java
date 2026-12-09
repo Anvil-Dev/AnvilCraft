@@ -8,6 +8,7 @@ import dev.dubhe.anvilcraft.inventory.PocketLayout;
 import dev.dubhe.anvilcraft.inventory.PocketSlot;
 import dev.dubhe.anvilcraft.mixin.accessor.AbstractContainerMenuSlotsAccessor;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.components.inventory.SlotWidget;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen;
 import net.minecraft.network.chat.Component;
@@ -48,14 +49,15 @@ abstract class CreativePocketScreenMixin extends AbstractContainerScreen<Creativ
     }
 
     @ModifyVariable(method = "slotClicked", at = @At("HEAD"), argsOnly = true)
-    private ContainerInput anvilcraft$shiftDestroy(ContainerInput type, @Nullable Slot slot) {
-        return slot != null && slot == this.destroyItemSlot && type == ContainerInput.PICKUP && this.minecraft.hasShiftDown()
+    private ContainerInput anvilcraft$shiftDestroy(ContainerInput type, @Nullable SlotWidget slotWidget) {
+        return slotWidget != null && slotWidget.slot() == this.destroyItemSlot
+            && type == ContainerInput.PICKUP && this.minecraft.hasShiftDown()
             ? ContainerInput.QUICK_MOVE : type;
     }
 
     @Override
-    public void extractContents(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
-        super.extractContents(graphics, mouseX, mouseY, partialTick);
+    public void extractContents(GuiGraphicsExtractor graphics) {
+        super.extractContents(graphics);
         if (selectedTab.getType() != CreativeModeTab.Type.CATEGORY) return;
         graphics.pose().pushMatrix();
         graphics.pose().translate(this.leftPos, this.topPos);
@@ -68,7 +70,7 @@ abstract class CreativePocketScreenMixin extends AbstractContainerScreen<Creativ
         graphics.pose().popMatrix();
     }
 
-    @ModifyArgs(method = "selectTab", at = @At(value = "INVOKE", target =
+    @ModifyArgs(method = "showTab", at = @At(value = "INVOKE", target =
         "Lnet/minecraft/client/gui/screens/inventory/CreativeModeInventoryScreen$SlotWrapper;"
             + "<init>(Lnet/minecraft/world/inventory/Slot;III)V"))
     private void anvilcraft$positionPockets(Args args) {
@@ -79,7 +81,7 @@ abstract class CreativePocketScreenMixin extends AbstractContainerScreen<Creativ
         }
     }
 
-    @Inject(method = "selectTab", at = @At("TAIL"))
+    @Inject(method = "showTab", at = @At("TAIL"))
     private void anvilcraft$resyncSlotLists(CallbackInfo ci) {
         var accessor = (AbstractContainerMenuSlotsAccessor) this.menu;
         int size = this.menu.slots.size();
@@ -96,8 +98,8 @@ abstract class CreativePocketScreenMixin extends AbstractContainerScreen<Creativ
     }
 
     @Inject(method = "slotClicked", at = @At("HEAD"), cancellable = true)
-    private void anvilcraft$lockLeggings(@Nullable Slot slot, int slotId, int button, ContainerInput type, CallbackInfo ci) {
-        int targetSlot = slot == null ? slotId : slot.getContainerSlot();
+    private void anvilcraft$lockLeggings(@Nullable SlotWidget slotWidget, int slotId, int button, ContainerInput type, CallbackInfo ci) {
+        int targetSlot = slotWidget == null ? slotId : slotWidget.slot().getContainerSlot();
         if (selectedTab.getType() != CreativeModeTab.Type.INVENTORY || targetSlot != 7
             || this.minecraft == null || this.minecraft.player == null) {
             return;
@@ -114,7 +116,7 @@ abstract class CreativePocketScreenMixin extends AbstractContainerScreen<Creativ
     }
 
     @Inject(method = "extractBackground", at = @At("TAIL"))
-    private void anvilcraft$drawPockets(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick, CallbackInfo ci) {
+    private void anvilcraft$drawPockets(GuiGraphicsExtractor graphics, CallbackInfo ci) {
         if (selectedTab.getType() != CreativeModeTab.Type.INVENTORY || this.minecraft == null || this.minecraft.player == null) {
             return;
         }
@@ -137,7 +139,7 @@ abstract class CreativePocketScreenMixin extends AbstractContainerScreen<Creativ
     }
 
     @ModifyReturnValue(method = "hasClickedOutside", at = @At("RETURN"))
-    private boolean anvilcraft$includePockets(boolean original, double mouseX, double mouseY, int left, int top) {
+    private boolean anvilcraft$includePockets(boolean original, double mouseX, double mouseY) {
         if (!original || selectedTab.getType() != CreativeModeTab.Type.INVENTORY
             || this.minecraft == null || this.minecraft.player == null) {
             return original;
@@ -146,8 +148,8 @@ abstract class CreativePocketScreenMixin extends AbstractContainerScreen<Creativ
         if (capacity == 0) {
             return original;
         }
-        double localX = mouseX - left;
-        double localY = mouseY - top;
+        double localX = mouseX - this.leftPos;
+        double localY = mouseY - this.topPos;
         if (PocketLayout.containsPocket(
             capacity,
             this.imageWidth,

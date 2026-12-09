@@ -6,9 +6,10 @@ import com.mojang.blaze3d.vertex.ByteBufferBuilder;
 import com.mojang.blaze3d.vertex.MeshData;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.PoseStack.Pose;
+import com.mojang.blaze3d.vertex.QuadInstance;
 import com.mojang.blaze3d.vertex.VertexConsumer;
-import com.mojang.blaze3d.vertex.VertexFormat;
 import com.mojang.math.Axis;
+import com.mojang.renderpearl.api.pipeline.PrimitiveTopology;
 import dev.dubhe.anvilcraft.AnvilCraft;
 import dev.dubhe.anvilcraft.building.BlueprintBlockConfiguration;
 import dev.dubhe.anvilcraft.building.BlueprintBlockEntities;
@@ -23,10 +24,10 @@ import dev.dubhe.anvilcraft.item.BuildingRodItem;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.FaceInfo;
-import net.minecraft.client.renderer.ShapeRenderer;
 import net.minecraft.client.renderer.block.FluidRenderer;
 import net.minecraft.client.renderer.block.ModelBlockRenderer;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
+import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.block.Mirror;
@@ -109,18 +110,11 @@ public final class BuildingRodRenderer {
     }
 
     @SubscribeEvent
-    public static void render(RenderLevelStageEvent.AfterTranslucentBlocks event) {
-        if (!IrisState.isShaderEnabled() && !IrisState.isRenderingShadows()) {
-            renderProjection(event);
-        }
-    }
-
-    @SubscribeEvent
     public static void afterLevel(RenderLevelStageEvent.AfterLevel event) {
-        if (!IrisState.isShaderEnabled() || IrisState.isRenderingShadows()) {
+        if (IrisState.isRenderingShadows()) {
             return;
         }
-        // 光影包可以丢弃顶点透明度；世界合成后仍保留主目标的地形深度。
+        // 光影包可以丢弃顶点透明度；世界合成后仍保留主目标的地形深度，且此时无活跃 RenderPass。
         var matrices = RenderSystem.getModelViewStack();
         matrices.pushMatrix().set(event.getModelViewMatrix());
         try {
@@ -150,10 +144,7 @@ public final class BuildingRodRenderer {
         var bounds = BuildingRodClient.selectionBounds();
         if (bounds != null) {
             AABB box = AABB.of(bounds).move(-camera.x, -camera.y, -camera.z);
-            var buffers = mc.renderBuffers().bufferSource();
-            ShapeRenderer.renderShape(event.getPoseStack(), buffers.getBuffer(RenderTypes.lines()), Shapes.create(box), 0, 0, 0,
-                BuildingRodClient.blueprintPlacements().isEmpty() ? 0xFFFF33CC : 0xFF33FFCC, 2);
-            buffers.endBatch(RenderTypes.lines());
+            drawOutline(event.getPoseStack(), box, BuildingRodClient.blueprintPlacements().isEmpty() ? 0xFFFF33CC : 0xFF33FFCC, 2);
         }
         if (BuildingRodClient.traditional() && !BuildingRodTraditionalControls.isActive()
             || BuildingRodClient.target == null && !BuildingRodClient.locked) {
@@ -194,35 +185,31 @@ public final class BuildingRodRenderer {
         }
     }
 
+    private static final net.minecraft.client.renderer.SubmitNodeStorage OUTLINE_NODES =
+        new net.minecraft.client.renderer.SubmitNodeStorage();
+
+    private static void drawOutline(PoseStack pose, AABB box, int color, float width) {
+        var client = Minecraft.getInstance();
+        OUTLINE_NODES.submitShapeOutline(pose, Shapes.create(box), RenderTypes.lines(), color, width, false);
+        dev.anvilcraft.lib.v2.rendering.foundation.FeatureRendering.draw(
+            client.gameRenderer.featureRenderDispatcher(), OUTLINE_NODES, client.gameRenderer.mainRenderTarget());
+    }
+
     private static void drawMaterialBounds(PoseStack pose, AABB box, int color) {
-        var buffers = Minecraft.getInstance().renderBuffers().bufferSource();
-        var vertices = buffers.getBuffer(RenderTypes.debugQuads());
+        var client = Minecraft.getInstance();
         Vector3f min = box.getMinPosition().toVector3f();
         Vector3f max = box.getMaxPosition().toVector3f();
-        for (FaceInfo face : FaceInfo.values()) {
-            for (int i = 0; i < 4; i++) {
-                vertices.addVertex(pose.last(), face.getVertexInfo(i).select(min, max)).setColor((color & 0xFFFFFF) | 0x1C000000);
+        int fillColor = (color & 0xFFFFFF) | 0x1C000000;
+        OUTLINE_NODES.submitCustomGeometry(pose, RenderTypes.debugFilledBox(), (matrix, vertices) -> {
+            for (FaceInfo face : FaceInfo.values()) {
+                for (int i = 0; i < 4; i++) {
+                    vertices.addVertex(matrix, face.getVertexInfo(i).select(min, max)).setColor(fillColor);
+                }
             }
-        }
-        buffers.endBatch(RenderTypes.debugQuads());
-        var lines = RenderTypes.lines();
-        ShapeRenderer.renderShape(pose, buffers.getBuffer(lines), Shapes.create(box), 0, 0, 0, color, 2);
-        if (IrisState.isShaderEnabled()) {
-            buffers.endBatch(lines);
-            return;
-        }
-        var target = BuildingRodRenderTypes.BLOCK_GHOST.outputTarget().getRenderTarget();
-        var previousColor = RenderSystem.outputColorTextureOverride;
-        var previousDepth = RenderSystem.outputDepthTextureOverride;
-        // Fabulous 模式下复用虚影目标的颜色与深度缓冲，使白边读取刚写入的虚影深度。
-        RenderSystem.outputColorTextureOverride = previousColor != null ? previousColor : target.getColorTextureView();
-        RenderSystem.outputDepthTextureOverride = previousDepth != null ? previousDepth : target.getDepthTextureView();
-        try {
-            buffers.endBatch(lines);
-        } finally {
-            RenderSystem.outputColorTextureOverride = previousColor;
-            RenderSystem.outputDepthTextureOverride = previousDepth;
-        }
+        });
+        OUTLINE_NODES.submitShapeOutline(pose, Shapes.create(box), RenderTypes.lines(), color, 2, false);
+        dev.anvilcraft.lib.v2.rendering.foundation.FeatureRendering.draw(
+            client.gameRenderer.featureRenderDispatcher(), OUTLINE_NODES, client.gameRenderer.mainRenderTarget());
     }
 
     private static void renderCopy(RenderLevelStageEvent event, StructureSnapshot snapshot, BlueprintPlacement placement, boolean animate) {
@@ -248,17 +235,13 @@ public final class BuildingRodRenderer {
         pose.pushPose();
         pose.translate(visual.x() - camera.x, visual.y() - camera.y, visual.z() - camera.z);
         // 先撤销已烘焙姿态，再套用插值姿态；旋转和镜像共用结构中心。
-        pose.mulPose(Axis.YP.rotationDegrees(visual.yaw()));
+        pose.rotateDegrees(Axis.YP, visual.yaw());
         pose.scale(visual.mirrorX() * placement.mirrorX(), 1, visual.mirrorZ() * placement.mirrorZ());
-        pose.mulPose(Axis.YP.rotationDegrees(-placement.yawDegrees()));
+        pose.rotateDegrees(Axis.YP, -placement.yawDegrees());
         pose.translate(placement.anchor().getX() - center.x, placement.anchor().getY() - center.y, placement.anchor().getZ() - center.z);
-        Minecraft mc = Minecraft.getInstance();
         if (BuildingRodClient.traditional()) {
             var local = new BlueprintPlacement(BlockPos.ZERO, placement.rotation(), placement.mirror());
-            var outlineBuffers = mc.renderBuffers().bufferSource();
-            ShapeRenderer.renderShape(pose, outlineBuffers.getBuffer(RenderTypes.lines()),
-                Shapes.create(AABB.of(local.bounds(snapshot.size()))), 0, 0, 0, 0xCC33E6FF, 2);
-            outlineBuffers.endBatch(RenderTypes.lines());
+            drawOutline(pose, AABB.of(local.bounds(snapshot.size())), 0xCC33E6FF, 2);
         }
         drawGhost(event, BLUEPRINT_ALPHA);
         pose.popPose();
@@ -267,7 +250,7 @@ public final class BuildingRodRenderer {
     private static void drawGhost(RenderLevelStageEvent event, int alpha) {
         PoseStack pose = event.getPoseStack();
         if (mesh != null) {
-            mesh.draw(new Matrix4f(RenderSystem.getModelViewMatrix()).mul(pose.last().pose()));
+            mesh.draw(new Matrix4f(event.getModelViewMatrix()).mul(pose.last().pose()));
         }
         if (!ENTITIES.isEmpty() || !PREVIEW_ENTITIES.isEmpty()) {
             if (features == null) {
@@ -364,11 +347,13 @@ public final class BuildingRodRenderer {
     private static void bake(BlueprintRenderView view, int alpha) {
         Minecraft mc = Minecraft.getInstance();
         try (ByteBufferBuilder memory = new ByteBufferBuilder(2_097_152)) {
-            BufferBuilder buffer = new BufferBuilder(memory, VertexFormat.Mode.QUADS, BuildingRodRenderTypes.BLOCK_GHOST.format());
+            var format = BuildingRodRenderTypes.BLOCK_GHOST.format();
+            BufferBuilder buffer = new BufferBuilder(memory, PrimitiveTopology.QUADS, format);
             VertexConsumer vertices = new GhostConsumer(buffer, null, alpha);
             PoseStack pose = new PoseStack();
             ModelBlockRenderer renderer = new ModelBlockRenderer(true, true, mc.getBlockColors());
             FluidRenderer fluids = new FluidRenderer(mc.getModelManager().getFluidStateModelSet());
+            var fluidQuad = new QuadInstance();
             for (BlockPos pos : view.positions()) {
                 view.selectUnit(pos);
                 var state = view.getBlockState(pos);
@@ -385,14 +370,22 @@ public final class BuildingRodRenderer {
                 }, 0, 0, 0, view, pos, state,
                     mc.getModelManager().getBlockStateModelSet().get(state), state.getSeed(pos));
                 if (!state.getFluidState().isEmpty()) {
-                    fluids.tesselate(view.shifted(pos), BlockPos.ZERO, ignored -> new GhostConsumer(buffer, pose.last(), alpha),
-                        state, state.getFluidState());
+                    fluids.tesselate(view.shifted(pos), BlockPos.ZERO, (layer, fx, fy, fz, quad, color, brightness, lightCoords) -> {
+                        fluidQuad.setColor(color);
+                        fluidQuad.setBrightness((short) brightness);
+                        fluidQuad.setLightCoords(lightCoords);
+                        fluidQuad.setOverlayCoords(OverlayTexture.NO_OVERLAY);
+                        pose.pushPose();
+                        pose.translate(fx, fy, fz);
+                        vertices.putBakedQuad(pose.last(), quad, fluidQuad);
+                        pose.popPose();
+                    }, state, state.getFluidState());
                 }
                 pose.popPose();
             }
             MeshData data = buffer.build();
             if (data != null) {
-                mesh = new BuildingRodGhostMesh(data);
+                mesh = new BuildingRodGhostMesh(data, format);
             }
         }
     }
@@ -435,6 +428,12 @@ public final class BuildingRodRenderer {
         @Override
         public VertexConsumer setUv2(int u, int v) {
             this.delegate.setUv2(240, 240);
+            return this;
+        }
+
+        @Override
+        public VertexConsumer setUv3(float u, float v) {
+            this.delegate.setUv3(u, v);
             return this;
         }
 

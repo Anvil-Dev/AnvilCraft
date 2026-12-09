@@ -1,5 +1,5 @@
 {
-  "amount": 1.0,
+  "amount": 1,
   "random_sequence": "anvilcraft:trade_set/jeweler/level_4",
   "trades": [
     "anvilcraft:jeweler/mob_amber_for_emerald",

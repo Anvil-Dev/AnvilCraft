@@ -3,7 +3,7 @@
   "criteria": {
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:multiblock/menger_sponge"
+        "recipes": "anvilcraft:multiblock/menger_sponge"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

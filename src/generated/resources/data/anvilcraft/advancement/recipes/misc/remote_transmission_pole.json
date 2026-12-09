@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:remote_transmission_pole"
+        "recipes": "anvilcraft:remote_transmission_pole"
       },
       "trigger": "minecraft:recipe_unlocked"
     },
