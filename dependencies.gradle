@@ -14,6 +14,8 @@ dependencies {
     compileClasspath(libs.jei.common.api) { transitive = false }
     compileClasspath(libs.jei.neoforge.api) { transitive = false }
     compileClasspath(libs.jei.neoforge) { transitive = false }
+    runtimeClasspath(libs.jei.neoforge) { transitive = false }
+    runtimeClasspath(libs.mezz.config)
 
     // Xaero optional map integrations
     compileOnly(libs.xaero.minimap) { transitive = false }

@@ -19,7 +19,6 @@ import mezz.jei.api.ingredients.IIngredientRenderer;
 import mezz.jei.api.ingredients.ITypedIngredient;
 import mezz.jei.api.neoforge.NeoForgeTypes;
 import mezz.jei.api.recipe.RecipeIngredientRole;
-import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.navigation.ScreenPosition;
 import net.minecraft.client.renderer.Rect2i;
@@ -219,15 +218,6 @@ public final class JeiBlockIngredientUtil {
         }
 
         @Override
-        @SuppressWarnings("removal")
-        public List<Component> getTooltip(ItemStack ingredient, TooltipFlag tooltipFlag) {
-            Minecraft minecraft = Minecraft.getInstance();
-            return this.getTooltip(
-                ingredient, Item.TooltipContext.of(minecraft.level), minecraft.player, tooltipFlag
-            );
-        }
-
-        @Override
         public int getWidth() {
             return this.width;
         }
@@ -250,12 +240,6 @@ public final class JeiBlockIngredientUtil {
             @Nullable Player player,
             TooltipFlag tooltipFlag
         ) {
-            return List.of(ingredient.getHoverName());
-        }
-
-        @Override
-        @SuppressWarnings("removal")
-        public List<Component> getTooltip(FluidStack ingredient, TooltipFlag tooltipFlag) {
             return List.of(ingredient.getHoverName());
         }
 
