@@ -1,14 +1,14 @@
 package dev.dubhe.anvilcraft.client.building;
 
+import com.google.common.collect.MapMaker;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.Level;
 
 import java.util.List;
 import java.util.Map;
-import java.util.WeakHashMap;
 
 public final class BuildingRodObstructionHighlight {
-    private static final Map<Entity, Long> EXPIRES_AT = new WeakHashMap<>();
+    private static final Map<Entity, Long> EXPIRES_AT = new MapMaker().weakKeys().makeMap();
 
     private BuildingRodObstructionHighlight() {
     }
@@ -23,9 +23,16 @@ public final class BuildingRodObstructionHighlight {
     }
 
     public static boolean isHighlighted(Entity entity) {
+        if (EXPIRES_AT.isEmpty()) {
+            return false;
+        }
         Long expiresAt = EXPIRES_AT.get(entity);
-        if (expiresAt == null) return false;
-        if (System.nanoTime() < expiresAt) return true;
+        if (expiresAt == null) {
+            return false;
+        }
+        if (System.nanoTime() < expiresAt) {
+            return true;
+        }
         EXPIRES_AT.remove(entity);
         return false;
     }

@@ -1,5 +1,6 @@
 package dev.dubhe.anvilcraft.client.renderer.item;
 
+import com.google.common.collect.MapMaker;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.serialization.MapCodec;
 import dev.dubhe.anvilcraft.AnvilCraft;
@@ -48,12 +49,11 @@ import org.jspecify.annotations.Nullable;
 
 import java.util.HashMap;
 import java.util.Map;
-import java.util.WeakHashMap;
 import java.util.function.Consumer;
 
 @EventBusSubscriber(modid = AnvilCraft.MOD_ID, value = Dist.CLIENT)
 public final class SmartBlockPlacerItemModel implements ItemModel {
-    private static final Map<LivingEntity, DanceAnimation> ANIMATIONS = new WeakHashMap<>();
+    private static final Map<LivingEntity, DanceAnimation> ANIMATIONS = new MapMaker().weakKeys().makeMap();
     private final ItemModel ordinaryModel;
     private final ModelRenderProperties properties;
     private final Matrix4fc transformation;

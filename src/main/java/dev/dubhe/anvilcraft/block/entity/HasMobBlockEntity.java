@@ -12,6 +12,7 @@ import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientGamePacketListener;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.level.BaseSpawner;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
@@ -86,7 +87,12 @@ public abstract class HasMobBlockEntity extends BlockEntity {
         } else {
             entity = this.entity.toEntity(level);
         }
-        if (entity == null) return;
+        if (entity == null) {
+            return;
+        }
+        if (level.isClientSide()) {
+            BaseSpawner.SET_DISPLAY_ENTITY_ID.process(entity);
+        }
         entity.setYRot(0);
         this.displayEntity = entity;
         this.displayEntity.noPhysics = true;
