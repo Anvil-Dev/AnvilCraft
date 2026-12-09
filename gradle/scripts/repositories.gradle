@@ -9,7 +9,6 @@ repositories {
     mavenLocal()
     exclusiveContent {
         forRepositories(
-            mavenCentral(),
             maven { // Anvil Lib
                 name = "Cjsah Maven"
                 url = "https://server.cjsah.net:1002/maven/releases/"
@@ -18,7 +17,8 @@ repositories {
                     includeGroup "dev.anvilcraft.resource"
                     includeGroup "dev.dubhe"
                 }
-            }
+            },
+            mavenCentral()
         )
         filter {
             includeGroup "dev.anvilcraft.lib"
