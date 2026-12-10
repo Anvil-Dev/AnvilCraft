@@ -46,7 +46,7 @@ public record RecipeBookCategoryCategory(
         }
         for (RecipeHolder<?> holder : server.getRecipeManager().getRecipes()) {
             Recipe<?> recipe = holder.value();
-            if (!recipe.recipeBookCategory().equals(category.get())) {
+            if (!category.get().equals(recipe.recipeBookCategory())) {
                 continue;
             }
             for (RecipeDisplay display : recipe.display()) {
