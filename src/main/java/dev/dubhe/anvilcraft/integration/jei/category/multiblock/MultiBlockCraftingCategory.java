@@ -7,7 +7,6 @@ import dev.dubhe.anvilcraft.init.block.ModBlocks;
 import dev.dubhe.anvilcraft.init.recipe.ModRecipeTypes;
 import dev.dubhe.anvilcraft.integration.jei.AnvilCraftJeiPlugin;
 import dev.dubhe.anvilcraft.integration.jei.drawable.JeiButton;
-import dev.dubhe.anvilcraft.integration.jei.util.JeiBlockIngredientUtil;
 import dev.dubhe.anvilcraft.integration.jei.util.JeiRecipeUtil;
 import dev.dubhe.anvilcraft.integration.jei.util.JeiRenderHelper;
 import dev.dubhe.anvilcraft.integration.jei.util.JeiTextures;
@@ -137,7 +136,9 @@ public class MultiBlockCraftingCategory implements IRecipeCategory<RecipeHolder<
         for (var choices : LevelLikeDisplaySupport.tagIngredients(recipe.value().getPattern())) {
             int row = slotIndex / 9;
             int col = slotIndex++ % 9;
-            var slot = builder.addSlot(RecipeIngredientRole.INPUT, col * 18 + 1, START_HEIGHT + row * 18 + 1);
+            var slot = builder.addSlot(
+                RecipeIngredientRole.INPUT, col * 18 + 1, MultiBlockCraftingCategory.START_HEIGHT + row * 18 + 1
+            );
             choices.forEach(slot::add);
         }
     }
@@ -173,21 +174,8 @@ public class MultiBlockCraftingCategory implements IRecipeCategory<RecipeHolder<
             this.layerDownButton(mouseX, mouseY).draw(graphics, 149, 10);
         }
 
-
-
+        JeiRenderHelper.renderGiantAnvilAnimation(graphics, 127.5F, 50.15F, this.conversion, this.timer);
         Matrix3x2fStack pose = graphics.pose();
-        pose.pushMatrix();
-        pose.translate(129, 51);
-        pose.scale(0.03F, 0.03F);
-        this.conversion.draw(graphics);
-        pose.popMatrix();
-
-        float anvilYOffset = JeiRenderHelper.getAnvilAnimationOffset(this.timer) / 3;
-        graphics.nextStratum();
-        RenderSupport.renderBlockAt(graphics,
-            JeiBlockIngredientUtil.getRenderablePreviewState(ModBlocks.GIANT_ANVIL.getDefaultState()),
-            138, 44.8F + anvilYOffset, 5);
-
         pose.pushMatrix();
         pose.scale(0.8F, 0.8F);
         int textX = Math.round(MultiBlockCraftingCategory.WIDTH / 0.8F - minecraft.font.width(component) - 5);
