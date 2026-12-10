@@ -22,9 +22,8 @@ The <ref item="anvilcraft:charge_collector"/> is the core component of power gen
 
 ## Function
 
-- Maximum generation power: 128kW
+- Generates power based on the number of charges collected over a period, with a maximum generation power of 128kW
 - Working range: 5x5x5 centered on itself
-- The number of charges received by the charge collector within one cycle becomes its generation power for the next cycle (charges -> kW). The cycle defaults to 2 seconds.
 
 # Charges
 
@@ -47,19 +46,26 @@ The following block behaviors generate charges:
 
 |                     Anvil Type                     | Height=1 | Height=2 | Height=3 | Height>=4 |
 |:--------------------------------------------------:|:---------|:---------|:---------|:----------|
-|   <ref item="anvilcraft:spectral_anvil"/>          | 1        | 2        | 3        | 4         |
 |        <ref item="minecraft:anvil"/>               | 1        | 2        | 4        | 8         |
 |     <ref item="anvilcraft:royal_anvil"/>           | 1        | 2        | 4        | 8         |
 |     <ref item="anvilcraft:ember_anvil"/>           | 1        | 2        | 5        | 12        |
 | <ref item="anvilcraft:transcendence_anvil"/>       | 2        | 5        | 15       | 60        |
 
-|                 Anvil Type                 | Height=1 | Height=2 | Height=3 | Height=4 | Height=5 | Height=6 | Height=7 | Height>=8 | 
+|                 Anvil Type                 | Height=1 | Height=2 | Height=3 | Height=4 | Height=5 | Height=6 | Height=7 | Height>=8 |
 |:------------------------------------------:|:---------|:---------|:---------|:---------|:---------|:---------|:---------|:----------|
 | <ref item="anvilcraft:giant_anvil"/>       | 1        | 2        | 3        | 4        | 5        | 6        | 7        | 8         |
 
+<info>
+The <ref item="anvilcraft:spectral_anvil"/> always uses a fixed fall distance of 2, so it always generates 2 charges regardless of its actual fall height
+</info>
+
+<tip>
+[Machine Examples](../009_machine/101_piezoelectric_crystal.md)
+</tip>
+
 ## Triboelectric Charge Generation
 
-<structure id="../../structures/triboelectric_power.snbt"/>
+<structure id="../../structures/triboelectric_power.nbt"/>
 
 - When <ref item="anvilcraft:magnet_block"/> is pushed or pulled by a piston while adjacent to <ref item="minecraft:copper_block"/>, it generates *charge*.
 - The oxidation level of <ref item="minecraft:copper_block"/> affects the amount of *charge* generated. The charge produced per movement is shown in the table below
@@ -70,5 +76,4 @@ The following block behaviors generate charges:
 
 ## Collecting Lightning Charges
 
-A *lightning rod* struck by lightning generates charges. Each strike produces 32 charges. ~~Who would use this method?~~
-
+A <ref item="minecraft:lightning_rod"/> struck by lightning generates charges. Each strike produces 32 charges. ~~Who would use this method?~~

@@ -22,9 +22,8 @@ items:
 
 ## 功能
 
-- 发电功率上限: 128kW
+- 根据一段时间内收集到电荷数量发电，发电功率上限为 128kW
 - 工作范围: 以自己为中心5x5x5
-- 集电器一个周期之内收到的电荷数量将成为它下个周期的发电功率（个→kW）。周期默认为2秒。
 
 # 电荷
 
@@ -47,7 +46,6 @@ items:
 
 |                     铁砧种类                     | 高度=1 | 高度=2 | 高度=3 | 高度≥4 |
 |:--------------------------------------------:|:-----|:-----|:-----|:-----|
-|   <ref item="anvilcraft:spectral_anvil"/>    | 1    | 2    | 3    | 4    |
 |        <ref item="minecraft:anvil"/>         | 1    | 2    | 4    | 8    |
 |     <ref item="anvilcraft:royal_anvil"/>     | 1    | 2    | 4    | 8    |
 |     <ref item="anvilcraft:ember_anvil"/>     | 1    | 2    | 5    | 12   |
@@ -57,9 +55,17 @@ items:
 |:------------------------------------:|:-----|:-----|:-----|:-----|:-----|:-----|:-----|:-----|
 | <ref item="anvilcraft:giant_anvil"/> | 1    | 2    | 3    | 4    | 5    | 6    | 7    | 8    |
 
+<info>
+<ref item="anvilcraft:spectral_anvil"/>的下落距离固定为 2 处理，始终产生 2 个电荷
+</info>
+
+<tip>
+[机器示例](../009_machine/101_piezoelectric_crystal.md)
+</tip>
+
 ## 摩擦生产电荷
 
-<structure id="../../structures/triboelectric_power.snbt"/>
+<structure id="../../structures/triboelectric_power.nbt"/>
 
 - <ref item="anvilcraft:magnet_block"/>被活塞推拉时，如果紧贴着<ref item="minecraft:copper_block"/>，就会产生*电荷*
 - <ref item="minecraft:copper_block"/>的锈蚀程度会影响*电荷*产量，每次移动产生的*电荷*见下表
@@ -70,5 +76,5 @@ items:
 
 ## 收集雷电电荷
 
-*避雷针*被雷劈可以产生电荷。每次产生32个电荷。~~谁会用这种方法啊~~
+<ref item="minecraft:lightning_rod"/>被雷劈可以产生电荷。每次产生32个电荷。~~谁会用这种方法啊~~
 
