@@ -1,6 +1,7 @@
 package dev.dubhe.anvilcraft.integration.jei.util;
 
 import dev.dubhe.anvilcraft.client.support.RenderSupport;
+import dev.dubhe.anvilcraft.init.block.ModBlocks;
 import mezz.jei.api.gui.ITickTimer;
 import mezz.jei.api.gui.drawable.IDrawable;
 import mezz.jei.api.helpers.IGuiHelper;
@@ -18,6 +19,31 @@ public class JeiRenderHelper {
 
     public static float getAnvilAnimationOffset(float time) {
         return -(float) Math.sin(time / 30d * 2d * Math.PI + Math.PI / 2) * 8;
+    }
+
+    public static void renderGiantAnvilAnimation(
+        GuiGraphicsExtractor graphics,
+        float x,
+        float y,
+        IDrawable conversion,
+        ITickTimer timer
+    ) {
+        Matrix3x2fStack pose = graphics.pose();
+        pose.pushMatrix();
+        pose.translate(x, y);
+        pose.scale(0.035F, 0.035F);
+        conversion.draw(graphics, 0, 0);
+        pose.popMatrix();
+        float anvilYOffset = JeiRenderHelper.getAnvilAnimationOffset(timer) / 3;
+        graphics.nextStratum();
+
+        RenderSupport.renderBlockAt(
+            graphics,
+            JeiBlockIngredientUtil.getRenderablePreviewState(ModBlocks.GIANT_ANVIL.getDefaultState()),
+            x + 10.5F,
+            y - 5.35F + anvilYOffset,
+            5
+        );
     }
 
     /** 两个方块状态每秒交替一次，用于表示两种方块都能完成该加工。 */
