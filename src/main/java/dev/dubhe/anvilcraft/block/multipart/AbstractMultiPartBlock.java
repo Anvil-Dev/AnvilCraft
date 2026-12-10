@@ -3,6 +3,7 @@ package dev.dubhe.anvilcraft.block.multipart;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Vec3i;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
@@ -12,9 +13,10 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.ScheduledTickAccess;
 import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.LevelEvent;
+import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.Property;
+import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.phys.shapes.BooleanOp;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
@@ -140,7 +142,20 @@ public abstract class AbstractMultiPartBlock<P extends Enum<P>> extends Block im
             if (!neighbourState.is(this)
                 || !neighbourState.hasProperty(this.getPart())
                 || neighbourState.getValue(this.getPart()) != part) {
-                return state.getFluidState().createLegacyBlock();
+                BlockState replacement = state.getFluidState().createLegacyBlock();
+                if (level instanceof ServerLevel serverLevel) {
+                    if (serverLevel.getBlockState(pos) == state) {
+                        if (this.isMainPart(state)) {
+                            BlockEntity blockEntity = state.hasBlockEntity() ? serverLevel.getBlockEntity(pos) : null;
+                            Block.dropResources(state, serverLevel, pos, blockEntity, null, ItemStack.EMPTY);
+                        }
+                        if (serverLevel.setBlock(pos, replacement, Block.UPDATE_ALL)) {
+                            serverLevel.gameEvent(GameEvent.BLOCK_DESTROY, pos, GameEvent.Context.of(null, state));
+                        }
+                    }
+                    return state;
+                }
+                return replacement;
             }
         }
         return super.updateShape(state, level, ticks, pos, directionToNeighbour, neighbourPos, neighbourState, random);
@@ -174,7 +189,6 @@ public abstract class AbstractMultiPartBlock<P extends Enum<P>> extends Block im
         if (!mainPartState.hasProperty(this.getPart())) return;
         BlockState blockState2 = mainPartState.getFluidState().createLegacyBlock();
         level.setBlock(mainPartPos, blockState2, 35);
-        level.levelEvent(player, LevelEvent.PARTICLES_DESTROY_BLOCK, mainPartPos, Block.getId(mainPartState));
     }
 
     public void removePartsAndUpdate(Level level, BlockPos pos) {
