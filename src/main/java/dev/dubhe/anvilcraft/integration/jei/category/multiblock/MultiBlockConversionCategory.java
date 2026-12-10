@@ -8,7 +8,6 @@ import dev.dubhe.anvilcraft.init.block.ModBlocks;
 import dev.dubhe.anvilcraft.init.recipe.ModRecipeTypes;
 import dev.dubhe.anvilcraft.integration.jei.AnvilCraftJeiPlugin;
 import dev.dubhe.anvilcraft.integration.jei.drawable.JeiButton;
-import dev.dubhe.anvilcraft.integration.jei.util.JeiBlockIngredientUtil;
 import dev.dubhe.anvilcraft.integration.jei.util.JeiRecipeUtil;
 import dev.dubhe.anvilcraft.integration.jei.util.JeiRenderHelper;
 import dev.dubhe.anvilcraft.integration.jei.util.JeiTextureConstants;
@@ -33,6 +32,7 @@ import mezz.jei.api.registration.IRecipeCatalystRegistration;
 import mezz.jei.api.registration.IRecipeRegistration;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.tags.TagKey;
@@ -151,17 +151,17 @@ public class MultiBlockConversionCategory implements IRecipeCategory<RecipeHolde
 
     @Override
     public Component getTitle() {
-        return TITLE;
+        return MultiBlockConversionCategory.TITLE;
     }
 
     @Override
     public int getWidth() {
-        return WIDTH;
+        return MultiBlockConversionCategory.WIDTH;
     }
 
     @Override
     public int getHeight() {
-        return HEIGHT;
+        return MultiBlockConversionCategory.HEIGHT;
     }
 
     @Override
@@ -193,7 +193,7 @@ public class MultiBlockConversionCategory implements IRecipeCategory<RecipeHolde
             recipe.value().getInputPattern(),
             level == null ? null : level.registryAccess()
         );
-        inputItems.sort(BY_COUNT_DECREASING);
+        inputItems.sort(MultiBlockConversionCategory.BY_COUNT_DECREASING);
 
         int inputSlotIndex = 0;
         for (ItemStack stack : inputItems) {
@@ -210,7 +210,7 @@ public class MultiBlockConversionCategory implements IRecipeCategory<RecipeHolde
             var slot = builder.addSlot(
                 RecipeIngredientRole.INPUT, this.inputSlotPosX(inputSlotIndex) + 1, this.slotPosY(inputSlotIndex) + 1
             );
-            net.minecraft.core.registries.BuiltInRegistries.ITEM.getTag(itemTag).ifPresent(tag -> tag.stream().forEach(
+            BuiltInRegistries.ITEM.getTag(itemTag).ifPresent(tag -> tag.stream().forEach(
                 holder -> slot.addItemStack(new ItemStack(holder.value(), count))
             ));
             inputSlotIndex++;
@@ -220,8 +220,8 @@ public class MultiBlockConversionCategory implements IRecipeCategory<RecipeHolde
             recipe.value().getOutputPattern(),
             level == null ? null : level.registryAccess()
         );
-        normalizeMultiPartCounts(outputItems);
-        outputItems.sort(BY_COUNT_DECREASING);
+        MultiBlockConversionCategory.normalizeMultiPartCounts(outputItems);
+        outputItems.sort(MultiBlockConversionCategory.BY_COUNT_DECREASING);
 
         for (int i = 0; i < outputItems.size(); i++) {
             ItemStack stack = outputItems.get(i);
@@ -232,7 +232,7 @@ public class MultiBlockConversionCategory implements IRecipeCategory<RecipeHolde
 
     private static void normalizeMultiPartCounts(List<ItemStack> stacks) {
         for (ItemStack stack : stacks) {
-            int parts = partCount(Block.byItem(stack.getItem()));
+            int parts = MultiBlockConversionCategory.partCount(Block.byItem(stack.getItem()));
             if (parts > 1) stack.setCount(Math.max(1, stack.getCount() / parts));
         }
     }
@@ -244,7 +244,10 @@ public class MultiBlockConversionCategory implements IRecipeCategory<RecipeHolde
 
     private static int partCount(Block block) {
         for (Property<?> property : block.getStateDefinition().getProperties()) {
-            if (property instanceof EnumProperty<?> enumProperty && isMultiPart(enumProperty.getValueClass())) {
+            if (
+                property instanceof EnumProperty<?> enumProperty
+                && MultiBlockConversionCategory.isMultiPart(enumProperty.getValueClass())
+            ) {
                 return enumProperty.getPossibleValues().size();
             }
         }
@@ -268,7 +271,7 @@ public class MultiBlockConversionCategory implements IRecipeCategory<RecipeHolde
             );
         pose.pushPose();
         pose.scale(0.8f, 0.8f, 0.8f);
-        int textX = Math.round(WIDTH / 0.8f - minecraft.font.width(currentModeTooltip) - 5);
+        int textX = Math.round(MultiBlockConversionCategory.WIDTH / 0.8f - minecraft.font.width(currentModeTooltip) - 5);
         guiGraphics.drawString(minecraft.font, currentModeTooltip, textX, 0, 0xFF000000, false);
         pose.popPose();
         this.displayModeButton(mouseX, mouseY).draw(guiGraphics, 149, 10);
@@ -305,8 +308,8 @@ public class MultiBlockConversionCategory implements IRecipeCategory<RecipeHolde
                 final boolean modifiedOutput = !output.isAllLayersVisible();
                 input.setAllLayersVisible(true);
                 output.setAllLayersVisible(true);
-                RenderSupport.renderLevelLike(input, guiGraphics, 36, 44, SCALE_FAC_OVERVIEW, 2.0f);
-                RenderSupport.renderLevelLike(output, guiGraphics, 120, 44, SCALE_FAC_OVERVIEW, 2.0f);
+                RenderSupport.renderLevelLike(input, guiGraphics, 36, 44, MultiBlockConversionCategory.SCALE_FAC_OVERVIEW, 2.0f);
+                RenderSupport.renderLevelLike(output, guiGraphics, 120, 44, MultiBlockConversionCategory.SCALE_FAC_OVERVIEW, 2.0f);
                 if (modifiedInput) {
                     input.setAllLayersVisible(false);
                 }
@@ -318,20 +321,7 @@ public class MultiBlockConversionCategory implements IRecipeCategory<RecipeHolde
                     this.slot.draw(guiGraphics, this.outputSlotPosX(i), this.slotPosY(i));
                 }
                 this.arrowOut.draw(guiGraphics, 73, 40);
-                pose.pushPose();
-                pose.scale(0.03f, 0.03f, 1.0f);
-                this.conversion.draw(guiGraphics, 2375, 875);
-                pose.popPose();
-                float anvilYOffset = JeiRenderHelper.getAnvilAnimationOffset(this.timer) / 3;
-                RenderSupport.renderBlock(
-                    guiGraphics,
-                    JeiBlockIngredientUtil.getRenderablePreviewState(ModBlocks.GIANT_ANVIL.getDefaultState()),
-                    80,
-                    19.8f + anvilYOffset,
-                    20,
-                    5,
-                    RenderSupport.SINGLE_BLOCK
-                );
+                JeiRenderHelper.renderGiantAnvilAnimation(guiGraphics, 69.5f, 25.15f, this.conversion, this.timer);
                 pose.pushPose();
                 pose.scale(0.8f, 0.8f, 1.0f);
                 int size = recipe.value().getSize();
@@ -356,11 +346,11 @@ public class MultiBlockConversionCategory implements IRecipeCategory<RecipeHolde
                 drawable.setPosition(-1000, -1000);
             }
         }
-        RenderSupport.renderLevelLike(rendered, guiGraphics, 80, 86, SCALE_FAC_LARGE, 2.0f);
+        RenderSupport.renderLevelLike(rendered, guiGraphics, 80, 86, MultiBlockConversionCategory.SCALE_FAC_LARGE, 2.0f);
         Component component = this.layerTooltip(rendered);
         pose.pushPose();
         pose.scale(0.8f, 0.8f, 0.8f);
-        textX = Math.round(WIDTH / 0.8f - minecraft.font.width(component) - 5);
+        textX = Math.round(MultiBlockConversionCategory.WIDTH / 0.8f - minecraft.font.width(component) - 5);
         guiGraphics.drawString(minecraft.font, component, textX, 25, 0xFF000000, false);
         pose.popPose();
         this.renderSwitchButton(rendered).draw(guiGraphics, 125, 30);
@@ -392,7 +382,7 @@ public class MultiBlockConversionCategory implements IRecipeCategory<RecipeHolde
     }
 
     private Component layerTooltip(LevelLike level) {
-        if (level.isAllLayersVisible()) return ALL_LAYERS;
+        if (level.isAllLayersVisible()) return MultiBlockConversionCategory.ALL_LAYERS;
         return Component.translatable(
             "gui.anvilcraft.category.multiblock.single_layer",
             level.getCurrentVisibleLayer() + 1,
@@ -519,9 +509,9 @@ public class MultiBlockConversionCategory implements IRecipeCategory<RecipeHolde
 
         DisplayMode next() {
             return switch (this) {
-                case INPUT -> OUTPUT;
-                case OUTPUT -> OVERVIEW;
-                case OVERVIEW -> INPUT;
+                case INPUT -> DisplayMode.OUTPUT;
+                case OUTPUT -> DisplayMode.OVERVIEW;
+                case OVERVIEW -> DisplayMode.INPUT;
             };
         }
 

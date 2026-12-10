@@ -6,7 +6,6 @@ import dev.dubhe.anvilcraft.init.block.ModBlocks;
 import dev.dubhe.anvilcraft.init.recipe.ModRecipeTypes;
 import dev.dubhe.anvilcraft.integration.jei.AnvilCraftJeiPlugin;
 import dev.dubhe.anvilcraft.integration.jei.drawable.JeiButton;
-import dev.dubhe.anvilcraft.integration.jei.util.JeiBlockIngredientUtil;
 import dev.dubhe.anvilcraft.integration.jei.util.JeiRecipeUtil;
 import dev.dubhe.anvilcraft.integration.jei.util.JeiRenderHelper;
 import dev.dubhe.anvilcraft.integration.jei.util.JeiTextureConstants;
@@ -106,17 +105,17 @@ public class MultiBlockCraftingCategory implements IRecipeCategory<RecipeHolder<
 
     @Override
     public Component getTitle() {
-        return TITLE;
+        return MultiBlockCraftingCategory.TITLE;
     }
 
     @Override
     public int getWidth() {
-        return WIDTH;
+        return MultiBlockCraftingCategory.WIDTH;
     }
 
     @Override
     public int getHeight() {
-        return START_HEIGHT + ROWS * 18;
+        return MultiBlockCraftingCategory.START_HEIGHT + MultiBlockCraftingCategory.ROWS * 18;
     }
 
     @Override
@@ -136,13 +135,13 @@ public class MultiBlockCraftingCategory implements IRecipeCategory<RecipeHolder<
             recipe.value().getPattern(),
             level == null ? null : level.registryAccess()
         );
-        ingredientList.sort(BY_COUNT_DECREASING);
+        ingredientList.sort(MultiBlockCraftingCategory.BY_COUNT_DECREASING);
 
         int slotIndex = 0;
         for (ItemStack stack : ingredientList) {
             int row = slotIndex / 9;
             int col = slotIndex % 9;
-            builder.addSlot(RecipeIngredientRole.INPUT, col * 18 + 1, START_HEIGHT + row * 18 + 1)
+            builder.addSlot(RecipeIngredientRole.INPUT, col * 18 + 1, MultiBlockCraftingCategory.START_HEIGHT + row * 18 + 1)
                 .addItemStack(stack);
             slotIndex++;
         }
@@ -154,7 +153,7 @@ public class MultiBlockCraftingCategory implements IRecipeCategory<RecipeHolder<
             TagKey<Item> itemTag = TagKey.create(Registries.ITEM, blockTag.location());
             int row = slotIndex / 9;
             int col = slotIndex % 9;
-            var slot = builder.addSlot(RecipeIngredientRole.INPUT, col * 18 + 1, START_HEIGHT + row * 18 + 1);
+            var slot = builder.addSlot(RecipeIngredientRole.INPUT, col * 18 + 1, MultiBlockCraftingCategory.START_HEIGHT + row * 18 + 1);
             BuiltInRegistries.ITEM.getTag(itemTag).ifPresent(tag -> tag.stream().forEach(
                 holder -> slot.addItemStack(new ItemStack(holder.value(), count))
             ));
@@ -182,7 +181,7 @@ public class MultiBlockCraftingCategory implements IRecipeCategory<RecipeHolder<
         }
         final boolean renderAllLayers = level.isAllLayersVisible();
         final int visibleLayer = level.getCurrentVisibleLayer();
-        RenderSupport.renderLevelLike(level, guiGraphics, 45, 50, SCALE_FAC, 2.0f);
+        RenderSupport.renderLevelLike(level, guiGraphics, 45, 50, MultiBlockCraftingCategory.SCALE_FAC, 2.0f);
         final Minecraft minecraft = Minecraft.getInstance();
         PoseStack pose = guiGraphics.pose();
         int sizeY = level.verticalSize();
@@ -197,23 +196,10 @@ public class MultiBlockCraftingCategory implements IRecipeCategory<RecipeHolder<
             this.layerUpButton(mouseX, mouseY).draw(guiGraphics, 137, 10);
             this.layerDownButton(mouseX, mouseY).draw(guiGraphics, 149, 10);
         }
-        pose.pushPose();
-        pose.scale(0.03f, 0.03f, 1.0f);
-        this.conversion.draw(guiGraphics, 4300, 1700);
-        pose.popPose();
-        float anvilYOffset = JeiRenderHelper.getAnvilAnimationOffset(this.timer) / 3;
-        RenderSupport.renderBlock(
-            guiGraphics,
-            JeiBlockIngredientUtil.getRenderablePreviewState(ModBlocks.GIANT_ANVIL.getDefaultState()),
-            138,
-            44.8f + anvilYOffset,
-            20,
-            5,
-            RenderSupport.SINGLE_BLOCK
-        );
+        JeiRenderHelper.renderGiantAnvilAnimation(guiGraphics, 127.5f, 50.15f, this.conversion, this.timer);
         pose.pushPose();
         pose.scale(0.8f, 0.8f, 0.8f);
-        int textX = Math.round(WIDTH / 0.8f - minecraft.font.width(component) - 5);
+        int textX = Math.round(MultiBlockCraftingCategory.WIDTH / 0.8f - minecraft.font.width(component) - 5);
         guiGraphics.drawString(minecraft.font, component, textX, 0, 0xFF000000, false);
         int size = MultiblockUtil.size(recipe.value().getPattern());
         guiGraphics.drawString(
@@ -225,9 +211,9 @@ public class MultiBlockCraftingCategory implements IRecipeCategory<RecipeHolder<
         this.arrowOut.draw(guiGraphics, 110, 60);
         this.slot.draw(guiGraphics, 129, 69);
 
-        for (int i = 0; i < ROWS; i++) {
+        for (int i = 0; i < MultiBlockCraftingCategory.ROWS; i++) {
             for (int j = 0; j < 9; j++) {
-                this.slot.draw(guiGraphics, j * 18, START_HEIGHT + i * 18);
+                this.slot.draw(guiGraphics, j * 18, MultiBlockCraftingCategory.START_HEIGHT + i * 18);
             }
         }
     }
