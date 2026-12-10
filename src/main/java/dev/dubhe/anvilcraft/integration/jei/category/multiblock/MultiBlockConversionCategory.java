@@ -1,5 +1,7 @@
 package dev.dubhe.anvilcraft.integration.jei.category.multiblock;
 
+import dev.dubhe.anvilcraft.block.state.IFlexibleMultiPartBlockState;
+import dev.dubhe.anvilcraft.block.state.ISimpleMultiPartBlockState;
 import dev.dubhe.anvilcraft.client.support.LevelLikeDisplaySupport;
 import dev.dubhe.anvilcraft.client.support.RenderSupport;
 import dev.dubhe.anvilcraft.init.block.ModBlocks;
@@ -32,7 +34,10 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.RecipeHolder;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.properties.EnumProperty;
+import net.minecraft.world.level.block.state.properties.Property;
 import org.joml.Matrix3x2fStack;
 import org.jspecify.annotations.Nullable;
 
@@ -192,6 +197,7 @@ public class MultiBlockConversionCategory implements IRecipeCategory<RecipeHolde
 
         List<ItemStack> outputItems = MultiblockUtil.ingredientList(
             recipe.value().getOutputPattern(), Minecraft.getInstance().level.registryAccess());
+        normalizeMultiPartCounts(outputItems);
         outputItems.sort(MultiBlockConversionCategory.BY_COUNT_DECREASING);
 
         for (int i = 0; i < outputItems.size(); i++) {
@@ -203,6 +209,27 @@ public class MultiBlockConversionCategory implements IRecipeCategory<RecipeHolde
             var slot = builder.addSlot(RecipeIngredientRole.OUTPUT, this.outputSlotPosX(outputIndex) + 1, this.slotPosY(outputIndex++) + 1);
             choices.forEach(slot::add);
         }
+    }
+
+    private static void normalizeMultiPartCounts(List<ItemStack> stacks) {
+        for (ItemStack stack : stacks) {
+            int parts = partCount(Block.byItem(stack.getItem()));
+            if (parts > 1) stack.setCount(Math.max(1, stack.getCount() / parts));
+        }
+    }
+
+    private static boolean isMultiPart(Class<?> valueClass) {
+        return ISimpleMultiPartBlockState.class.isAssignableFrom(valueClass)
+            || IFlexibleMultiPartBlockState.class.isAssignableFrom(valueClass);
+    }
+
+    private static int partCount(Block block) {
+        for (Property<?> property : block.getStateDefinition().getProperties()) {
+            if (property instanceof EnumProperty<?> enumProperty && isMultiPart(enumProperty.getValueClass())) {
+                return enumProperty.getPossibleValues().size();
+            }
+        }
+        return 1;
     }
 
     @Override
