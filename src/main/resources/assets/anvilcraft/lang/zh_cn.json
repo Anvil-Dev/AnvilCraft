@@ -199,7 +199,7 @@
   "advancements.anvilcraft.transcendence.title": "超越限制",
   "advancements.anvilcraft.vanilla_iron_plate.description": "在冲压平台上砸铁锭以获得重质测重压力板",
   "advancements.anvilcraft.vanilla_iron_plate.title": "原版的铁板",
-  "advancements.anvilcraft.wither.description": "使用诅咒金转换信标",
+  "advancements.anvilcraft.wither.description": "使用诅咒金转化信标",
   "advancements.anvilcraft.wither.title": "解放凋灵之力",
   "anvilcraft.configuration.amulet_box_take_out_all_totem": "护符盒可取出所有图腾",
   "anvilcraft.configuration.amulet_box_take_out_all_totem.tooltip": "Shift + 右键取出手持护符盒内的所有图腾",
@@ -3523,7 +3523,7 @@
   "anvilcraft.configuration.ui.display_capacitor_count_in_hud": "在 HUD 中显示电容器数量",
   "anvilcraft.configuration.ui.display_capacitor_count_in_hud.tooltip": "控制是否在 HUD 中显示已充电的电容器数量",
   "anvilcraft.configuration.ui.enable_creative_variant_picker": "折叠彩色物品变体",
-  "anvilcraft.configuration.ui.enable_creative_variant_picker.tooltip": "控制是否将 16 色物品系列折叠为一个带有右键变体选择器的代表物品\n适用于两种创造模式物品栏布局（需要重启）",
+  "anvilcraft.configuration.ui.enable_creative_variant_picker.tooltip": "控制是否将 16 色物品系列折叠为一个带有右键变体选择器的代表物品\n适用于两种创造模式物品栏布局",
   "anvilcraft.configuration.ui.exit_category_setting_behaviour": "关闭类别设置时应用更改",
   "anvilcraft.configuration.ui.exit_category_setting_behaviour.tooltip": "控制关闭分类设置界面时的操作\n“应用更改”会保存更改，“放弃更改”会还原更改",
   "anvilcraft.configuration.ui.filter_item_display_interval_millis": "过滤器物品显示间隔时长",
@@ -3924,5 +3924,10 @@
   "tooltip.anvilcraft.pulse_generator.jade.reverse.off": "关",
   "tooltip.anvilcraft.pulse_generator.jade.reverse.on": "开",
   "anvilcraft.configuration.world.broken_crystals_ripen_times": "振晶催熟次数",
-  "anvilcraft.configuration.world.broken_crystals_ripen_times.tooltip": "控制巨型铁砧的撼地振晶催熟非紫水晶母岩的次数"
+  "anvilcraft.configuration.world.broken_crystals_ripen_times.tooltip": "控制巨型铁砧的撼地振晶催熟非紫水晶母岩的次数",
+  "gui.anvilcraft.category.anvilon_irradiation": "砧子辐照",
+  "gui.anvilcraft.category.anvilon_irradiation.required": "在辐照器周边放置至少 %s 个同类砧子",
+  "gui.anvilcraft.category.break_drop": "方块掉落",
+  "gui.anvilcraft.category.break_drop.fortune": "受时运影响",
+  "gui.anvilcraft.category.break_drop.silk_touch": "用精准采集挖掘时掉落自身"
 }
