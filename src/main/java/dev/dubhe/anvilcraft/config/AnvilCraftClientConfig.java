@@ -327,7 +327,7 @@ public class AnvilCraftClientConfig {
         @Comment(
             """
             Controls whether to fold 16-color item families into one representative item with a right-click variant picker
-            Applies to both creative inventory layouts (requires restart)"""
+            Applies to both creative inventory layout"""
         )
         public boolean enableCreativeVariantPicker = false;
 
