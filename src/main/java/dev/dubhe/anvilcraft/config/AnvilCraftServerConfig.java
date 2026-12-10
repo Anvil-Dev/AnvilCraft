@@ -437,7 +437,7 @@ public class AnvilCraftServerConfig {
         public int neutronIrradiatorRadiationInterval = 40;
 
         @Comment("Controls the number of Confined Anvilons the Neutron Irradiator needs to select a type")
-        @BoundedDiscrete(min = 1, max = 9)
+        @BoundedDiscrete(min = 1, max = 8)
         public int neutronIrradiatorTypeThreshold = 6;
 
         @Comment("Controls the maximum energy of the Propel Piston (in FE)")

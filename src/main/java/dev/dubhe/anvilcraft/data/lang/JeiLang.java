@@ -87,6 +87,11 @@ public class JeiLang {
         provider.add("gui.anvilcraft.category.beacon_conversion", "Beacon Conversion");
         provider.add("gui.anvilcraft.category.beacon_conversion.activate", "Use this item to activate beacon");
         provider.add("gui.anvilcraft.category.beacon_conversion.beacon_base", "Use this block as beacon base");
+        provider.add("gui.anvilcraft.category.break_drop", "Block Drops");
+        provider.add("gui.anvilcraft.category.break_drop.silk_touch", "Drops itself when mined with Silk Touch");
+        provider.add("gui.anvilcraft.category.break_drop.fortune", "Affected by Fortune");
+        provider.add("gui.anvilcraft.category.anvilon_irradiation", "Anvilon Irradiation");
+        provider.add("gui.anvilcraft.category.anvilon_irradiation.required", "Surround the irradiator with at least %s anvilons of the same type");
 
         provider.add("gui.anvilcraft.category.container_upgrade.drop_on_top", "Drop these items onto the container");
         provider.add("gui.anvilcraft.category.container_upgrade.strike", "Strike with an anvil to upgrade the container");
