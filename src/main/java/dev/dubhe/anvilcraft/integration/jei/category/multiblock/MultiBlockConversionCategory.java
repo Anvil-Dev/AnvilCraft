@@ -8,7 +8,6 @@ import dev.dubhe.anvilcraft.init.block.ModBlocks;
 import dev.dubhe.anvilcraft.init.recipe.ModRecipeTypes;
 import dev.dubhe.anvilcraft.integration.jei.AnvilCraftJeiPlugin;
 import dev.dubhe.anvilcraft.integration.jei.drawable.JeiButton;
-import dev.dubhe.anvilcraft.integration.jei.util.JeiBlockIngredientUtil;
 import dev.dubhe.anvilcraft.integration.jei.util.JeiRecipeUtil;
 import dev.dubhe.anvilcraft.integration.jei.util.JeiRenderHelper;
 import dev.dubhe.anvilcraft.integration.jei.util.JeiTextures;
@@ -197,7 +196,7 @@ public class MultiBlockConversionCategory implements IRecipeCategory<RecipeHolde
 
         List<ItemStack> outputItems = MultiblockUtil.ingredientList(
             recipe.value().getOutputPattern(), Minecraft.getInstance().level.registryAccess());
-        normalizeMultiPartCounts(outputItems);
+        MultiBlockConversionCategory.normalizeMultiPartCounts(outputItems);
         outputItems.sort(MultiBlockConversionCategory.BY_COUNT_DECREASING);
 
         for (int i = 0; i < outputItems.size(); i++) {
@@ -213,7 +212,7 @@ public class MultiBlockConversionCategory implements IRecipeCategory<RecipeHolde
 
     private static void normalizeMultiPartCounts(List<ItemStack> stacks) {
         for (ItemStack stack : stacks) {
-            int parts = partCount(Block.byItem(stack.getItem()));
+            int parts = MultiBlockConversionCategory.partCount(Block.byItem(stack.getItem()));
             if (parts > 1) stack.setCount(Math.max(1, stack.getCount() / parts));
         }
     }
@@ -225,7 +224,10 @@ public class MultiBlockConversionCategory implements IRecipeCategory<RecipeHolde
 
     private static int partCount(Block block) {
         for (Property<?> property : block.getStateDefinition().getProperties()) {
-            if (property instanceof EnumProperty<?> enumProperty && isMultiPart(enumProperty.getValueClass())) {
+            if (
+                property instanceof EnumProperty<?> enumProperty
+                && MultiBlockConversionCategory.isMultiPart(enumProperty.getValueClass())
+            ) {
                 return enumProperty.getPossibleValues().size();
             }
         }
@@ -294,15 +296,7 @@ public class MultiBlockConversionCategory implements IRecipeCategory<RecipeHolde
                     this.slot.draw(graphics, this.outputSlotPosX(i), this.slotPosY(i));
                 }
                 this.arrowOut.draw(graphics, 73, 40);
-                pose.pushMatrix();
-                pose.scale(0.03F, 0.03F);
-                this.conversion.draw(graphics, 2375, 875);
-                pose.popMatrix();
-                float anvilYOffset = JeiRenderHelper.getAnvilAnimationOffset(this.timer) / 3;
-                graphics.nextStratum();
-                RenderSupport.renderBlockAt(graphics,
-                    JeiBlockIngredientUtil.getRenderablePreviewState(ModBlocks.GIANT_ANVIL.getDefaultState()),
-                    80, 19.8F + anvilYOffset, 5);
+                JeiRenderHelper.renderGiantAnvilAnimation(graphics, 69.5F, 25.15F, this.conversion, this.timer);
                 pose.pushMatrix();
                 pose.scale(0.8F, 0.8F);
                 int size = recipe.value().getSize();
