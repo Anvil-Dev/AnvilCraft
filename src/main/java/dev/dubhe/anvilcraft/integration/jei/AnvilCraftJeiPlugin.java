@@ -18,7 +18,9 @@ import dev.dubhe.anvilcraft.client.gui.screen.TranscendenceSmithingScreen;
 import dev.dubhe.anvilcraft.init.block.ModBlocks;
 import dev.dubhe.anvilcraft.init.item.ModItems;
 import dev.dubhe.anvilcraft.integration.jei.category.AnvilCollisionCraftCategory;
+import dev.dubhe.anvilcraft.integration.jei.category.AnvilonIrradiationCategory;
 import dev.dubhe.anvilcraft.integration.jei.category.BeaconConversionCategory;
+import dev.dubhe.anvilcraft.integration.jei.category.BreakDropCategory;
 import dev.dubhe.anvilcraft.integration.jei.category.ChargerChargingCategory;
 import dev.dubhe.anvilcraft.integration.jei.category.DecayCategory;
 import dev.dubhe.anvilcraft.integration.jei.category.EnergyWeaponCategory;
@@ -55,7 +57,9 @@ import dev.dubhe.anvilcraft.integration.jei.category.multiblock.MultiBlockConver
 import dev.dubhe.anvilcraft.integration.jei.category.multiblock.MultiBlockCraftingCategory;
 import dev.dubhe.anvilcraft.integration.jei.handlers.GhostIngredientHandler;
 import dev.dubhe.anvilcraft.integration.jei.handlers.SmithingTemplateGhostHandler;
+import dev.dubhe.anvilcraft.integration.jei.recipe.AnvilonIrradiationRecipe;
 import dev.dubhe.anvilcraft.integration.jei.recipe.BeaconConversionRecipe;
+import dev.dubhe.anvilcraft.integration.jei.recipe.BreakDropRecipe;
 import dev.dubhe.anvilcraft.integration.jei.recipe.DecayRecipe;
 import dev.dubhe.anvilcraft.integration.jei.recipe.MeshRecipeGroup;
 import dev.dubhe.anvilcraft.integration.jei.recipe.MineralFountainJeiRecipe;
@@ -148,6 +152,10 @@ public class AnvilCraftJeiPlugin implements IModPlugin {
     public static final IRecipeType<MeshRecipeGroup> MESH = createRecipeType("mesh", MeshRecipeGroup.class);
     public static final IRecipeType<BeaconConversionRecipe> BEACON_CONVERSION =
         createRecipeType("beacon_conversion", BeaconConversionRecipe.class);
+    public static final IRecipeType<AnvilonIrradiationRecipe> ANVILON_IRRADIATION =
+        createRecipeType("anvilon_irradiation", AnvilonIrradiationRecipe.class);
+    public static final IRecipeType<BreakDropRecipe> BREAK_DROP =
+        createRecipeType("break_drop", BreakDropRecipe.class);
     public static final IRecipeType<UseItemOnBlockRecipe> USE_ITEM_ON_BLOCK =
         createRecipeType("use_item_on_block", UseItemOnBlockRecipe.class);
     public static final IRecipeType<DecayRecipe> DECAY = createRecipeType("decay", DecayRecipe.class);
@@ -223,6 +231,8 @@ public class AnvilCraftJeiPlugin implements IModPlugin {
         JewelCraftingCategory.registerRecipes(registration);
         PortalConversionCategory.registerRecipes(registration);
         BeaconConversionCategory.registerRecipes(registration);
+        AnvilonIrradiationCategory.registerRecipes(registration);
+        BreakDropCategory.registerRecipes(registration);
         UseItemOnBlockCategory.registerRecipes(registration);
         DecayCategory.registerRecipes(registration);
         ChargerChargingCategory.registerRecipes(registration);
@@ -257,6 +267,8 @@ public class AnvilCraftJeiPlugin implements IModPlugin {
         JewelCraftingCategory.registerRecipeCatalysts(registration);
         PortalConversionCategory.registerRecipeCatalysts(registration);
         BeaconConversionCategory.registerRecipeCatalysts(registration);
+        AnvilonIrradiationCategory.registerRecipeCatalysts(registration);
+        BreakDropCategory.registerRecipeCatalysts(registration);
         DecayCategory.registerRecipeCatalysts(registration);
         ChargerChargingCategory.registerRecipeCatalysts(registration);
         MultipleToOneSmithingCategory.registerRecipeCatalysts(registration);
@@ -309,6 +321,8 @@ public class AnvilCraftJeiPlugin implements IModPlugin {
         registration.addRecipeCategories(new JewelCraftingCategory(guiHelper));
         registration.addRecipeCategories(new PortalConversionCategory(guiHelper));
         registration.addRecipeCategories(new BeaconConversionCategory(guiHelper));
+        registration.addRecipeCategories(new AnvilonIrradiationCategory(guiHelper));
+        registration.addRecipeCategories(new BreakDropCategory(guiHelper));
         registration.addRecipeCategories(new UseItemOnBlockCategory(guiHelper));
         registration.addRecipeCategories(new DecayCategory(guiHelper));
         registration.addRecipeCategories(new ChargerChargingCategory(guiHelper));
