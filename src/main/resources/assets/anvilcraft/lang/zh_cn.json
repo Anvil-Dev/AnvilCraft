@@ -3924,5 +3924,12 @@
   "tooltip.anvilcraft.pulse_generator.jade.reverse.off": "关",
   "tooltip.anvilcraft.pulse_generator.jade.reverse.on": "开",
   "anvilcraft.configuration.world.broken_crystals_ripen_times": "振晶催熟次数",
-  "anvilcraft.configuration.world.broken_crystals_ripen_times.tooltip": "控制巨型铁砧的撼地振晶催熟非紫水晶母岩的次数"
+  "anvilcraft.configuration.world.broken_crystals_ripen_times.tooltip": "控制巨型铁砧的撼地振晶催熟非紫水晶母岩的次数",
+  "anvilcraft.configuration.section.anvilcraft.synced.toml": "铁砧工艺同步配置",
+  "anvilcraft.configuration.section.anvilcraft.synced.toml.title": "铁砧工艺同步配置",
+  "gui.anvilcraft.category.anvilon_irradiation": "砧子辐照",
+  "gui.anvilcraft.category.anvilon_irradiation.required": "在辐照器周边放置至少 %s 个同类砧子",
+  "gui.anvilcraft.category.break_drop": "方块掉落",
+  "gui.anvilcraft.category.break_drop.fortune": "受时运影响",
+  "gui.anvilcraft.category.break_drop.silk_touch": "用精准采集挖掘时掉落自身"
 }
