@@ -8,23 +8,11 @@ items:
 
 # Totem of Recovery
 
-<row halign="center">
-<item id="anvilcraft:totem_of_recovery"/>
-</row>
+<recipe id="anvilcraft:totem_of_recovery"/>
 
 ## Totem of Recovery
 
-- Similar to a Totem of Undying, triggers when the player takes fatal damage (but also works against void damage); upon consumption, gives the player a Recovery Pearl item
-- When consumed, grants the same potion effects as a Totem of Undying, teleports the player to their current respawn point, and sets the player's death location to the pre-teleport position; using a Recovery Pearl afterwards can return the player to the pre-teleport location
-
-## Acquisition
-
-<row halign="center">
-<recipe id="anvilcraft:totem_of_recovery"/>
-</row>
-
----
-
-## Related
-
-- [Recovery Pearl](151_recovery_pearl.md)
+1. Similar to a <ref item="minecraft:totem_of_undying"/>, it triggers after the player takes fatal damage (including void damage) and is consumed
+2. Grants the player the same potion effects as a Totem of Undying
+3. Sets the player's death location to the position where the fatal damage was taken
+4. Gives the user a <ref item="anvilcraft:recovery_pearl"/>, used to teleport back

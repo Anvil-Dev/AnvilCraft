@@ -4,4 +4,12 @@ navigation:
   icon: "anvilcraft:ancient_sea_reef"
 ---
 
-介绍部分其他章节未涉及到的生产配方
+<row halign="center">
+
+<item id="minecraft:sponge"/>
+<item id="minecraft:diamond"/>
+<item id="minecraft:heart_of_the_sea"/>
+
+</row>
+
+**古砧人在民间收集的未被其它章节涉及的生产配方**

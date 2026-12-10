@@ -8,17 +8,9 @@ items:
 
 # Recovery Pearl
 
-<row halign="center">
 <recipe id="anvilcraft:recovery_pearl"/>
-</row>
 
-
-- Right-click to use; teleports the player to their last death point
-- If the player is within 12 blocks of their last death point, right-clicking will teleport them to their respawn point
+- Right-click to use; teleports the player to their last **death point**
+- If the player is within **less than** 12 blocks of their last death point, using it instead teleports them to their **respawn point**
 - Consumed upon use and deals 4 points of fall damage to the player
-
----
-
-## Related
-
-- [Totem of Recovery](152_totem_of_recovery.md)
+- Used to craft the <ref item="anvilcraft:totem_of_recovery"/>

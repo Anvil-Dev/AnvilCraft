@@ -1,24 +1,16 @@
 ---
 navigation:
-  title: "§2回溯珍珠"
+  title: "§2追溯珍珠"
   icon: "anvilcraft:recovery_pearl"
 items:
   - anvilcraft:recovery_pearl
 ---
 
-# 回溯珍珠
+# 追溯珍珠
 
-<row halign="center">
 <recipe id="anvilcraft:recovery_pearl"/>
-</row>
 
-
-- 右键使用将玩家传送到上个死亡点
-- 玩家距离上个死亡点距离小于12格时，右键使用将玩家传送回重生点
+- 右键使用将玩家传送到上个**死亡点**
+- 若玩家与上个死亡点的**距离小于**12格，改为将玩家传送回**重生点**
 - 使用后消耗，对玩家造成4点摔落伤害
-
----
-
-## 相关
-
-- [回溯图腾](152_totem_of_recovery.md)
+- 可用于制作<ref item="anvilcraft:totem_of_recovery"/>

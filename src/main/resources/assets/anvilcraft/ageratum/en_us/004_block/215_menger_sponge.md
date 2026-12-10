@@ -20,12 +20,27 @@ A sponge with infinite surface area
 Recommended: [mass-produce sponges](../008_recipe/002_sponge_gemmule.md)
 </tip>
 
-## Function
+## Clearing Fluids
+
+<row halign="center">
+
+<item id="minecraft:bucket"/>
+<item id="minecraft:cauldron"/>
+<item id="anvilcraft:fish_tank"/>
+
+</row>
 
 - As a block, when touching fluids, it absorbs and destroys any fluid within a 6-block radius, and never saturates
 - As an item, it can empty fluid from cauldrons (automatable via dispenser)
 
 ## Tank Amplification
+
+<row halign="center">
+
+<item id="anvilcraft:fluid_tank"/>
+<item id="anvilcraft:large_fluid_tank"/>
+
+</row>
 
 - When <ref item="anvilcraft:fluid_tank"/> is at the center of a 3x3x3 <ref item="anvilcraft:menger_sponge"/> structure, its capacity becomes 12800B. Once full, it accepts and supplies fluid infinitely; breaking the structure clears that state and restores its 16B capacity
 
@@ -47,4 +62,3 @@ During in-game detection, the air portion in the <ref item="anvilcraft:menger_sp
 </info>
 
 <structure id="../../structures/menger_sponge_struct.snbt"/>
-

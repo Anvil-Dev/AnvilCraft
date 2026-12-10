@@ -10,18 +10,17 @@ items:
 
 <recipe id="anvilcraft:building_rod"/>
 
-# Energy Tool
+- Can be charged with a <ref item="anvilcraft:capacitor"/> or <ref item="anvilcraft:charger"/>, storing up to 8 MFE
+- While carried, whether charged or not, grants +3 block and entity interaction range
 
-- Can be charged with a <ref item="anvilcraft:capacitor"/> or <ref item="anvilcraft:charger"/>
-- Stores up to 8 MFE
+# Fill Mode
 
-# Passive Effect
+<row halign="center">
 
-- Active while carried; whether charged or not, grants +3 block and entity interaction range
+<item id="anvilcraft:building_rod"/>
+<item id="minecraft:dirt"/>
 
-# Active Functions
-
-## Fill Mode
+</row>
 
 Enabled when the <ref item="anvilcraft:building_rod"/> is held in one hand and a *block* is held in the other.
 
@@ -29,30 +28,29 @@ Enabled when the <ref item="anvilcraft:building_rod"/> is held in one hand and a
 - Each placed block consumes 100 FE, up to 4,096 blocks per placement
 
 <info>
-While selecting the second position, you can hold Ctrl to select a position in midair
+While selecting the second position, you can hold Ctrl to fix the projection distance and select a position in midair
 </info>
 
 <info>
 When placing infinite fluids such as water, at most two buckets of water are consumed at a time
 </info>
 
-### Placement Behavior
+## Placement Behavior
 
 - Automatically uses items and fluids from the player's inventory and carried containers
 - Cancels placement when materials are insufficient instead of placing only part of the selection
 - Places at most 4,096 blocks at a time
 
-## Blueprint Mode
+# Blueprint Mode
+
+<row halign="center">
+
+<item id="anvilcraft:building_rod"/>
+<item id="anvilcraft:structure_disk"/>
+
+</row>
 
 Enabled when the <ref item="anvilcraft:building_rod"/> is held in one hand and a <ref item="anvilcraft:structure_disk"/> with a **saved structure** is held in the other.
-
-1. Hold Ctrl to fix the projection distance, then right-click to lock the projection
-2. Adjust the projection with the controls:
-  - ↑, ←, ↓, →, PgUp, and PgDn move it
-  - **-** and **=** rotate it
-  - \ mirrors it
-  - Left-click: cancel placement
-3. Right-click again to attempt placement
 
 - Cancels placement when materials are insufficient instead of placing only part of the blueprint; holding Shift builds only the portions for which materials are available
 
@@ -64,7 +62,8 @@ If the blueprint is missing materials and you are carrying a book, a material li
 If you prefer not to adjust it with keybinds, you can configure scroll-wheel adjustment in the settings (config)
 </info>
 
-## Extra Behavior
+
+# Extra Behavior
 
 <tip>
 When filling a large area, the placement completes even if the remaining power is insufficient to fill every block. This is intended behavior, not a bug
