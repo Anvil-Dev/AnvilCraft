@@ -56,7 +56,7 @@ items:
 | <ref item="anvilcraft:giant_anvil"/> | 1    | 2    | 3    | 4    | 5    | 6    | 7    | 8    |
 
 <info>
-<ref item="anvilcraft:spectral_anvil"/>始终为 1
+<ref item="anvilcraft:spectral_anvil"/>的下落距离固定为 2 处理，始终产生 2 个电荷
 </info>
 
 <tip>

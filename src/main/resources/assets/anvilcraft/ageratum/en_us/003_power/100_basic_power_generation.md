@@ -56,7 +56,7 @@ The following block behaviors generate charges:
 | <ref item="anvilcraft:giant_anvil"/>       | 1        | 2        | 3        | 4        | 5        | 6        | 7        | 8         |
 
 <info>
-Anvils not listed in the tables generate charges the same way as the <ref item="minecraft:anvil"/>
+The <ref item="anvilcraft:spectral_anvil"/> always uses a fixed fall distance of 2, so it always generates 2 charges regardless of its actual fall height
 </info>
 
 <tip>
