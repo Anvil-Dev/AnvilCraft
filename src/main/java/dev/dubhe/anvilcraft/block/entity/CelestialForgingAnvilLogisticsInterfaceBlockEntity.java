@@ -4,6 +4,7 @@ import dev.anvilcraft.lib.v2.rpc.CallableParam;
 import dev.anvilcraft.lib.v2.rpc.IRemoteCallableValidator;
 import dev.anvilcraft.lib.v2.rpc.RemoteCallable;
 import dev.dubhe.anvilcraft.api.itemhandler.FilteredItemStackHandler;
+import dev.dubhe.anvilcraft.api.itemhandler.ItemHandlerUtil;
 import dev.dubhe.anvilcraft.block.cfa.CelestialForgingAnvilBlock;
 import dev.dubhe.anvilcraft.block.cfa.interfaces.CelestialForgingAnvilInterfaceBlock;
 import dev.dubhe.anvilcraft.block.state.Cube323PartHalf;
@@ -31,7 +32,6 @@ import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.items.IItemHandler;
 import net.neoforged.neoforge.items.IItemHandlerModifiable;
 import net.neoforged.neoforge.items.ItemHandlerHelper;
@@ -266,11 +266,12 @@ public class CelestialForgingAnvilLogisticsInterfaceBlockEntity extends BlockEnt
 
             Direction facing = state.getValue(CelestialForgingAnvilInterfaceBlock.FACING);
             BlockPos targetPos = worldPosition.relative(facing);
-            IItemHandler targetHandler = level.getCapability(
-                Capabilities.ItemHandler.BLOCK, targetPos, facing.getOpposite()
+            List<IItemHandler> targetHandlers = ItemHandlerUtil.getTargetItemHandlerList(
+                targetPos, facing.getOpposite(), level
             );
+            boolean hasTarget = targetHandlers != null && !targetHandlers.isEmpty();
             Vec3 ejectPos = targetPos.getCenter();
-            if (targetHandler == null) {
+            if (!hasTarget) {
                 AABB ejectArea = new AABB(
                     ejectPos.add(-0.125, -0.125, -0.125),
                     ejectPos.add(0.125, 0.125, 0.125)
@@ -287,7 +288,7 @@ public class CelestialForgingAnvilLogisticsInterfaceBlockEntity extends BlockEnt
                 ItemStack stack = handler.getStackInSlot(slot);
                 if (stack.isEmpty()) continue;
                 int toExtract = Math.min(stack.getCount(), MAX_EJECT_PER_OP);
-                if (targetHandler == null) {
+                if (!hasTarget) {
                     AABB itemDetectionArea = new AABB(targetPos).expandTowards(0, -0.5, 0);
                     int existingCount = level.getEntitiesOfClass(ItemEntity.class, itemDetectionArea).stream()
                         .map(ItemEntity::getItem)
@@ -300,9 +301,13 @@ public class CelestialForgingAnvilLogisticsInterfaceBlockEntity extends BlockEnt
                 ItemStack extracted = handler.extractItem(slot, toExtract, false);
                 if (extracted.isEmpty()) continue;
 
-                /// 尝试插入到目标容器中
-                if (targetHandler != null) {
-                    ItemStack remainder = ItemHandlerHelper.insertItem(targetHandler, extracted, false);
+                /// 尝试插入到目标方块或实体容器中
+                if (hasTarget) {
+                    ItemStack remainder = extracted;
+                    for (IItemHandler targetHandler : targetHandlers) {
+                        remainder = ItemHandlerHelper.insertItem(targetHandler, remainder, false);
+                        if (remainder.isEmpty()) break;
+                    }
                     if (!remainder.isEmpty()) {
                         // 输出容器拒收的余量属于原库存，退回时只同步数量。
                         this.resolveItemHandler().insertItem(slot, remainder, false);
