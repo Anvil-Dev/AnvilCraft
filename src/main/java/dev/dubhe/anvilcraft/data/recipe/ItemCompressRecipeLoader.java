@@ -81,7 +81,7 @@ public class ItemCompressRecipeLoader {
             .save(provider);
 
         ItemCompressRecipe.builder()
-            .requires(items, Tags.Items.STORAGE_BLOCKS_COPPER, 2)
+            .requires(items, Tags.BlockItems.STORAGE_BLOCKS_COPPER.item(), 2)
             .requires(
                 ItemIngredientPredicate
                     .of(ModBlocks.RESIN_BLOCK.asItem())
@@ -110,7 +110,7 @@ public class ItemCompressRecipeLoader {
 
         ExtendInWorldRecipeBuilder.extendCompatible(ModRecipeTriggers.ON_ANVIL_FALL_ON)
             .hasItemIngredient(builder -> builder
-                .of(items, Tags.Items.STORAGE_BLOCKS_COPPER)
+                .of(items, Tags.BlockItems.STORAGE_BLOCKS_COPPER.item())
                 .count(2)
                 .offset(0.0, -0.375, 0.0)
                 .range(0.75, 0.75, 0.75)

@@ -11,8 +11,8 @@ import net.neoforged.neoforge.common.Tags;
 
 public class BlockCrushRecipeLoader {
     public static void init(RegistrumRecipeProvider provider) {
-        BlockCrushRecipeLoader.blockCrush(provider, Tags.Blocks.COBBLESTONES_NORMAL, Blocks.GRAVEL);
-        BlockCrushRecipeLoader.blockCrush(provider, Tags.Blocks.GRAVELS, Blocks.SAND);
+        BlockCrushRecipeLoader.blockCrush(provider, Tags.BlockItems.COBBLESTONES_NORMAL.block(), Blocks.GRAVEL);
+        BlockCrushRecipeLoader.blockCrush(provider, Tags.BlockItems.GRAVELS.block(), Blocks.SAND);
         BlockCrushRecipeLoader.blockCrush(provider, Blocks.POLISHED_GRANITE, Blocks.GRANITE);
         BlockCrushRecipeLoader.blockCrush(provider, Blocks.GRANITE, Blocks.RED_SAND);
         BlockCrushRecipeLoader.blockCrush(provider, Blocks.POLISHED_ANDESITE, Blocks.ANDESITE);
@@ -25,9 +25,9 @@ public class BlockCrushRecipeLoader {
         BlockCrushRecipeLoader.blockCrush(provider, Blocks.DEEPSLATE_TILES, Blocks.CRACKED_DEEPSLATE_TILES);
         BlockCrushRecipeLoader.blockCrush(provider, Blocks.POLISHED_BLACKSTONE_BRICKS, Blocks.CRACKED_POLISHED_BLACKSTONE_BRICKS);
         BlockCrushRecipeLoader.blockCrush(provider, Blocks.SOUL_SOIL, Blocks.SOUL_SAND);
-        BlockCrushRecipeLoader.blockCrush(provider, Tags.Blocks.NETHERRACKS, ModBlocks.NETHER_DUST.get());
-        BlockCrushRecipeLoader.blockCrush(provider, Tags.Blocks.END_STONES, ModBlocks.END_DUST.get());
-        BlockCrushRecipeLoader.blockCrush(provider, Tags.Blocks.PLAYER_WORKSTATIONS_FURNACES, ModBlocks.BURNING_HEATER.get());
+        BlockCrushRecipeLoader.blockCrush(provider, Tags.BlockItems.NETHERRACKS.block(), ModBlocks.NETHER_DUST.get());
+        BlockCrushRecipeLoader.blockCrush(provider, Tags.BlockItems.END_STONES.block(), ModBlocks.END_DUST.get());
+        BlockCrushRecipeLoader.blockCrush(provider, Tags.BlockItems.PLAYER_WORKSTATIONS_FURNACES.block(), ModBlocks.BURNING_HEATER.get());
     }
 
     private static void blockCrush(RegistrumRecipeProvider provider, TagKey<Block> input, Block result) {

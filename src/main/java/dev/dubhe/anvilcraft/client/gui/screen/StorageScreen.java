@@ -3422,6 +3422,8 @@ public class StorageScreen extends AbstractContainerScreen<StorageMenu> {
             graphic.fill(GuiPipeline.DEFAULT, left, top, left + stack.getBarWidth(), top + 1, ARGB.opaque(stack.getBarColor()));
         }
         // endregion
+        var decoratorHandler = ItemDecoratorHandler.of(stack);
+        decoratorHandler.extractDecorations(graphic, minecraft.font, stack, x, y, true);
         // region graphic.itemCooldown(stack, x, y);
         LocalPlayer player = minecraft.player;
         float cooldown = player == null
@@ -3439,7 +3441,7 @@ public class StorageScreen extends AbstractContainerScreen<StorageMenu> {
         int color = count == 0 ? 0xFFFFAA00 : -1;
         StorageScreen.renderSlotCount(graphic, minecraft.font, amount, color, x, y);
         // endregion
+        decoratorHandler.extractDecorations(graphic, minecraft.font, stack, x, y, false);
         graphic.pose().popMatrix();
-        ItemDecoratorHandler.of(stack).render(graphic, minecraft.font, stack, x, y);
     }
 }

@@ -261,7 +261,7 @@ public class VanillaRecipesWrap {
     }
 
     private static void wrapItemCompress(Recipe<?> source, Ingredient first, int count, ItemStackTemplate result) {
-        if (!result.is(Tags.Items.STORAGE_BLOCKS) && !result.is(ModItemTags.COMPRESS_ITEM)) return;
+        if (!result.is(Tags.BlockItems.STORAGE_BLOCKS.item()) && !result.is(ModItemTags.COMPRESS_ITEM)) return;
         ItemCompressRecipe recipe = ItemCompressRecipe.builder()
             .requires(new ItemIngredientPredicate(
                 Optional.of(first.getValues()),

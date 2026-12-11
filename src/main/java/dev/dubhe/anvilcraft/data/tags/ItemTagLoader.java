@@ -250,7 +250,7 @@ public class ItemTagLoader {
             .addElement(ModItems.CREAM.getId())
             .addElement(ModItems.FLOUR.getId())
             .addElement(ModItems.DOUGH.getId());
-        provider.rawBuilder(Tags.Items.PLAYER_WORKSTATIONS_CRAFTING_TABLES)
+        provider.rawBuilder(Tags.BlockItems.PLAYER_WORKSTATIONS_CRAFTING_TABLES.item())
             .addElement(ModBlocks.TRANSPARENT_CRAFTING_TABLE.getId());
         provider.rawBuilder(BlockItemTags.SLABS.item()).addElement(ModBlocks.PLYWOOD_SLAB.getId());
         provider.rawBuilder(ItemTags.WOODEN_SLABS).addElement(ModBlocks.PLYWOOD_SLAB.getId());
@@ -295,11 +295,11 @@ public class ItemTagLoader {
             .addElement(ItemTagLoader.findId(ModBlocks.HEAVY_IRON_BLOCK.asItem()))
             .addElement(ItemTagLoader.findId(ModBlocks.LEVITATION_POWDER_BLOCK.asItem()))
             .addTag(Tags.Items.INGOTS.location())
-            .addTag(Tags.Items.STORAGE_BLOCKS.location());
+            .addTag(Tags.BlockItems.STORAGE_BLOCKS.item().location());
 
         provider.rawBuilder(ModItemTags.SUPER_HEATING_BOOST_PRODUCTION)
             .addTag(Tags.Items.RAW_MATERIALS.location())
-            .addTag(Tags.Items.ORES.location())
+            .addTag(Tags.BlockItems.ORES.item().location())
             .addElement(ItemTagLoader.findId(Items.SEA_PICKLE))
             .addElement(ItemTagLoader.findId(Items.CACTUS));
 

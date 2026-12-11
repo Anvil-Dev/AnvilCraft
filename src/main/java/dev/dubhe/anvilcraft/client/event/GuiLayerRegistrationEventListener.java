@@ -24,15 +24,15 @@ import net.minecraft.world.phys.HitResult;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
-import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
+import net.neoforged.neoforge.client.event.RegisterHudLayersEvent;
+import net.neoforged.neoforge.client.gui.VanillaHudLayers;
 
 @EventBusSubscriber(modid = AnvilCraft.MOD_ID, value = Dist.CLIENT)
 public class GuiLayerRegistrationEventListener {
 
     @SubscribeEvent
-    public static void onRegister(RegisterGuiLayersEvent event) {
-        event.registerAbove(VanillaGuiLayers.CONTEXTUAL_INFO_BAR,
+    public static void onRegister(RegisterHudLayersEvent event) {
+        event.registerAbove(VanillaHudLayers.CONTEXTUAL_INFO_BAR,
             AnvilCraft.of("power_grid_indicator"), PowerGridHUD::render);
         event.registerAboveAll(AnvilCraft.of("overworld_like_collapse"),
             OverworldLikeCollapseOverlay::render);

@@ -164,11 +164,11 @@ public class ItemCrushRecipeLoader {
 
         ItemCrushRecipeLoader.blockCrush(provider, Items.STONE, Items.COBBLESTONE);
         ItemCrushRecipe.builder()
-            .requires(items, Tags.Items.COBBLESTONES_NORMAL)
+            .requires(items, Tags.BlockItems.COBBLESTONES_NORMAL.item())
             .result(Items.GRAVEL, 0.8F)
             .save(provider, "block_crush/gravel_from_cobblestone");
         ItemCrushRecipe.builder()
-            .requires(items, Tags.Items.GRAVELS)
+            .requires(items, Tags.BlockItems.GRAVELS.item())
             .result(Items.SAND, 0.8F)
             .save(provider, "block_crush/sand_from_gravel");
         ItemCrushRecipeLoader.blockCrush(provider, Items.POLISHED_GRANITE, Items.GRANITE);
@@ -184,11 +184,11 @@ public class ItemCrushRecipeLoader {
         ItemCrushRecipeLoader.blockCrush(provider, Items.POLISHED_BLACKSTONE_BRICKS, Items.CRACKED_POLISHED_BLACKSTONE_BRICKS);
         ItemCrushRecipeLoader.blockCrush(provider, Items.SOUL_SOIL, Items.SOUL_SAND);
         ItemCrushRecipe.builder()
-            .requires(items, Tags.Items.NETHERRACKS)
+            .requires(items, Tags.BlockItems.NETHERRACKS.item())
             .result(ModBlocks.NETHER_DUST.get(), 0.8F)
             .save(provider, "block_crush/nether_dust_from_netherrack");
         ItemCrushRecipe.builder()
-            .requires(items, Tags.Items.END_STONES)
+            .requires(items, Tags.BlockItems.END_STONES.item())
             .result(ModBlocks.END_DUST.get(), 0.8F)
             .save(provider, "block_crush/end_dust_from_end_stone");
 

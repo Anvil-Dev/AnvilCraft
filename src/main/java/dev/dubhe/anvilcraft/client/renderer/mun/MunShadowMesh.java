@@ -95,7 +95,7 @@ final class MunShadowMesh implements AutoCloseable {
         // 遮光玻璃确实阻光；普通玻璃、冰等透光材质不能因使用 cutout 而变成实心投影。
         return state.getLightDampening() >= 15
             || !(state.getBlock() instanceof HalfTransparentBlock
-                || state.is(Tags.Blocks.GLASS_BLOCKS) || state.is(Tags.Blocks.GLASS_PANES));
+                || state.is(Tags.BlockItems.GLASS_BLOCKS.block()) || state.is(Tags.BlockItems.GLASS_PANES.block()));
     }
 
     public static boolean fullCube(BlockState state, BlockGetter level, BlockPos pos) {

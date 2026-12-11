@@ -95,7 +95,7 @@ public class AnvilCollisionCraftRecipeLoader {
         AnvilCollisionCraftRecipe.builder()
             .anvil(blocks, ModBlockTags.ANVIL_TIER_1)
             .consume(false)
-            .hitBlock(blocks, Tags.Blocks.STORAGE_BLOCKS_REDSTONE)
+            .hitBlock(blocks, Tags.BlockItems.STORAGE_BLOCKS_REDSTONE.block())
             .outputItem(ModItems.URANIUM_NUGGET.get(), 6)
             .outputItem(ModItems.URANIUM_NUGGET.get(), 4, 0.5F)
             .outputItem(ModItems.URANIUM_NUGGET.get(), 2, 0.25F)

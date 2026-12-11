@@ -29,7 +29,7 @@ public class BlockSmearRecipeLoader {
     public static void init(RegistrumRecipeProvider provider) {
         BlockSmearRecipe.builder()
             .input(Blocks.MOSS_BLOCK)
-            .input(provider.getRegistries().lookup(Registries.BLOCK), Tags.Blocks.COBBLESTONES_NORMAL)
+            .input(provider.getRegistries().lookup(Registries.BLOCK), Tags.BlockItems.COBBLESTONES_NORMAL.block())
             .result(Blocks.MOSSY_COBBLESTONE)
             .save(provider);
         blockSmear(provider, Blocks.MOSS_BLOCK, Blocks.STONE_BRICKS, Blocks.MOSSY_STONE_BRICKS);

@@ -144,7 +144,7 @@ public class LaserGunItem extends EnergyWeaponItem {
         if (state.vein.isEmpty()) {
             BlockPos origin = hit.getBlockPos();
             BlockState ore = level.getBlockState(origin);
-            if (!ore.is(Tags.Blocks.ORES)) {
+            if (!ore.is(Tags.BlockItems.ORES.block())) {
                 state.miningTicks = 0;
                 state.miningAnchor = null;
                 state.idleTicks++;
@@ -166,15 +166,15 @@ public class LaserGunItem extends EnergyWeaponItem {
         }
         BlockPos pos = state.vein.removeFirst();
         BlockState ore = level.getBlockState(pos);
-        if (!ore.is(Tags.Blocks.ORES)) return;
+        if (!ore.is(Tags.BlockItems.ORES.block())) return;
         for (ItemStack drop : BreakBlockUtil.dropWithTool(level, pos, stack)) {
             player.getInventory().placeItemBackInInventory(drop, Prediction.SERVER_ONLY);
         }
         BlockState replacement = ore.is(Blocks.ANCIENT_DEBRIS)
             ? Blocks.NETHERRACK.defaultBlockState()
-            : ore.is(Tags.Blocks.ORES_IN_GROUND_DEEPSLATE)
+            : ore.is(Tags.BlockItems.ORES_IN_GROUND_DEEPSLATE.block())
                 ? Blocks.DEEPSLATE.defaultBlockState()
-                : ore.is(Tags.Blocks.ORES_IN_GROUND_NETHERRACK)
+                : ore.is(Tags.BlockItems.ORES_IN_GROUND_NETHERRACK.block())
                     ? Blocks.NETHERRACK.defaultBlockState()
                     : Blocks.STONE.defaultBlockState();
         level.setBlockAndUpdate(pos, replacement);

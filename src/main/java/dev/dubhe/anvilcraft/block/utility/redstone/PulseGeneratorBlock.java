@@ -352,13 +352,7 @@ public class PulseGeneratorBlock extends HorizontalDirectionalBlock implements M
         BlockEntity be = level.getBlockEntity(pos);
         if (be instanceof PulseGeneratorBlockEntity blockEntity && player instanceof ServerPlayer sp) {
             if (sp.gameMode.getGameModeForPlayer() == GameType.SPECTATOR) return InteractionResult.PASS;
-            sp.openMenu(
-                blockEntity,
-                buf -> {
-                    buf.writeBlockPos(pos);
-                    buf.writeNbt(blockEntity.constructDataNbt());
-                }
-            );
+            sp.openMenu(blockEntity);
             return InteractionResult.SUCCESS;
         }
         return InteractionResult.FAIL;

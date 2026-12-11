@@ -392,7 +392,7 @@ public class ItemInjectCategory implements IRecipeCategory<RecipeHolder<ItemInje
                 ItemInjectRecipe.builder()
                     .inputBlock(ModBlocks.LARGE_CRATE)
                     .requires(ModBlocks.SPACE_OVERCOMPRESSOR)
-                    .requires(BuiltInRegistries.ITEM, Tags.Items.STORAGE_BLOCKS_NETHERITE, 6)
+                    .requires(BuiltInRegistries.ITEM, Tags.BlockItems.STORAGE_BLOCKS_NETHERITE.item(), 6)
                     .resultBlock(ModBlocks.SHULKER_CONTAINER)
                     .buildRecipe()
             ),

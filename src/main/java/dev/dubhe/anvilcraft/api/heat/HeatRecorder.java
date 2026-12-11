@@ -274,7 +274,7 @@ public class HeatRecorder {
 
     static {
         HeatRecorder.registerHeatables(AnvilCraft.of("netherite"))
-            .normal(Blocks.NETHERITE_BLOCK, (level, pos, state) -> state.is(Tags.Blocks.STORAGE_BLOCKS_NETHERITE))
+            .normal(Blocks.NETHERITE_BLOCK, (level, pos, state) -> state.is(Tags.BlockItems.STORAGE_BLOCKS_NETHERITE.block()))
             .heated(ModBlocks.HEATED_NETHERITE_BLOCK)
             .redhot(ModBlocks.REDHOT_NETHERITE_BLOCK)
             .glowing(ModBlocks.GLOWING_NETHERITE_BLOCK)

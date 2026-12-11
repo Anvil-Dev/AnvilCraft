@@ -111,7 +111,7 @@ public class FluidTankMinecartItem extends Item implements IItemTooltipProvider 
 
     private static RailShape railShape(BlockState state, Level level, BlockPos pos) {
         return state.getBlock() instanceof BaseRailBlock rail
-            ? rail.getRailDirection(state, level, pos, null)
+            ? rail.getRailShape(state, level, pos, null)
             : RailShape.NORTH_SOUTH;
     }
 

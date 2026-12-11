@@ -111,7 +111,7 @@ public abstract class BaseStorage<T extends UnlimitedItemStacksResourceHandler> 
                 if (stack.isEmpty() || available.getAmountAsLong(slot) <= 0) {
                     continue;
                 }
-                if (workbench == null && stack.is(Tags.Items.PLAYER_WORKSTATIONS_CRAFTING_TABLES)) {
+                if (workbench == null && stack.is(Tags.BlockItems.PLAYER_WORKSTATIONS_CRAFTING_TABLES.item())) {
                     workbench = new SourceSlot(source, slot);
                 } else if (stonecutter == null && stack.is(ModItemTags.PLAYER_WORKSTATIONS_STONECUTTERS)) {
                     stonecutter = new SourceSlot(source, slot);

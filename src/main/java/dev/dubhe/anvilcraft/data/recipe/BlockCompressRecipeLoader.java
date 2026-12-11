@@ -33,13 +33,13 @@ public class BlockCompressRecipeLoader {
         BlockCompressRecipeLoader.recipe(
             provider,
             Blocks.NETHER_WART_BLOCK,
-            Tags.Blocks.NETHERRACKS,
+            Tags.BlockItems.NETHERRACKS.block(),
             Blocks.CRIMSON_NYLIUM
         );
         BlockCompressRecipeLoader.recipe(
             provider,
             Blocks.WARPED_WART_BLOCK,
-            Tags.Blocks.NETHERRACKS,
+            Tags.BlockItems.NETHERRACKS.block(),
             Blocks.WARPED_NYLIUM
         );
         BlockCompressRecipeLoader.recipe(

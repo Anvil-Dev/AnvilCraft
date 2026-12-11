@@ -886,84 +886,84 @@ public class ModItems {
 
     public static final ItemEntry<? extends Item> EMERALD_AMULET = ModItems.createAmuletItem(
         "emerald",
-        ModAmulets.EMERALD.getKey(),
+        ModAmulets.EMERALD.key(),
         ModAmulets.SMALL_AMULET_WEIGHT,
-        builder -> builder.requires(Tags.Items.STORAGE_BLOCKS_EMERALD)
+        builder -> builder.requires(Tags.BlockItems.STORAGE_BLOCKS_EMERALD.item())
     );
     public static final ItemEntry<? extends Item> TOPAZ_AMULET = ModItems.createAmuletItem(
         "topaz",
-        ModAmulets.TOPAZ.getKey(),
+        ModAmulets.TOPAZ.key(),
         ModAmulets.SMALL_AMULET_WEIGHT,
         builder -> builder.requires(ModItemTags.STORAGE_BLOCKS_TOPAZ)
     );
     public static final ItemEntry<? extends Item> RUBY_AMULET = ModItems.createAmuletItem(
         "ruby",
-        ModAmulets.RUBY.getKey(),
+        ModAmulets.RUBY.key(),
         ModAmulets.SMALL_AMULET_WEIGHT,
         builder -> builder.requires(ModItemTags.STORAGE_BLOCKS_RUBY)
     );
     public static final ItemEntry<? extends Item> SAPPHIRE_AMULET = ModItems.createAmuletItem(
         "sapphire",
-        ModAmulets.SAPPHIRE.getKey(),
+        ModAmulets.SAPPHIRE.key(),
         ModAmulets.SMALL_AMULET_WEIGHT,
         builder -> builder.requires(ModItemTags.STORAGE_BLOCKS_SAPPHIRE)
     );
     public static final ItemEntry<? extends Item> ANVIL_AMULET = ModItems.createAmuletItem(
         "anvil",
-        ModAmulets.ANVIL.getKey(),
+        ModAmulets.ANVIL.key(),
         ModAmulets.SMALL_AMULET_WEIGHT,
         builder -> builder.requires(Items.ANVIL)
     );
     public static final ItemEntry<? extends Item> COMRADE_AMULET = ModItems.createAmuletItem(
         "comrade",
         ComradeAmuletItem::new,
-        ModAmulets.COMRADE.getKey(),
+        ModAmulets.COMRADE.key(),
         ModAmulets.SMALL_AMULET_WEIGHT,
         builder -> builder.requires(Items.NAME_TAG, 4)
     );
     public static final ItemEntry<? extends Item> FEATHER_AMULET = ModItems.createAmuletItem(
         "feather",
-        ModAmulets.FEATHER.getKey(),
+        ModAmulets.FEATHER.key(),
         ModAmulets.SMALL_AMULET_WEIGHT,
         builder -> builder.requires(Tags.Items.FEATHERS, 16).requires(Items.PHANTOM_MEMBRANE, 4)
     );
     public static final ItemEntry<? extends Item> ARMADILLO_AMULET = ModItems.createAmuletItem(
         "armadillo",
-        ModAmulets.ARMADILLO.getKey(),
+        ModAmulets.ARMADILLO.key(),
         ModAmulets.SMALL_AMULET_WEIGHT,
         builder -> builder.requires(Items.SPIDER_EYE, 16).requires(Items.ARMADILLO_SCUTE, 4)
     );
     public static final ItemEntry<? extends Item> CAT_AMULET = ModItems.createAmuletItem(
         "cat",
-        ModAmulets.CAT.getKey(),
+        ModAmulets.CAT.key(),
         ModAmulets.SMALL_AMULET_WEIGHT,
         builder -> builder.requires(Items.SALMON, 16).requires(Items.COD, 16)
     );
     public static final ItemEntry<? extends Item> DOG_AMULET = ModItems.createAmuletItem(
         "dog",
-        ModAmulets.DOG.getKey(),
+        ModAmulets.DOG.key(),
         ModAmulets.SMALL_AMULET_WEIGHT,
         builder -> builder.requires(Tags.Items.BONES, 16).requires(ItemTags.MEAT, 16)
     );
     public static final ItemEntry<? extends Item> SILENCE_AMULET = ModItems.createAmuletItem(
         "silence",
-        ModAmulets.SILENCE.getKey(),
+        ModAmulets.SILENCE.key(),
         ModAmulets.SMALL_AMULET_WEIGHT,
         builder -> builder.requires(Items.ECHO_SHARD, 16)
     );
     public static final ItemEntry<? extends Item> ABNORMAL_AMULET = ModItems.createAmuletItem(
         "abnormal",
-        ModAmulets.ABNORMAL.getKey(),
+        ModAmulets.ABNORMAL.key(),
         ModAmulets.SMALL_AMULET_WEIGHT,
         builder -> builder.requires(ModItems.CURSED_GOLD_INGOT, 1).requires(ModItems.LEVITATION_POWDER, 16)
     );
     public static final ItemEntry<? extends Item> GEM_AMULET = ModItems.createBigAmuletItem(
         "gem",
-        ModAmulets.GEM.getKey()
+        ModAmulets.GEM.key()
     );
     public static final ItemEntry<? extends Item> NATURE_AMULET = ModItems.createBigAmuletItem(
         "nature",
-        ModAmulets.NATURE.getKey()
+        ModAmulets.NATURE.key()
     );
 
     public static final ItemEntry<CapacitorItem> CAPACITOR = REGISTRUM.item("capacitor", CapacitorItem::new)

@@ -289,7 +289,7 @@ public class AnvilCraftClient {
         }
 
         @Override
-        public boolean applyForgeHandTransform(
+        public boolean applyCustomHandTransform(
             PoseStack poseStack,
             PlayerRenderState player,
             HumanoidArm arm,
@@ -308,7 +308,7 @@ public class AnvilCraftClient {
 
     public static class ResonatorExtensionImpl implements IClientItemExtensions {
         @Override
-        public boolean applyForgeHandTransform(
+        public boolean applyCustomHandTransform(
             PoseStack poseStack,
             PlayerRenderState player,
             HumanoidArm arm,

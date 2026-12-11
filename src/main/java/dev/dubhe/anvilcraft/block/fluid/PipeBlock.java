@@ -626,7 +626,7 @@ public abstract class PipeBlock extends Block
         if (result != InteractionResult.TRY_WITH_EMPTY_HAND) {
             return result;
         }
-        if (stack.is(Tags.Items.GLASS_PANES)
+        if (stack.is(Tags.BlockItems.GLASS_PANES.item())
             && state.getBlock() instanceof PipeBlock pipe
             && !pipe.isGlassPipe()) {
             if (level.isClientSide()) {

@@ -25,17 +25,23 @@ public class VanillaRecipesLoader {
             .pattern(" B ")
             .pattern("BBB")
             .define('A', ModBlocks.HEAVY_IRON_BLOCK)
-            .define('B', Tags.Items.STORAGE_BLOCKS_IRON)
+            .define('B', Tags.BlockItems.STORAGE_BLOCKS_IRON.item())
             .unlockedBy(AnvilCraftDatagen.hasItem(ModBlocks.HEAVY_IRON_BLOCK), AnvilCraftDatagen.has(lookup, ModBlocks.HEAVY_IRON_BLOCK))
-            .unlockedBy(AnvilCraftDatagen.hasItem(Items.IRON_BLOCK), AnvilCraftDatagen.has(lookup, Tags.Items.STORAGE_BLOCKS_IRON))
+            .unlockedBy(
+                AnvilCraftDatagen.hasItem(Items.IRON_BLOCK),
+                AnvilCraftDatagen.has(lookup, Tags.BlockItems.STORAGE_BLOCKS_IRON.item())
+            )
             .save(provider, AnvilCraft.recipe("anvil_9"));
         ShapedRecipeBuilder.shaped(lookup, RecipeCategory.MISC, Items.CHIPPED_ANVIL)
             .pattern("AAB")
             .pattern(" B ")
             .pattern("BBB")
-            .define('A', Tags.Items.STORAGE_BLOCKS_IRON)
+            .define('A', Tags.BlockItems.STORAGE_BLOCKS_IRON.item())
             .define('B', Tags.Items.INGOTS_IRON)
-            .unlockedBy(AnvilCraftDatagen.hasItem(Items.IRON_BLOCK), AnvilCraftDatagen.has(lookup, Tags.Items.STORAGE_BLOCKS_IRON))
+            .unlockedBy(
+                AnvilCraftDatagen.hasItem(Items.IRON_BLOCK),
+                AnvilCraftDatagen.has(lookup, Tags.BlockItems.STORAGE_BLOCKS_IRON.item())
+            )
             .unlockedBy(AnvilCraftDatagen.hasItem(Items.IRON_INGOT), AnvilCraftDatagen.has(lookup, Tags.Items.INGOTS_IRON))
             .save(provider, AnvilCraft.recipe("chipped_anvil"));
         ShapedRecipeBuilder.shaped(lookup, RecipeCategory.MISC, Items.CHIPPED_ANVIL, 9)
@@ -43,17 +49,23 @@ public class VanillaRecipesLoader {
             .pattern(" B ")
             .pattern("BBB")
             .define('A', ModBlocks.HEAVY_IRON_BLOCK)
-            .define('B', Tags.Items.STORAGE_BLOCKS_IRON)
+            .define('B', Tags.BlockItems.STORAGE_BLOCKS_IRON.item())
             .unlockedBy(AnvilCraftDatagen.hasItem(ModBlocks.HEAVY_IRON_BLOCK), AnvilCraftDatagen.has(lookup, ModBlocks.HEAVY_IRON_BLOCK))
-            .unlockedBy(AnvilCraftDatagen.hasItem(Items.IRON_BLOCK), AnvilCraftDatagen.has(lookup, Tags.Items.STORAGE_BLOCKS_IRON))
+            .unlockedBy(
+                AnvilCraftDatagen.hasItem(Items.IRON_BLOCK),
+                AnvilCraftDatagen.has(lookup, Tags.BlockItems.STORAGE_BLOCKS_IRON.item())
+            )
             .save(provider, AnvilCraft.recipe("chipped_anvil_9"));
         ShapedRecipeBuilder.shaped(lookup, RecipeCategory.MISC, Items.DAMAGED_ANVIL)
             .pattern("BAB")
             .pattern(" B ")
             .pattern("BBB")
-            .define('A', Tags.Items.STORAGE_BLOCKS_IRON)
+            .define('A', Tags.BlockItems.STORAGE_BLOCKS_IRON.item())
             .define('B', Tags.Items.INGOTS_IRON)
-            .unlockedBy(AnvilCraftDatagen.hasItem(Items.IRON_BLOCK), AnvilCraftDatagen.has(lookup, Tags.Items.STORAGE_BLOCKS_IRON))
+            .unlockedBy(
+                AnvilCraftDatagen.hasItem(Items.IRON_BLOCK),
+                AnvilCraftDatagen.has(lookup, Tags.BlockItems.STORAGE_BLOCKS_IRON.item())
+            )
             .unlockedBy(AnvilCraftDatagen.hasItem(Items.IRON_INGOT), AnvilCraftDatagen.has(lookup, Tags.Items.INGOTS_IRON))
             .save(provider, AnvilCraft.recipe("damaged_anvil"));
         ShapedRecipeBuilder.shaped(lookup, RecipeCategory.MISC, Items.DAMAGED_ANVIL, 9)
@@ -61,9 +73,12 @@ public class VanillaRecipesLoader {
             .pattern(" B ")
             .pattern("BBB")
             .define('A', ModBlocks.HEAVY_IRON_BLOCK)
-            .define('B', Tags.Items.STORAGE_BLOCKS_IRON)
+            .define('B', Tags.BlockItems.STORAGE_BLOCKS_IRON.item())
             .unlockedBy(AnvilCraftDatagen.hasItem(ModBlocks.HEAVY_IRON_BLOCK), AnvilCraftDatagen.has(lookup, ModBlocks.HEAVY_IRON_BLOCK))
-            .unlockedBy(AnvilCraftDatagen.hasItem(Items.IRON_BLOCK), AnvilCraftDatagen.has(lookup, Tags.Items.STORAGE_BLOCKS_IRON))
+            .unlockedBy(
+                AnvilCraftDatagen.hasItem(Items.IRON_BLOCK),
+                AnvilCraftDatagen.has(lookup, Tags.BlockItems.STORAGE_BLOCKS_IRON.item())
+            )
             .save(provider, AnvilCraft.recipe("damaged_anvil_9"));
         ShapedRecipeBuilder.shaped(lookup, RecipeCategory.COMBAT, Items.TRIDENT)
             .pattern(" AA")

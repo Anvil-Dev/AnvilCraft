@@ -307,7 +307,6 @@ public class ActivatorSlidingRailBlock extends BaseSlidingRailBlock implements I
     private void updateAbove(Level level, BlockPos pos) {
         BlockPos abovePos = pos.above();
         BlockState aboveState = level.getBlockState(abovePos);
-        aboveState.onNeighborChange(level, abovePos, pos);
         level.neighborChanged(aboveState, abovePos, this, Orientation.random(level.getRandom()), false);
         if (!aboveState.isRedstoneConductor(level, abovePos)) return;
         for (Direction dir : ActivatorSlidingRailBlock.UPDATE_SIDES) {

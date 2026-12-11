@@ -12,14 +12,12 @@ import it.unimi.dsi.fastutil.objects.Object2IntArrayMap;
 import it.unimi.dsi.fastutil.objects.Object2IntMap;
 import it.unimi.dsi.fastutil.objects.Object2ObjectArrayMap;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Direction;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.EntityBlock;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.redstone.Orientation;
 import org.jspecify.annotations.Nullable;
 
 import java.util.ArrayList;
@@ -31,6 +29,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
+
 public class HeaterManager {
     private static final Map<Level, HeaterManager> INSTANCES = new HashMap<>();
 
@@ -163,19 +162,7 @@ public class HeaterManager {
             BlockEntity deltaBlockEntity = deltaEntityBlock.newBlockEntity(pos, deltaBlock.defaultBlockState());
             if (!(deltaBlockEntity instanceof HeatableBlockEntity heatableEntity)) return;
             this.level.setBlockEntity(heatableEntity);
-            // region this.level.updateNeighbourForOutputSignal(pos, deltaBlock);
-            for (Direction direction : Direction.values()) {
-                BlockPos neighbourPos = pos.relative(direction);
-                if (!this.level.isLoaded(neighbourPos)) continue;
-                BlockState neighbourState = this.level.getBlockState(neighbourPos);
-                neighbourState.onNeighborChange(this.level, neighbourPos, pos);
-                if (!neighbourState.isRedstoneConductor(this.level, neighbourPos)) continue;
-                neighbourPos = neighbourPos.relative(direction);
-                neighbourState = this.level.getBlockState(neighbourPos);
-                if (!neighbourState.getWeakChanges(this.level, neighbourPos)) continue;
-                this.level.neighborChanged(neighbourState, neighbourPos, deltaBlock, Orientation.random(this.level.getRandom()), false);
-            }
-            // endregion
+            this.level.updateNeighbourForOutputSignal(pos, deltaBlock);
             heatable = heatableEntity;
         } else if (tierDelta.compareTo(tier) < 0) {
             durationDelta = 0;
@@ -198,25 +185,7 @@ public class HeaterManager {
             if (!(tierEntity instanceof HeatableBlockEntity heatableEntity)) return;
             heatableEntity.addDuration(10);
             this.level.setBlockEntity(heatableEntity);
-            // region this.level.updateNeighbourForOutputSignal(pos, prevState.getBlock());
-            for (Direction direction : Direction.values()) {
-                BlockPos neighbourPos = pos.relative(direction);
-                if (!this.level.isLoaded(neighbourPos)) continue;
-                BlockState neighbourState = this.level.getBlockState(neighbourPos);
-                neighbourState.onNeighborChange(this.level, neighbourPos, pos);
-                if (!neighbourState.isRedstoneConductor(this.level, neighbourPos)) continue;
-                neighbourPos = neighbourPos.relative(direction);
-                neighbourState = this.level.getBlockState(neighbourPos);
-                if (!neighbourState.getWeakChanges(this.level, neighbourPos)) continue;
-                this.level.neighborChanged(
-                    neighbourState,
-                    neighbourPos,
-                    prevState.getBlock(),
-                    Orientation.random(this.level.getRandom()),
-                    false
-                );
-            }
-            // endregion
+            this.level.updateNeighbourForOutputSignal(pos, prevState.getBlock());
         }
     }
 

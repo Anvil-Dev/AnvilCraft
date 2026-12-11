@@ -30,10 +30,10 @@ public class ConcreteRecipeLoader {
         new DyeableFamily("bed", ItemTags.BEDS, "bed"),
         new DyeableFamily("candle", ItemTags.CANDLES, "candle"),
         new DyeableFamily("terracotta", ItemTags.TERRACOTTA, "terracotta"),
-        new DyeableFamily("glazed_terracotta", Tags.Items.GLAZED_TERRACOTTAS, "glazed_terracotta"),
-        new DyeableFamily("stained_glass", Tags.Items.GLASS_BLOCKS_CHEAP, "stained_glass"),
-        new DyeableFamily("stained_glass_pane", Tags.Items.GLASS_PANES, "stained_glass_pane"),
-        new DyeableFamily("concrete", Tags.Items.CONCRETES, "concrete"),
+        new DyeableFamily("glazed_terracotta", Tags.BlockItems.GLAZED_TERRACOTTAS.item(), "glazed_terracotta"),
+        new DyeableFamily("stained_glass", Tags.BlockItems.GLASS_BLOCKS_CHEAP.item(), "stained_glass"),
+        new DyeableFamily("stained_glass_pane", Tags.BlockItems.GLASS_PANES.item(), "stained_glass_pane"),
+        new DyeableFamily("concrete", Tags.BlockItems.CONCRETES.item(), "concrete"),
         new DyeableFamily("concrete_powder", Tags.Items.CONCRETE_POWDERS, "concrete_powder")
     );
 
@@ -54,16 +54,16 @@ public class ConcreteRecipeLoader {
             Item reinforcedConcrete = ModBlocks.REINFORCED_CONCRETES.get(color).asItem();
             SolidLiquidRecipe.builder()
                 .cauldron(cauldronBlock)
-                .requires(items, Tags.Items.GRAVELS, 4)
-                .requires(items, Tags.Items.SANDS, 4)
+                .requires(items, Tags.BlockItems.GRAVELS.item(), 4)
+                .requires(items, Tags.BlockItems.SANDS.item(), 4)
                 .result(concrete, 16)
                 .save(provider, AnvilCraft.of("solid_liquid/concrete/minecraft_%s_concrete"
                     .formatted(color.getSerializedName())));
             SolidLiquidRecipe.builder()
                 .cauldron(cauldronBlock)
-                .requires(items, Tags.Items.GRAVELS, 2)
-                .requires(items, Tags.Items.SANDS, 2)
-                .requires(items, Tags.Items.BARS_IRON, 8)
+                .requires(items, Tags.BlockItems.GRAVELS.item(), 2)
+                .requires(items, Tags.BlockItems.SANDS.item(), 2)
+                .requires(items, Tags.BlockItems.BARS_IRON.item(), 8)
                 .result(reinforcedConcrete, 16)
                 .save(provider, AnvilCraft.of("solid_liquid/concrete/anvilcraft_reinforced_concrete_%s"
                     .formatted(color.getSerializedName())));

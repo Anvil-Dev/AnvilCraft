@@ -12,7 +12,7 @@ public class WeatherproofChestplateDecoration implements IItemDecorator {
     private static final int BAR_COLOR = 0x7087FFFF;
 
     @Override
-    public boolean render(GuiGraphicsExtractor guiGraphics, Font font, ItemStack stack, int offsetX, int offsetY) {
+    public void extractMainDecorations(GuiGraphicsExtractor guiGraphics, Font font, ItemStack stack, int offsetX, int offsetY) {
         int energy = WeatherproofChestplateItem.getEnergyStored(stack);
         float ratio = Math.clamp((float) energy / WeatherproofChestplateItem.maxEnergy(), 0, 1);
 
@@ -31,7 +31,5 @@ public class WeatherproofChestplateDecoration implements IItemDecorator {
             int color = ColorUtil.lerpColor(ratio, BAR_COLOR, FULL_BAR_COLOR);
             guiGraphics.fill(x, y, x + filledWidth, y + fillH, color);
         }
-
-        return true;
     }
 }

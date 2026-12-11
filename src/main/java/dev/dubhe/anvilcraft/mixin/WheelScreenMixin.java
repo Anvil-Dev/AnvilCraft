@@ -60,7 +60,7 @@ public abstract class WheelScreenMixin implements IHasHammerEffect, IWheelScreen
     }
 
     @Inject(
-        method = "hideFocusCrosshair(Lnet/neoforged/neoforge/client/event/RenderGuiLayerEvent$Pre;)V",
+        method = "hideFocusCrosshair(Lnet/neoforged/neoforge/client/event/RenderHudLayerEvent$Pre;)V",
         at = @At("HEAD"),
         cancellable = true
     )

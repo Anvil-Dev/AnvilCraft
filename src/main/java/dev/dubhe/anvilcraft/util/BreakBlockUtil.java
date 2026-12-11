@@ -187,7 +187,7 @@ public class BreakBlockUtil {
                 if (normalDrops.stream().noneMatch(stack -> stack.is(rawMaterial.getItem()))) {
                     continue;
                 }
-                if (oreState.is(Tags.Blocks.ORES_IN_GROUND_DEEPSLATE)) {
+                if (oreState.is(Tags.BlockItems.ORES_IN_GROUND_DEEPSLATE.block())) {
                     return Optional.of(oreState);
                 }
                 if (fallback == null) {

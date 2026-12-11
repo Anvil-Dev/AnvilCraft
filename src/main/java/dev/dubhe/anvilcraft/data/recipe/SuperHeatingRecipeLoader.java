@@ -18,12 +18,12 @@ public class SuperHeatingRecipeLoader {
     public static void init(RegistrumRecipeProvider provider) {
         SuperHeatingRecipe.builder()
             .transform(Blocks.LAVA_CAULDRON, 1000)
-            .requires(provider.getItems(), Tags.Items.COBBLESTONES_NORMAL, 4)
+            .requires(provider.getItems(), Tags.BlockItems.COBBLESTONES_NORMAL.item(), 4)
             .requires(ModItems.LIME_POWDER)
             .save(provider, AnvilCraft.of("super_heating/lava_from_cobblestone"));
         SuperHeatingRecipe.builder()
             .transform(Blocks.LAVA_CAULDRON, 1000)
-            .requires(provider.getItems(), Tags.Items.STONES, 4)
+            .requires(provider.getItems(), Tags.BlockItems.STONES.item(), 4)
             .requires(ModItems.LIME_POWDER)
             .save(provider, AnvilCraft.of("super_heating/lava_from_stone"));
 
@@ -36,7 +36,7 @@ public class SuperHeatingRecipeLoader {
         SuperHeatingRecipe.builder()
             .fluid(Blocks.LAVA_CAULDRON)
             .consume(250)
-            .requires(provider.getItems(), Tags.Items.STORAGE_BLOCKS_NETHERITE)
+            .requires(provider.getItems(), Tags.BlockItems.STORAGE_BLOCKS_NETHERITE.item())
             .result(ModBlocks.HEATED_NETHERITE_BLOCK)
             .save(provider);
 
@@ -66,23 +66,23 @@ public class SuperHeatingRecipeLoader {
 
         // Royal Steel Block Recipes
         SuperHeatingRecipe.builder()
-            .requires(provider.getItems(), Tags.Items.STORAGE_BLOCKS_IRON, 2)
-            .requires(provider.getItems(), Tags.Items.STORAGE_BLOCKS_DIAMOND)
+            .requires(provider.getItems(), Tags.BlockItems.STORAGE_BLOCKS_IRON.item(), 2)
+            .requires(provider.getItems(), Tags.BlockItems.STORAGE_BLOCKS_DIAMOND.item())
             .requires(provider.getItems(), ModItemTags.GEM_BLOCKS)
             .result(ModBlocks.ROYAL_STEEL_BLOCK, 1)
             .save(provider, AnvilCraft.of("super_heating/royal_steel_block_base"));
 
         SuperHeatingRecipe.builder()
-            .requires(provider.getItems(), Tags.Items.STORAGE_BLOCKS_IRON, 2)
-            .requires(provider.getItems(), Tags.Items.STORAGE_BLOCKS_DIAMOND)
+            .requires(provider.getItems(), Tags.BlockItems.STORAGE_BLOCKS_IRON.item(), 2)
+            .requires(provider.getItems(), Tags.BlockItems.STORAGE_BLOCKS_DIAMOND.item())
             .requires(provider.getItems(), ModItemTags.GEM_BLOCKS)
             .requires(Blocks.AMETHYST_BLOCK)
             .result(ModBlocks.ROYAL_STEEL_BLOCK, 2)
             .save(provider, AnvilCraft.of("super_heating/royal_steel_block_bonus_1"));
 
         SuperHeatingRecipe.builder()
-            .requires(provider.getItems(), Tags.Items.STORAGE_BLOCKS_IRON, 2)
-            .requires(provider.getItems(), Tags.Items.STORAGE_BLOCKS_DIAMOND)
+            .requires(provider.getItems(), Tags.BlockItems.STORAGE_BLOCKS_IRON.item(), 2)
+            .requires(provider.getItems(), Tags.BlockItems.STORAGE_BLOCKS_DIAMOND.item())
             .requires(provider.getItems(), ModItemTags.GEM_BLOCKS)
             .requires(Blocks.AMETHYST_BLOCK, 2)
             .result(ModBlocks.ROYAL_STEEL_BLOCK, 3)
@@ -120,7 +120,7 @@ public class SuperHeatingRecipeLoader {
             .result(Items.CHARCOAL)
             .save(provider);
         SuperHeatingRecipe.builder()
-            .requires(provider.getItems(), Tags.Items.STORAGE_BLOCKS_COAL, 8)
+            .requires(provider.getItems(), Tags.BlockItems.STORAGE_BLOCKS_COAL.item(), 8)
             .result(Items.DIAMOND)
             .save(provider);
 
@@ -145,9 +145,9 @@ public class SuperHeatingRecipeLoader {
             .save(provider, AnvilCraft.of("super_heating/honey_cauldron_from_honey_block"));
 
         // metalBlockFromRaw
-        metalBlockFromRaw(provider, Tags.Items.STORAGE_BLOCKS_RAW_COPPER, Items.COPPER_BLOCK.weathering().unaffected());
-        metalBlockFromRaw(provider, Tags.Items.STORAGE_BLOCKS_RAW_IRON, Items.IRON_BLOCK);
-        metalBlockFromRaw(provider, Tags.Items.STORAGE_BLOCKS_RAW_GOLD, Items.GOLD_BLOCK);
+        metalBlockFromRaw(provider, Tags.BlockItems.STORAGE_BLOCKS_RAW_COPPER.item(), Items.COPPER_BLOCK.weathering().unaffected());
+        metalBlockFromRaw(provider, Tags.BlockItems.STORAGE_BLOCKS_RAW_IRON.item(), Items.IRON_BLOCK);
+        metalBlockFromRaw(provider, Tags.BlockItems.STORAGE_BLOCKS_RAW_GOLD.item(), Items.GOLD_BLOCK);
         metalBlockFromRaw(provider, ModItemTags.STORAGE_BLOCKS_RAW_ZINC, ModBlocks.ZINC_BLOCK);
         metalBlockFromRaw(provider, ModItemTags.STORAGE_BLOCKS_RAW_TIN, ModBlocks.TIN_BLOCK);
         metalBlockFromRaw(provider, ModItemTags.STORAGE_BLOCKS_RAW_TITANIUM, ModBlocks.TITANIUM_BLOCK);

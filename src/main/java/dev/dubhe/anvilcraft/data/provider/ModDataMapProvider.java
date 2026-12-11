@@ -17,6 +17,6 @@ public class ModDataMapProvider extends DataMapProvider {
     @Override
     protected void gather(HolderLookup.Provider provider) {
         this.builder(NeoForgeDataMaps.FLUID_TEMPERATURES)
-            .add(ModFluids.MELT_GEM.getKey(), new FluidTemperature(1300), false);
+            .add(ModFluids.MELT_GEM.key(), new FluidTemperature(1300), false);
     }
 }

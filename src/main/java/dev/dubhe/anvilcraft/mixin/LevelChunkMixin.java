@@ -155,7 +155,7 @@ public abstract class LevelChunkMixin implements FluidChangeTracker {
         if (instance instanceof IConvertableBlockEntity<?> convertable
             && convertable.targetTypeHolder().value().isValid(newState) && newState.getBlock() instanceof EntityBlock block) {
             BlockEntity replacement = block.newBlockEntity(pos, newState);
-            if (replacement != null && convertable.targetTypeHolder().is(replacement.typeHolder().getKey())) {
+            if (replacement != null && convertable.targetTypeHolder().is(replacement.typeHolder().key())) {
                 replacement.setLevel(this.getLevel());
                 convertable.convertTo(Util.cast(replacement));
                 target.set(replacement);

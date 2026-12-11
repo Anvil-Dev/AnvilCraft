@@ -214,7 +214,7 @@ public class MultiblockConversionRecipe implements IMultiblockRecipe, IDatagen {
 
     @Override
     public boolean isValidCenterBlock(Level level, BlockPos pos, BlockState state) {
-        return state.is(Tags.Blocks.PLAYER_WORKSTATIONS_CRAFTING_TABLES);
+        return state.is(Tags.BlockItems.PLAYER_WORKSTATIONS_CRAFTING_TABLES.block());
     }
 
     private static BlockPos rotatePos(BlockPos pos, int size, Rotation rotation) {

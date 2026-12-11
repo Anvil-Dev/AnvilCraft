@@ -10,21 +10,21 @@ import net.neoforged.neoforge.common.Tags;
 public class MeshRecipeLoader {
     public static void init(RegistrumRecipeProvider provider) {
         MeshRecipe.builder()
-            .requires(provider.getItems(), Tags.Items.GRAVELS)
+            .requires(provider.getItems(), Tags.BlockItems.GRAVELS.item())
             .result(Items.GRAVEL, 0.5F)
             .result(Items.FLINT, 0.25F)
             .result(Items.IRON_NUGGET, 0.2F)
             .save(provider);
 
         MeshRecipe.builder()
-            .requires(provider.getItems(), Tags.Items.SANDS_COLORLESS)
+            .requires(provider.getItems(), Tags.BlockItems.SANDS_COLORLESS.item())
             .result(Items.SAND, 0.5F)
             .result(Items.CLAY_BALL, 0.25F)
             .result(Items.GOLD_NUGGET, 0.05F)
             .save(provider);
 
         MeshRecipe.builder()
-            .requires(provider.getItems(), Tags.Items.SANDS_RED)
+            .requires(provider.getItems(), Tags.BlockItems.SANDS_RED.item())
             .result(Items.RED_SAND, 0.5F)
             .result(Items.GLOWSTONE_DUST, 0.1F)
             .result(Items.COPPER_NUGGET, 0.2F)

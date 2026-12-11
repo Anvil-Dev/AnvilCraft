@@ -122,7 +122,7 @@ public class ItemCompressCategory extends AbstractProgressCategory<ItemCompressR
         ItemSavedEntityPredicate creeper = ItemSavedEntityPredicate.of(EntityTypes.CREEPER)
             .predicate(p -> p.compare(NumericTagValuePredicate.ValueFunction.GREATER_OR_EQUAL).lhs("powered").rhs(1));
         return ItemCompressRecipe.builder()
-            .requires(BuiltInRegistries.ITEM, Tags.Items.STORAGE_BLOCKS_COPPER, 2)
+            .requires(BuiltInRegistries.ITEM, Tags.BlockItems.STORAGE_BLOCKS_COPPER.item(), 2)
             .requires(ItemIngredientPredicate.of(ModBlocks.RESIN_BLOCK.asItem())
                 .hasComponents(new DataComponentMatchers(
                     DataComponentExactPredicate.builder().build(),

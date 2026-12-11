@@ -49,7 +49,7 @@ public class ModFluids {
         () -> new WaterMovementFlowingFluid(
             Fluid.Properties.of()
                 .descriptionId("block.anvilcraft.exp_fluid")
-                .bucketItem(ModItems.EXP_BUCKET.getKey())
+                .bucketItem(ModItems.EXP_BUCKET.key())
                 .drag(0.8F)
                 .fallDistanceMultiplier(0.0F)
                 .supportsBoating(true)
@@ -69,7 +69,7 @@ public class ModFluids {
         () -> new WaterMovementFlowingFluid(
             Fluid.Properties.of()
                 .descriptionId("block.anvilcraft.oil")
-                .bucketItem(ModItems.OIL_BUCKET.getKey())
+                .bucketItem(ModItems.OIL_BUCKET.key())
                 .drag(0.8F)
                 .fallDistanceMultiplier(0.0F)
                 .supportsBoating(true)
@@ -87,32 +87,32 @@ public class ModFluids {
 
     public static final DeferredHolder<Fluid, GasFluid> HYDROGEN = ModFluids.FLUIDS.register(
         "hydrogen",
-        () -> ModFluids.gasFluid("hydrogen", ModItems.HYDROGEN_BUCKET.getKey())
+        () -> ModFluids.gasFluid("hydrogen", ModItems.HYDROGEN_BUCKET.key())
     );
 
     public static final DeferredHolder<Fluid, GasFluid> OXYGEN = ModFluids.FLUIDS.register(
         "oxygen",
-        () -> ModFluids.gasFluid("oxygen", ModItems.OXYGEN_BUCKET.getKey())
+        () -> ModFluids.gasFluid("oxygen", ModItems.OXYGEN_BUCKET.key())
     );
 
     public static final DeferredHolder<Fluid, GasFluid> HELIUM = ModFluids.FLUIDS.register(
         "helium",
-        () -> ModFluids.gasFluid("helium", ModItems.HELIUM_BUCKET.getKey())
+        () -> ModFluids.gasFluid("helium", ModItems.HELIUM_BUCKET.key())
     );
 
     public static final DeferredHolder<Fluid, GasFluid> DEUTERIUM = ModFluids.FLUIDS.register(
         "deuterium",
-        () -> ModFluids.gasFluid("deuterium", ModItems.DEUTERIUM_BUCKET.getKey())
+        () -> ModFluids.gasFluid("deuterium", ModItems.DEUTERIUM_BUCKET.key())
     );
 
     public static final DeferredHolder<Fluid, GasFluid> XENON = ModFluids.FLUIDS.register(
         "xenon",
-        () -> ModFluids.gasFluid("xenon", ModItems.XENON_BUCKET.getKey())
+        () -> ModFluids.gasFluid("xenon", ModItems.XENON_BUCKET.key())
     );
 
     public static final DeferredHolder<Fluid, GasFluid> KRYPTON = ModFluids.FLUIDS.register(
         "krypton",
-        () -> ModFluids.gasFluid("krypton", ModItems.KRYPTON_BUCKET.getKey())
+        () -> ModFluids.gasFluid("krypton", ModItems.KRYPTON_BUCKET.key())
     );
 
     private static GasFluid gasFluid(String name, ResourceKey<Item> bucket) {
@@ -145,7 +145,7 @@ public class ModFluids {
             () -> new CementFluid(
                 Fluid.Properties.of()
                     .descriptionId("block.anvilcraft.%s_cement".formatted(color))
-                    .bucketItem(ModItems.CEMENT_BUCKETS.get(color).getKey())
+                    .bucketItem(ModItems.CEMENT_BUCKETS.get(color).key())
                     .drag(0.8F)
                     .fallDistanceMultiplier(0.0F)
                     .canExtinguish(true)
@@ -166,7 +166,7 @@ public class ModFluids {
         () -> new MeltGemFluid(
             Fluid.Properties.of()
                 .descriptionId("block.anvilcraft.melt_gem")
-                .bucketItem(ModItems.MELT_GEM_BUCKET.getKey())
+                .bucketItem(ModItems.MELT_GEM_BUCKET.key())
                 .drag(0.5F)
                 .canDrown(false)
                 .pathType(PathType.LAVA)
@@ -195,7 +195,7 @@ public class ModFluids {
         () -> new PrimordialMatterFluid(
             Fluid.Properties.of()
                 .descriptionId("block.anvilcraft.primordial_matter")
-                .bucketItem(ModItems.PRIMORDIAL_MATTER_BUCKET.getKey())
+                .bucketItem(ModItems.PRIMORDIAL_MATTER_BUCKET.key())
                 .explosionResistance(100.0F)
                 .soundEvent(SoundEvents.BUCKET_FILL)
                 .sound(SoundActions.BUCKET_EMPTY, SoundEvents.BUCKET_EMPTY)
