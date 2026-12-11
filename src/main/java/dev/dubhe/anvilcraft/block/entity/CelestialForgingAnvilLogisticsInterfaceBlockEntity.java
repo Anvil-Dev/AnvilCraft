@@ -29,8 +29,8 @@ import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 import net.neoforged.neoforge.transfer.ResourceHandler;
 import net.neoforged.neoforge.transfer.item.ItemResource;
@@ -193,6 +193,24 @@ public class CelestialForgingAnvilLogisticsInterfaceBlockEntity extends BlockEnt
 
             Direction facing = state.getValue(CelestialForgingAnvilInterfaceBlock.FACING);
             BlockPos targetPos = worldPosition.relative(facing);
+            List<ResourceHandler<ItemResource>> targetHandlers = ItemHandlerUtil.getTargetItemHandlerList(
+                targetPos, facing.getOpposite(), level
+            );
+            boolean hasTarget = targetHandlers != null && !targetHandlers.isEmpty();
+            Vec3 ejectPos = targetPos.getCenter();
+            List<ItemEntity> existingItems = List.of();
+            if (!hasTarget) {
+                AABB ejectArea = new AABB(
+                    ejectPos.add(-0.125, -0.125, -0.125),
+                    ejectPos.add(0.125, 0.125, 0.125)
+                );
+                if (!level.noCollision(ejectArea)) return;
+                existingItems = level.getEntitiesOfClass(
+                    ItemEntity.class,
+                    new AABB(targetPos).expandTowards(0, -0.5, 0),
+                    itemEntity -> !itemEntity.getItem().isEmpty()
+                );
+            }
             boolean ejected = false;
             int totalSlots = this.itemHandler.size();
 
@@ -205,32 +223,44 @@ public class CelestialForgingAnvilLogisticsInterfaceBlockEntity extends BlockEnt
                 int toExtract = Math.min(amount, MAX_EJECT_PER_OP);
                 ItemStack stackToMove = resource.toStack(toExtract);
 
-                // 优先尝试插入正前方容器。
-                ResourceHandler<ItemResource> targetHandler = level.getCapability(
-                    Capabilities.Item.BLOCK, targetPos, facing.getOpposite()
-                );
-                if (targetHandler != null) {
-                    ItemStack remainder = ItemHandlerUtil.insertItem(targetHandler, stackToMove, false);
-                    int inserted = toExtract - remainder.getCount();
-                    if (inserted > 0) {
-                        try (Transaction tx = Transaction.openRoot()) {
-                            this.itemHandler.extract(slot, resource, inserted, tx);
-                            tx.commit();
+                // 优先尝试插入正前方方块或实体容器。
+                if (hasTarget) {
+                    int totalInserted = 0;
+                    ItemStack remaining = stackToMove;
+                    for (ResourceHandler<ItemResource> targetHandler : targetHandlers) {
+                        ItemStack remainder = ItemHandlerUtil.insertItem(targetHandler, remaining, false);
+                        int inserted = remaining.getCount() - remainder.getCount();
+                        if (inserted > 0) {
+                            totalInserted += inserted;
+                            remaining = remainder;
+                            if (remaining.isEmpty()) break;
                         }
                     }
-                    if (remainder.getCount() < stackToMove.getCount()) {
+                    if (totalInserted > 0) {
+                        try (Transaction tx = Transaction.openRoot()) {
+                            this.itemHandler.extract(slot, resource, totalInserted, tx);
+                            tx.commit();
+                        }
                         ejected = true;
                         this.lastEjectSlot = (slot + 1) % totalSlots;
                         break;
                     }
                 } else {
-                    // 前方没有容器时，将物品以朝向速度弹入世界。
+                    int existingCount = 0;
+                    for (ItemEntity existing : existingItems) {
+                        if (ItemStack.isSameItemSameComponents(existing.getItem(), stackToMove)) {
+                            existingCount += existing.getItem().getCount();
+                        }
+                    }
+                    int maxToEject = Math.min(toExtract, stackToMove.getMaxStackSize() - existingCount);
+                    if (maxToEject <= 0) continue;
+
+                    // 前方没有容器且空间未被阻挡时，将物品以朝向速度弹入世界。
                     try (Transaction tx = Transaction.openRoot()) {
-                        int extracted = this.itemHandler.extract(slot, resource, toExtract, tx);
+                        int extracted = this.itemHandler.extract(slot, resource, maxToEject, tx);
                         if (extracted > 0) {
                             tx.commit();
                             ItemStack toEject = resource.toStack(extracted);
-                            Vec3 ejectPos = worldPosition.relative(facing).getCenter();
                             Vec3 velocity = new Vec3(
                                 facing.getStepX() * 0.25,
                                 facing.getStepY() * 0.25,
