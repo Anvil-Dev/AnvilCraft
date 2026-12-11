@@ -31,7 +31,6 @@ import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 import net.neoforged.neoforge.transfer.ResourceHandler;
 import net.neoforged.neoforge.transfer.item.ItemResource;
@@ -194,12 +193,13 @@ public class CelestialForgingAnvilLogisticsInterfaceBlockEntity extends BlockEnt
 
             Direction facing = state.getValue(CelestialForgingAnvilInterfaceBlock.FACING);
             BlockPos targetPos = worldPosition.relative(facing);
-            ResourceHandler<ItemResource> targetHandler = level.getCapability(
-                Capabilities.Item.BLOCK, targetPos, facing.getOpposite()
+            List<ResourceHandler<ItemResource>> targetHandlers = ItemHandlerUtil.getTargetItemHandlerList(
+                targetPos, facing.getOpposite(), level
             );
+            boolean hasTarget = targetHandlers != null && !targetHandlers.isEmpty();
             Vec3 ejectPos = targetPos.getCenter();
             List<ItemEntity> existingItems = List.of();
-            if (targetHandler == null) {
+            if (!hasTarget) {
                 AABB ejectArea = new AABB(
                     ejectPos.add(-0.125, -0.125, -0.125),
                     ejectPos.add(0.125, 0.125, 0.125)
@@ -223,17 +223,24 @@ public class CelestialForgingAnvilLogisticsInterfaceBlockEntity extends BlockEnt
                 int toExtract = Math.min(amount, MAX_EJECT_PER_OP);
                 ItemStack stackToMove = resource.toStack(toExtract);
 
-                // 优先尝试插入正前方容器。
-                if (targetHandler != null) {
-                    ItemStack remainder = ItemHandlerUtil.insertItem(targetHandler, stackToMove, false);
-                    int inserted = toExtract - remainder.getCount();
-                    if (inserted > 0) {
-                        try (Transaction tx = Transaction.openRoot()) {
-                            this.itemHandler.extract(slot, resource, inserted, tx);
-                            tx.commit();
+                // 优先尝试插入正前方方块或实体容器。
+                if (hasTarget) {
+                    int totalInserted = 0;
+                    ItemStack remaining = stackToMove;
+                    for (ResourceHandler<ItemResource> targetHandler : targetHandlers) {
+                        ItemStack remainder = ItemHandlerUtil.insertItem(targetHandler, remaining, false);
+                        int inserted = remaining.getCount() - remainder.getCount();
+                        if (inserted > 0) {
+                            totalInserted += inserted;
+                            remaining = remainder;
+                            if (remaining.isEmpty()) break;
                         }
                     }
-                    if (remainder.getCount() < stackToMove.getCount()) {
+                    if (totalInserted > 0) {
+                        try (Transaction tx = Transaction.openRoot()) {
+                            this.itemHandler.extract(slot, resource, totalInserted, tx);
+                            tx.commit();
+                        }
                         ejected = true;
                         this.lastEjectSlot = (slot + 1) % totalSlots;
                         break;
