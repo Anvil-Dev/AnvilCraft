@@ -29,6 +29,7 @@ import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
@@ -193,6 +194,23 @@ public class CelestialForgingAnvilLogisticsInterfaceBlockEntity extends BlockEnt
 
             Direction facing = state.getValue(CelestialForgingAnvilInterfaceBlock.FACING);
             BlockPos targetPos = worldPosition.relative(facing);
+            ResourceHandler<ItemResource> targetHandler = level.getCapability(
+                Capabilities.Item.BLOCK, targetPos, facing.getOpposite()
+            );
+            Vec3 ejectPos = Vec3.atCenterOf(targetPos);
+            List<ItemEntity> existingItems = List.of();
+            if (targetHandler == null) {
+                AABB ejectArea = new AABB(
+                    ejectPos.add(-0.125, -0.125, -0.125),
+                    ejectPos.add(0.125, 0.125, 0.125)
+                );
+                if (!level.noCollision(ejectArea)) return;
+                existingItems = level.getEntitiesOfClass(
+                    ItemEntity.class,
+                    new AABB(targetPos).expandTowards(0, -0.5, 0),
+                    itemEntity -> !itemEntity.getItem().isEmpty()
+                );
+            }
             boolean ejected = false;
             int totalSlots = this.itemHandler.size();
 
@@ -206,9 +224,6 @@ public class CelestialForgingAnvilLogisticsInterfaceBlockEntity extends BlockEnt
                 ItemStack stackToMove = resource.toStack(toExtract);
 
                 // 优先尝试插入正前方容器。
-                ResourceHandler<ItemResource> targetHandler = level.getCapability(
-                    Capabilities.Item.BLOCK, targetPos, facing.getOpposite()
-                );
                 if (targetHandler != null) {
                     ItemStack remainder = ItemHandlerUtil.insertItem(targetHandler, stackToMove, false);
                     int inserted = toExtract - remainder.getCount();
@@ -224,13 +239,21 @@ public class CelestialForgingAnvilLogisticsInterfaceBlockEntity extends BlockEnt
                         break;
                     }
                 } else {
-                    // 前方没有容器时，将物品以朝向速度弹入世界。
+                    int existingCount = 0;
+                    for (ItemEntity existing : existingItems) {
+                        if (ItemStack.isSameItemSameComponents(existing.getItem(), stackToMove)) {
+                            existingCount += existing.getItem().getCount();
+                        }
+                    }
+                    int maxToEject = Math.min(toExtract, stackToMove.getMaxStackSize() - existingCount);
+                    if (maxToEject <= 0) continue;
+
+                    // 前方没有容器且空间未被阻挡时，将物品以朝向速度弹入世界。
                     try (Transaction tx = Transaction.openRoot()) {
-                        int extracted = this.itemHandler.extract(slot, resource, toExtract, tx);
+                        int extracted = this.itemHandler.extract(slot, resource, maxToEject, tx);
                         if (extracted > 0) {
                             tx.commit();
                             ItemStack toEject = resource.toStack(extracted);
-                            Vec3 ejectPos = Vec3.atCenterOf(worldPosition.relative(facing));
                             Vec3 velocity = new Vec3(
                                 facing.getStepX() * 0.25,
                                 facing.getStepY() * 0.25,
