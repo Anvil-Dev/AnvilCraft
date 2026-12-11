@@ -141,19 +141,19 @@ public class ModAmulets {
     public static final DeferredHolder<Amulet, Amulet> GEM = REGISTER.register(
         "gem",
         () -> Amulet.of(new WrapOtherAmuletEffect(List.of(
-            ModAmulets.EMERALD.getKey(),
-            ModAmulets.TOPAZ.getKey(),
-            ModAmulets.RUBY.getKey(),
-            ModAmulets.SAPPHIRE.getKey()
+            ModAmulets.EMERALD.key(),
+            ModAmulets.TOPAZ.key(),
+            ModAmulets.RUBY.key(),
+            ModAmulets.SAPPHIRE.key()
         )))
     );
     public static final DeferredHolder<Amulet, Amulet> NATURE = REGISTER.register(
         "nature",
         () -> Amulet.of(new WrapOtherAmuletEffect(List.of(
-            ModAmulets.ARMADILLO.getKey(),
-            ModAmulets.CAT.getKey(),
-            ModAmulets.DOG.getKey(),
-            ModAmulets.SILENCE.getKey()
+            ModAmulets.ARMADILLO.key(),
+            ModAmulets.CAT.key(),
+            ModAmulets.DOG.key(),
+            ModAmulets.SILENCE.key()
         )))
     );
 

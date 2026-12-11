@@ -35,12 +35,12 @@ import java.util.Map;
 public class TimeWarpRecipeLoader {
     public static void init(RegistrumRecipeProvider provider) {
         timeWarp(provider, ModItemTags.RESIN, 1, ModItems.AMBER, 1);
-        timeWarp(provider, Tags.Items.OBSIDIANS_NORMAL, 1, Items.CRYING_OBSIDIAN, 1);
+        timeWarp(provider, Tags.BlockItems.OBSIDIANS_NORMAL.item(), 1, Items.CRYING_OBSIDIAN, 1);
         timeWarp(provider, Items.CHARCOAL, 1, Items.COAL, 2);
-        timeWarp(provider, Tags.Items.SANDS_COLORLESS, 1, Items.DIRT, 1);
-        timeWarp(provider, Tags.Items.STORAGE_BLOCKS_IRON, 1, Items.RAW_IRON, 3);
-        timeWarp(provider, Tags.Items.STORAGE_BLOCKS_GOLD, 1, Items.RAW_GOLD, 3);
-        timeWarp(provider, Tags.Items.STORAGE_BLOCKS_COPPER, 1, Items.RAW_COPPER, 3);
+        timeWarp(provider, Tags.BlockItems.SANDS_COLORLESS.item(), 1, Items.DIRT, 1);
+        timeWarp(provider, Tags.BlockItems.STORAGE_BLOCKS_IRON.item(), 1, Items.RAW_IRON, 3);
+        timeWarp(provider, Tags.BlockItems.STORAGE_BLOCKS_GOLD.item(), 1, Items.RAW_GOLD, 3);
+        timeWarp(provider, Tags.BlockItems.STORAGE_BLOCKS_COPPER.item(), 1, Items.RAW_COPPER, 3);
         timeWarp(provider, ModItems.GEODE, 1, Items.BUDDING_AMETHYST, 1);
         timeWarp(provider, ModBlocks.CINERITE, 1, Items.TUFF, 1);
         timeWarp(provider, ModBlocks.NETHER_DUST, 1, Items.SOUL_SOIL, 1);
@@ -232,14 +232,14 @@ public class TimeWarpRecipeLoader {
 
         TimeWarpRecipe.builder()
             .requires(ModBlocks.ROYAL_STEEL_BLOCK, 3)
-            .requires(provider.getItems(), Tags.Items.STORAGE_BLOCKS_IRON)
+            .requires(provider.getItems(), Tags.BlockItems.STORAGE_BLOCKS_IRON.item())
             .fluid(Blocks.POWDER_SNOW_CAULDRON)
             .consume(9000)
             .result(ModBlocks.FROST_METAL_BLOCK, 2)
             .unlockedBy(AnvilCraftDatagen.hasItem(ModBlocks.ROYAL_STEEL_BLOCK),
                 AnvilCraftDatagen.has(provider.getItems(), ModBlocks.ROYAL_STEEL_BLOCK))
             .unlockedBy(AnvilCraftDatagen.hasItem(Items.IRON_BLOCK),
-                AnvilCraftDatagen.has(provider.getItems(), Tags.Items.STORAGE_BLOCKS_IRON))
+                AnvilCraftDatagen.has(provider.getItems(), Tags.BlockItems.STORAGE_BLOCKS_IRON.item()))
             .save(provider, "frost_metal_block_1");
 
         TimeWarpRecipe.builder()

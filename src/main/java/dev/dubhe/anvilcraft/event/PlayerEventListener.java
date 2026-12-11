@@ -264,7 +264,7 @@ public class PlayerEventListener {
     @SubscribeEvent
     public static void onPlayerUse(PlayerInteractEvent.RightClickItem event) {
         ItemStack stack = event.getItemStack();
-        if (stack.isEmpty() || !ModAmulets.COMRADE.getKey().equals(stack.get(ModComponents.AMULET))) {
+        if (stack.isEmpty() || !ModAmulets.COMRADE.key().equals(stack.get(ModComponents.AMULET))) {
             return;
         }
         Comrades comrades = stack.getOrDefault(ModComponents.COMRADES, Comrades.EMPTY);

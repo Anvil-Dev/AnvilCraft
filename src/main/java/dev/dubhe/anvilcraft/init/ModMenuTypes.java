@@ -243,6 +243,6 @@ public class ModMenuTypes {
     }
 
     public static void open(ServerPlayer player, MenuProvider provider, BlockPos pos) {
-        player.openMenu(provider, pos);
+        player.openMenu(provider);
     }
 }

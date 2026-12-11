@@ -82,7 +82,7 @@ public class MultiBlockRecipeLoader {
             .layer("ABA", "B B", "ABA")
             .layer("AAA", "AAA", "AAA")
             .symbol('A', ModBlocks.CUT_BRASS_BLOCK)
-            .symbol('B', Tags.Blocks.GLASS_BLOCKS)
+            .symbol('B', Tags.BlockItems.GLASS_BLOCKS.block())
             .save(provider, AnvilCraft.of("multiblock/large_fluid_tank"));
 
         MultiblockRecipe.builder(ModBlocks.LARGE_CAULDRON, 1)
@@ -105,7 +105,7 @@ public class MultiBlockRecipeLoader {
             .layer("AAA", "AAA", "AAA")
             .layer("AAA", "AAA", "AAA")
             .layer("AAA", "AAA", "AAA")
-            .symbol('A', Tags.Blocks.STORAGE_BLOCKS_COAL)
+            .symbol('A', Tags.BlockItems.STORAGE_BLOCKS_COAL.block())
             .save(provider);
 
         MultiblockRecipe.builder(ModBlocks.LARGE_CAKE)
@@ -233,7 +233,7 @@ public class MultiBlockRecipeLoader {
             .layer("AAA", "AAA", "AAA")
             .layer("AAA", "ABA", "AAA")
             .layer("AAA", "AAA", "AAA")
-            .symbol('A', BlockPredicateWithState.of(Tags.Blocks.STRIPPED_LOGS))
+            .symbol('A', BlockPredicateWithState.of(Tags.BlockItems.STRIPPED_LOGS.block()))
             .symbol('B', ModBlockTags.STORAGE_BLOCKS_RESIN)
             .save(provider);
 

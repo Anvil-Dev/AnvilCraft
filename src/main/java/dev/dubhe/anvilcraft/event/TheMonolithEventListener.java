@@ -89,7 +89,7 @@ public class TheMonolithEventListener {
         int hintRange = AnvilCraft.CONFIG.world.monolithHintRange;
         int hintTicks = AnvilCraft.CONFIG.world.monolithHintTicks;
         Set<BlockPos> nearby = level.getPoiManager().getInRange(
-                type -> type.is(ModVillagers.MONOLITH_CORE_POI.getKey()),
+                type -> type.is(ModVillagers.MONOLITH_CORE_POI.key()),
                 player.blockPosition(), hintRange + 1, PoiManager.Occupancy.ANY
             )
             .map(PoiRecord::getPos)

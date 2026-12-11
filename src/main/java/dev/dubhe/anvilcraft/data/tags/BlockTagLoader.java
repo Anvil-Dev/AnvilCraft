@@ -45,7 +45,7 @@ public class BlockTagLoader {
             .addTag(BlockTags.BUTTONS.location())
             .addTag(BlockTags.PRESSURE_PLATES.location())
             .addTag(BlockTags.FENCE_GATES.location())
-            .addTag(Tags.Blocks.PLAYER_WORKSTATIONS_CRAFTING_TABLES.location())
+            .addTag(Tags.BlockItems.PLAYER_WORKSTATIONS_CRAFTING_TABLES.block().location())
             .addTag(Tags.Blocks.VILLAGER_JOB_SITES.location())
             .addElement(BlockTagLoader.findId(Blocks.BELL))
             .addElement(BlockTagLoader.findId(Blocks.REDSTONE_LAMP))
@@ -121,8 +121,8 @@ public class BlockTagLoader {
             .addElement(ModBlocks.CORRUPTED_BEACON.getId());
 
         provider.rawBuilder(ModBlockTags.BLOCK_DEVOURER_CHAIN_DEVOURING)
-            .addTag(Tags.Blocks.SANDS.location())
-            .addTag(Tags.Blocks.GRAVELS.location());
+            .addTag(Tags.BlockItems.SANDS.block().location())
+            .addTag(Tags.BlockItems.GRAVELS.block().location());
 
         provider.rawBuilder(ModBlockTags.BLOCK_DEVOURER_PROBABILITY_DROPPING)
             .addElement(BlockTagLoader.findId(Blocks.STONE))
@@ -137,8 +137,8 @@ public class BlockTagLoader {
             .addElement(BlockTagLoader.findId(Blocks.END_STONE));
 
         provider.rawBuilder(ModBlockTags.LASER_CAN_PASS_THROUGH)
-            .addTag(Tags.Blocks.GLASS_BLOCKS.location())
-            .addTag(Tags.Blocks.GLASS_PANES.location())
+            .addTag(Tags.BlockItems.GLASS_BLOCKS.block().location())
+            .addTag(Tags.BlockItems.GLASS_PANES.block().location())
             .addTag(BlockTags.REPLACEABLE.location());
 
         provider.rawBuilder(ModBlockTags.END_PORTAL_UNABLE_CHANGE)
@@ -206,7 +206,7 @@ public class BlockTagLoader {
         provider.rawBuilder(ModBlockTags.CRAFTING_MATRIX_ELEMENT)
             .addElement(ModBlocks.SPACE_OVERCOMPRESSOR.getId())
             .addElement(ModBlocks.SPACETIME_SUPERCOMPUTER.getId())
-            .addTag(Tags.Blocks.PLAYER_WORKSTATIONS_CRAFTING_TABLES.location());
+            .addTag(Tags.BlockItems.PLAYER_WORKSTATIONS_CRAFTING_TABLES.block().location());
 
         // mekanism integration
         provider.rawBuilder(ModBlockTags.MEKANISM_CARDBOARD_BOX_BLACKLIST)
@@ -243,10 +243,10 @@ public class BlockTagLoader {
             .addElement(ModBlocks.CELESTIAL_FORGING_ANVIL_AMPLIFIER.getId())
             .addTag(BlockTags.BEDS.location())
             .addTag(BlockTags.ALL_SIGNS.location())
-            .addTag(Tags.Blocks.CHESTS.location())
-            .addTag(Tags.Blocks.CHESTS_ENDER.location())
-            .addTag(Tags.Blocks.CHESTS_TRAPPED.location())
-            .addTag(Tags.Blocks.CHESTS_WOODEN.location());
+            .addTag(Tags.BlockItems.CHESTS.block().location())
+            .addTag(Tags.BlockItems.CHESTS_ENDER.block().location())
+            .addTag(Tags.BlockItems.CHESTS_TRAPPED.block().location())
+            .addTag(Tags.BlockItems.CHESTS_WOODEN.block().location());
         provider.rawBuilder(ModBlockTags.DEVOUR_DENYLIST)
             .addElement(ModBlocks.MINERAL_FOUNTAIN.getId())
             .addElement(ModBlocks.STURDY_DEEPSLATE.getId())
@@ -305,8 +305,8 @@ public class BlockTagLoader {
             .addElement(BlockTagLoader.findId(Blocks.AMETHYST_CLUSTER));
 
         var spectralCanThrough = provider.rawBuilder(ModBlockTags.SPECTRAL_CAN_THROUGH)
-            .addTag(Tags.Blocks.GLASS_BLOCKS.location())
-            .addTag(Tags.Blocks.GLASS_PANES.location())
+            .addTag(Tags.BlockItems.GLASS_BLOCKS.block().location())
+            .addTag(Tags.BlockItems.GLASS_PANES.block().location())
             .addTag(BlockTags.LEAVES.location())
             .addElement(BlockTagLoader.findId(Blocks.IRON_BARS))
             .addElement(BlockTagLoader.findId(Blocks.MANGROVE_ROOTS))

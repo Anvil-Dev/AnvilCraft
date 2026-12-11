@@ -41,7 +41,7 @@ import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.InputEvent;
-import net.neoforged.neoforge.client.event.RenderGuiEvent;
+import net.neoforged.neoforge.client.event.RenderHudEvent;
 import net.neoforged.neoforge.client.settings.KeyModifier;
 import org.jspecify.annotations.Nullable;
 import org.lwjgl.sdl.SDLMouse;
@@ -662,7 +662,7 @@ public final class BuildingRodClient {
     }
 
     @SubscribeEvent
-    public static void overlay(RenderGuiEvent.Post event) {
+    public static void overlay(RenderHudEvent.Post event) {
         if (snapshot == null && first != null) {
             renderMaterialOverlay(event.getGuiGraphics());
             return;

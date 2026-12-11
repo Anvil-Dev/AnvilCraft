@@ -206,7 +206,7 @@ public class SolidLiquidRecipeLoader {
             )
             .consume(1)
             .requires(ModBlocks.CURSED_GOLD_BLOCK, 9)
-            .requires(items, Tags.Items.CHAINS)
+            .requires(items, Tags.BlockItems.CHAINS.item())
             .transform(SolidLiquidRecipeLoader.curseFluid(Enchantments.BINDING_CURSE))
             .save(provider, AnvilCraft.of("solid_liquid/binding_curse"));
     }

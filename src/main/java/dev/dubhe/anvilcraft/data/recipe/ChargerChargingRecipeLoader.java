@@ -21,7 +21,7 @@ public class ChargerChargingRecipeLoader {
             .time(20 * 2)
             .save(provider);
         ChargerChargingRecipe.builder(items)
-            .requires(Tags.Items.STORAGE_BLOCKS_IRON)
+            .requires(Tags.BlockItems.STORAGE_BLOCKS_IRON.item())
             .result(ModBlocks.MAGNET_BLOCK)
             .power(-20)
             .time(80)

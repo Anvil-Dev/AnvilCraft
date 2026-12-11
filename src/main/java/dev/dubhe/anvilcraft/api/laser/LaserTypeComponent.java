@@ -23,8 +23,8 @@ public record LaserTypeComponent(boolean gamma) implements ILaserComponent {
         BlockState state = level.getBlockState(pos);
         if (this.gamma) return state.is(BlockTags.REPLACEABLE);
         if (state.is(ModBlockTags.LASER_CAN_PASS_THROUGH)
-            || state.is(Tags.Blocks.GLASS_BLOCKS)
-            || state.is(Tags.Blocks.GLASS_PANES)
+            || state.is(Tags.BlockItems.GLASS_BLOCKS.block())
+            || state.is(Tags.BlockItems.GLASS_PANES.block())
             || state.is(BlockTags.REPLACEABLE)) {
             return true;
         }

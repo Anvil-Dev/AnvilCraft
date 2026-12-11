@@ -140,7 +140,7 @@ public class RegistrumBlockRecipeLoader {
             .pattern(" G ")
             .pattern("BBB")
             .pattern("III")
-            .define('G', Tags.Items.GLASS_BLOCKS_COLORLESS)
+            .define('G', Tags.BlockItems.GLASS_BLOCKS_COLORLESS.item())
             .define('B', ItemTags.WOODEN_BUTTONS)
             .define('I', Tags.Items.INGOTS_IRON)
             .unlockedBy(AnvilCraftDatagen.hasItem(Items.IRON_INGOT), AnvilCraftDatagen.has(provider.getItems(), Tags.Items.INGOTS_IRON))
@@ -527,7 +527,7 @@ public class RegistrumBlockRecipeLoader {
             .pattern("B B")
             .pattern("BBB")
             .define('A', Tags.Items.INGOTS_IRON)
-            .define('B', Tags.Items.GLASS_PANES)
+            .define('B', Tags.BlockItems.GLASS_PANES.item())
             .unlockedBy(AnvilCraftDatagen.hasItem(Items.IRON_INGOT), AnvilCraftDatagen.has(lookup, Tags.Items.INGOTS_IRON))
             .save(provider);
     }
@@ -677,7 +677,7 @@ public class RegistrumBlockRecipeLoader {
             .pattern("C")
             .define('A', ModBlocks.MAGNETO_ELECTRIC_CORE_BLOCK)
             .define('B', Items.LIGHTNING_ROD.weathering().unaffected())
-            .define('C', Tags.Items.STORAGE_BLOCKS_IRON)
+            .define('C', Tags.BlockItems.STORAGE_BLOCKS_IRON.item())
             .unlockedBy(
                 AnvilCraftDatagen.hasItem(ModBlocks.MAGNETO_ELECTRIC_CORE_BLOCK),
                 AnvilCraftDatagen.has(lookup, ModBlocks.MAGNETO_ELECTRIC_CORE_BLOCK)
@@ -686,7 +686,10 @@ public class RegistrumBlockRecipeLoader {
                 AnvilCraftDatagen.hasItem(Items.LIGHTNING_ROD.weathering().unaffected()),
                 AnvilCraftDatagen.has(lookup, Items.LIGHTNING_ROD.weathering().unaffected())
             )
-            .unlockedBy(AnvilCraftDatagen.hasItem(Items.IRON_BLOCK), AnvilCraftDatagen.has(lookup, Tags.Items.STORAGE_BLOCKS_IRON))
+            .unlockedBy(
+                AnvilCraftDatagen.hasItem(Items.IRON_BLOCK),
+                AnvilCraftDatagen.has(lookup, Tags.BlockItems.STORAGE_BLOCKS_IRON.item())
+            )
             .save(provider);
     }
 
@@ -783,10 +786,13 @@ public class RegistrumBlockRecipeLoader {
             .pattern(" I ")
             .define('S', ModItemTags.SILVER_PLATES)
             .define('F', Items.SUNFLOWER)
-            .define('I', Tags.Items.STORAGE_BLOCKS_IRON)
+            .define('I', Tags.BlockItems.STORAGE_BLOCKS_IRON.item())
             .group(ctx.getId().toString())
             .unlockedBy(AnvilCraftDatagen.hasItem(Items.SUNFLOWER), AnvilCraftDatagen.has(lookup, Items.SUNFLOWER))
-            .unlockedBy(AnvilCraftDatagen.hasItem(Blocks.IRON_BLOCK), AnvilCraftDatagen.has(lookup, Tags.Items.STORAGE_BLOCKS_IRON))
+            .unlockedBy(
+                AnvilCraftDatagen.hasItem(Blocks.IRON_BLOCK),
+                AnvilCraftDatagen.has(lookup, Tags.BlockItems.STORAGE_BLOCKS_IRON.item())
+            )
             .save(provider, AnvilCraft.recipe("heliostats_biological"));
         ShapedRecipeBuilder.shaped(lookup, RecipeCategory.MISC, ctx.get(), 8)
             .pattern("SDS")
@@ -795,10 +801,13 @@ public class RegistrumBlockRecipeLoader {
             .define('S', ModItemTags.SILVER_PLATES)
             .define('D', Blocks.DAYLIGHT_DETECTOR)
             .define('C', ModItems.PROCESSOR)
-            .define('I', Tags.Items.STORAGE_BLOCKS_IRON)
+            .define('I', Tags.BlockItems.STORAGE_BLOCKS_IRON.item())
             .group(ctx.getId().toString())
             .unlockedBy(AnvilCraftDatagen.hasItem(ModItems.PROCESSOR), AnvilCraftDatagen.has(lookup, ModItems.PROCESSOR))
-            .unlockedBy(AnvilCraftDatagen.hasItem(Blocks.IRON_BLOCK), AnvilCraftDatagen.has(lookup, Tags.Items.STORAGE_BLOCKS_IRON))
+            .unlockedBy(
+                AnvilCraftDatagen.hasItem(Blocks.IRON_BLOCK),
+                AnvilCraftDatagen.has(lookup, Tags.BlockItems.STORAGE_BLOCKS_IRON.item())
+            )
             .save(provider, AnvilCraft.recipe("heliostats_electrical"));
     }
 
@@ -905,7 +914,7 @@ public class RegistrumBlockRecipeLoader {
             .pattern("A")
             .pattern("B")
             .define('A', ModBlocks.MAGNETO_ELECTRIC_CORE_BLOCK)
-            .define('B', Tags.Items.STORAGE_BLOCKS_COPPER)
+            .define('B', Tags.BlockItems.STORAGE_BLOCKS_COPPER.item())
             .unlockedBy(
                 AnvilCraftDatagen.hasItem(ModBlocks.MAGNETO_ELECTRIC_CORE_BLOCK),
                 AnvilCraftDatagen.has(lookup, ModBlocks.MAGNETO_ELECTRIC_CORE_BLOCK)
@@ -970,11 +979,14 @@ public class RegistrumBlockRecipeLoader {
             .pattern("ABA")
             .pattern("ADA")
             .pattern("AEA")
-            .define('A', Tags.Items.GLASS_BLOCKS_COLORLESS)
+            .define('A', Tags.BlockItems.GLASS_BLOCKS_COLORLESS.item())
             .define('B', Items.CRAFTER)
             .define('D', ModBlocks.MAGNETO_ELECTRIC_CORE_BLOCK)
             .define('E', ModItems.CIRCUIT_BOARD)
-            .unlockedBy(AnvilCraftDatagen.hasItem(Items.GLASS), AnvilCraftDatagen.has(lookup, Tags.Items.GLASS_BLOCKS_COLORLESS))
+            .unlockedBy(
+                AnvilCraftDatagen.hasItem(Items.GLASS),
+                AnvilCraftDatagen.has(lookup, Tags.BlockItems.GLASS_BLOCKS_COLORLESS.item())
+            )
             .unlockedBy(AnvilCraftDatagen.hasItem(Items.CRAFTER), AnvilCraftDatagen.has(lookup, Items.CRAFTER))
             .unlockedBy(
                 AnvilCraftDatagen.hasItem(ModBlocks.MAGNETO_ELECTRIC_CORE_BLOCK),
@@ -990,11 +1002,14 @@ public class RegistrumBlockRecipeLoader {
             .pattern("ABA")
             .pattern("ADA")
             .pattern("AEA")
-            .define('A', Tags.Items.GLASS_BLOCKS_COLORLESS)
+            .define('A', Tags.BlockItems.GLASS_BLOCKS_COLORLESS.item())
             .define('B', ModItemTags.PLAYER_WORKSTATIONS_STONECUTTERS)
             .define('D', ModBlocks.MAGNETO_ELECTRIC_CORE_BLOCK)
             .define('E', ModItems.CIRCUIT_BOARD)
-            .unlockedBy(AnvilCraftDatagen.hasItem(Items.GLASS), AnvilCraftDatagen.has(lookup, Tags.Items.GLASS_BLOCKS_COLORLESS))
+            .unlockedBy(
+                AnvilCraftDatagen.hasItem(Items.GLASS),
+                AnvilCraftDatagen.has(lookup, Tags.BlockItems.GLASS_BLOCKS_COLORLESS.item())
+            )
             .unlockedBy(
                 AnvilCraftDatagen.hasItem(Items.STONECUTTER),
                 AnvilCraftDatagen.has(lookup, ModItemTags.PLAYER_WORKSTATIONS_STONECUTTERS)
@@ -1055,7 +1070,7 @@ public class RegistrumBlockRecipeLoader {
             .define('A', Tags.Items.INGOTS_COPPER)
             .define('B', ModBlocks.MAGNETO_ELECTRIC_CORE_BLOCK)
             .define('C', Tags.Items.INGOTS_IRON)
-            .define('D', Tags.Items.GLASS_PANES)
+            .define('D', Tags.BlockItems.GLASS_PANES.item())
             .unlockedBy(AnvilCraftDatagen.hasItem(Items.COPPER_INGOT), AnvilCraftDatagen.has(lookup, Tags.Items.INGOTS_COPPER))
             .unlockedBy(
                 AnvilCraftDatagen.hasItem(ModBlocks.MAGNETO_ELECTRIC_CORE_BLOCK),
@@ -1113,7 +1128,7 @@ public class RegistrumBlockRecipeLoader {
             .pattern("AAA")
             .pattern("DCB")
             .pattern("AAA")
-            .define('A', Tags.Items.COBBLESTONES_NORMAL)
+            .define('A', Tags.BlockItems.COBBLESTONES_NORMAL.item())
             .define('B', ModItems.CRAB_CLAW)
             .define('C', Tags.Items.DUSTS_REDSTONE)
             .define('D', Items.HOPPER)
@@ -1152,13 +1167,13 @@ public class RegistrumBlockRecipeLoader {
         ShapedRecipeBuilder.shaped(lookup, RecipeCategory.REDSTONE, ctx.get())
             .pattern("AB")
             .pattern("CD")
-            .define('A', Tags.Items.GLASS_PANES)
+            .define('A', Tags.BlockItems.GLASS_PANES.item())
             .define('B', ModItems.PROCESSOR)
             .define('C', Blocks.LECTERN)
             .define('D', ModBlocks.RUBY_LASER)
             .unlockedBy(
-                AnvilCraftDatagen.hasItem(Tags.Items.GLASS_PANES),
-                AnvilCraftDatagen.has(lookup, Tags.Items.GLASS_PANES)
+                AnvilCraftDatagen.hasItem(Tags.BlockItems.GLASS_PANES.item()),
+                AnvilCraftDatagen.has(lookup, Tags.BlockItems.GLASS_PANES.item())
             )
             .unlockedBy(AnvilCraftDatagen.hasItem(ModItems.PROCESSOR), AnvilCraftDatagen.has(lookup, ModItems.PROCESSOR))
             .unlockedBy(AnvilCraftDatagen.hasItem(Blocks.LECTERN), AnvilCraftDatagen.has(lookup, Blocks.LECTERN))
@@ -1175,11 +1190,14 @@ public class RegistrumBlockRecipeLoader {
             .define('A', Tags.Items.INGOTS_NETHERITE)
             .define('B', Items.DRAGON_HEAD)
             .define('C', Tags.Items.DUSTS_REDSTONE)
-            .define('D', Tags.Items.COBBLESTONES_NORMAL)
+            .define('D', Tags.BlockItems.COBBLESTONES_NORMAL.item())
             .unlockedBy(AnvilCraftDatagen.hasItem(Items.NETHERITE_INGOT), AnvilCraftDatagen.has(lookup, Tags.Items.INGOTS_NETHERITE))
             .unlockedBy(AnvilCraftDatagen.hasItem(Items.DRAGON_HEAD), AnvilCraftDatagen.has(lookup, Items.DRAGON_HEAD))
             .unlockedBy(AnvilCraftDatagen.hasItem(Items.REDSTONE), AnvilCraftDatagen.has(lookup, Tags.Items.DUSTS_REDSTONE))
-            .unlockedBy(AnvilCraftDatagen.hasItem(Items.COBBLESTONE), AnvilCraftDatagen.has(lookup, Tags.Items.COBBLESTONES_NORMAL))
+            .unlockedBy(
+                AnvilCraftDatagen.hasItem(Items.COBBLESTONE),
+                AnvilCraftDatagen.has(lookup, Tags.BlockItems.COBBLESTONES_NORMAL.item())
+            )
             .save(provider);
     }
 
@@ -1193,12 +1211,15 @@ public class RegistrumBlockRecipeLoader {
             .define('B', ModBlocks.INDUCTION_LIGHT)
             .define('C', ModItemTags.SILVER_PLATES)
             .define('D', ModItemTags.STORAGE_BLOCKS_RUBY)
-            .define('E', Tags.Items.GLASS_BLOCKS_TINTED)
+            .define('E', Tags.BlockItems.GLASS_BLOCKS_TINTED.item())
             .unlockedBy(AnvilCraftDatagen.hasItem(ModItems.ROYAL_STEEL_INGOT), AnvilCraftDatagen.has(lookup, ModItems.ROYAL_STEEL_INGOT))
             .unlockedBy(AnvilCraftDatagen.hasItem(ModBlocks.INDUCTION_LIGHT), AnvilCraftDatagen.has(lookup, ModBlocks.INDUCTION_LIGHT))
             .unlockedBy(AnvilCraftDatagen.hasItem(ModItemTags.SILVER_PLATES), AnvilCraftDatagen.has(lookup, ModItemTags.SILVER_PLATES))
             .unlockedBy(AnvilCraftDatagen.hasItem(ModBlocks.RUBY_BLOCK), AnvilCraftDatagen.has(lookup, ModItemTags.STORAGE_BLOCKS_RUBY))
-            .unlockedBy(AnvilCraftDatagen.hasItem(Items.TINTED_GLASS), AnvilCraftDatagen.has(lookup, Tags.Items.GLASS_BLOCKS_TINTED))
+            .unlockedBy(
+                AnvilCraftDatagen.hasItem(Items.TINTED_GLASS),
+                AnvilCraftDatagen.has(lookup, Tags.BlockItems.GLASS_BLOCKS_TINTED.item())
+            )
             .save(provider);
     }
 
@@ -1224,9 +1245,9 @@ public class RegistrumBlockRecipeLoader {
             .pattern("ABA")
             .pattern("AAA")
             .define('A', ModItems.ROYAL_STEEL_INGOT)
-            .define('B', Tags.Items.GLASS_BLOCKS_COLORLESS)
+            .define('B', Tags.BlockItems.GLASS_BLOCKS_COLORLESS.item())
             .unlockedBy("has_item", AnvilCraftDatagen.has(lookup, ModItems.ROYAL_STEEL_INGOT))
-            .unlockedBy("has_item", AnvilCraftDatagen.has(lookup, Tags.Items.GLASS_BLOCKS_COLORLESS))
+            .unlockedBy("has_item", AnvilCraftDatagen.has(lookup, Tags.BlockItems.GLASS_BLOCKS_COLORLESS.item()))
             .save(provider);
     }
 
@@ -1281,9 +1302,9 @@ public class RegistrumBlockRecipeLoader {
             .pattern(" A ")
             .pattern(" B ")
             .pattern(" B ")
-            .define('A', Tags.Items.OBSIDIANS_NORMAL)
+            .define('A', Tags.BlockItems.OBSIDIANS_NORMAL.item())
             .define('B', Tags.Items.INGOTS_NETHERITE)
-            .unlockedBy(AnvilCraftDatagen.hasItem(Blocks.OBSIDIAN), AnvilCraftDatagen.has(lookup, Tags.Items.OBSIDIANS_NORMAL))
+            .unlockedBy(AnvilCraftDatagen.hasItem(Blocks.OBSIDIAN), AnvilCraftDatagen.has(lookup, Tags.BlockItems.OBSIDIANS_NORMAL.item()))
             .unlockedBy(AnvilCraftDatagen.hasItem(Items.NETHERITE_INGOT), AnvilCraftDatagen.has(lookup, Tags.Items.INGOTS_NETHERITE))
             .save(provider);
     }
@@ -1294,7 +1315,7 @@ public class RegistrumBlockRecipeLoader {
             .pattern("ABA")
             .pattern("ABA")
             .pattern("CBC")
-            .define('A', Tags.Items.OBSIDIANS_NORMAL)
+            .define('A', Tags.BlockItems.OBSIDIANS_NORMAL.item())
             .define('B', Items.ENDER_EYE)
             .define('C', ModBlocks.ROYAL_STEEL_BLOCK)
             .unlockedBy(AnvilCraftDatagen.hasItem(ModBlocks.ROYAL_STEEL_BLOCK), AnvilCraftDatagen.has(lookup, ModBlocks.ROYAL_STEEL_BLOCK))
@@ -1322,7 +1343,7 @@ public class RegistrumBlockRecipeLoader {
             .pattern("DDD")
             .pattern("F F")
             .define('A', Blocks.GRINDSTONE)
-            .define('B', Tags.Items.GLASS_BLOCKS_COLORLESS)
+            .define('B', Tags.BlockItems.GLASS_BLOCKS_COLORLESS.item())
             .define('C', Blocks.GRINDSTONE)
             .define('D', Blocks.SMOOTH_STONE)
             .define('F', ItemTags.PLANKS)
@@ -1338,7 +1359,7 @@ public class RegistrumBlockRecipeLoader {
             .pattern("ABA")
             .pattern(" A ")
             .define('A', Tags.Items.GEMS_AMETHYST)
-            .define('B', Tags.Items.PLAYER_WORKSTATIONS_CRAFTING_TABLES)
+            .define('B', Tags.BlockItems.PLAYER_WORKSTATIONS_CRAFTING_TABLES.item())
             .unlockedBy(AnvilCraftDatagen.hasItem(Items.AMETHYST_SHARD), AnvilCraftDatagen.has(lookup, Tags.Items.GEMS_AMETHYST))
             .save(provider);
     }
@@ -1411,7 +1432,7 @@ public class RegistrumBlockRecipeLoader {
             .pattern("SSS")
             .pattern("SRS")
             .pattern("SSS")
-            .define('R', Tags.Items.STORAGE_BLOCKS_REDSTONE)
+            .define('R', Tags.BlockItems.STORAGE_BLOCKS_REDSTONE.item())
             .define('S', ModBlocks.SLIDING_RAIL)
             .unlockedBy(AnvilCraftDatagen.hasItem(ModBlocks.SLIDING_RAIL), AnvilCraftDatagen.has(lookup, ModBlocks.SLIDING_RAIL))
             .save(provider);
@@ -1468,7 +1489,7 @@ public class RegistrumBlockRecipeLoader {
             .pattern("BCB")
             .pattern("ABA")
             .define('A', Tags.Items.INGOTS_COPPER)
-            .define('B', Tags.Items.GLASS_BLOCKS_COLORLESS)
+            .define('B', Tags.BlockItems.GLASS_BLOCKS_COLORLESS.item())
             .define('C', ModBlocks.HOLLOW_MAGNET_BLOCK)
             .unlockedBy(
                 AnvilCraftDatagen.hasItem(ModBlocks.HOLLOW_MAGNET_BLOCK),
@@ -1727,10 +1748,10 @@ public class RegistrumBlockRecipeLoader {
             .pattern("AAA")
             .pattern("AAA")
             .pattern("AAA")
-            .define('A', Tags.Items.STORAGE_BLOCKS_IRON)
+            .define('A', Tags.BlockItems.STORAGE_BLOCKS_IRON.item())
             .unlockedBy(
-                AnvilCraftDatagen.hasItem(Tags.Items.STORAGE_BLOCKS_IRON),
-                AnvilCraftDatagen.has(lookup, Tags.Items.STORAGE_BLOCKS_IRON)
+                AnvilCraftDatagen.hasItem(Tags.BlockItems.STORAGE_BLOCKS_IRON.item()),
+                AnvilCraftDatagen.has(lookup, Tags.BlockItems.STORAGE_BLOCKS_IRON.item())
             )
             .save(provider);
     }
@@ -2827,11 +2848,11 @@ public class RegistrumBlockRecipeLoader {
             .pattern("WWW")
             .pattern("S S")
             .pattern("PBP")
-            .define('B', Tags.Items.BARRELS_WOODEN)
+            .define('B', Tags.BlockItems.BARRELS_WOODEN.item())
             .define('P', ItemTags.PLANKS)
             .define('S', Tags.Items.RODS_WOODEN)
             .define('W', ItemTags.WOOL)
-            .unlockedBy(AnvilCraftDatagen.hasItem(Blocks.BARREL), AnvilCraftDatagen.has(lookup, Tags.Items.BARRELS_WOODEN))
+            .unlockedBy(AnvilCraftDatagen.hasItem(Blocks.BARREL), AnvilCraftDatagen.has(lookup, Tags.BlockItems.BARRELS_WOODEN.item()))
             .unlockedBy(AnvilCraftDatagen.hasItem(ItemTags.PLANKS), AnvilCraftDatagen.has(lookup, ItemTags.PLANKS))
             .unlockedBy(AnvilCraftDatagen.hasItem(Items.STICK), AnvilCraftDatagen.has(lookup, Tags.Items.RODS_WOODEN))
             .unlockedBy(AnvilCraftDatagen.hasItem(ItemTags.WOOL), AnvilCraftDatagen.has(lookup, ItemTags.WOOL))

@@ -399,13 +399,13 @@ public class ModBlocks {
         .blockstate(DataGenUtil::noExtraModelOrState)
         .item()
         .transform(PropertiesProviderUtil::blockItem)
-        .tag(Tags.Items.STORAGE_BLOCKS, ModItemTags.STORAGE_BLOCKS_MAGNET)
+        .tag(Tags.BlockItems.STORAGE_BLOCKS.item(), ModItemTags.STORAGE_BLOCKS_MAGNET)
         .build()
         .tag(
             BlockTags.MINEABLE_WITH_PICKAXE,
             ModBlockTags.MAGNET,
             BlockTags.NEEDS_STONE_TOOL,
-            Tags.Blocks.STORAGE_BLOCKS,
+            Tags.BlockItems.STORAGE_BLOCKS.block(),
             ModBlockTags.STORAGE_BLOCKS_MAGNET
         )
         .recipe(RegistrumBlockRecipeLoader::magnetBlock)
@@ -1939,7 +1939,7 @@ public class ModBlocks {
             .noOcclusion())
         .blockstate(DataGenUtil::noExtraModelOrState)
         .item().transform(PropertiesProviderUtil::blockItem).build()
-        .tag(BlockTags.MINEABLE_WITH_PICKAXE, Tags.Blocks.PLAYER_WORKSTATIONS_CRAFTING_TABLES)
+        .tag(BlockTags.MINEABLE_WITH_PICKAXE, Tags.BlockItems.PLAYER_WORKSTATIONS_CRAFTING_TABLES.block())
         .recipe(RegistrumBlockRecipeLoader::transparentCraftingTable)
         .register();
 
@@ -2487,14 +2487,14 @@ public class ModBlocks {
         .properties(p -> p.strength(5.0F, 1200F))
         .item()
         .transform(PropertiesProviderUtil::blockItem)
-        .tag(Tags.Items.STORAGE_BLOCKS)
+        .tag(Tags.BlockItems.STORAGE_BLOCKS.item())
         .build()
         .tag(
             BlockTags.MINEABLE_WITH_PICKAXE,
             BlockTags.NEEDS_IRON_TOOL,
             BlockTags.BEACON_BASE_BLOCKS,
             ModBlockTags.OVERSEER_BASE,
-            Tags.Blocks.STORAGE_BLOCKS,
+            Tags.BlockItems.STORAGE_BLOCKS.block(),
             ModBlockTags.HAMMER_REMOVABLE
         )
         .recipe(RegistrumBlockRecipeLoader::royalSteelBlock)
@@ -2597,13 +2597,13 @@ public class ModBlocks {
             BlockTags.MINEABLE_WITH_PICKAXE,
             BlockTags.NEEDS_IRON_TOOL,
             ModBlockTags.OVERSEER_BASE,
-            Tags.Blocks.STORAGE_BLOCKS,
+            Tags.BlockItems.STORAGE_BLOCKS.block(),
             ModBlockTags.STORAGE_BLOCKS_FROST_METAL
         )
         .blockstate(DataGenUtil::onlyState)
         .item(FrostMetalBlockItem::new)
         .transform(PropertiesProviderUtil::blockItem)
-        .tag(Tags.Items.STORAGE_BLOCKS, ModItemTags.STORAGE_BLOCKS_FROST_METAL, ModItemTags.EXPLOSION_PROOF)
+        .tag(Tags.BlockItems.STORAGE_BLOCKS.item(), ModItemTags.STORAGE_BLOCKS_FROST_METAL, ModItemTags.EXPLOSION_PROOF)
         .build()
         .recipe(RegistrumBlockRecipeLoader::frostMetalBlock)
         .defaultLoot()
@@ -2749,14 +2749,14 @@ public class ModBlocks {
             BlockTags.NEEDS_DIAMOND_TOOL,
             BlockTags.WITHER_IMMUNE,
             BlockTags.DRAGON_IMMUNE,
-            Tags.Blocks.STORAGE_BLOCKS,
+            Tags.BlockItems.STORAGE_BLOCKS.block(),
             ModBlockTags.HEATABLE_BLOCKS
         )
         .blockstate(DataGenUtil::onlyState)
         .item()
         .transform(PropertiesProviderUtil::blockItem)
         .initialProperties(() -> new Item.Properties().fireResistant())
-        .tag(Tags.Items.STORAGE_BLOCKS, ModItemTags.HEATABLE_BLOCKS)
+        .tag(Tags.BlockItems.STORAGE_BLOCKS.item(), ModItemTags.HEATABLE_BLOCKS)
         .build()
         .recipe(RegistrumBlockRecipeLoader::emberMetalBlock)
         .defaultLoot()
@@ -2873,7 +2873,7 @@ public class ModBlocks {
             Tags.Blocks.NEEDS_NETHERITE_TOOL,
             BlockTags.WITHER_IMMUNE,
             BlockTags.DRAGON_IMMUNE,
-            Tags.Blocks.STORAGE_BLOCKS,
+            Tags.BlockItems.STORAGE_BLOCKS.block(),
             ModBlockTags.STORAGE_BLOCKS_TRANSCENDIUM,
             ModBlockTags.COLLISION_IMMUNE
         )
@@ -2881,7 +2881,7 @@ public class ModBlocks {
         .item()
         .transform(PropertiesProviderUtil::blockItem)
         .properties(Item.Properties::fireResistant)
-        .tag(ModItemTags.EXPLOSION_PROOF, Tags.Items.STORAGE_BLOCKS, ModItemTags.STORAGE_BLOCKS_TRANSCENDIUM)
+        .tag(ModItemTags.EXPLOSION_PROOF, Tags.BlockItems.STORAGE_BLOCKS.item(), ModItemTags.STORAGE_BLOCKS_TRANSCENDIUM)
         .properties(properties -> properties
             .rarity(Rarity.EPIC)
         )
@@ -3099,7 +3099,7 @@ public class ModBlocks {
         .properties(p -> p.mapColor(MapColor.COLOR_ORANGE))
         .item(CursedBlockItem::new)
         .transform(PropertiesProviderUtil::blockItem)
-        .tag(ItemTags.PIGLIN_LOVED, Tags.Items.STORAGE_BLOCKS)
+        .tag(ItemTags.PIGLIN_LOVED, Tags.BlockItems.STORAGE_BLOCKS.item())
         .build()
         .tag(BlockTags.MINEABLE_WITH_PICKAXE, BlockTags.NEEDS_IRON_TOOL, BlockTags.BEACON_BASE_BLOCKS)
         .recipe(RegistrumBlockRecipeLoader::cursedGoldBlock)
@@ -3111,7 +3111,7 @@ public class ModBlocks {
         .initialProperties(() -> Blocks.GOLD_BLOCK)
         .item(EnchantedGoldBlockItem::new)
         .transform(PropertiesProviderUtil::blockItem)
-        .tag(ItemTags.PIGLIN_LOVED, Tags.Items.STORAGE_BLOCKS, ModItemTags.ENCHANTED_GOLD)
+        .tag(ItemTags.PIGLIN_LOVED, Tags.BlockItems.STORAGE_BLOCKS.item(), ModItemTags.ENCHANTED_GOLD)
         .build()
         .tag(BlockTags.MINEABLE_WITH_PICKAXE, BlockTags.NEEDS_IRON_TOOL, BlockTags.BEACON_BASE_BLOCKS)
         .recipe(RegistrumBlockRecipeLoader::enchantedGoldBlock)
@@ -3121,10 +3121,15 @@ public class ModBlocks {
         .lang("Block of Zinc")
         .initialProperties(() -> Blocks.IRON_BLOCK)
         .properties(PropertiesProviderUtil::metalSound)
-        .tag(BlockTags.MINEABLE_WITH_PICKAXE, BlockTags.BEACON_BASE_BLOCKS, Tags.Blocks.STORAGE_BLOCKS, ModBlockTags.STORAGE_BLOCKS_ZINC)
+        .tag(
+            BlockTags.MINEABLE_WITH_PICKAXE,
+            BlockTags.BEACON_BASE_BLOCKS,
+            Tags.BlockItems.STORAGE_BLOCKS.block(),
+            ModBlockTags.STORAGE_BLOCKS_ZINC
+        )
         .item()
         .transform(PropertiesProviderUtil::blockItem)
-        .tag(ModItemTags.STORAGE_BLOCKS_ZINC, Tags.Items.STORAGE_BLOCKS)
+        .tag(ModItemTags.STORAGE_BLOCKS_ZINC, Tags.BlockItems.STORAGE_BLOCKS.item())
         .build()
         .recipe(RegistrumBlockRecipeLoader::zincBlock)
         .register();
@@ -3133,10 +3138,15 @@ public class ModBlocks {
         .lang("Block of Tin")
         .initialProperties(() -> Blocks.IRON_BLOCK)
         .properties(PropertiesProviderUtil::metalSound)
-        .tag(BlockTags.MINEABLE_WITH_PICKAXE, BlockTags.BEACON_BASE_BLOCKS, Tags.Blocks.STORAGE_BLOCKS, ModBlockTags.STORAGE_BLOCKS_TIN)
+        .tag(
+            BlockTags.MINEABLE_WITH_PICKAXE,
+            BlockTags.BEACON_BASE_BLOCKS,
+            Tags.BlockItems.STORAGE_BLOCKS.block(),
+            ModBlockTags.STORAGE_BLOCKS_TIN
+        )
         .item()
         .transform(PropertiesProviderUtil::blockItem)
-        .tag(ModItemTags.STORAGE_BLOCKS_TIN, Tags.Items.STORAGE_BLOCKS)
+        .tag(ModItemTags.STORAGE_BLOCKS_TIN, Tags.BlockItems.STORAGE_BLOCKS.item())
         .build()
         .recipe(RegistrumBlockRecipeLoader::tinBlock)
         .register();
@@ -3148,12 +3158,12 @@ public class ModBlocks {
         .tag(
             BlockTags.MINEABLE_WITH_PICKAXE,
             BlockTags.BEACON_BASE_BLOCKS,
-            Tags.Blocks.STORAGE_BLOCKS,
+            Tags.BlockItems.STORAGE_BLOCKS.block(),
             ModBlockTags.STORAGE_BLOCKS_TITANIUM
         )
         .item()
         .transform(PropertiesProviderUtil::blockItem)
-        .tag(ModItemTags.STORAGE_BLOCKS_TITANIUM, Tags.Items.STORAGE_BLOCKS)
+        .tag(ModItemTags.STORAGE_BLOCKS_TITANIUM, Tags.BlockItems.STORAGE_BLOCKS.item())
         .build()
         .recipe(RegistrumBlockRecipeLoader::titaniumBlock)
         .register();
@@ -3165,12 +3175,12 @@ public class ModBlocks {
         .item()
         .transform(PropertiesProviderUtil::blockItem)
         .initialProperties(() -> new Item.Properties().fireResistant())
-        .tag(ModItemTags.STORAGE_BLOCKS_TUNGSTEN, Tags.Items.STORAGE_BLOCKS, ModItemTags.HEATABLE_BLOCKS)
+        .tag(ModItemTags.STORAGE_BLOCKS_TUNGSTEN, Tags.BlockItems.STORAGE_BLOCKS.item(), ModItemTags.HEATABLE_BLOCKS)
         .build()
         .tag(
             BlockTags.MINEABLE_WITH_PICKAXE,
             BlockTags.BEACON_BASE_BLOCKS,
-            Tags.Blocks.STORAGE_BLOCKS,
+            Tags.BlockItems.STORAGE_BLOCKS.block(),
             ModBlockTags.STORAGE_BLOCKS_TUNGSTEN,
             ModBlockTags.HEATABLE_BLOCKS
         )
@@ -3182,10 +3192,15 @@ public class ModBlocks {
         .initialProperties(() -> Blocks.IRON_BLOCK)
         .properties(p -> p.mapColor(MapColor.COLOR_GRAY))
         .properties(PropertiesProviderUtil::metalSound)
-        .tag(BlockTags.MINEABLE_WITH_PICKAXE, BlockTags.BEACON_BASE_BLOCKS, Tags.Blocks.STORAGE_BLOCKS, ModBlockTags.STORAGE_BLOCKS_LEAD)
+        .tag(
+            BlockTags.MINEABLE_WITH_PICKAXE,
+            BlockTags.BEACON_BASE_BLOCKS,
+            Tags.BlockItems.STORAGE_BLOCKS.block(),
+            ModBlockTags.STORAGE_BLOCKS_LEAD
+        )
         .item()
         .transform(PropertiesProviderUtil::blockItem)
-        .tag(ModItemTags.STORAGE_BLOCKS_LEAD, Tags.Items.STORAGE_BLOCKS)
+        .tag(ModItemTags.STORAGE_BLOCKS_LEAD, Tags.BlockItems.STORAGE_BLOCKS.item())
         .build()
         .recipe(RegistrumBlockRecipeLoader::leadBlock)
         .register();
@@ -3194,10 +3209,15 @@ public class ModBlocks {
         .lang("Block of Silver")
         .initialProperties(() -> Blocks.IRON_BLOCK)
         .properties(PropertiesProviderUtil::metalSound)
-        .tag(BlockTags.MINEABLE_WITH_PICKAXE, BlockTags.BEACON_BASE_BLOCKS, Tags.Blocks.STORAGE_BLOCKS, ModBlockTags.STORAGE_BLOCKS_SILVER)
+        .tag(
+            BlockTags.MINEABLE_WITH_PICKAXE,
+            BlockTags.BEACON_BASE_BLOCKS,
+            Tags.BlockItems.STORAGE_BLOCKS.block(),
+            ModBlockTags.STORAGE_BLOCKS_SILVER
+        )
         .item()
         .transform(PropertiesProviderUtil::blockItem)
-        .tag(ModItemTags.STORAGE_BLOCKS_SILVER, Tags.Items.STORAGE_BLOCKS)
+        .tag(ModItemTags.STORAGE_BLOCKS_SILVER, Tags.BlockItems.STORAGE_BLOCKS.item())
         .build()
         .recipe(RegistrumBlockRecipeLoader::silverBlock)
         .register();
@@ -3208,10 +3228,15 @@ public class ModBlocks {
         .initialProperties(() -> Blocks.IRON_BLOCK)
         .properties(p -> p.mapColor(MapColor.COLOR_GREEN))
         .properties(PropertiesProviderUtil::metalSound)
-        .tag(BlockTags.MINEABLE_WITH_PICKAXE, BlockTags.BEACON_BASE_BLOCKS, Tags.Blocks.STORAGE_BLOCKS, ModBlockTags.STORAGE_BLOCKS_URANIUM)
+        .tag(
+            BlockTags.MINEABLE_WITH_PICKAXE,
+            BlockTags.BEACON_BASE_BLOCKS,
+            Tags.BlockItems.STORAGE_BLOCKS.block(),
+            ModBlockTags.STORAGE_BLOCKS_URANIUM
+        )
         .item(RadiationBlockItem::new)
         .transform(PropertiesProviderUtil::blockItem)
-        .tag(ModItemTags.STORAGE_BLOCKS_URANIUM, Tags.Items.STORAGE_BLOCKS, ModItemTags.RADIATIONS)
+        .tag(ModItemTags.STORAGE_BLOCKS_URANIUM, Tags.BlockItems.STORAGE_BLOCKS.item(), ModItemTags.RADIATIONS)
         .build()
         .recipe(RegistrumBlockRecipeLoader::uraniumBlock)
         .register();
@@ -3224,12 +3249,12 @@ public class ModBlocks {
         .tag(
             BlockTags.MINEABLE_WITH_PICKAXE,
             BlockTags.BEACON_BASE_BLOCKS,
-            Tags.Blocks.STORAGE_BLOCKS,
+            Tags.BlockItems.STORAGE_BLOCKS.block(),
             ModBlockTags.STORAGE_BLOCKS_PLUTONIUM
         )
         .item(RadiationBlockItem::new)
         .transform(PropertiesProviderUtil::blockItem)
-        .tag(ModItemTags.STORAGE_BLOCKS_PLUTONIUM, Tags.Items.STORAGE_BLOCKS, ModItemTags.RADIATIONS)
+        .tag(ModItemTags.STORAGE_BLOCKS_PLUTONIUM, Tags.BlockItems.STORAGE_BLOCKS.item(), ModItemTags.RADIATIONS)
         .build()
         .recipe(RegistrumBlockRecipeLoader::plutoniumBlock)
         .register();
@@ -3238,10 +3263,15 @@ public class ModBlocks {
         .lang("Block of Bronze")
         .initialProperties(() -> Blocks.COPPER_BLOCK.weathering().unaffected())
         .properties(p -> p.mapColor(MapColor.TERRACOTTA_LIGHT_GRAY))
-        .tag(BlockTags.MINEABLE_WITH_PICKAXE, BlockTags.BEACON_BASE_BLOCKS, Tags.Blocks.STORAGE_BLOCKS, ModBlockTags.STORAGE_BLOCKS_BRONZE)
+        .tag(
+            BlockTags.MINEABLE_WITH_PICKAXE,
+            BlockTags.BEACON_BASE_BLOCKS,
+            Tags.BlockItems.STORAGE_BLOCKS.block(),
+            ModBlockTags.STORAGE_BLOCKS_BRONZE
+        )
         .item()
         .transform(PropertiesProviderUtil::blockItem)
-        .tag(ModItemTags.STORAGE_BLOCKS_BRONZE, Tags.Items.STORAGE_BLOCKS)
+        .tag(ModItemTags.STORAGE_BLOCKS_BRONZE, Tags.BlockItems.STORAGE_BLOCKS.item())
         .build()
         .register();
 
@@ -3288,10 +3318,15 @@ public class ModBlocks {
         .lang("Block of Brass")
         .initialProperties(() -> Blocks.COPPER_BLOCK.weathering().unaffected())
         .properties(p -> p.mapColor(MapColor.RAW_IRON))
-        .tag(BlockTags.MINEABLE_WITH_PICKAXE, BlockTags.BEACON_BASE_BLOCKS, Tags.Blocks.STORAGE_BLOCKS, ModBlockTags.STORAGE_BLOCKS_BRASS)
+        .tag(
+            BlockTags.MINEABLE_WITH_PICKAXE,
+            BlockTags.BEACON_BASE_BLOCKS,
+            Tags.BlockItems.STORAGE_BLOCKS.block(),
+            ModBlockTags.STORAGE_BLOCKS_BRASS
+        )
         .item()
         .transform(PropertiesProviderUtil::blockItem)
-        .tag(ModItemTags.STORAGE_BLOCKS_BRASS, Tags.Items.STORAGE_BLOCKS)
+        .tag(ModItemTags.STORAGE_BLOCKS_BRASS, Tags.BlockItems.STORAGE_BLOCKS.item())
         .build()
         .register();
 
@@ -3340,13 +3375,13 @@ public class ModBlocks {
         .properties(p -> p.mapColor(MapColor.TERRACOTTA_YELLOW))
         .item()
         .transform(PropertiesProviderUtil::blockItem)
-        .tag(Tags.Items.STORAGE_BLOCKS, ModItemTags.STORAGE_BLOCKS_TOPAZ)
+        .tag(Tags.BlockItems.STORAGE_BLOCKS.item(), ModItemTags.STORAGE_BLOCKS_TOPAZ)
         .build()
         .tag(
             BlockTags.MINEABLE_WITH_PICKAXE,
             BlockTags.NEEDS_IRON_TOOL,
             BlockTags.BEACON_BASE_BLOCKS,
-            Tags.Blocks.STORAGE_BLOCKS,
+            Tags.BlockItems.STORAGE_BLOCKS.block(),
             ModBlockTags.STORAGE_BLOCKS_TOPAZ
         )
         .recipe(RegistrumBlockRecipeLoader::topazBlock)
@@ -3358,13 +3393,13 @@ public class ModBlocks {
         .properties(p -> p.mapColor(MapColor.COLOR_RED))
         .item()
         .transform(PropertiesProviderUtil::blockItem)
-        .tag(Tags.Items.STORAGE_BLOCKS, ModItemTags.STORAGE_BLOCKS_RUBY)
+        .tag(Tags.BlockItems.STORAGE_BLOCKS.item(), ModItemTags.STORAGE_BLOCKS_RUBY)
         .build()
         .tag(
             BlockTags.MINEABLE_WITH_PICKAXE,
             BlockTags.NEEDS_IRON_TOOL,
             BlockTags.BEACON_BASE_BLOCKS,
-            Tags.Blocks.STORAGE_BLOCKS,
+            Tags.BlockItems.STORAGE_BLOCKS.block(),
             ModBlockTags.STORAGE_BLOCKS_RUBY
         )
         .recipe(RegistrumBlockRecipeLoader::rubyBlock)
@@ -3376,13 +3411,13 @@ public class ModBlocks {
         .properties(p -> p.mapColor(MapColor.COLOR_BLUE))
         .item()
         .transform(PropertiesProviderUtil::blockItem)
-        .tag(Tags.Items.STORAGE_BLOCKS, ModItemTags.STORAGE_BLOCKS_SAPPHIRE)
+        .tag(Tags.BlockItems.STORAGE_BLOCKS.item(), ModItemTags.STORAGE_BLOCKS_SAPPHIRE)
         .build()
         .tag(
             BlockTags.MINEABLE_WITH_PICKAXE,
             BlockTags.NEEDS_IRON_TOOL,
             BlockTags.BEACON_BASE_BLOCKS,
-            Tags.Blocks.STORAGE_BLOCKS,
+            Tags.BlockItems.STORAGE_BLOCKS.block(),
             ModBlockTags.STORAGE_BLOCKS_SAPPHIRE
         )
         .recipe(RegistrumBlockRecipeLoader::sapphireBlock)
@@ -3401,13 +3436,13 @@ public class ModBlocks {
         .properties(p -> p.mapColor(MapColor.COLOR_LIGHT_GREEN))
         .item()
         .transform(PropertiesProviderUtil::blockItem)
-        .tag(Tags.Items.STORAGE_BLOCKS, ModItemTags.STORAGE_BLOCKS_EXP_GEM)
+        .tag(Tags.BlockItems.STORAGE_BLOCKS.item(), ModItemTags.STORAGE_BLOCKS_EXP_GEM)
         .build()
         .tag(
             BlockTags.MINEABLE_WITH_PICKAXE,
             BlockTags.NEEDS_IRON_TOOL,
             BlockTags.BEACON_BASE_BLOCKS,
-            Tags.Blocks.STORAGE_BLOCKS,
+            Tags.BlockItems.STORAGE_BLOCKS.block(),
             ModBlockTags.STORAGE_BLOCKS_EXP_GEM
         )
         .recipe(RegistrumBlockRecipeLoader::expGemBlock)
@@ -3428,9 +3463,9 @@ public class ModBlocks {
                     .accept(ctx, generator);
             }
         })
-        .tag(Tags.Items.STORAGE_BLOCKS, ModItemTags.STORAGE_BLOCKS_RESIN)
+        .tag(Tags.BlockItems.STORAGE_BLOCKS.item(), ModItemTags.STORAGE_BLOCKS_RESIN)
         .build()
-        .tag(Tags.Blocks.STORAGE_BLOCKS, ModBlockTags.STORAGE_BLOCKS_RESIN)
+        .tag(Tags.BlockItems.STORAGE_BLOCKS.block(), ModBlockTags.STORAGE_BLOCKS_RESIN)
         .recipe(RegistrumBlockRecipeLoader::resinBlock)
         .register();
 
@@ -3442,9 +3477,9 @@ public class ModBlocks {
         .properties(properties -> properties.noOcclusion().pushReaction(PushReaction.POPPED))
         .item()
         .transform(PropertiesProviderUtil::blockItem)
-        .tag(Tags.Items.STORAGE_BLOCKS, ModItemTags.STORAGE_BLOCKS_AMBER)
+        .tag(Tags.BlockItems.STORAGE_BLOCKS.item(), ModItemTags.STORAGE_BLOCKS_AMBER)
         .build()
-        .tag(BlockTags.MINEABLE_WITH_PICKAXE, Tags.Blocks.STORAGE_BLOCKS, ModBlockTags.STORAGE_BLOCKS_AMBER)
+        .tag(BlockTags.MINEABLE_WITH_PICKAXE, Tags.BlockItems.STORAGE_BLOCKS.block(), ModBlockTags.STORAGE_BLOCKS_AMBER)
         .recipe(RegistrumBlockRecipeLoader::amberBlock)
         .register();
 
@@ -3522,9 +3557,9 @@ public class ModBlocks {
         .blockstate(DataGenUtil::transparentBlock)
         .item()
         .transform(PropertiesProviderUtil::blockItem)
-        .tag(Tags.Items.GLASS_BLOCKS)
+        .tag(Tags.BlockItems.GLASS_BLOCKS.item())
         .build()
-        .tag(Tags.Blocks.GLASS_BLOCKS)
+        .tag(Tags.BlockItems.GLASS_BLOCKS.block())
         .register();
 
     public static final BlockEntry<? extends Block> FROST_GLASS = REGISTRUM.block("frost_glass", TransparentBlock::new)
@@ -3537,10 +3572,10 @@ public class ModBlocks {
             .isSuffocating(ModBlocks::never)
             .isViewBlocking(ModBlocks::never))
         .blockstate(DataGenUtil::transparentBlock)
-        .tag(Tags.Blocks.GLASS_BLOCKS)
+        .tag(Tags.BlockItems.GLASS_BLOCKS.block())
         .item()
         .transform(PropertiesProviderUtil::blockItem)
-        .tag(Tags.Items.GLASS_BLOCKS)
+        .tag(Tags.BlockItems.GLASS_BLOCKS.item())
         .build()
         .register();
 
@@ -3554,11 +3589,11 @@ public class ModBlocks {
             .isSuffocating(ModBlocks::never)
             .isViewBlocking(ModBlocks::never))
         .blockstate(DataGenUtil::transparentBlock)
-        .tag(BlockTags.WITHER_IMMUNE, BlockTags.DRAGON_IMMUNE, Tags.Blocks.GLASS_BLOCKS)
+        .tag(BlockTags.WITHER_IMMUNE, BlockTags.DRAGON_IMMUNE, Tags.BlockItems.GLASS_BLOCKS.block())
         .item()
         .transform(PropertiesProviderUtil::blockItem)
         .initialProperties(() -> new Item.Properties().fireResistant())
-        .tag(Tags.Items.GLASS_BLOCKS)
+        .tag(Tags.BlockItems.GLASS_BLOCKS.item())
         .build()
         .register();
 
@@ -3831,7 +3866,7 @@ public class ModBlocks {
         .item()
         .transform(PropertiesProviderUtil::blockItem)
         .build()
-        .tag(BlockTags.MINEABLE_WITH_PICKAXE, Tags.Blocks.STORAGE_BLOCKS)
+        .tag(BlockTags.MINEABLE_WITH_PICKAXE, Tags.BlockItems.STORAGE_BLOCKS.block())
         .recipe(RegistrumBlockRecipeLoader::cookieBlock)
         .register();
 
@@ -3848,7 +3883,7 @@ public class ModBlocks {
         .item()
         .transform(PropertiesProviderUtil::blockItem)
         .build()
-        .tag(BlockTags.MINEABLE_WITH_PICKAXE, Tags.Blocks.STORAGE_BLOCKS)
+        .tag(BlockTags.MINEABLE_WITH_PICKAXE, Tags.BlockItems.STORAGE_BLOCKS.block())
         .recipe(RegistrumBlockRecipeLoader::cookiePillar)
         .register();
 
@@ -3861,9 +3896,9 @@ public class ModBlocks {
         .properties(p -> p.mapColor(MapColor.COLOR_BROWN))
         .item()
         .transform(PropertiesProviderUtil::blockItem)
-        .tag(Tags.Items.STORAGE_BLOCKS)
+        .tag(Tags.BlockItems.STORAGE_BLOCKS.item())
         .build()
-        .tag(BlockTags.MINEABLE_WITH_PICKAXE, Tags.Blocks.STORAGE_BLOCKS)
+        .tag(BlockTags.MINEABLE_WITH_PICKAXE, Tags.BlockItems.STORAGE_BLOCKS.block())
         .recipe(RegistrumBlockRecipeLoader::chocolateBlock)
         .register();
 
@@ -3876,9 +3911,9 @@ public class ModBlocks {
         .properties(p -> p.mapColor(MapColor.TERRACOTTA_BLACK))
         .item()
         .transform(PropertiesProviderUtil::blockItem)
-        .tag(Tags.Items.STORAGE_BLOCKS)
+        .tag(Tags.BlockItems.STORAGE_BLOCKS.item())
         .build()
-        .tag(BlockTags.MINEABLE_WITH_PICKAXE, Tags.Blocks.STORAGE_BLOCKS)
+        .tag(BlockTags.MINEABLE_WITH_PICKAXE, Tags.BlockItems.STORAGE_BLOCKS.block())
         .recipe(RegistrumBlockRecipeLoader::blackChocolateBlock)
         .register();
 
@@ -3891,9 +3926,9 @@ public class ModBlocks {
         .properties(p -> p.mapColor(MapColor.QUARTZ))
         .item()
         .transform(PropertiesProviderUtil::blockItem)
-        .tag(Tags.Items.STORAGE_BLOCKS)
+        .tag(Tags.BlockItems.STORAGE_BLOCKS.item())
         .build()
-        .tag(BlockTags.MINEABLE_WITH_PICKAXE, Tags.Blocks.STORAGE_BLOCKS)
+        .tag(BlockTags.MINEABLE_WITH_PICKAXE, Tags.BlockItems.STORAGE_BLOCKS.block())
         .recipe(RegistrumBlockRecipeLoader::whiteChocolateBlock)
         .register();
 
@@ -3906,9 +3941,9 @@ public class ModBlocks {
         .blockstate(DataGenUtil::onlyState)
         .item()
         .transform(PropertiesProviderUtil::blockItem)
-        .tag(Tags.Items.STORAGE_BLOCKS)
+        .tag(Tags.BlockItems.STORAGE_BLOCKS.item())
         .build()
-        .tag(BlockTags.MINEABLE_WITH_PICKAXE, Tags.Blocks.STORAGE_BLOCKS)
+        .tag(BlockTags.MINEABLE_WITH_PICKAXE, Tags.BlockItems.STORAGE_BLOCKS.block())
         .recipe(RegistrumBlockRecipeLoader::blackWhiteChocolateBlock)
         .register();
 
@@ -4041,7 +4076,7 @@ public class ModBlocks {
                 .destroyTime(2.0F).explosionResistance(15.0F))
             .item()
             .transform(PropertiesProviderUtil::blockItem)
-            .tag(ModItemTags.REINFORCED_CONCRETE, Tags.Items.DYED, ModItemTags.DYED_COLORS.get(color))
+            .tag(ModItemTags.REINFORCED_CONCRETE, Tags.BlockItems.DYED.item(), ModItemTags.DYED_COLORS.get(color))
             .build()
             .blockstate(() -> new NonNullBiConsumer<>() {
                 @Override
@@ -4081,7 +4116,7 @@ public class ModBlocks {
                     );
                 }
             })
-            .tag(BlockTags.MINEABLE_WITH_PICKAXE, Tags.Blocks.DYED, ModBlockTags.DYED_COLORS.get(color))
+            .tag(BlockTags.MINEABLE_WITH_PICKAXE, Tags.BlockItems.DYED.block(), ModBlockTags.DYED_COLORS.get(color))
             .register();
     }
 
@@ -4094,11 +4129,16 @@ public class ModBlocks {
                 .destroyTime(2.0F).explosionResistance(15.0F))
             .item()
             .transform(PropertiesProviderUtil::blockItem)
-            .tag(ModItemTags.REINFORCED_CONCRETE, BlockItemTags.SLABS.item(), Tags.Items.DYED, ModItemTags.DYED_COLORS.get(color))
+            .tag(
+                ModItemTags.REINFORCED_CONCRETE,
+                BlockItemTags.SLABS.item(),
+                Tags.BlockItems.DYED.item(),
+                ModItemTags.DYED_COLORS.get(color)
+            )
             .build()
             .blockstate(() -> DataGenUtil.slabBlock(AnvilCraft.of("block/%s_reinforced_concrete".formatted(color))))
             .loot((tables, block) -> tables.add(block, tables.createSlabItemTable(block)))
-            .tag(BlockTags.MINEABLE_WITH_PICKAXE, BlockTags.SLABS, Tags.Blocks.DYED, ModBlockTags.DYED_COLORS.get(color))
+            .tag(BlockTags.MINEABLE_WITH_PICKAXE, BlockTags.SLABS, Tags.BlockItems.DYED.block(), ModBlockTags.DYED_COLORS.get(color))
             .recipe(RegistrumBlockRecipeLoader.reinforcedConcreteSlab(parent))
             .register();
     }
@@ -4115,10 +4155,15 @@ public class ModBlocks {
                 .destroyTime(2.0F).explosionResistance(15.0F))
             .item()
             .transform(PropertiesProviderUtil::blockItem)
-            .tag(ModItemTags.REINFORCED_CONCRETE, BlockItemTags.STAIRS.item(), Tags.Items.DYED, ModItemTags.DYED_COLORS.get(color))
+            .tag(
+                ModItemTags.REINFORCED_CONCRETE,
+                BlockItemTags.STAIRS.item(),
+                Tags.BlockItems.DYED.item(),
+                ModItemTags.DYED_COLORS.get(color)
+            )
             .build()
             .blockstate(() -> DataGenUtil.stairsBlock(AnvilCraft.of("block/%s_reinforced_concrete".formatted(color))))
-            .tag(BlockTags.MINEABLE_WITH_PICKAXE, BlockTags.STAIRS, Tags.Blocks.DYED, ModBlockTags.DYED_COLORS.get(color))
+            .tag(BlockTags.MINEABLE_WITH_PICKAXE, BlockTags.STAIRS, Tags.BlockItems.DYED.block(), ModBlockTags.DYED_COLORS.get(color))
             .recipe(RegistrumBlockRecipeLoader.reinforcedConcreteStair(parent))
             .register();
     }
@@ -4131,11 +4176,11 @@ public class ModBlocks {
                 .mapColor(MapColor.DYE_TO_DEFAULT_COLOR.pick(color.color()))
                 .destroyTime(2.0F).explosionResistance(15.0F))
             .blockstate(() -> DataGenUtil.wallBlock(AnvilCraft.of("block/%s_reinforced_concrete_wall".formatted(color))))
-            .tag(BlockTags.MINEABLE_WITH_PICKAXE, BlockTags.WALLS, Tags.Blocks.DYED, ModBlockTags.DYED_COLORS.get(color))
+            .tag(BlockTags.MINEABLE_WITH_PICKAXE, BlockTags.WALLS, Tags.BlockItems.DYED.block(), ModBlockTags.DYED_COLORS.get(color))
             .recipe(RegistrumBlockRecipeLoader.reinforcedConcreteWall(parent))
             .item()
             .transform(PropertiesProviderUtil::blockItem)
-            .tag(ModItemTags.REINFORCED_CONCRETE, ItemTags.WALLS, Tags.Items.DYED, ModItemTags.DYED_COLORS.get(color))
+            .tag(ModItemTags.REINFORCED_CONCRETE, ItemTags.WALLS, Tags.BlockItems.DYED.item(), ModItemTags.DYED_COLORS.get(color))
             .build()
             .register();
     }
@@ -4284,10 +4329,10 @@ public class ModBlocks {
         .lang("Block of Raw Zinc")
         .initialProperties(() -> Blocks.RAW_IRON_BLOCK)
         .recipe(RegistrumBlockRecipeLoader::rawZincBlock)
-        .tag(BlockTags.MINEABLE_WITH_PICKAXE, Tags.Blocks.STORAGE_BLOCKS, ModBlockTags.STORAGE_BLOCKS_RAW_ZINC)
+        .tag(BlockTags.MINEABLE_WITH_PICKAXE, Tags.BlockItems.STORAGE_BLOCKS.block(), ModBlockTags.STORAGE_BLOCKS_RAW_ZINC)
         .item()
         .transform(PropertiesProviderUtil::blockItem)
-        .tag(ModItemTags.STORAGE_BLOCKS_RAW_ZINC, Tags.Items.STORAGE_BLOCKS)
+        .tag(ModItemTags.STORAGE_BLOCKS_RAW_ZINC, Tags.BlockItems.STORAGE_BLOCKS.item())
         .build()
         .register();
 
@@ -4298,7 +4343,7 @@ public class ModBlocks {
         .tag(BlockTags.MINEABLE_WITH_PICKAXE, ModBlockTags.STORAGE_BLOCKS_RAW_TIN)
         .item()
         .transform(PropertiesProviderUtil::blockItem)
-        .tag(ModItemTags.STORAGE_BLOCKS_RAW_TIN, Tags.Items.STORAGE_BLOCKS)
+        .tag(ModItemTags.STORAGE_BLOCKS_RAW_TIN, Tags.BlockItems.STORAGE_BLOCKS.item())
         .build()
         .register();
 
@@ -4310,7 +4355,7 @@ public class ModBlocks {
         .tag(BlockTags.MINEABLE_WITH_PICKAXE, ModBlockTags.STORAGE_BLOCKS_RAW_TITANIUM)
         .item()
         .transform(PropertiesProviderUtil::blockItem)
-        .tag(ModItemTags.STORAGE_BLOCKS_RAW_TITANIUM, Tags.Items.STORAGE_BLOCKS)
+        .tag(ModItemTags.STORAGE_BLOCKS_RAW_TITANIUM, Tags.BlockItems.STORAGE_BLOCKS.item())
         .build()
         .register();
 
@@ -4321,7 +4366,7 @@ public class ModBlocks {
         .item()
         .transform(PropertiesProviderUtil::blockItem)
         .initialProperties(() -> new Item.Properties().fireResistant())
-        .tag(ModItemTags.STORAGE_BLOCKS_RAW_TUNGSTEN, Tags.Items.STORAGE_BLOCKS)
+        .tag(ModItemTags.STORAGE_BLOCKS_RAW_TUNGSTEN, Tags.BlockItems.STORAGE_BLOCKS.item())
         .build()
         .tag(BlockTags.MINEABLE_WITH_PICKAXE, ModBlockTags.STORAGE_BLOCKS_RAW_TUNGSTEN)
         .register();
@@ -4334,7 +4379,7 @@ public class ModBlocks {
         .tag(BlockTags.MINEABLE_WITH_PICKAXE, ModBlockTags.STORAGE_BLOCKS_RAW_LEAD)
         .item()
         .transform(PropertiesProviderUtil::blockItem)
-        .tag(ModItemTags.STORAGE_BLOCKS_RAW_LEAD, Tags.Items.STORAGE_BLOCKS)
+        .tag(ModItemTags.STORAGE_BLOCKS_RAW_LEAD, Tags.BlockItems.STORAGE_BLOCKS.item())
         .build()
         .register();
 
@@ -4346,7 +4391,7 @@ public class ModBlocks {
         .tag(BlockTags.MINEABLE_WITH_PICKAXE, ModBlockTags.STORAGE_BLOCKS_RAW_SILVER)
         .item()
         .transform(PropertiesProviderUtil::blockItem)
-        .tag(ModItemTags.STORAGE_BLOCKS_RAW_SILVER, Tags.Items.STORAGE_BLOCKS)
+        .tag(ModItemTags.STORAGE_BLOCKS_RAW_SILVER, Tags.BlockItems.STORAGE_BLOCKS.item())
         .build()
         .register();
 
@@ -4358,7 +4403,7 @@ public class ModBlocks {
         .tag(BlockTags.MINEABLE_WITH_PICKAXE, ModBlockTags.STORAGE_BLOCKS_RAW_URANIUM)
         .item(RadiationBlockItem::new)
         .transform(PropertiesProviderUtil::blockItem)
-        .tag(ModItemTags.STORAGE_BLOCKS_RAW_URANIUM, Tags.Items.STORAGE_BLOCKS, ModItemTags.RADIATIONS)
+        .tag(ModItemTags.STORAGE_BLOCKS_RAW_URANIUM, Tags.BlockItems.STORAGE_BLOCKS.item(), ModItemTags.RADIATIONS)
         .build()
         .register();
 
@@ -4393,14 +4438,14 @@ public class ModBlocks {
         .initialProperties(() -> Blocks.DEEPSLATE_IRON_ORE)
         .item()
         .transform(PropertiesProviderUtil::blockItem)
-        .tag(Tags.Items.ORES, ModItemTags.ZINC_ORES)
+        .tag(Tags.BlockItems.ORES.item(), ModItemTags.ZINC_ORES)
         .build()
         .loot((tables, block) -> tables.add(block, tables.createOreDrop(block, ModItems.RAW_ZINC.get())))
         .tag(
             BlockTags.MINEABLE_WITH_PICKAXE,
             ModBlockTags.ORES_ZINC,
-            Tags.Blocks.ORES,
-            Tags.Blocks.ORES_IN_GROUND_DEEPSLATE,
+            Tags.BlockItems.ORES.block(),
+            Tags.BlockItems.ORES_IN_GROUND_DEEPSLATE.block(),
             ModBlockTags.VOID_DECAY_PRODUCTS
         )
         .register();
@@ -4409,14 +4454,14 @@ public class ModBlocks {
         .initialProperties(() -> Blocks.DEEPSLATE_IRON_ORE)
         .item()
         .transform(PropertiesProviderUtil::blockItem)
-        .tag(Tags.Items.ORES, ModItemTags.TIN_ORES)
+        .tag(Tags.BlockItems.ORES.item(), ModItemTags.TIN_ORES)
         .build()
         .loot((tables, block) -> tables.add(block, tables.createOreDrop(block, ModItems.RAW_TIN.get())))
         .tag(
             BlockTags.MINEABLE_WITH_PICKAXE,
             ModBlockTags.ORES_TIN,
-            Tags.Blocks.ORES,
-            Tags.Blocks.ORES_IN_GROUND_DEEPSLATE,
+            Tags.BlockItems.ORES.block(),
+            Tags.BlockItems.ORES_IN_GROUND_DEEPSLATE.block(),
             ModBlockTags.VOID_DECAY_PRODUCTS
         )
         .register();
@@ -4425,34 +4470,44 @@ public class ModBlocks {
         .initialProperties(() -> Blocks.DEEPSLATE_IRON_ORE)
         .item()
         .transform(PropertiesProviderUtil::blockItem)
-        .tag(Tags.Items.ORES, ModItemTags.TITANIUM_ORES)
+        .tag(Tags.BlockItems.ORES.item(), ModItemTags.TITANIUM_ORES)
         .build()
         .loot((tables, block) -> tables.add(block, tables.createOreDrop(block, ModItems.RAW_TITANIUM.get())))
-        .tag(BlockTags.MINEABLE_WITH_PICKAXE, ModBlockTags.ORES_TITANIUM, Tags.Blocks.ORES, Tags.Blocks.ORES_IN_GROUND_DEEPSLATE)
+        .tag(
+            BlockTags.MINEABLE_WITH_PICKAXE,
+            ModBlockTags.ORES_TITANIUM,
+            Tags.BlockItems.ORES.block(),
+            Tags.BlockItems.ORES_IN_GROUND_DEEPSLATE.block()
+        )
         .register();
 
     public static final BlockEntry<Block> DEEPSLATE_TUNGSTEN_ORE = REGISTRUM.block("deepslate_tungsten_ore", Block::new)
         .initialProperties(() -> Blocks.DEEPSLATE_IRON_ORE)
         .item()
         .transform(PropertiesProviderUtil::blockItem)
-        .tag(Tags.Items.ORES, ModItemTags.TUNGSTEN_ORES)
+        .tag(Tags.BlockItems.ORES.item(), ModItemTags.TUNGSTEN_ORES)
         .build()
         .loot((tables, block) -> tables.add(block, tables.createOreDrop(block, ModItems.RAW_TUNGSTEN.get())))
-        .tag(BlockTags.MINEABLE_WITH_PICKAXE, ModBlockTags.ORES_TUNGSTEN, Tags.Blocks.ORES, Tags.Blocks.ORES_IN_GROUND_DEEPSLATE)
+        .tag(
+            BlockTags.MINEABLE_WITH_PICKAXE,
+            ModBlockTags.ORES_TUNGSTEN,
+            Tags.BlockItems.ORES.block(),
+            Tags.BlockItems.ORES_IN_GROUND_DEEPSLATE.block()
+        )
         .register();
 
     public static final BlockEntry<Block> DEEPSLATE_LEAD_ORE = REGISTRUM.block("deepslate_lead_ore", Block::new)
         .initialProperties(() -> Blocks.DEEPSLATE_IRON_ORE)
         .item()
         .transform(PropertiesProviderUtil::blockItem)
-        .tag(Tags.Items.ORES, ModItemTags.LEAD_ORES)
+        .tag(Tags.BlockItems.ORES.item(), ModItemTags.LEAD_ORES)
         .build()
         .loot((tables, block) -> tables.add(block, tables.createOreDrop(block, ModItems.RAW_LEAD.get())))
         .tag(
             BlockTags.MINEABLE_WITH_PICKAXE,
             ModBlockTags.ORES_LEAD,
-            Tags.Blocks.ORES,
-            Tags.Blocks.ORES_IN_GROUND_DEEPSLATE,
+            Tags.BlockItems.ORES.block(),
+            Tags.BlockItems.ORES_IN_GROUND_DEEPSLATE.block(),
             ModBlockTags.VOID_DECAY_PRODUCTS
         )
         .register();
@@ -4461,20 +4516,30 @@ public class ModBlocks {
         .initialProperties(() -> Blocks.DEEPSLATE_IRON_ORE)
         .item()
         .transform(PropertiesProviderUtil::blockItem)
-        .tag(Tags.Items.ORES, ModItemTags.SILVER_ORES)
+        .tag(Tags.BlockItems.ORES.item(), ModItemTags.SILVER_ORES)
         .build()
         .loot((tables, block) -> tables.add(block, tables.createOreDrop(block, ModItems.RAW_SILVER.get())))
-        .tag(BlockTags.MINEABLE_WITH_PICKAXE, ModBlockTags.ORES_SILVER, Tags.Blocks.ORES, Tags.Blocks.ORES_IN_GROUND_DEEPSLATE)
+        .tag(
+            BlockTags.MINEABLE_WITH_PICKAXE,
+            ModBlockTags.ORES_SILVER,
+            Tags.BlockItems.ORES.block(),
+            Tags.BlockItems.ORES_IN_GROUND_DEEPSLATE.block()
+        )
         .register();
 
     public static final BlockEntry<Block> DEEPSLATE_URANIUM_ORE = REGISTRUM.block("deepslate_uranium_ore", Block::new)
         .initialProperties(() -> Blocks.DEEPSLATE_IRON_ORE)
         .item(RadiationBlockItem::new)
         .transform(PropertiesProviderUtil::blockItem)
-        .tag(Tags.Items.ORES, ModItemTags.URANIUM_ORES, ModItemTags.RADIATIONS)
+        .tag(Tags.BlockItems.ORES.item(), ModItemTags.URANIUM_ORES, ModItemTags.RADIATIONS)
         .build()
         .loot((tables, block) -> tables.add(block, tables.createOreDrop(block, ModItems.RAW_URANIUM.get())))
-        .tag(BlockTags.MINEABLE_WITH_PICKAXE, ModBlockTags.ORES_URANIUM, Tags.Blocks.ORES, Tags.Blocks.ORES_IN_GROUND_DEEPSLATE)
+        .tag(
+            BlockTags.MINEABLE_WITH_PICKAXE,
+            ModBlockTags.ORES_URANIUM,
+            Tags.BlockItems.ORES.block(),
+            Tags.BlockItems.ORES_IN_GROUND_DEEPSLATE.block()
+        )
         .register();
 
     public static final BlockEntry<Block> VOID_STONE = REGISTRUM.block("void_stone", Block::new)
@@ -4482,15 +4547,15 @@ public class ModBlocks {
         .properties(p -> p.mapColor(MapColor.DEEPSLATE))
         .item()
         .transform(PropertiesProviderUtil::blockItem)
-        .tag(Tags.Items.ORES, ModItemTags.VOID_RESISTANT, ModItemTags.VOID_MATTER_ORES)
+        .tag(Tags.BlockItems.ORES.item(), ModItemTags.VOID_RESISTANT, ModItemTags.VOID_MATTER_ORES)
         .build()
         .loot((tables, block) -> tables.add(block, tables.createOreDrop(block, ModItems.VOID_MATTER.get())))
         .tag(
             BlockTags.MINEABLE_WITH_PICKAXE,
             BlockTags.NEEDS_DIAMOND_TOOL,
             ModBlockTags.ORES_VOID_MATTER,
-            Tags.Blocks.ORES,
-            Tags.Blocks.ORES_IN_GROUND_DEEPSLATE,
+            Tags.BlockItems.ORES.block(),
+            Tags.BlockItems.ORES_IN_GROUND_DEEPSLATE.block(),
             ModBlockTags.VOID_DECAY_PRODUCTS
         )
         .register();
@@ -4502,15 +4567,15 @@ public class ModBlocks {
         .item()
         .transform(PropertiesProviderUtil::blockItem)
         .initialProperties(() -> new Item.Properties().fireResistant())
-        .tag(Tags.Items.ORES, ModItemTags.EARTH_CORE_SHARD_ORES)
+        .tag(Tags.BlockItems.ORES.item(), ModItemTags.EARTH_CORE_SHARD_ORES)
         .build()
         .loot((tables, block) -> tables.add(block, tables.createOreDrop(block, ModItems.EARTH_CORE_SHARD.get())))
         .tag(
             BlockTags.MINEABLE_WITH_PICKAXE,
             BlockTags.NEEDS_DIAMOND_TOOL,
             ModBlockTags.ORES_EARTH_CORE_SHARD,
-            Tags.Blocks.ORES,
-            Tags.Blocks.ORES_IN_GROUND_DEEPSLATE
+            Tags.BlockItems.ORES.block(),
+            Tags.BlockItems.ORES_IN_GROUND_DEEPSLATE.block()
         )
         .register();
 
@@ -4532,13 +4597,13 @@ public class ModBlocks {
         .recipe(RegistrumBlockRecipeLoader::voidMatterBlock)
         .item()
         .transform(PropertiesProviderUtil::blockItem)
-        .tag(ModItemTags.VOID_RESISTANT, ModItemTags.STORAGE_BLOCKS_VOID_MATTER, Tags.Items.STORAGE_BLOCKS)
+        .tag(ModItemTags.VOID_RESISTANT, ModItemTags.STORAGE_BLOCKS_VOID_MATTER, Tags.BlockItems.STORAGE_BLOCKS.item())
         .build()
         .tag(
             BlockTags.MINEABLE_WITH_PICKAXE,
             BlockTags.NEEDS_DIAMOND_TOOL,
             ModBlockTags.STORAGE_BLOCKS_VOID_MATTER,
-            Tags.Blocks.STORAGE_BLOCKS
+            Tags.BlockItems.STORAGE_BLOCKS.block()
         )
         .register();
 
@@ -4554,12 +4619,12 @@ public class ModBlocks {
         .transform(PropertiesProviderUtil::blockItem)
         .initialProperties(() -> new Item.Properties().stacksTo(16)
             .component(DataComponents.ENCHANTMENT_GLINT_OVERRIDE, true))
-        .tag(ModItemTags.VOID_RESISTANT, Tags.Items.STORAGE_BLOCKS)
+        .tag(ModItemTags.VOID_RESISTANT, Tags.BlockItems.STORAGE_BLOCKS.item())
         .build()
         .tag(
             BlockTags.MINEABLE_WITH_PICKAXE,
             BlockTags.NEEDS_DIAMOND_TOOL,
-            Tags.Blocks.STORAGE_BLOCKS
+            Tags.BlockItems.STORAGE_BLOCKS.block()
         )
         .register();
 
@@ -4572,13 +4637,13 @@ public class ModBlocks {
         .item()
         .transform(PropertiesProviderUtil::blockItem)
         .initialProperties(() -> new Item.Properties().fireResistant())
-        .tag(ModItemTags.STORAGE_BLOCKS_EARTH_CORE_SHARD, Tags.Items.STORAGE_BLOCKS)
+        .tag(ModItemTags.STORAGE_BLOCKS_EARTH_CORE_SHARD, Tags.BlockItems.STORAGE_BLOCKS.item())
         .build()
         .tag(
             BlockTags.MINEABLE_WITH_PICKAXE,
             BlockTags.NEEDS_DIAMOND_TOOL,
             ModBlockTags.STORAGE_BLOCKS_EARTH_CORE_SHARD,
-            Tags.Blocks.STORAGE_BLOCKS
+            Tags.BlockItems.STORAGE_BLOCKS.block()
         )
         .register();
 
@@ -4591,10 +4656,10 @@ public class ModBlocks {
         .item(MultiphaseMatterBlockItem::new)
         .transform(PropertiesProviderUtil::blockItem)
         .initialProperties(() -> new Item.Properties().fireResistant())
-        .tag(Tags.Items.STORAGE_BLOCKS, ModItemTags.STORAGE_BLOCKS_MULTIPHASE_MATTER)
+        .tag(Tags.BlockItems.STORAGE_BLOCKS.item(), ModItemTags.STORAGE_BLOCKS_MULTIPHASE_MATTER)
         .build()
         .tag(
-            Tags.Blocks.STORAGE_BLOCKS,
+            Tags.BlockItems.STORAGE_BLOCKS.block(),
             ModBlockTags.STORAGE_BLOCKS_MULTIPHASE_MATTER,
             BlockTags.NEEDS_DIAMOND_TOOL,
             BlockTags.MINEABLE_WITH_PICKAXE
@@ -4609,13 +4674,13 @@ public class ModBlocks {
         .lang("Block of Negative Matter")
         .initialProperties(() -> Blocks.NETHERITE_BLOCK)
         .properties(p -> p.mapColor(MapColor.QUARTZ))
-        .tag(BlockTags.MINEABLE_WITH_PICKAXE, BlockTags.NEEDS_DIAMOND_TOOL, Tags.Blocks.STORAGE_BLOCKS)
+        .tag(BlockTags.MINEABLE_WITH_PICKAXE, BlockTags.NEEDS_DIAMOND_TOOL, Tags.BlockItems.STORAGE_BLOCKS.block())
         .properties(properties -> properties.lightLevel(state -> 7).noOcclusion().emissiveRendering(ModBlocks::always))
         .blockstate(DataGenUtil::onlyState)
         .item()
         .transform(PropertiesProviderUtil::blockItem)
         .initialProperties(Item.Properties::new)
-        .tag(Tags.Items.STORAGE_BLOCKS)
+        .tag(Tags.BlockItems.STORAGE_BLOCKS.item())
         .build()
         .recipe(RegistrumBlockRecipeLoader::negativeMatterBlock)
         .defaultLoot()
@@ -5023,7 +5088,7 @@ public class ModBlocks {
         .initialProperties(() -> Blocks.LAPIS_BLOCK)
         .properties(p -> p.mapColor(MapColor.QUARTZ))
         .loot(SugarBlock::loot)
-        .tag(BlockTags.MINEABLE_WITH_PICKAXE, ModBlockTags.STORAGE_BLOCKS_SUGAR, Tags.Blocks.STORAGE_BLOCKS)
+        .tag(BlockTags.MINEABLE_WITH_PICKAXE, ModBlockTags.STORAGE_BLOCKS_SUGAR, Tags.BlockItems.STORAGE_BLOCKS.block())
         .blockstate(() -> new NonNullBiConsumer<>() {
             @Override
             public void accept(DataGenContext<Block, SugarBlock> ctx, RegistrumBlockModelGenerator generator) {
@@ -5060,7 +5125,7 @@ public class ModBlocks {
         })
         .item()
         .transform(PropertiesProviderUtil::blockItem)
-        .tag(ModItemTags.STORAGE_BLOCKS_SUGAR, Tags.Items.STORAGE_BLOCKS)
+        .tag(ModItemTags.STORAGE_BLOCKS_SUGAR, Tags.BlockItems.STORAGE_BLOCKS.item())
         .build()
         .recipe(RegistrumBlockRecipeLoader::sugarBlock)
         .register();
@@ -5068,20 +5133,20 @@ public class ModBlocks {
     public static final BlockEntry<GunpowderBlock> GUNPOWER_BLOCK = REGISTRUM.block("gunpowder_block", GunpowderBlock::new)
         .initialProperties(() -> Blocks.LAPIS_BLOCK)
         .properties(p -> p.mapColor(MapColor.COLOR_LIGHT_GRAY))
-        .tag(BlockTags.MINEABLE_WITH_PICKAXE, ModBlockTags.STORAGE_BLOCKS_GUNPOWDER, Tags.Blocks.STORAGE_BLOCKS)
+        .tag(BlockTags.MINEABLE_WITH_PICKAXE, ModBlockTags.STORAGE_BLOCKS_GUNPOWDER, Tags.BlockItems.STORAGE_BLOCKS.block())
         .item()
         .transform(PropertiesProviderUtil::blockItem)
-        .tag(ModItemTags.STORAGE_BLOCKS_GUNPOWDER, Tags.Items.STORAGE_BLOCKS)
+        .tag(ModItemTags.STORAGE_BLOCKS_GUNPOWDER, Tags.BlockItems.STORAGE_BLOCKS.item())
         .build()
         .recipe(RegistrumBlockRecipeLoader::gunpowerBlock)
         .register();
 
     public static final BlockEntry<RottenFleshBlock> ROTTEN_FLESH_BLOCK = REGISTRUM.block("rotten_flesh_block", RottenFleshBlock::new)
         .initialProperties(() -> Blocks.NETHER_WART_BLOCK)
-        .tag(BlockTags.MINEABLE_WITH_HOE, ModBlockTags.STORAGE_BLOCKS_ROTTEN_FLESH, Tags.Blocks.STORAGE_BLOCKS)
+        .tag(BlockTags.MINEABLE_WITH_HOE, ModBlockTags.STORAGE_BLOCKS_ROTTEN_FLESH, Tags.BlockItems.STORAGE_BLOCKS.block())
         .item()
         .transform(PropertiesProviderUtil::blockItem)
-        .tag(ModItemTags.STORAGE_BLOCKS_ROTTEN_FLESH, Tags.Items.STORAGE_BLOCKS)
+        .tag(ModItemTags.STORAGE_BLOCKS_ROTTEN_FLESH, Tags.BlockItems.STORAGE_BLOCKS.item())
         .build()
         .recipe(RegistrumBlockRecipeLoader::rottenFleshBlock)
         .register();
@@ -5092,12 +5157,12 @@ public class ModBlocks {
         .tag(
             BlockTags.MINEABLE_WITH_PICKAXE,
             ModBlockTags.STORAGE_BLOCKS_FLINT,
-            Tags.Blocks.STORAGE_BLOCKS,
+            Tags.BlockItems.STORAGE_BLOCKS.block(),
             ModBlockTags.VOID_DECAY_PRODUCTS
         )
         .item()
         .transform(PropertiesProviderUtil::blockItem)
-        .tag(ModItemTags.STORAGE_BLOCKS_FLINT, Tags.Items.STORAGE_BLOCKS)
+        .tag(ModItemTags.STORAGE_BLOCKS_FLINT, Tags.BlockItems.STORAGE_BLOCKS.item())
         .build()
         .recipe(RegistrumBlockRecipeLoader::flintBlock)
         .register();

@@ -874,7 +874,7 @@ public class RegistrumItemRecipeLoader {
             .define('B', Tags.Items.ENDER_PEARLS)
             .define('C', ModItems.PROCESSOR)
             .define('D', Tags.Items.GEMS_LAPIS)
-            .define('E', Tags.Items.STORAGE_BLOCKS_REDSTONE)
+            .define('E', Tags.BlockItems.STORAGE_BLOCKS_REDSTONE.item())
             .group(ctx.getId().toString())
             .unlockedBy(
                 AnvilCraftDatagen.hasItem(ModBlocks.CRATE),
@@ -894,7 +894,7 @@ public class RegistrumItemRecipeLoader {
             )
             .unlockedBy(
                 AnvilCraftDatagen.hasItem(Blocks.REDSTONE_BLOCK),
-                AnvilCraftDatagen.has(provider.getItems(), Tags.Items.STORAGE_BLOCKS_REDSTONE)
+                AnvilCraftDatagen.has(provider.getItems(), Tags.BlockItems.STORAGE_BLOCKS_REDSTONE.item())
             )
             .save(provider);
     }
@@ -1833,7 +1833,7 @@ public class RegistrumItemRecipeLoader {
             .pattern("BCB")
             .pattern("ABA")
             .define('A', ModItemTags.TRANSCENDIUM_INGOTS)
-            .define('B', Tags.Items.STORAGE_BLOCKS_COPPER)
+            .define('B', Tags.BlockItems.STORAGE_BLOCKS_COPPER.item())
             .define('C', ModBlocks.INFINITE_COLLECTOR)
             .unlockedBy(
                 AnvilCraftDatagen.hasItem(ModItems.TRANSCENDIUM_INGOT),

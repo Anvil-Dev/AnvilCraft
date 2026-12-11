@@ -28,9 +28,9 @@ import net.neoforged.neoforge.fluids.FluidStackTemplate;
 
 public class MineralFountainRecipeLoader {
     public static void init(RegistrumRecipeProvider provider) {
-        mineralFountainDeepslate(provider, Tags.Blocks.STORAGE_BLOCKS_RAW_COPPER, Blocks.DEEPSLATE_COPPER_ORE);
-        mineralFountainDeepslate(provider, Tags.Blocks.STORAGE_BLOCKS_RAW_IRON, Blocks.DEEPSLATE_IRON_ORE);
-        mineralFountainDeepslate(provider, Tags.Blocks.STORAGE_BLOCKS_RAW_GOLD, Blocks.DEEPSLATE_GOLD_ORE);
+        mineralFountainDeepslate(provider, Tags.BlockItems.STORAGE_BLOCKS_RAW_COPPER.block(), Blocks.DEEPSLATE_COPPER_ORE);
+        mineralFountainDeepslate(provider, Tags.BlockItems.STORAGE_BLOCKS_RAW_IRON.block(), Blocks.DEEPSLATE_IRON_ORE);
+        mineralFountainDeepslate(provider, Tags.BlockItems.STORAGE_BLOCKS_RAW_GOLD.block(), Blocks.DEEPSLATE_GOLD_ORE);
         mineralFountainDeepslate(provider, ModBlockTags.STORAGE_BLOCKS_RAW_ZINC, ModBlocks.DEEPSLATE_ZINC_ORE.get());
         mineralFountainDeepslate(provider, ModBlockTags.STORAGE_BLOCKS_RAW_TIN, ModBlocks.DEEPSLATE_TIN_ORE.get());
         mineralFountainDeepslate(provider, ModBlockTags.STORAGE_BLOCKS_RAW_LEAD, ModBlocks.DEEPSLATE_LEAD_ORE.get());
@@ -104,7 +104,7 @@ public class MineralFountainRecipeLoader {
         var blocks = provider.getRegistries().lookup(Registries.BLOCK);
         MineralFountainReplacementRecipe.builder()
             .dimension(dimension.identifier())
-            .fromBlock(BlockStatePredicate.builder().of(blocks, Tags.Blocks.ORE_BEARING_GROUND_DEEPSLATE).build())
+            .fromBlock(BlockStatePredicate.builder().of(blocks, Tags.BlockItems.ORE_BEARING_GROUND_DEEPSLATE.block()).build())
             .chance(chance)
             .toBlock(result(block))
             .save(provider, replacementId(dimension, block));
@@ -117,7 +117,7 @@ public class MineralFountainRecipeLoader {
     private static void mineralFountainDeepslate(RegistrumRecipeProvider provider, TagKey<Block> require, Block block) {
         HolderGetter<Block> blocks = provider.getRegistries().lookup(Registries.BLOCK);
         MineralFountainActiveRecipe.builder()
-            .fromBlock(BlockStatePredicate.builder().of(blocks, Tags.Blocks.ORE_BEARING_GROUND_DEEPSLATE).build())
+            .fromBlock(BlockStatePredicate.builder().of(blocks, Tags.BlockItems.ORE_BEARING_GROUND_DEEPSLATE.block()).build())
             .require(new AroundRequirement(BlockStatePredicate.builder().of(blocks, require).build(), 4))
             .toBlock(result(block))
             .save(provider);

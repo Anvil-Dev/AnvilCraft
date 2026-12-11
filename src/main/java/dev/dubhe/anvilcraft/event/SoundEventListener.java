@@ -2,6 +2,8 @@ package dev.dubhe.anvilcraft.event;
 
 import dev.dubhe.anvilcraft.AnvilCraft;
 import dev.dubhe.anvilcraft.api.sound.SoundHelper;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.sounds.SoundEvent;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -13,13 +15,14 @@ public class SoundEventListener {
     @SubscribeEvent
     public static void onPlaySoundAtEntity(PlayLevelSoundEvent.AtEntity event) {
         Entity entity = event.getEntity();
-        if (event.getSound() != null && event.getSound().getKey() != null) {
-            boolean canceled = SoundHelper.INSTANCE.shouldMute(
+        var sound = event.getSound();
+        if (sound != null) {
+            ResourceKey<SoundEvent> key = sound.keyOrNull();
+            if (key != null && SoundHelper.INSTANCE.shouldMute(
                 event.getLevel(),
-                event.getSound().getKey().identifier(),
+                key.identifier(),
                 new Vec3(entity.getX(), entity.getY(), entity.getZ())
-            );
-            if (canceled) {
+            )) {
                 event.setCanceled(true);
             }
         }
@@ -27,13 +30,14 @@ public class SoundEventListener {
 
     @SubscribeEvent
     public static void onPlaySoundAtPosition(PlayLevelSoundEvent.AtPosition event) {
-        if (event.getSound() != null && event.getSound().getKey() != null) {
-            boolean canceled = SoundHelper.INSTANCE.shouldMute(
+        var sound = event.getSound();
+        if (sound != null) {
+            ResourceKey<SoundEvent> key = sound.keyOrNull();
+            if (key != null && SoundHelper.INSTANCE.shouldMute(
                 event.getLevel(),
-                event.getSound().getKey().identifier(),
+                key.identifier(),
                 event.getPosition()
-            );
-            if (canceled) {
+            )) {
                 event.setCanceled(true);
             }
         }

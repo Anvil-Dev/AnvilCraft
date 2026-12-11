@@ -332,8 +332,8 @@ public class AdvancedComparatorBlock extends HorizontalDirectionalBlock implemen
     }
 
     @Override
-    public boolean getWeakChanges(BlockState state, LevelReader world, BlockPos pos) {
-        return true;
+    public boolean handlesAnalogSignal(BlockState state, LevelReader level, BlockPos pos, Direction side, boolean indirect) {
+        return side == MountedRedstone.inputDirection(state);
     }
 
     public static int getDelay() {
@@ -361,10 +361,7 @@ public class AdvancedComparatorBlock extends HorizontalDirectionalBlock implemen
             if (sp.gameMode.getGameModeForPlayer() == GameType.SPECTATOR) {
                 return InteractionResult.PASS;
             }
-            sp.openMenu(blockEntity, buf -> {
-                buf.writeBlockPos(pos);
-                buf.writeNbt(blockEntity.constructDataNbt());
-            });
+            sp.openMenu(blockEntity);
             return InteractionResult.SUCCESS;
         }
         return InteractionResult.FAIL;

@@ -25,10 +25,10 @@ import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.ExtractBlockScreenEffectEvent;
 import net.neoforged.neoforge.client.event.InputEvent;
-import net.neoforged.neoforge.client.event.RenderGuiLayerEvent;
+import net.neoforged.neoforge.client.event.RenderHudLayerEvent;
 import net.neoforged.neoforge.client.event.ScreenEvent;
 import net.neoforged.neoforge.client.event.ViewportEvent;
-import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
+import net.neoforged.neoforge.client.gui.VanillaHudLayers;
 import net.neoforged.neoforge.client.network.ClientPacketDistributor;
 
 @EventBusSubscriber(modid = AnvilCraft.MOD_ID, value = Dist.CLIENT)
@@ -85,15 +85,15 @@ public final class EquipmentClientEvents {
     }
 
     @SubscribeEvent
-    public static void chargeBar(RenderGuiLayerEvent.Pre event) {
+    public static void chargeBar(RenderHudLayerEvent.Pre event) {
         Minecraft client = Minecraft.getInstance();
-        if (!event.getName().equals(VanillaGuiLayers.CONTEXTUAL_INFO_BAR)
-            && !event.getName().equals(VanillaGuiLayers.CONTEXTUAL_INFO_BAR_BACKGROUND) || client.player == null
+        if (!event.getName().equals(VanillaHudLayers.CONTEXTUAL_INFO_BAR)
+            && !event.getName().equals(VanillaHudLayers.CONTEXTUAL_INFO_BAR_BACKGROUND) || client.player == null
             || client.gui.hud.isHidden() || client.player.isSpectator()) return;
         float progress = EquipmentAbilities.chargeProgress(client.player);
         if (progress <= 0) return;
         event.setCanceled(true);
-        if (event.getName().equals(VanillaGuiLayers.CONTEXTUAL_INFO_BAR_BACKGROUND)) return;
+        if (event.getName().equals(VanillaHudLayers.CONTEXTUAL_INFO_BAR_BACKGROUND)) return;
         BufferBootsChargeHUD.render(event.getGuiGraphics(), progress, EquipmentAbilities.isChargeHeld(client.player));
     }
 

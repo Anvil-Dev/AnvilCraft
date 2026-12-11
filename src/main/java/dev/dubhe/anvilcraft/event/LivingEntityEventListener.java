@@ -115,7 +115,7 @@ public class LivingEntityEventListener {
 
     @SubscribeEvent
     public static void on(MobEffectEvent.Remove event) {
-        if (event.getEffect().is(ModMobEffects.RAGE.getKey())) {
+        if (event.getEffect().is(ModMobEffects.RAGE.key())) {
             event.setCanceled(true);
         }
     }

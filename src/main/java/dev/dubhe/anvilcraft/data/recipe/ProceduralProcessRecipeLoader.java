@@ -143,7 +143,7 @@ public class ProceduralProcessRecipeLoader {
             .addStep(
                 ItemInjectRecipe.builder()
                     .inputBlock(ModBlocks.WIP_BLOCK)
-                    .requires(provider.getItems(), Tags.Items.CHESTS_WOODEN)
+                    .requires(provider.getItems(), Tags.BlockItems.CHESTS_WOODEN.item())
                     .resultBlock(ModBlocks.WIP_BLOCK)
                     .buildRecipe()
             )
@@ -225,12 +225,12 @@ public class ProceduralProcessRecipeLoader {
             .save(provider);
 
         // 下界合金块
-        ProceduralProcessRecipeBuilder.of(BlockStatePredicate.builder().of(blocks, Tags.Blocks.ORES_NETHERITE_SCRAP).build())
+        ProceduralProcessRecipeBuilder.of(BlockStatePredicate.builder().of(blocks, Tags.BlockItems.ORES_NETHERITE_SCRAP.block()).build())
             .addStep(BlockCompressRecipe.builder()
-                .input(blocks, Tags.Blocks.STORAGE_BLOCKS_RAW_GOLD).input(blocks, Tags.Blocks.ORES_NETHERITE_SCRAP)
+                .input(blocks, Tags.BlockItems.STORAGE_BLOCKS_RAW_GOLD.block()).input(blocks, Tags.BlockItems.ORES_NETHERITE_SCRAP.block())
                 .result(ModBlocks.WIP_BLOCK.get()).buildRecipe())
             .addStep(BlockCompressRecipe.builder()
-                .input(blocks, Tags.Blocks.ORES_NETHERITE_SCRAP).input(ModBlocks.WIP_BLOCK.get())
+                .input(blocks, Tags.BlockItems.ORES_NETHERITE_SCRAP.block()).input(ModBlocks.WIP_BLOCK.get())
                 .result(ModBlocks.WIP_BLOCK.get()).buildRecipe())
             .addStep(BlockProcessingRecipe.builder()
                 .fakeSuperHeating(ModBlocks.WIP_BLOCK.get())
@@ -243,14 +243,14 @@ public class ProceduralProcessRecipeLoader {
             )
             .loop(2)
             .multipleLoopFirstStep(BlockCompressRecipe.builder()
-                .input(blocks, Tags.Blocks.STORAGE_BLOCKS_RAW_GOLD).input(ModBlocks.WIP_BLOCK.get())
+                .input(blocks, Tags.BlockItems.STORAGE_BLOCKS_RAW_GOLD.block()).input(ModBlocks.WIP_BLOCK.get())
                 .result(ModBlocks.WIP_BLOCK.get()).buildRecipe())
             .save(provider);
 
         // 铁块增值
-        ProceduralProcessRecipeBuilder.of(BlockStatePredicate.builder().of(blocks, Tags.Blocks.STORAGE_BLOCKS_IRON).build())
+        ProceduralProcessRecipeBuilder.of(BlockStatePredicate.builder().of(blocks, Tags.BlockItems.STORAGE_BLOCKS_IRON.block()).build())
             .addStep(BlockCompressRecipe.builder()
-                .input(blocks, Tags.Blocks.STORAGE_BLOCKS_IRON).input(blocks, Tags.Blocks.STORAGE_BLOCKS_IRON)
+                .input(blocks, Tags.BlockItems.STORAGE_BLOCKS_IRON.block()).input(blocks, Tags.BlockItems.STORAGE_BLOCKS_IRON.block())
                 .result(ModBlocks.WIP_BLOCK.get()).buildRecipe())
             .addStep(BlockProcessingRecipe.builder()
                 .fakeNeutronIrradiation(ModBlocks.WIP_BLOCK.get(), IrradiatorType.MASS)
@@ -263,7 +263,7 @@ public class ProceduralProcessRecipeLoader {
             )
             .loop(2)
             .multipleLoopFirstStep(BlockCompressRecipe.builder()
-                .input(blocks, Tags.Blocks.STORAGE_BLOCKS_IRON).input(ModBlocks.WIP_BLOCK.get())
+                .input(blocks, Tags.BlockItems.STORAGE_BLOCKS_IRON.block()).input(ModBlocks.WIP_BLOCK.get())
                 .result(ModBlocks.WIP_BLOCK.get()).buildRecipe())
             .save(provider);
 

@@ -11,7 +11,7 @@ import net.neoforged.neoforge.common.Tags;
 public class JewelCraftingRecipeLoader {
     public static void init(RegistrumRecipeProvider provider) {
         JewelCraftingRecipe.builder(provider.getItems())
-            .requires(Tags.Items.STORAGE_BLOCKS_GOLD)
+            .requires(Tags.BlockItems.STORAGE_BLOCKS_GOLD.item())
             .requires(Tags.Items.GEMS_EMERALD, 2)
             .requires(ModItems.ROYAL_STEEL_INGOT)
             .result(Items.TOTEM_OF_UNDYING)

@@ -127,7 +127,7 @@ public class GiantAnvilLandingEventListener {
                 for (int z = -size / 2; z <= size / 2 && flag; z++) {
                     if (x == 0 && z == 0) continue;
                     BlockPos pos = centerPos.offset(x, 0, z);
-                    if (!level.getBlockState(pos).is(Tags.Blocks.PLAYER_WORKSTATIONS_CRAFTING_TABLES)) {
+                    if (!level.getBlockState(pos).is(Tags.BlockItems.PLAYER_WORKSTATIONS_CRAFTING_TABLES.block())) {
                         flag = false;
                     }
                 }

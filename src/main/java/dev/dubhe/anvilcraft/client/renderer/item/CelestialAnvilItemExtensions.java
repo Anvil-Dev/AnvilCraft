@@ -16,8 +16,8 @@ import net.neoforged.neoforge.client.extensions.common.IClientItemExtensions;
 
 public final class CelestialAnvilItemExtensions implements IClientItemExtensions {
     @Override
-    public boolean applyForgeHandTransform(PoseStack pose, PlayerRenderState playerState, HumanoidArm arm, ItemStack stack,
-                                           float partialTick, float equipProgress, float swingProgress) {
+    public boolean applyCustomHandTransform(PoseStack pose, PlayerRenderState playerState, HumanoidArm arm, ItemStack stack,
+                                            float partialTick, float equipProgress, float swingProgress) {
         int side = arm == HumanoidArm.RIGHT ? 1 : -1;
         float swing = Mth.sin(Mth.sqrt(swingProgress) * Mth.PI);
         pose.translate(side * (0.42F - swing * 0.08F), -0.5F - equipProgress * 0.6F, -0.8F - swing * 0.15F);

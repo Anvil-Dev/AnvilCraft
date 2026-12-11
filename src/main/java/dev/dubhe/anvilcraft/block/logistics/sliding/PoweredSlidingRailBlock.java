@@ -163,11 +163,6 @@ public class PoweredSlidingRailBlock extends BaseSlidingRailBlock implements IHa
     }
 
     @Override
-    public boolean getWeakChanges(BlockState state, LevelReader level, BlockPos pos) {
-        return true;
-    }
-
-    @Override
     protected void neighborChanged(
         BlockState state,
         Level level,

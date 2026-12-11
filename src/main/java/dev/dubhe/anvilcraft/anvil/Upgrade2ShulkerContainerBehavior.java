@@ -48,7 +48,7 @@ public class Upgrade2ShulkerContainerBehavior implements IAnvilBehavior {
             ItemStack stack = entity.getItem();
             if (stack.is(ModBlocks.SPACE_OVERCOMPRESSOR.asItem())) {
                 spaceOvercompressor = entity;
-            } else if (stack.is(Tags.Items.STORAGE_BLOCKS_NETHERITE)) {
+            } else if (stack.is(Tags.BlockItems.STORAGE_BLOCKS_NETHERITE.item())) {
                 netheriteBlock.add(entity);
                 count += stack.getCount();
             }

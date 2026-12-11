@@ -21,7 +21,7 @@ public final class LaserHitRecipeLoader {
     }
 
     public static void init(RegistrumRecipeProvider output) {
-        heating(output, "netherite", Tags.Blocks.STORAGE_BLOCKS_NETHERITE, List.of(
+        heating(output, "netherite", Tags.BlockItems.STORAGE_BLOCKS_NETHERITE.block(), List.of(
             ModBlocks.HEATED_NETHERITE_BLOCK.get(), ModBlocks.REDHOT_NETHERITE_BLOCK.get(),
             ModBlocks.GLOWING_NETHERITE_BLOCK.get(), ModBlocks.INCANDESCENT_NETHERITE_BLOCK.get()
         ));
@@ -30,12 +30,12 @@ public final class LaserHitRecipeLoader {
             ModBlocks.GLOWING_TUNGSTEN_BLOCK.get(), ModBlocks.INCANDESCENT_TUNGSTEN_BLOCK.get()
         ));
         var blocks = output.getRegistries().lookup(Registries.BLOCK);
-        tiers(output, "ores", BlockStatePredicate.builder().of(blocks, Tags.Blocks.ORES).build(), Blocks.STONE, false, -100);
-        tiers(output, "deepslate_ores", BlockStatePredicate.builder().of(blocks, Tags.Blocks.ORES_IN_GROUND_DEEPSLATE).build(),
+        tiers(output, "ores", BlockStatePredicate.builder().of(blocks, Tags.BlockItems.ORES.block()).build(), Blocks.STONE, false, -100);
+        tiers(output, "deepslate_ores", BlockStatePredicate.builder().of(blocks, Tags.BlockItems.ORES_IN_GROUND_DEEPSLATE.block()).build(),
             Blocks.DEEPSLATE, false, -90);
-        tiers(output, "nether_ores", BlockStatePredicate.builder().of(blocks, Tags.Blocks.ORES_IN_GROUND_NETHERRACK).build(),
+        tiers(output, "nether_ores", BlockStatePredicate.builder().of(blocks, Tags.BlockItems.ORES_IN_GROUND_NETHERRACK.block()).build(),
             Blocks.NETHERRACK, false, -80);
-        tiers(output, "ancient_debris", BlockStatePredicate.builder().of(blocks, Tags.Blocks.ORES_NETHERITE_SCRAP).build(),
+        tiers(output, "ancient_debris", BlockStatePredicate.builder().of(blocks, Tags.BlockItems.ORES_NETHERITE_SCRAP.block()).build(),
             Blocks.NETHERRACK, false, -70);
         tiers(output, "lens_targets", BlockStatePredicate.builder().of(blocks, ModBlockTags.ORES_VOID_MATTER).build(),
             Blocks.DEEPSLATE, true, -60);

@@ -61,13 +61,13 @@ public class WormholeNetwork extends BetterSavedData {
     public static final SavedDataType<WormholeNetwork> TYPE = new SavedDataType<>(
         AnvilCraft.of("wormhole_network"),
         WormholeNetwork::loadLegacy,
-        ignored -> WormholeNetwork.CODEC,
-        null
+        WormholeNetwork.CODEC
     );
 
-    private static WormholeNetwork loadLegacy(@Nullable ServerLevel level) {
-        if (level == null) return new WormholeNetwork();
-        var file = level.getServer().getWorldPath(LevelResource.ROOT)
+    private static WormholeNetwork loadLegacy() {
+        var server = ServerLifecycleHooks.getCurrentServer();
+        if (server == null) return new WormholeNetwork();
+        var file = server.getWorldPath(LevelResource.ROOT)
             .resolve("data/anvilcraft_wormhole_network.dat");
         return loadLegacyFile(file);
     }

@@ -65,8 +65,8 @@ public class ModVillagers {
         "jeweler",
         () -> new VillagerProfession(
             Component.translatable("entity.anvilcraft.villager.jeweler"),
-            entry -> entry.is(ModVillagers.JEWELER_POI.getKey()),
-            entry -> entry.is(ModVillagers.JEWELER_POI.getKey()),
+            entry -> entry.is(ModVillagers.JEWELER_POI.key()),
+            entry -> entry.is(ModVillagers.JEWELER_POI.key()),
             ImmutableSet.of(),
             ImmutableSet.of(),
             SoundEvents.VILLAGER_WORK_TOOLSMITH,
