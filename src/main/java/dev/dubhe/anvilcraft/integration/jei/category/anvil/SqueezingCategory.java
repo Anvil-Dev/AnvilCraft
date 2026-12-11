@@ -50,8 +50,10 @@ public class SqueezingCategory implements IRecipeCategory<RecipeHolder<Squeezing
 
     public static final int WIDTH = 162;
     public static final int HEIGHT = 64;
+    public static final int OUTPUT_BLOCK_X = 100;
+    public static final int OUTPUT_BLOCK_Y = 22;
     public static final int FLUID_X = 125;
-    public static final int FLUID_Y = 46;
+    public static final int FLUID_Y = 26;
 
     private final IDrawable slotDefault;
     private final IDrawable slotProbability;
@@ -110,17 +112,33 @@ public class SqueezingCategory implements IRecipeCategory<RecipeHolder<Squeezing
             JeiBlockIngredientUtil.addSlot(builder, RecipeIngredientRole.INPUT, INPUT_BLOCK, 40, 22, 18, 18, inputs);
         }
 
-        if (!recipe.getResultBlocks().isEmpty()) {
+        if (hasBlockResult(recipe)) {
             List<ItemStack> outputs = recipe.getResultBlocks().stream()
                 .map(result -> new ItemStack(result.state().getBlock()))
                 .toList();
-            JeiBlockIngredientUtil.addSlot(builder, RecipeIngredientRole.OUTPUT, OUTPUT_BLOCK, 100, 22, 20, 18, outputs);
+            JeiBlockIngredientUtil.addSlot(
+                builder,
+                RecipeIngredientRole.OUTPUT,
+                OUTPUT_BLOCK,
+                OUTPUT_BLOCK_X,
+                OUTPUT_BLOCK_Y,
+                20,
+                18,
+                outputs
+            );
         }
         for (ChanceItemStack output : recipe.getResultItems()) {
             builder.addInvisibleIngredients(RecipeIngredientRole.OUTPUT)
                 .addItemStack(output.stack().copyWithCount(output.getMaxCount()));
         }
-        JeiFluidUtil.addOutputSlots(builder, OUTPUT_FLUID, FLUID_X, FLUID_Y, 16, 16, recipe.getHasCauldron()
+        JeiFluidUtil.addOutputSlots(
+            builder,
+            OUTPUT_FLUID,
+            fluidX(recipe),
+            fluidY(recipe),
+            16,
+            16,
+            recipe.getHasCauldron()
         );
     }
 
@@ -146,8 +164,8 @@ public class SqueezingCategory implements IRecipeCategory<RecipeHolder<Squeezing
         }
         if (mouseX >= 100 && mouseX <= 120) {
             if (mouseY >= 20 && mouseY <= 38) {
+                if (!hasBlockResult(recipe)) return;
                 List<ChanceBlockState> result = recipe.getResultBlocks();
-                if (result.isEmpty()) return;
                 tooltip.addAll(
                     TooltipUtil.tooltip(result.get((int) ((System.currentTimeMillis() / 1000) % result.size())).state().getBlock())
                 );
@@ -205,17 +223,29 @@ public class SqueezingCategory implements IRecipeCategory<RecipeHolder<Squeezing
                 guiGraphics,
                 fluidSlot,
                 cauldronFluid.transforms().size(),
-                FLUID_X - 1,
-                FLUID_Y - 1
+                fluidX(recipe) - 1,
+                fluidY(recipe) - 1
             );
         }
 
+        if (!hasBlockResult(recipe)) return;
         List<ChanceBlockState> result = recipe.getResultBlocks();
-        if (result.isEmpty()) return;
         List<BlockState> resultStates = result.stream().map(ChanceBlockState::state).toList();
         renderedState = JeiBlockIngredientUtil.getDisplayedState(recipeSlotsView, OUTPUT_BLOCK, resultStates)
             .orElse(resultStates.getFirst());
         RenderSupport.renderBlock(guiGraphics, renderedState, 110, 30, 10, 12, RenderSupport.SINGLE_BLOCK);
+    }
+
+    private static boolean hasBlockResult(SqueezingRecipe recipe) {
+        return recipe.getResultBlocks().stream().anyMatch(result -> !result.state().isAir());
+    }
+
+    private static int fluidX(SqueezingRecipe recipe) {
+        return hasBlockResult(recipe) ? FLUID_X : OUTPUT_BLOCK_X + 2;
+    }
+
+    private static int fluidY(SqueezingRecipe recipe) {
+        return FLUID_Y;
     }
 
     private static BlockState getRenderedAnvilState(SqueezingRecipe recipe) {
