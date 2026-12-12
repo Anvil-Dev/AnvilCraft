@@ -27,6 +27,7 @@ public class ModLootContextParamSets {
             .required(LootContextParams.ORIGIN)
             .required(LootContextParams.BLOCK_STATE)
             .required(LootContextParams.TOOL)
+            .required(LootContextParams.ENCHANTMENT_LEVEL)
     );
 
     private static ContextKeySet register(String registryName, Consumer<ContextKeySet.Builder> builderConsumer) {
