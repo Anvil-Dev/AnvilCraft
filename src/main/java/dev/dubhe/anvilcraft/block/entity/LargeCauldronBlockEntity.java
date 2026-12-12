@@ -827,38 +827,37 @@ public class LargeCauldronBlockEntity extends BlockEntity
                 : LargeCauldronBlockEntity.simulateFluidMixing(recipe, storedFluids, 1);
             if (mixedFluids == null) continue;
 
-            if (!this.mixingOutputsFit(recipe.getItemResults())) {
-                continue;
+            // 监听器可以替换产物，预检和写入必须使用同一份结果。
+            List<ItemStack> outputs = new ArrayList<>();
+            for (ItemStack stack : recipe.getItemResults()) {
+                var event = new LargeCauldronEvent.MixingOutput(this, stack.copy());
+                outputs.add(NeoForge.EVENT_BUS.post(event).getResult());
             }
-
-            this.fluids.setFluids(mixedFluids);
-            for (ItemStack result : recipe.getItemResults()) {
-                ItemStack output = NeoForge.EVENT_BUS.post(new LargeCauldronEvent.MixingOutput(this, result.copy())).getResult();
-                LargeCauldronBlockEntity.insertItem(this.output, output);
+            if (!this.fluids.hasSameFluids(storedFluids)) {
+                return false;
             }
-            return true;
+            if (this.insertMixingOutputs(outputs)) {
+                this.fluids.setFluids(mixedFluids);
+                return true;
+            }
         }
         return false;
     }
 
-    private boolean mixingOutputsFit(List<ItemStack> results) {
-        if (results.isEmpty()) {
+    private boolean insertMixingOutputs(List<ItemStack> results) {
+        try (Transaction transaction = Transaction.openRoot()) {
+            for (ItemStack result : results) {
+                if (result.isEmpty()) {
+                    continue;
+                }
+                int count = result.getCount();
+                if (this.output.insert(ItemResource.of(result), count, transaction) != count) {
+                    return false;
+                }
+            }
+            transaction.commit();
             return true;
         }
-        var simulated = new ItemStacksResourceHandler(this.output.size());
-        for (int slot = 0; slot < this.output.size(); slot++) {
-            int count = this.output.getAmountAsInt(slot);
-            if (count > 0) {
-                simulated.set(slot, this.output.getResource(slot), count);
-            }
-        }
-        for (ItemStack result : results) {
-            ItemStack output = NeoForge.EVENT_BUS.post(new LargeCauldronEvent.MixingOutput(this, result.copy())).getResult();
-            if (!insertItem(simulated, output).isEmpty()) {
-                return false;
-            }
-        }
-        return true;
     }
 
     private static @Nullable List<FluidStack> findLargestFluidMixingResult(
