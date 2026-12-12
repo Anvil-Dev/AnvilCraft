@@ -15,6 +15,7 @@ import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.client.renderer.blockentity.state.BlockEntityRenderState;
 import net.minecraft.client.renderer.rendertype.RenderType;
+import net.minecraft.client.renderer.texture.TextureHandle;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.LightCoordsUtil;
@@ -221,10 +222,8 @@ final class MunEntityShadows implements AutoCloseable {
     }
 
     void draw(RenderPass pass, GpuSampler sampler) {
-        var textures = Minecraft.getInstance().getTextureManager();
         for (TexturedMesh mesh : this.meshes) {
-            var texture = textures.getTexture(mesh.texture);
-            pass.setUniform("Sampler0", texture.textureView(), sampler);
+            pass.setUniform("Sampler0", mesh.texture.textureView(), sampler);
             mesh.buffer.draw(pass);
         }
     }
@@ -242,7 +241,7 @@ final class MunEntityShadows implements AutoCloseable {
     private record Caster(double distance, @Nullable Entity entity, @Nullable BlockEntity blockEntity) {
     }
 
-    private record TexturedMesh(Identifier texture, MunShadowVertexBuffer buffer) {
+    private record TexturedMesh(TextureHandle texture, MunShadowVertexBuffer buffer) {
     }
 
     private final class ShadowBuffer implements VertexConsumer, AutoCloseable {
@@ -339,9 +338,15 @@ final class MunEntityShadows implements AutoCloseable {
 
         private void finish() {
             this.flush();
-            if (this.vertices == null || this.texture == null) return;
-            if (this.buffer == null) this.buffer = new MunShadowVertexBuffer(true);
-            MunEntityShadows.this.meshes.add(new TexturedMesh(this.texture, this.buffer));
+            if (this.vertices == null || this.texture == null) {
+                return;
+            }
+            if (this.buffer == null) {
+                this.buffer = new MunShadowVertexBuffer(true);
+            }
+            // 阴影可能先于实体本体绘制，首次加载材质必须赶在阴影通道开始之前。
+            TextureHandle texture = Minecraft.getInstance().getTextureManager().getTexture(this.texture);
+            MunEntityShadows.this.meshes.add(new TexturedMesh(texture, this.buffer));
             this.buffer.upload(this.vertices.buildOrThrow());
         }
 
