@@ -247,6 +247,10 @@ public class DischargerBlockEntity extends BlockEntity
         output.putInt("TimeTotalCache", this.timeTotalCache);
         this.itemHandler.serialize(output.child("Depository"));
         output.putBoolean("FeDischarging", this.isFeDischarging);
+        // 放电开始时原料已换成产物，重载时不能从加工槽反推配方功率。
+        if (this.timeLeft > 0 && !this.isFeDischarging) {
+            output.putInt("PowerValue", this.powerValue);
+        }
         output.putBoolean("FeDischarged", this.isFeDischarged);
     }
 
@@ -257,6 +261,8 @@ public class DischargerBlockEntity extends BlockEntity
         this.timeTotalCache = input.getIntOr("TimeTotalCache", 0);
         this.itemHandler.deserialize(input.childOrEmpty("Depository"));
         this.isFeDischarging = input.getBooleanOr("FeDischarging", false);
+        this.powerValue = this.timeLeft > 0 && !this.isFeDischarging && !this.itemHandler.getResource(1).isEmpty()
+            ? Math.max(0, input.getIntOr("PowerValue", 0)) : 0;
         this.isFeDischarged = input.getBooleanOr("FeDischarged", false);
     }
 
