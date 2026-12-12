@@ -1,5 +1,6 @@
 package dev.dubhe.anvilcraft.api.fluid.network;
 
+import dev.anvilcraft.lib.v2.fluid.PipeEndpoint;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.entity.Entity;
@@ -28,7 +29,12 @@ public record FluidEndpoint(
     ResourceHandler<FluidResource> handler,
     boolean cauldron,
     @Nullable Entity entity
-) {
+) implements PipeEndpoint {
+    @Override
+    public boolean requiresFullTransfer() {
+        return this.cauldron;
+    }
+
     public FluidEndpoint(
         BlockPos containerPos,
         Entry entry,
@@ -87,6 +93,6 @@ public record FluidEndpoint(
     }
 
     /** 端点容器的一个实际管道接入点。 */
-    public record Entry(BlockPos fromPipePos, @Nullable Direction sideToPipe, int effectiveHeight) {
+    public record Entry(BlockPos fromPipePos, @Nullable Direction sideToPipe, int effectiveHeight) implements PipeEndpoint.Entry {
     }
 }
