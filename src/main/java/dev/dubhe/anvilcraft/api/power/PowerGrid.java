@@ -1,5 +1,6 @@
 package dev.dubhe.anvilcraft.api.power;
 
+import dev.anvilcraft.lib.v2.power.PowerNetworks;
 import dev.dubhe.anvilcraft.AnvilCraft;
 import dev.dubhe.anvilcraft.block.entity.ChargerBlockEntity;
 import dev.dubhe.anvilcraft.item.armor.WeatherproofChestplateItem;
@@ -31,7 +32,7 @@ import java.util.Set;
 
 /// 电网
 @SuppressWarnings("unused")
-public class PowerGrid {
+public class PowerGrid implements PowerNetworks.Grid<IPowerComponent, PowerGrid> {
     public static boolean isServerClosing = false;
     public static final PowerGridManager MANAGER = new PowerGridManager();
     /**
@@ -82,6 +83,11 @@ public class PowerGrid {
         ConnectivityChecker.register(new FastCollisionConnectivityChecker());
     }
 
+    @Override
+    public void attach(IPowerComponent component) {
+        this.add(component);
+    }
+
     public void update(boolean forced) {
         if (forced || this.changed) {
             PowerGridSyncChunkPacket.send(this);
@@ -92,6 +98,7 @@ public class PowerGrid {
         return this.components.size();
     }
 
+    @Override
     public boolean isEmpty() {
         return this.getComponentCount() <= 0;
     }
@@ -113,7 +120,8 @@ public class PowerGrid {
     }
 
     /// 电力刻
-    protected void tick() {
+    @Override
+    public void tick() {
         if (this.level.getGameTime() % PowerGrid.gridInterval() != 0) return;
         if (this.markedRemoval) return;
         if (this.flush()) return;
@@ -448,6 +456,7 @@ public class PowerGrid {
     /// 将另一个电网合并至当前电网
     ///
     /// @param grid 电网
+    @Override
     public void merge(PowerGrid grid) {
         this.add(grid.components.toArray(IPowerComponent[]::new));
         for (DynamicPowerComponent component : new ArrayList<>(grid.dynamicComponents)) {
@@ -460,6 +469,7 @@ public class PowerGrid {
     ///
     /// @param component 元件
     /// @return 元件是否在电网范围内
+    @Override
     public boolean isInRange(IPowerComponent component) {
         return ConnectivityChecker.check(this, component);
     }

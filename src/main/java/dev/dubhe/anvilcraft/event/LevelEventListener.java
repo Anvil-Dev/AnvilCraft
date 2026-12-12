@@ -8,6 +8,7 @@ import dev.dubhe.anvilcraft.api.entity.fakeplayer.AnvilCraftFakeDestroyer;
 import dev.dubhe.anvilcraft.api.entity.fakeplayer.AnvilCraftFakeKiller;
 import dev.dubhe.anvilcraft.api.entity.fakeplayer.AnvilCraftFakePlayers;
 import dev.dubhe.anvilcraft.api.heat.collector.HeatCollectorManager;
+import dev.dubhe.anvilcraft.api.power.PowerGrid;
 import dev.dubhe.anvilcraft.api.world.load.LevelLoadManager;
 import dev.dubhe.anvilcraft.block.RedstoneWireClientPowerCache;
 import dev.dubhe.anvilcraft.block.RedstoneWireNetworkManager;
@@ -74,6 +75,7 @@ public class LevelEventListener {
             RedstoneWireNetworkManager.clear(serverLevel);
             TerminalSourceManager.clear(serverLevel);
             StorageComparatorManager.clear(serverLevel);
+            PowerGrid.MANAGER.unload(serverLevel);
         }
     }
 }

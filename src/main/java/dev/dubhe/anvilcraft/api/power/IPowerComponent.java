@@ -1,5 +1,6 @@
 package dev.dubhe.anvilcraft.api.power;
 
+import dev.anvilcraft.lib.v2.power.PowerNode;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
@@ -11,42 +12,31 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.level.block.state.properties.EnumProperty;
-import net.minecraft.world.phys.AABB;
-import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
 import java.util.Optional;
 
 /// 电力元件
 @SuppressWarnings("unused")
-public interface IPowerComponent extends Comparable<IPowerComponent> {
+public interface IPowerComponent extends PowerNode<PowerGrid>, Comparable<IPowerComponent> {
     BooleanProperty OVERLOAD = BooleanProperty.create("overload");
     EnumProperty<Switch> SWITCH = EnumProperty.create("switch", Switch.class);
 
-    @Nullable Level getCurrentLevel();
-
-    default void gridTick() {
-    }
-
-    BlockPos getPos();
-
-    default AABB getShape() {
-        float range = this.getRange() * 2 + 1;
-        return AABB.ofSize(Vec3.atCenterOf(this.getPos()), range, range, range);
-    }
-
-    default int getRange() {
-        return 0;
+    @Override
+    default boolean isValidNode() {
+        return PowerNode.super.isValidNode() && this.getComponentType() != PowerComponentType.INVALID;
     }
 
     /// 设置电网
     ///
     /// @param grid 电网
+    @Override
     void setGrid(@Nullable PowerGrid grid);
 
     /// 获取电网
     ///
     /// @return 电网
+    @Override
     @Nullable PowerGrid getGrid();
 
     PowerComponentType getComponentType();
