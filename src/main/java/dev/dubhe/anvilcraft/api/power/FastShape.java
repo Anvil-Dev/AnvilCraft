@@ -1,42 +1,14 @@
 package dev.dubhe.anvilcraft.api.power;
 
+import dev.anvilcraft.lib.v2.power.PowerArea;
 import net.minecraft.world.phys.AABB;
-import net.minecraft.world.phys.Vec3;
 
-import java.util.ArrayList;
 import java.util.List;
 
-public class FastShape {
-    private final List<AABB> shapes;
-
+/** 保留原有电网覆盖范围的构造器和工厂入口。 */
+public class FastShape extends PowerArea {
     public FastShape(List<AABB> shapes) {
-        this.shapes = new ArrayList<>(shapes);
-    }
-
-    public boolean inRange(Vec3 pos) {
-        for (AABB aabb : this.shapes) {
-            if (aabb.contains(pos)) {
-                return true;
-            }
-        }
-        return false;
-    }
-
-    public boolean intersects(AABB box) {
-        for (AABB aabb : this.shapes) {
-            if (aabb.intersects(box)) {
-                return true;
-            }
-        }
-        return false;
-    }
-
-    public void add(AABB shape) {
-        this.shapes.add(shape);
-    }
-
-    public void remove(AABB shape) {
-        this.shapes.remove(shape);
+        super(shapes);
     }
 
     public static FastShape create(List<AABB> shapes) {

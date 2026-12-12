@@ -1,7 +1,10 @@
 package dev.dubhe.anvilcraft.api.power;
 
+import dev.anvilcraft.lib.v2.power.PowerNode;
+
 /// 用电
-public interface IPowerConsumer extends IPowerComponent {
+public interface IPowerConsumer extends IPowerComponent, PowerNode.Consumer {
+    @Override
     default int getInputPower() {
         return 0;
     }

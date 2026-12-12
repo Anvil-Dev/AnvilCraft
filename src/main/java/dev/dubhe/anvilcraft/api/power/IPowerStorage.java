@@ -1,17 +1,21 @@
 package dev.dubhe.anvilcraft.api.power;
 
+import dev.anvilcraft.lib.v2.power.PowerNode;
+
 /// 储电
-public interface IPowerStorage extends IPowerProducer, IPowerConsumer {
+public interface IPowerStorage extends IPowerProducer, IPowerConsumer, PowerNode.Storage {
     /// 输入电量
     ///
     /// @param power 输入值
     /// @return 无法输入的值
+    @Override
     int insert(int power);
 
     /// 获取电量
     ///
     /// @param power 想要获取的值
     /// @return 实际获取的值
+    @Override
     int extract(int power);
 
     /// 获取已存储的电量

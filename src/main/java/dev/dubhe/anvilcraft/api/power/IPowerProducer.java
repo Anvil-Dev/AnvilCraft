@@ -1,9 +1,12 @@
 package dev.dubhe.anvilcraft.api.power;
 
+import dev.anvilcraft.lib.v2.power.PowerNode;
+
 import java.util.Optional;
 
 /// 发电
-public interface IPowerProducer extends IPowerComponent {
+public interface IPowerProducer extends IPowerComponent, PowerNode.Producer {
+    @Override
     default int getOutputPower() {
         return 0;
     }
@@ -13,6 +16,7 @@ public interface IPowerProducer extends IPowerComponent {
     }
 
     /** 是否正在提供无限电力。 */
+    @Override
     default boolean isInfinitePower() {
         return false;
     }

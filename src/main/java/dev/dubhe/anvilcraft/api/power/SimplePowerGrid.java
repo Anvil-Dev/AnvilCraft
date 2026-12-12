@@ -107,11 +107,7 @@ public class SimplePowerGrid {
         this.id = grid.hashCode();
         this.level = grid.getLevel().dimension().identifier().toString();
         this.pos = Objects.requireNonNull(grid.getPos());
-        Set<IPowerComponent> powerComponents = new HashSet<>();
-        powerComponents.addAll(grid.storages);
-        powerComponents.addAll(grid.producers);
-        powerComponents.addAll(grid.consumers);
-        powerComponents.addAll(grid.transmitters);
+        Set<IPowerComponent> powerComponents = new HashSet<>(grid.getComponents());
         this.color = 0;
         this.componentInfoByPos = HashMap.newHashMap(powerComponents.size());
         for (IPowerComponent component : powerComponents) {
