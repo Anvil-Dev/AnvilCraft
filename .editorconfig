@@ -1,0 +1,6 @@
+[*.java]
+indent_style = space
+indent_size = 4
+ij_continuation_indent_size = 4
+ij_java_continuation_indent_size = 4
+ij_java_align_multiline_binary_operation = false

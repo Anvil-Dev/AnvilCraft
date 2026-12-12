@@ -122,8 +122,8 @@ public class WormholeStabilizerHandler extends BaseMegastructureHandler {
 
     @Override
     public void onBuild(CelestialForgingAnvilBlockEntity be) {
-        if (be.getCelestialBodyData() instanceof StarData star && star.bodyClass()
-                                                                  == CelestialBodyClass.BLACK_HOLE && be.isAmplifierPresent()) {
+        if (be.getCelestialBodyData() instanceof StarData star
+            && star.bodyClass() == CelestialBodyClass.BLACK_HOLE && be.isAmplifierPresent()) {
             UUID uuid = star.bodyUuid();
             if (uuid == null) return;
             this.bodyUuid = uuid;
@@ -166,13 +166,13 @@ public class WormholeStabilizerHandler extends BaseMegastructureHandler {
     }
 
     public boolean addPortal(Cube323PartHalf side, BlockPos portalPos, CelestialForgingAnvilBlockEntity be) {
-        if (side != Cube323PartHalf.BOTTOM_N && side
-                                                != Cube323PartHalf.BOTTOM_S && side
-                                                                               != Cube323PartHalf.BOTTOM_E && side
-                                                                                                              != Cube323PartHalf.BOTTOM_W) {
+        if (side != Cube323PartHalf.BOTTOM_N && side != Cube323PartHalf.BOTTOM_S
+            && side != Cube323PartHalf.BOTTOM_E && side != Cube323PartHalf.BOTTOM_W) {
             return false;
         }
-        if (this.portals.containsKey(side)) return false;
+        if (this.portals.containsKey(side)) {
+            return false;
+        }
         this.portals.put(side, portalPos);
 
         if (this.registered && be.getLevel() != null && !be.getLevel().isClientSide()) {
