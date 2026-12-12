@@ -13,12 +13,10 @@ import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.world.phys.AABB;
 
 import java.util.HashMap;
-import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
-import java.util.Set;
 
 /** 电网同步快照。组件列表保留同一位置的不同功能，按坐标查询时返回首个组件。 */
 @Getter
@@ -77,12 +75,7 @@ public class SimplePowerGrid {
     }
 
     private static List<PowerComponentInfo> components(PowerGrid grid) {
-        Set<IPowerComponent> powerComponents = new HashSet<>();
-        powerComponents.addAll(grid.storages);
-        powerComponents.addAll(grid.producers);
-        powerComponents.addAll(grid.consumers);
-        powerComponents.addAll(grid.transmitters);
-        return powerComponents.stream().map(IPowerComponent::toPowerComponentInfo).toList();
+        return grid.getComponents().stream().map(IPowerComponent::toPowerComponentInfo).toList();
     }
 
     public static SimplePowerGrid decode(FriendlyByteBuf buf) {
