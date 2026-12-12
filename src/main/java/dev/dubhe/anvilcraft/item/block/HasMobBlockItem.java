@@ -140,11 +140,16 @@ public class HasMobBlockItem extends BlockItem implements IItemTooltipProvider {
     }
 
     public static boolean canMobBeSaved(Mob entity, @Nullable Player player, @Nullable ItemStack stack) {
-        if (player != null && player.getAbilities().instabuild) return true;
-
-        if (stack != null && ResinBlockItem.hasMob(stack)) return false;
-        if (entity.getBbHeight() > 2.0 || entity.getBbWidth() > 1.5) return false;
-        return !(entity instanceof Monster monster && !monster.hasEffect(MobEffects.WEAKNESS));
+        if (player != null && player.getAbilities().instabuild) {
+            return true;
+        }
+        if (stack != null && ResinBlockItem.hasMob(stack)) {
+            return false;
+        }
+        if (entity.getBbHeight() > 2 || entity.getBbWidth() > 1.5) {
+            return false;
+        }
+        return !(entity instanceof Monster) || entity.hasEffect(MobEffects.WEAKNESS);
     }
 
     public static boolean canMobBeSaved(Mob entity) {

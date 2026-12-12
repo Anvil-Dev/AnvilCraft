@@ -1851,13 +1851,17 @@ public class CFARenderer implements BlockEntityRenderer<CelestialForgingAnvilBlo
         float progress = be.getAnimationProgress(partialTicks);
         float radius = 0;
         if (!(effective instanceof SpecialCelestialBodyData special && special.isEasterEgg())) {
+            boolean dyson = smallDyson || largeDyson;
+            boolean passivePenrose = penrose && !be.isAcceleratorActive();
             for (int layer = 1; layer <= 3; layer++) {
-                boolean present = amplified ? switch (layer) {
-                    case 1 -> !smallDyson && !penrose && !coil && !decompressor;
-                    case 2 -> !smallDyson && !largeDyson && !(penrose && small && !be.isAcceleratorActive());
-                    default -> !smallDyson && !largeDyson && !(penrose && !be.isAcceleratorActive());
-                } : layer == 1 || !brownDyson;
-                if (!present) continue;
+                boolean hidden = amplified ? switch (layer) {
+                    case 1 -> smallDyson || penrose || coil || decompressor;
+                    case 2 -> dyson || passivePenrose && small;
+                    default -> dyson || passivePenrose;
+                } : layer > 1 && brownDyson;
+                if (hidden) {
+                    continue;
+                }
                 int ring = amplified ? layer + 3 : layer;
                 boolean visible = isRingVisible(ring, body, amplified);
                 boolean wasVisible = previous == null || isRingVisible(ring, previous, amplified);
