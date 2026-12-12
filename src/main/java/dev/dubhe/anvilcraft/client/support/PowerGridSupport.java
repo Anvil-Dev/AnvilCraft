@@ -168,6 +168,11 @@ public class PowerGridSupport {
     }
 
     private static void installGrid(SimplePowerGrid grid) {
+        if (grid.getBlocks().isEmpty()) {
+            // 合并分片时仍在更新待收表，不能在这里再次修改同一条分片记录。
+            clearInstalledGrid(grid.getId());
+            return;
+        }
         synchronized (PowerGridSupport.GRID_LOCK) {
             SimplePowerGrid previous = PowerGridSupport.GRID_MAP.put(grid.getId(), grid);
             grid.rebuildTransmitterVisualLines(previous);
@@ -181,8 +186,12 @@ public class PowerGridSupport {
 
     public static void removeGrid(int id) {
         PowerGridSupport.PENDING.remove(id);
+        clearInstalledGrid(id);
+    }
+
+    private static void clearInstalledGrid(int id) {
         synchronized (PowerGridSupport.GRID_LOCK) {
-            SimplePowerGrid grid = PowerGridSupport.GRID_MAP.remove(id);
+            @Nullable SimplePowerGrid grid = PowerGridSupport.GRID_MAP.remove(id);
             if (grid != null) {
                 PowerGridSupport.unindexGrid(grid);
                 grid.destroy();
