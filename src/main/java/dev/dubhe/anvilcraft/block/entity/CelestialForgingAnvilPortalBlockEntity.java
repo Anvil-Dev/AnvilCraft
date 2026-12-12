@@ -24,6 +24,7 @@ import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
@@ -204,267 +205,161 @@ public class CelestialForgingAnvilPortalBlockEntity extends BaseLaserBlockEntity
      * 服务端每刻更新传送门连接、含水状态、虫洞激光和实体传送。
      */
     public void tick() {
-        if (level == null || level.isClientSide()) return;
-        CelestialForgingAnvilBlockEntity parent = this.findParentCfa();
-        BlockState state = getBlockState();
-        if (!(state.getBlock() instanceof CelestialForgingAnvilPortalBlock)) return;
-
-        // 如果父 CFA 已消失，也摧毁整个传送门结构（从核心控制器摧毁）
+        if (!(this.level instanceof ServerLevel server)) {
+            return;
+        }
+        BlockState state = this.getBlockState();
+        if (!(state.getBlock() instanceof CelestialForgingAnvilPortalBlock)) {
+            return;
+        }
+        @Nullable CelestialForgingAnvilBlockEntity parent = this.findParentCfa();
         if (parent == null) {
-            level.destroyBlock(this.getAnchorPos(), true);
+            server.destroyBlock(this.getAnchorPos(), true);
             return;
         }
-
-        // 如果增幅器缺失，传送门应关闭
         if (!parent.isAmplifierPresent()) {
-            if (state.getValue(CelestialForgingAnvilPortalBlock.OPEN)) {
-                level.setBlock(worldPosition, state.setValue(CelestialForgingAnvilPortalBlock.OPEN, false), 3);
-            }
-            if (this.isAnchor()) {
-                this.touchingEntities.clear();
-            }
+            this.closePortal(server, state);
             return;
         }
-
         if (this.getLandingData(parent) != null) {
-            this.tickLandingPortal(state);
+            this.syncPortalState(server, state, true);
+            this.clearWormholeLaser(server);
+            this.handleEntityTeleport(server);
+            this.sendLaserPackets();
             return;
         }
-
-        Cube323PartHalf side = this.findSideFromParent(parent);
-        if (side == null) return;
-
-        // 查询虫洞网络以确定传送门是否应开启。
-        // 只有当网络组中恰好有 2 个 CFA 在此同侧有传送门时才开启。
-        // 如果超过 2 个，出于安全考虑所有门都关闭。
-        WormholeNetwork network = WormholeNetwork.get();
-        UUID hash = parent.getWormholeParamsHash();
-        if (hash == null) {
-            // 无虫洞标识——关闭传送门并清理激光
-            if (state.getValue(CelestialForgingAnvilPortalBlock.OPEN)) {
-                level.setBlock(worldPosition, state.setValue(CelestialForgingAnvilPortalBlock.OPEN, false), 3);
-                if (this.isAnchor()) {
-                    this.touchingEntities.clear();
-                }
-            }
-            if (this.wormholeLaserLevel > 0) {
-                if (irradiateBlockPos != null) {
-                    BlockEntity oldBe = level.getBlockEntity(irradiateBlockPos);
-                    if (oldBe instanceof BaseLaserBlockEntity lastIrradiated) {
-                        lastIrradiated.onCancelingIrradiation(this);
-                    }
-                    updateIrradiateBlockPos(null);
-                }
-                clearIrradiateSelfLaserBlockSet();
-                updateLaserLevel(0);
-                this.wormholeLaserLevel = 0;
-                this.wormholeLaserGamma = false;
-                this.emittingGamma = false;
-                this.gammaLevel = 0;
-                this.resetLaserComponentState();
-                this.setChanged();
-                this.sendLaserPackets();
-            }
+        @Nullable Cube323PartHalf side = this.findSideFromParent(parent);
+        @Nullable UUID hash = parent.getWormholeParamsHash();
+        if (side == null || hash == null) {
+            this.closePortal(server, state);
             return;
         }
-        List<WormholeNetwork.Entry> connected = network.getConnected(
-            hash, level.dimension(), parent.getBlockPos()
-        );
+        this.tickWormhole(server, state, parent, side, hash);
+    }
 
-        // 确保此传送门的侧边已在虫洞网络中注册。
-        // 巨构清除并重建后，传送门侧边可能在网络中缺失，
-        // 因为 onClear() 清除了本地传送门映射。仅核心控制器执行注册（侧边映射存的是控制器位置）。
-        if (this.isAnchor() && !network.hasPortalAt(level.dimension(), parent.getBlockPos(), side)) {
-            parent.addPortal(side, this.getAnchorPos());
+    private void closePortal(ServerLevel server, BlockState state) {
+        this.syncPortalState(server, state, false);
+        if (this.wormholeLaserLevel > 0 || this.emittingGamma || this.irradiateBlockPos != null || this.getLaserLevel() > 0) {
+            this.clearWormholeLaser(server);
+            this.setChanged();
+            this.sendLaserPackets();
         }
+    }
 
-        // 统计组内在此同侧有传送门的其他 CFA 数量
-        long sameSideCount = connected.stream()
-            .filter(e -> network.hasPortalAt(e.dimension(), e.pos(), side))
-            .count();
-        // 计入自身（此传送门）
-        sameSideCount++;
-        boolean shouldBeOpen = sameSideCount == 2;
-
-        boolean justOpened = state.hasProperty(CelestialForgingAnvilPortalBlock.OPEN)
-            && !state.getValue(CelestialForgingAnvilPortalBlock.OPEN)
-            && shouldBeOpen;
-
-        if (justOpened) {
-            level.setBlock(worldPosition, state.setValue(CelestialForgingAnvilPortalBlock.OPEN, true), 3);
-            state = state.setValue(CelestialForgingAnvilPortalBlock.OPEN, true);
+    private void syncPortalState(ServerLevel server, BlockState state, boolean open) {
+        if (state.getValue(CelestialForgingAnvilPortalBlock.OPEN) != open) {
+            server.setBlock(this.worldPosition, state.setValue(CelestialForgingAnvilPortalBlock.OPEN, open), Block.UPDATE_ALL);
         }
-
-        // 不应再开启（例如对侧传送门被破坏，同侧计数跌回 1）时关闭本传送门，
-        // 使两格模型同步切换到关闭状态。
-        if (!shouldBeOpen
-            && state.hasProperty(CelestialForgingAnvilPortalBlock.OPEN)
-            && state.getValue(CelestialForgingAnvilPortalBlock.OPEN)) {
-            level.setBlock(worldPosition, state.setValue(CelestialForgingAnvilPortalBlock.OPEN, false), 3);
-            state = state.setValue(CelestialForgingAnvilPortalBlock.OPEN, false);
-            if (this.isAnchor()) {
-                this.touchingEntities.clear();
-            }
-        }
-
-        // 开关状态确定后，同步连接两端的含水状态和激光状态。
-        // 将含水状态同步到已连接的传送门。
-        // 双向同步：舀水/放水都会同步到对侧。
-        // 特殊处理1：本传送门变为不含水时，若对侧传送门刚被放置（含水且尚未完成首次同步），
-        //           则不对其推送 false，改为本传送门重新含水——刚放置的含水传送门优先级更高。
-        // 特殊处理2：传送门刚建立连接（justOpened）时，若两侧含水状态不一致，
-        //           则含水方优先——不含水方变为含水。
-        if (state.getValue(CelestialForgingAnvilPortalBlock.OPEN)) {
-            boolean thisWaterlogged = state.getValue(BlockStateProperties.WATERLOGGED);
-            CelestialForgingAnvilPortalBlockEntity connectedPortal = this.findConnectedPortal(parent, side);
-
-            if (thisWaterlogged != this.lastWaterlogged) {
-                this.lastWaterlogged = thisWaterlogged;
-                if (connectedPortal != null) {
-                    BlockPos targetPortalPos = connectedPortal.getBlockPos();
-                    Level targetLevel = connectedPortal.getLevel();
-                    if (targetLevel != null) {
-                        BlockState targetState = targetLevel.getBlockState(targetPortalPos);
-                        if (targetState.getBlock() instanceof CelestialForgingAnvilPortalBlock) {
-                            boolean targetWaterlogged = targetState.getValue(BlockStateProperties.WATERLOGGED);
-                            if (thisWaterlogged) {
-                                if (!targetWaterlogged) {
-                                    targetLevel.setBlock(
-                                        targetPortalPos,
-                                        targetState.setValue(BlockStateProperties.WATERLOGGED, true), 3
-                                    );
-                                    targetLevel.scheduleTick(
-                                        targetPortalPos, Fluids.WATER,
-                                        Fluids.WATER.getTickDelay(targetLevel)
-                                    );
-                                }
-                            } else {
-                                if (targetWaterlogged && connectedPortal.isJustPlacedWaterlogged()) {
-                                    level.setBlock(
-                                        worldPosition,
-                                        state.setValue(BlockStateProperties.WATERLOGGED, true), 3
-                                    );
-                                    level.scheduleTick(
-                                        worldPosition, Fluids.WATER,
-                                        Fluids.WATER.getTickDelay(level)
-                                    );
-                                    this.lastWaterlogged = true;
-                                } else if (targetWaterlogged) {
-                                    targetLevel.setBlock(
-                                        targetPortalPos,
-                                        targetState.setValue(BlockStateProperties.WATERLOGGED, false), 3
-                                    );
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-
-            // 刚建立连接时：若两侧含水状态不一致，含水方胜出
-            if (justOpened && connectedPortal != null) {
-                BlockPos targetPortalPos = connectedPortal.getBlockPos();
-                Level targetLevel = connectedPortal.getLevel();
-                if (targetLevel != null) {
-                    BlockState targetState = targetLevel.getBlockState(targetPortalPos);
-                    if (targetState.getBlock() instanceof CelestialForgingAnvilPortalBlock) {
-                        boolean targetWaterlogged = targetState.getValue(BlockStateProperties.WATERLOGGED);
-                        if (thisWaterlogged && !targetWaterlogged) {
-                            targetLevel.setBlock(
-                                targetPortalPos,
-                                targetState.setValue(BlockStateProperties.WATERLOGGED, true), 3
-                            );
-                            targetLevel.scheduleTick(
-                                targetPortalPos, Fluids.WATER,
-                                Fluids.WATER.getTickDelay(targetLevel)
-                            );
-                        } else if (!thisWaterlogged && targetWaterlogged) {
-                            level.setBlock(
-                                worldPosition,
-                                state.setValue(BlockStateProperties.WATERLOGGED, true), 3
-                            );
-                            level.scheduleTick(
-                                worldPosition, Fluids.WATER,
-                                Fluids.WATER.getTickDelay(level)
-                            );
-                            this.lastWaterlogged = true;
-                        }
-                    }
-                }
-            }
-
-            // 同步激光：将接收到的激光发送到已连接的传送门
-            if (connectedPortal != null) {
-                connectedPortal.setWormholeLaser(this.incomingLaserLevel, this.incomingLaserGamma);
-            }
-        } else {
-            // 传送门关闭：清除两侧残留的虫洞激光。
-            // 不检查 incomingLaserLevel——激光可能仍照射在输入端传送门上，
-            // 但虫洞已关闭，因此不传输。
-            CelestialForgingAnvilPortalBlockEntity connectedPortal = this.findConnectedPortal(parent, side);
-            if (connectedPortal != null) {
-                connectedPortal.setWormholeLaser(0, false);
-            }
-            this.wormholeLaserLevel = 0;
-            this.wormholeLaserGamma = false;
-        }
-
-        // 如果此传送门有来自已连接传送门的虫洞激光设置，则发射激光。
-        // 仅在传送门开启时发射——关闭的传送门不得转发激光。
-        if (this.wormholeLaserLevel > 0 && state.getValue(CelestialForgingAnvilPortalBlock.OPEN)) {
-            Direction facing = this.getFacing();
-            this.setGammaOutputState(this.wormholeLaserGamma, this.wormholeLaserLevel);
-            if (irradiateSelfLaserBlockSet.isEmpty()) {
-                if (this.wormholeLaserGamma) {
-                    this.emitGammaLaserBeam(facing);
-                } else {
-                    this.emitLaser(facing);
-                }
-            }
-        } else {
-            // 停止激光发射
-            if (irradiateBlockPos != null) {
-                BlockEntity oldBe = level.getBlockEntity(irradiateBlockPos);
-                if (oldBe instanceof BaseLaserBlockEntity lastIrradiated) {
-                    lastIrradiated.onCancelingIrradiation(this);
-                }
-                updateIrradiateBlockPos(null);
-            }
-            clearIrradiateSelfLaserBlockSet();
-            updateLaserLevel(0);
-            this.setGammaOutputState(false, 0);
-            this.resetLaserComponentState();
-        }
-
-        // 递增 tickCount 用于矿石提取冷却
-        this.tickCount++;
-
-        // 发送激光渲染数据包
-        this.sendLaserPackets();
-
-        // 传送由方块的 entityInside（每移动步触发，能可靠命中快速投掷物）负责。
-        // 这里在核心控制器上进行两层处理：
-        // 1) 清理已离开开口格的实体记录，使其再次进入时能再次传送。
-        // 2) 主动检测开口格内的实体并调用传送——作为 entityInside 的补充，
-        //    可在实体进入方块后、但尚未移动（如末影珍珠撞到面板前）时提前捕获。
-        if (this.isAnchor() && state.getValue(CelestialForgingAnvilPortalBlock.OPEN)) {
-            // 主动检测：BOTTOM_CENTER 和 MID_CENTER 两格的实体
-            AABB portalSpace = new AABB(worldPosition).expandTowards(0, 1, 0);
-            for (Entity e : level.getEntitiesOfClass(Entity.class, portalSpace)) {
-                this.tryTouchTeleport(e);
-            }
-            // 清理已离开开口格的触碰记录
-            if (!this.touchingEntities.isEmpty()) {
-                Set<UUID> present = level.getEntitiesOfClass(Entity.class, new AABB(worldPosition))
-                    .stream().map(Entity::getUUID).collect(Collectors.toSet());
-                this.touchingEntities.removeIf(uuid -> !present.contains(uuid));
-            }
-        } else if (this.isAnchor()) {
+        if (!open) {
             this.touchingEntities.clear();
         }
     }
 
-    // ==================== 实体传送 ====================
+    private void tickWormhole(
+        ServerLevel server, BlockState state, CelestialForgingAnvilBlockEntity parent, Cube323PartHalf side, UUID hash
+    ) {
+        WormholeNetwork network = WormholeNetwork.get();
+        if (this.isAnchor() && !network.hasPortalAt(server.dimension(), parent.getBlockPos(), side)) {
+            parent.addPortal(side, this.getAnchorPos());
+        }
+        WormholeNetwork.@Nullable Entry endpoint = findEndpoint(network, hash, server, parent.getBlockPos(), side);
+        boolean open = endpoint != null;
+        boolean justOpened = open && !state.getValue(CelestialForgingAnvilPortalBlock.OPEN);
+        this.syncPortalState(server, state, open);
+        @Nullable CelestialForgingAnvilPortalBlockEntity remote =
+            endpoint == null ? null : this.findConnectedPortal(server, endpoint, side);
+        if (remote != null) {
+            this.syncWater(server, state, remote, justOpened);
+            remote.setWormholeLaser(this.incomingLaserLevel, this.incomingLaserGamma);
+        }
+        if (remote != null && this.wormholeLaserLevel > 0) {
+            this.emitWormholeLaser();
+        } else {
+            this.clearWormholeLaser(server);
+        }
+        this.tickCount++;
+        this.sendLaserPackets();
+        if (open) {
+            this.handleEntityTeleport(server);
+        }
+    }
+
+    private void syncWater(
+        ServerLevel server, BlockState state, CelestialForgingAnvilPortalBlockEntity remote, boolean justOpened
+    ) {
+        boolean waterlogged = state.getValue(BlockStateProperties.WATERLOGGED);
+        boolean changed = waterlogged != this.lastWaterlogged;
+        if ((!changed && !justOpened) || !(remote.getLevel() instanceof ServerLevel destination)) {
+            return;
+        }
+        BlockPos target = remote.getBlockPos();
+        BlockState other = destination.getBlockState(target);
+        if (!(other.getBlock() instanceof CelestialForgingAnvilPortalBlock)) {
+            return;
+        }
+        this.lastWaterlogged = waterlogged;
+        if (waterlogged == other.getValue(BlockStateProperties.WATERLOGGED)) {
+            return;
+        }
+        // 建立连接或首次同步时优先保留水，之后从任意一端舀水均可让两端排空。
+        if (!waterlogged && (justOpened || remote.isJustPlacedWaterlogged())) {
+            setWaterlogged(server, this.worldPosition, this.getBlockState(), true);
+            this.lastWaterlogged = true;
+        } else {
+            setWaterlogged(destination, target, other, waterlogged);
+        }
+    }
+
+    private static void setWaterlogged(ServerLevel server, BlockPos pos, BlockState state, boolean waterlogged) {
+        server.setBlock(pos, state.setValue(BlockStateProperties.WATERLOGGED, waterlogged), Block.UPDATE_ALL);
+        if (waterlogged) {
+            server.scheduleTick(pos, Fluids.WATER, Fluids.WATER.getTickDelay(server));
+        }
+    }
+
+    private void emitWormholeLaser() {
+        this.setGammaOutputState(this.wormholeLaserGamma, this.wormholeLaserLevel);
+        if (!this.irradiateSelfLaserBlockSet.isEmpty()) {
+            return;
+        }
+        if (this.wormholeLaserGamma) {
+            this.emitGammaLaserBeam(this.getFacing());
+        } else {
+            this.emitLaser(this.getFacing());
+        }
+    }
+
+    private void clearWormholeLaser(ServerLevel server) {
+        this.wormholeLaserLevel = 0;
+        this.wormholeLaserGamma = false;
+        if (this.irradiateBlockPos != null) {
+            if (server.getBlockEntity(this.irradiateBlockPos) instanceof BaseLaserBlockEntity target) {
+                target.onCancelingIrradiation(this);
+            }
+            this.updateIrradiateBlockPos(null);
+        }
+        this.clearIrradiateSelfLaserBlockSet();
+        this.updateLaserLevel(0);
+        this.setGammaOutputState(false, 0);
+        this.resetLaserComponentState();
+    }
+
+    private void handleEntityTeleport(ServerLevel server) {
+        if (!this.isAnchor()) {
+            return;
+        }
+        AABB opening = new AABB(this.worldPosition).expandTowards(0, 1, 0);
+        for (Entity entity : server.getEntitiesOfClass(Entity.class, opening)) {
+            this.tryTouchTeleport(entity);
+        }
+        if (!this.touchingEntities.isEmpty()) {
+            // 传送会改变实体所属的维度或所在位置，须在传送后重新检查两格开口。
+            Set<UUID> present = server.getEntitiesOfClass(Entity.class, opening).stream()
+                .map(Entity::getUUID).collect(Collectors.toSet());
+            this.touchingEntities.retainAll(present);
+        }
+    }
+
     @Nullable
     private CelestialTravelData getLandingData(CelestialForgingAnvilBlockEntity parent) {
         if (parent.getCelestialBodyData() instanceof SpecialCelestialBodyData special) {
@@ -475,44 +370,11 @@ public class CelestialForgingAnvilPortalBlockEntity extends BaseLaserBlockEntity
 
     private void setGammaOutputState(boolean emitting, int level) {
         int normalizedLevel = emitting ? Math.max(0, level) : 0;
-        if (this.emittingGamma != emitting || this.gammaLevel != normalizedLevel) this.markChanged();
+        if (this.emittingGamma != emitting || this.gammaLevel != normalizedLevel) {
+            this.markChanged();
+        }
         this.emittingGamma = emitting;
         this.gammaLevel = normalizedLevel;
-    }
-
-    private void tickLandingPortal(BlockState state) {
-        if (!state.getValue(CelestialForgingAnvilPortalBlock.OPEN)) {
-            state = state.setValue(CelestialForgingAnvilPortalBlock.OPEN, true);
-            level.setBlock(worldPosition, state, 3);
-        }
-        /// A landing gate has no remote laser endpoint; discard stale wormhole output.
-        this.wormholeLaserLevel = 0;
-        this.wormholeLaserGamma = false;
-        this.setGammaOutputState(false, 0);
-        if (irradiateBlockPos != null) {
-            BlockEntity oldBe = level.getBlockEntity(irradiateBlockPos);
-            if (oldBe instanceof BaseLaserBlockEntity lastIrradiated) {
-                lastIrradiated.onCancelingIrradiation(this);
-            }
-            updateIrradiateBlockPos(null);
-        }
-        clearIrradiateSelfLaserBlockSet();
-        updateLaserLevel(0);
-        this.resetLaserComponentState();
-        if (this.isAnchor()) {
-            AABB portalSpace = new AABB(worldPosition).expandTowards(0, 1, 0);
-            for (Entity entity : level.getEntitiesOfClass(Entity.class, portalSpace)) {
-                this.tryTouchTeleport(entity);
-            }
-            if (!this.touchingEntities.isEmpty()) {
-                Set<UUID> present = level.getEntitiesOfClass(Entity.class, portalSpace)
-                    .stream().map(Entity::getUUID).collect(Collectors.toSet());
-                this.touchingEntities.removeIf(uuid -> !present.contains(uuid));
-            }
-        } else {
-            this.touchingEntities.clear();
-        }
-        this.sendLaserPackets();
     }
 
     /// 当实体进入开口格时调用（由方块的 entityInside 在每移动步触发）。
@@ -520,76 +382,67 @@ public class CelestialForgingAnvilPortalBlockEntity extends BaseLaserBlockEntity
     /// 使其再次进入时能再次传送。
     public void tryTouchTeleport(Entity entity) {
         UUID uuid = entity.getUUID();
-        if (this.touchingEntities.contains(uuid)) return;
-
-        CelestialForgingAnvilBlockEntity parent = this.findParentCfa();
-        if (parent == null) return;
-        if (!(this.level instanceof ServerLevel sourceLevel)) return;
-        CelestialTravelData landing = this.getLandingData(parent);
+        if (this.touchingEntities.contains(uuid) || !(this.level instanceof ServerLevel server)) {
+            return;
+        }
+        @Nullable CelestialForgingAnvilBlockEntity parent = this.findParentCfa();
+        if (parent == null) {
+            return;
+        }
+        @Nullable CelestialTravelData landing = this.getLandingData(parent);
         if (landing != null) {
-            if (CelestialTravelManager.tryLand(entity, sourceLevel, this.getAnchorPos(), this.getFacing(), landing)) {
+            if (CelestialTravelManager.tryLand(entity, server, this.getAnchorPos(), this.getFacing(), landing)) {
                 this.touchingEntities.add(uuid);
             }
             return;
         }
-        Cube323PartHalf side = this.findSideFromParent(parent);
-        if (side == null) return;
-
-        UUID hash = parent.getWormholeParamsHash();
-        if (hash == null) return;
+        @Nullable Cube323PartHalf side = this.findSideFromParent(parent);
+        @Nullable UUID hash = parent.getWormholeParamsHash();
         WormholeNetwork network = WormholeNetwork.get();
-        if (!network.hasPortalAt(sourceLevel.dimension(), parent.getBlockPos(), side)) return;
-        List<WormholeNetwork.Entry> connected = network.getConnected(hash, sourceLevel.dimension(), parent.getBlockPos());
-        // 仅当恰好有另一个 CFA 在此同侧有传送门时才传送
-        List<WormholeNetwork.Entry> matching = connected.stream()
-            .filter(e -> network.hasPortalAt(e.dimension(), e.pos(), side))
-            .toList();
-        if (matching.size() != 1) return;
-
-        WormholeNetwork.Entry target = matching.getFirst();
-        if (!network.hasPortalAt(target.dimension(), target.pos(), side)) return;
-
-        ServerLevel targetLevel = Objects.requireNonNull(level.getServer()).getLevel(target.dimension());
-        if (targetLevel == null) return;
-
-        Direction outwardFacing = CelestialForgingAnvilPortalBlock.getFacingFromSide(side);
-        // target.pos() 是目标锻星砧控制器坐标；side.getOffset*() 给出的是锻星砧侧面中心相对于控制器的偏移（±1）。
-        // 传送门核心控制器（BOTTOM_CENTER）在锻星砧侧面中心再向外 1 格，即 target.pos() + side_offset + outwardFacing。
-        BlockPos targetPortalPos = target.pos()
-            .offset(side.getOffsetX(), side.getOffsetY(), side.getOffsetZ())
-            .relative(outwardFacing);
-
-        // 保留实体在源传送门开口格内的相对位置（含精确的铁轨高度、偏左/偏右等），
-        // 映射到目标传送门外一格处，使矿车等载具传送到对面后仍在铁轨上，不会撞上传送门碰撞箱。
-        // 源开口格尺寸为 1×1，相对坐标 ∈ [0,1)。
-        double relX = entity.getX() - worldPosition.getX();
-        double relY = entity.getY() - worldPosition.getY();
-        double relZ = entity.getZ() - worldPosition.getZ();
-
-        double dx = targetPortalPos.getX() + relX + outwardFacing.getStepX();
-        double dy = targetPortalPos.getY() + relY + outwardFacing.getStepY();
-        double dz = targetPortalPos.getZ() + relZ + outwardFacing.getStepZ();
-
-        // 物品和弹射物/投掷物生成时额外抬高 1 格，以免落在脚部高度
-        if (entity instanceof ItemEntity
-            || entity instanceof Projectile) {
-            dy += 1;
+        if (side == null || hash == null || !network.hasPortalAt(server.dimension(), parent.getBlockPos(), side)) {
+            return;
         }
-
-        // 保留动量，仅反转垂直于传送门面的分量；平行于平面的运动保持不变。
-        // 传送门仅同向（FACE 相同）建立连接，所以实体从正面进入源传送门时，
-        // 其沿 outwardFacing 方向的分量为负（朝向锻星砧），到达目的地后该分量应反转为正
-        // （背离锻星砧），正好是符号翻转。侧向和平行于平面的分量保持不变。
-        Vec3 vel = entity.getDeltaMovement();
-        Vec3 momentum;
-        if (outwardFacing.getAxis() == Direction.Axis.Z) {
-            momentum = new Vec3(vel.x, vel.y, -vel.z);
-        } else {
-            momentum = new Vec3(-vel.x, vel.y, vel.z);
+        WormholeNetwork.@Nullable Entry target = findEndpoint(network, hash, server, parent.getBlockPos(), side);
+        if (target == null) {
+            return;
         }
-        CelestialTravelManager.teleportEntity(entity, sourceLevel, targetLevel, new Vec3(dx, dy, dz), momentum);
+        @Nullable ServerLevel destination = server.getServer().getLevel(target.dimension());
+        if (destination != null) {
+            this.teleportThrough(entity, server, destination, target.pos(), side);
+            this.touchingEntities.add(uuid);
+        }
+    }
 
-        this.touchingEntities.add(uuid);
+    private static WormholeNetwork.@Nullable Entry findEndpoint(
+        WormholeNetwork network, UUID hash, ServerLevel server, BlockPos origin, Cube323PartHalf side
+    ) {
+        // 只有一个同侧对端时才能建立连接，多于一个时整组关闭。
+        WormholeNetwork.@Nullable Entry match = null;
+        for (WormholeNetwork.Entry entry : network.getConnected(hash, server.dimension(), origin)) {
+            if (!network.hasPortalAt(entry.dimension(), entry.pos(), side)) {
+                continue;
+            }
+            if (match != null) {
+                return null;
+            }
+            match = entry;
+        }
+        return match;
+    }
+
+    private void teleportThrough(Entity entity, ServerLevel server, ServerLevel destination, BlockPos center, Cube323PartHalf side) {
+        Direction outward = CelestialForgingAnvilPortalBlock.getFacingFromSide(side);
+        BlockPos exit = center.offset(side.getOffset()).relative(outward, 2);
+        // 保留矿车相对铁轨的高度与水平偏移，物品和投掷物从出口上方生成。
+        Vec3 arrival = entity.position().add(Vec3.atLowerCornerOf(exit.subtract(this.worldPosition)));
+        if (entity instanceof ItemEntity || entity instanceof Projectile) {
+            arrival = arrival.add(0, 1, 0);
+        }
+        Vec3 velocity = entity.getDeltaMovement();
+        Vec3 momentum = outward.getAxis() == Direction.Axis.Z
+            ? new Vec3(velocity.x, velocity.y, -velocity.z)
+            : new Vec3(-velocity.x, velocity.y, velocity.z);
+        CelestialTravelManager.teleportEntity(entity, server, destination, arrival, momentum);
     }
 
     /// 查找虫洞另一侧已连接传送门中与本格相同高度的方块实体。
@@ -597,32 +450,17 @@ public class CelestialForgingAnvilPortalBlockEntity extends BaseLaserBlockEntity
     /// 如果未连接或目标传送门未找到则返回 null。
     @Nullable
     private CelestialForgingAnvilPortalBlockEntity findConnectedPortal(
-        CelestialForgingAnvilBlockEntity parent, Cube323PartHalf side
+        ServerLevel server, WormholeNetwork.Entry target, Cube323PartHalf side
     ) {
-        WormholeNetwork network = WormholeNetwork.get();
-        UUID hash = parent.getWormholeParamsHash();
-        if (hash == null) return null;
-        List<WormholeNetwork.Entry> connected = network.getConnected(
-            hash, Objects.requireNonNull(level).dimension(), parent.getBlockPos()
-        );
-        List<WormholeNetwork.Entry> matching = connected.stream()
-            .filter(e -> network.hasPortalAt(e.dimension(), e.pos(), side))
-            .toList();
-        if (matching.size() != 1) return null;
-
-        WormholeNetwork.Entry target = matching.getFirst();
+        @Nullable ServerLevel targetLevel = server.getServer().getLevel(target.dimension());
+        if (targetLevel == null) {
+            return null;
+        }
         Direction outwardFacing = CelestialForgingAnvilPortalBlock.getFacingFromSide(side);
-        // 对侧传送门核心控制器（底层中心）位置
-        BlockPos targetAnchorPos = target.pos()
-            .offset(side.getOffsetX(), side.getOffsetY(), side.getOffsetZ())
-            .relative(outwardFacing);
-        // 按本格相对核心控制器的高度偏移，取对侧相同高度的格子
-        int heightOffset = worldPosition.getY() - this.getAnchorPos().getY();
-        BlockPos targetCellPos = targetAnchorPos.above(heightOffset);
-        ServerLevel targetLevel = Objects.requireNonNull(level.getServer()).getLevel(target.dimension());
-        if (targetLevel == null) return null;
-        if (targetLevel.getBlockEntity(targetCellPos) instanceof CelestialForgingAnvilPortalBlockEntity targetPortal) {
-            return targetPortal;
+        BlockPos anchor = target.pos().offset(side.getOffset()).relative(outwardFacing);
+        int height = this.worldPosition.getY() - this.getAnchorPos().getY();
+        if (targetLevel.getBlockEntity(anchor.above(height)) instanceof CelestialForgingAnvilPortalBlockEntity portal) {
+            return portal;
         }
         return null;
     }
