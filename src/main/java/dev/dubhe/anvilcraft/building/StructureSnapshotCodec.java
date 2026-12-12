@@ -11,7 +11,6 @@ import net.minecraft.nbt.DoubleTag;
 import net.minecraft.nbt.IntTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.NbtIo;
-import net.minecraft.nbt.NbtOps;
 import net.minecraft.nbt.NbtUtils;
 import net.minecraft.nbt.Tag;
 import net.minecraft.resources.Identifier;
@@ -138,9 +137,9 @@ public final class StructureSnapshotCodec {
         for (int index = 0; index < paletteTag.size(); index++) {
             CompoundTag stateTag = BlueprintVanillaIds.blockState(paletteTag.getCompoundOrEmpty(index));
             states.add(stateTag);
-            String rawName = stateTag.getStringOr("Name", "");
+            String rawName = stateTag.getStringOr("id", "");
             Identifier id = Identifier.tryParse(rawName);
-            if (id == null) {
+            if (id == null || id.getPath().isEmpty()) {
                 throw new ConstructionBlueprintException("corrupt_palette", "invalid block id: " + rawName);
             }
             if (lookup.get(ResourceKey.create(Registries.BLOCK, id)).isEmpty()) {
@@ -196,10 +195,7 @@ public final class StructureSnapshotCodec {
                 : Optional.empty();
             Optional<BlockState> replacedPart = Optional.empty();
             if (blockTag.contains("anvilcraft:replaced_part")) {
-                Tag part = blockTag.get("anvilcraft:replaced_part");
-                if (part instanceof CompoundTag state) {
-                    replacedPart = BlockState.CODEC.parse(NbtOps.INSTANCE, BlueprintVanillaIds.blockState(state)).result();
-                }
+                replacedPart = blockTag.read("anvilcraft:replaced_part", BlueprintVanillaIds.BLOCK_STATE);
                 if (replacedPart.isEmpty()) {
                     throw new ConstructionBlueprintException("corrupt_blocks", "invalid replaced part at " + pos.toShortString());
                 }

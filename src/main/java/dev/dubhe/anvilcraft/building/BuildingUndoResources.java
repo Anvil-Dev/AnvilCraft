@@ -9,9 +9,7 @@ import dev.dubhe.anvilcraft.init.block.ModBlocks;
 import dev.dubhe.anvilcraft.item.block.LargeCakeBlockItem;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponents;
-import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.NbtUtils;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.Leashable;
@@ -77,9 +75,10 @@ final class BuildingUndoResources {
             }
         }
         if (state.is(Blocks.MOVING_PISTON)) {
-            if (data == null || !data.contains("blockState")) throw new IllegalArgumentException("Missing moving block");
-            this.block(level, pos,
-                NbtUtils.readBlockState(level.holderLookup(Registries.BLOCK), data.getCompoundOrEmpty("blockState")), null);
+            if (data == null) {
+                throw new IllegalArgumentException("Missing moving block");
+            }
+            this.block(level, pos, BlueprintVanillaIds.readState(data, "blockState"), null);
             return;
         }
         if (state.hasProperty(BlockStateProperties.WATERLOGGED) && state.getValue(BlockStateProperties.WATERLOGGED)

@@ -1,18 +1,30 @@
 package dev.dubhe.anvilcraft.building;
 
+import com.mojang.serialization.Codec;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.NbtOps;
+import net.minecraft.nbt.NbtUtils;
 import net.minecraft.nbt.StringTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.resources.Identifier;
+import net.minecraft.world.level.block.state.BlockState;
 import org.jspecify.annotations.Nullable;
 
 import java.util.List;
 import java.util.Set;
 
 /** 在查询注册表前转换原版改名的条目，保留蓝图原文供缓存和导出使用。 */
-final class BlueprintVanillaIds {
+public final class BlueprintVanillaIds {
+    /** 方块默认状态可直接编码为标识符，旧蓝图还会使用带 Name 和 Properties 的复合标签。 */
+    public static final Codec<BlockState> BLOCK_STATE = Codec.withAlternative(
+        BlockState.CODEC,
+        CompoundTag.CODEC.comapFlatMap(
+            state -> BlockState.CODEC.parse(NbtOps.INSTANCE, BlueprintVanillaIds.blockState(state)),
+            NbtUtils::writeBlockState
+        )
+    );
     private static final List<String> ATTRIBUTE_PREFIXES = List.of("generic.", "player.", "zombie.");
     private static final Set<String> BOAT_WOODS = Set.of(
         "oak", "spruce", "birch", "jungle", "acacia", "dark_oak", "mangrove", "cherry", "bamboo"
@@ -29,15 +41,28 @@ final class BlueprintVanillaIds {
         return id.equals("minecraft:chain") || id.equals("chain") ? "minecraft:iron_chain" : id;
     }
 
-    static CompoundTag blockState(CompoundTag state) {
-        String id = state.getStringOr("Name", "");
-        String target = blockOrItem(id);
-        if (id.equals(target)) {
+    /** 外部蓝图与磁盘不经过原版存档升级，读取时将其调色板转换成当前字段名。 */
+    public static CompoundTag blockState(CompoundTag state) {
+        String id = state.getStringOr("id", "");
+        if (!state.contains(NbtUtils.LEGACY_BLOCK_STATE_ID_TAG)
+            && !state.contains(NbtUtils.LEGACY_BLOCKSTATE_PROPERTY_TAG) && id.equals(blockOrItem(id))) {
             return state;
         }
         CompoundTag copy = state.copy();
-        copy.putString("Name", target);
+        convertBlockState(copy);
         return copy;
+    }
+
+    private static void convertBlockState(CompoundTag state) {
+        if (!state.contains("id")) {
+            state.getString(NbtUtils.LEGACY_BLOCK_STATE_ID_TAG).ifPresent(id -> state.putString("id", id));
+        }
+        if (!state.contains("properties")) {
+            state.getCompound(NbtUtils.LEGACY_BLOCKSTATE_PROPERTY_TAG).ifPresent(properties -> state.put("properties", properties));
+        }
+        state.remove(NbtUtils.LEGACY_BLOCK_STATE_ID_TAG);
+        state.remove(NbtUtils.LEGACY_BLOCKSTATE_PROPERTY_TAG);
+        renameChain(state, "id");
     }
 
     static CompoundTag blockEntity(CompoundTag tag) {
@@ -93,6 +118,10 @@ final class BlueprintVanillaIds {
         }
     }
 
+    static BlockState readState(CompoundTag tag, String key) {
+        return tag.read(key, BLOCK_STATE).orElseThrow(() -> new IllegalArgumentException("Invalid block state: " + key));
+    }
+
     private static void convertNested(String key, @Nullable Tag value) {
         if (value instanceof ListTag list) {
             for (Tag element : list) {
@@ -107,6 +136,8 @@ final class BlueprintVanillaIds {
                     return;
                 }
                 case "components" -> convertComponents(tag);
+                case "state", "blockState", "BlockState", "InitialBlock", "block_state",
+                     "CauldronState", "cauldron_state" -> convertBlockState(tag);
                 case "Item", "item", "Items", "minecraft:container", "minecraft:bundle_contents",
                      "minecraft:charged_projectiles", "minecraft:use_remainder" -> renameChain(tag, "id");
                 case "minecraft:attribute_modifiers", "minecraft:can_break", "minecraft:can_place_on", "minecraft:tool" -> {
@@ -115,9 +146,6 @@ final class BlueprintVanillaIds {
                 default -> {
                     if (tag.contains("count") || tag.contains("Count") || tag.contains("Slot") || tag.contains("components")) {
                         renameChain(tag, "id");
-                    }
-                    if (tag.contains("Properties") || key.endsWith("State") || key.endsWith("_state")) {
-                        renameChain(tag, "Name");
                     }
                 }
             }
