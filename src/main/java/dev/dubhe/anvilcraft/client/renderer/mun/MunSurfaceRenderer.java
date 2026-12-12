@@ -35,7 +35,6 @@ import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.ExtractLevelRenderStateEvent;
 import net.neoforged.neoforge.client.event.ModelEvent;
 import net.neoforged.neoforge.client.event.RegisterRenderPipelinesEvent;
-import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
 import net.neoforged.neoforge.client.pipeline.PipelineModifier;
 import net.neoforged.neoforge.client.registries.NeoForgeClientRegistries;
 import net.neoforged.neoforge.event.GameShuttingDownEvent;
@@ -227,9 +226,9 @@ public final class MunSurfaceRenderer {
         activeWorldModifier = modifier;
     }
 
-    @SubscribeEvent
-    public static void post(RenderLevelStageEvent.AfterOpaqueFeatures event) {
-        Frame frame = event.getLevelRenderState().getRenderData(FRAME);
+    /** 主渲染通道关闭后才能读取颜色和深度，并提交月面后处理的独立通道。 */
+    public static void post(LevelRenderState state) {
+        @Nullable Frame frame = state.getRenderData(FRAME);
         if (worldPass && frame != null) {
             try {
                 POST.render(frame.projection, profile, frame.ambientOcclusion);
