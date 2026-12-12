@@ -136,8 +136,8 @@ public final class BlueprintVanillaIds {
                     return;
                 }
                 case "components" -> convertComponents(tag);
-                case "state", "blockState", "BlockState", "InitialBlock", "block_state", "CauldronState", "cauldron_state" ->
-                    convertBlockState(tag);
+                case "state", "blockState", "BlockState", "InitialBlock", "block_state",
+                     "CauldronState", "cauldron_state" -> convertBlockState(tag);
                 case "Item", "item", "Items", "minecraft:container", "minecraft:bundle_contents",
                      "minecraft:charged_projectiles", "minecraft:use_remainder" -> renameChain(tag, "id");
                 case "minecraft:attribute_modifiers", "minecraft:can_break", "minecraft:can_place_on", "minecraft:tool" -> {
