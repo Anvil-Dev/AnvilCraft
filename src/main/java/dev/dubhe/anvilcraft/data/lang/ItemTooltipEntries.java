@@ -1,7 +1,5 @@
 package dev.dubhe.anvilcraft.data.lang;
 
-import dev.anvilcraft.lib.v2.registrum.providers.RegistrumLangProvider;
-import dev.dubhe.anvilcraft.api.tooltip.ItemTooltipManager;
 import dev.dubhe.anvilcraft.block.state.Color;
 import dev.dubhe.anvilcraft.init.block.ModBlocks;
 import dev.dubhe.anvilcraft.init.item.ModFoodItems;
@@ -9,15 +7,19 @@ import dev.dubhe.anvilcraft.init.item.ModItems;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
 
+import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
-/** 仅在数据生成阶段按用途注册英文提示，游戏中由语言资源决定提示内容。 */
-final class ItemTooltipEntries {
-    private final Map<String, String> entries = new LinkedHashMap<>();
+/** 数据生成与旧版提示查询共用同一份分类注册。正常渲染只读取当前语言的资源键。 */
+public final class ItemTooltipEntries {
+    private static final ItemTooltipEntries INSTANCE = new ItemTooltipEntries();
+    private final Map<Item, String> normal = new LinkedHashMap<>();
+    private final Map<Item, String> shifted = new LinkedHashMap<>();
+    private final Map<Item, String> all;
 
-    void generate(RegistrumLangProvider provider) {
+    private ItemTooltipEntries() {
         this.storage();
         this.toolsAndMaterials();
         this.powerAndProcessing();
@@ -42,15 +44,30 @@ final class ItemTooltipEntries {
         this.logisticsDetails();
         this.processingDetails();
         this.toolDetails();
-        this.entries.forEach(provider::add);
+        Map<Item, String> combined = new LinkedHashMap<>(this.shifted);
+        combined.putAll(this.normal);
+        this.all = Collections.unmodifiableMap(combined);
+    }
+
+    static Map<Item, String> normal() {
+        return Collections.unmodifiableMap(INSTANCE.normal);
+    }
+
+    public static Map<Item, String> details() {
+        return Collections.unmodifiableMap(INSTANCE.shifted);
+    }
+
+    /** 普通和详细说明并存时，旧版接口优先返回普通说明。 */
+    public static Map<Item, String> all() {
+        return INSTANCE.all;
     }
 
     private void normal(Item item, String text) {
-        this.entries.put(ItemTooltipManager.getTranslationKey(item), text);
+        this.normal.put(item, text);
     }
 
     private void shift(Item item, String text) {
-        this.entries.put(ItemTooltipManager.getTranslationKeyShift(item), text);
+        this.shifted.put(item, text);
     }
 
     private void storage() {
@@ -433,7 +450,7 @@ final class ItemTooltipEntries {
         final String fullSuit = "\nFull suit: immune to environmental damage except the void; prevents falling into the void";
         for (Item armor : List.of(ModItems.WEATHERPROOF_SPACESUIT_HELMET.get(), ModItems.WEATHERPROOF_SPACESUIT_CHESTPLATE.get(),
             ModItems.WEATHERPROOF_SPACESUIT_LEGGINGS.get(), ModItems.WEATHERPROOF_SPACESUIT_BOOTS.get())) {
-            this.entries.merge(ItemTooltipManager.getTranslationKey(armor), fullSuit, String::concat);
+            this.normal.merge(armor, fullSuit, String::concat);
         }
         this.normal(ModItems.EMERALD_AMULET.get(), "Villagers offer discounts; Iron Golems never become hostile to the wearer");
         this.normal(ModItems.TOPAZ_AMULET.get(), "Grants immunity to lightning damage and Haste I");

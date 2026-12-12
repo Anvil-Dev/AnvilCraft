@@ -1,10 +1,12 @@
 package dev.dubhe.anvilcraft.data.lang;
 
 import dev.anvilcraft.lib.v2.registrum.providers.RegistrumLangProvider;
+import dev.dubhe.anvilcraft.api.tooltip.ItemTooltipManager;
 
 public class ItemTooltipLang {
     public static void init(RegistrumLangProvider provider) {
-        new ItemTooltipEntries().generate(provider);
+        ItemTooltipEntries.normal().forEach((item, text) -> provider.add(ItemTooltipManager.getTranslationKey(item), text));
+        ItemTooltipEntries.details().forEach((item, text) -> provider.add(ItemTooltipManager.getTranslationKeyShift(item), text));
         provider.add("tooltip.anvilcraft.item.lens.royal",
             "Royal (cyan): drops raw ore blocks instead of raw materials, including Core Shard Ore and Void Stone");
         provider.add("tooltip.anvilcraft.item.lens.frost",

@@ -37,7 +37,7 @@ public final class StorageTooltipCache {
 
     @SubscribeEvent
     public static void setup(FMLClientSetupEvent event) {
-        ItemTooltipManager.registerStorageTooltip(StorageTooltipCache::getStorageTooltip);
+        ItemTooltipManager.registerStorageTooltip(StorageTooltipCache::getStorageTooltip, StorageTooltipCache::clear);
     }
 
     private static Optional<TooltipComponent> getStorageTooltip(ItemStack stack) {
@@ -74,6 +74,10 @@ public final class StorageTooltipCache {
 
     @SubscribeEvent
     public static void logout(ClientPlayerNetworkEvent.LoggingOut event) {
+        clear();
+    }
+
+    private static void clear() {
         storageUsageGeneration++;
         STORAGE_USAGE.clear();
         STORAGE_USAGE_TIMES.clear();

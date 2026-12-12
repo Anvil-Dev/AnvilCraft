@@ -8,6 +8,7 @@ import dev.dubhe.anvilcraft.block.power.converter.PowerConverterExtremelyBigBloc
 import dev.dubhe.anvilcraft.block.power.converter.PowerConverterMiddleBlock;
 import dev.dubhe.anvilcraft.block.power.converter.PowerConverterSmallBlock;
 import dev.dubhe.anvilcraft.block.power.converter.PowerConverterSuperBigBlock;
+import dev.dubhe.anvilcraft.data.lang.ItemTooltipEntries;
 import dev.dubhe.anvilcraft.init.block.ModBlocks;
 import dev.dubhe.anvilcraft.init.item.ModItemTags;
 import dev.dubhe.anvilcraft.init.item.ModItems;
@@ -22,7 +23,10 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.TooltipFlag;
+import org.jspecify.annotations.Nullable;
 
+import java.util.AbstractMap;
+import java.util.Collections;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
@@ -50,9 +54,41 @@ public class ItemTooltipManager {
     );
     private static volatile Function<ItemStack, Optional<TooltipComponent>> storageTooltip = stack -> Optional.empty();
 
-    /** 仓储用量依赖当前连接，只有客户端提供查询实现。 */
-    public static void registerStorageTooltip(Function<ItemStack, Optional<TooltipComponent>> provider) {
+    private static volatile @Nullable Runnable clearStorageCache;
+
+    /** 旧调用方可读取英文说明，渲染提示时不初始化这张表。 */
+    public static final Map<Item, String> NEED_TOOLTIP_ITEMS = Collections.unmodifiableMap(new AbstractMap<>() {
+        @Override
+        public Set<Entry<Item, String>> entrySet() {
+            return ItemTooltipEntries.all().entrySet();
+        }
+
+        @Override
+        public boolean containsKey(@Nullable Object key) {
+            return ItemTooltipEntries.all().containsKey(key);
+        }
+
+        @Override
+        public @Nullable String get(@Nullable Object key) {
+            return ItemTooltipEntries.all().get(key);
+        }
+    });
+
+    public static Map<Item, String> getShiftMap() {
+        return ItemTooltipEntries.details();
+    }
+
+    /** 仓储用量依赖当前连接，只有客户端提供查询和清理实现。 */
+    public static void registerStorageTooltip(Function<ItemStack, Optional<TooltipComponent>> provider, Runnable clear) {
         storageTooltip = provider;
+        clearStorageCache = clear;
+    }
+
+    public static void clearStorageTooltips() {
+        @Nullable Runnable clear = clearStorageCache;
+        if (clear != null) {
+            clear.run();
+        }
     }
 
     public static Optional<TooltipComponent> getStorageTooltip(ItemStack stack) {
