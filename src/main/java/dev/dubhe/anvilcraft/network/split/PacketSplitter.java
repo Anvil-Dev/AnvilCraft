@@ -20,6 +20,7 @@ import java.util.UUID;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.function.Consumer;
+import java.util.function.Supplier;
 
 public class PacketSplitter {
     public static final PacketSplitter INSTANCE = new PacketSplitter();
@@ -45,30 +46,7 @@ public class PacketSplitter {
         int partSize,
         Consumer<CustomPacketPayload> sender
     ) {
-        this.workThread.submit(() -> {
-            var buffer = new FriendlyByteBuf(Unpooled.buffer());
-            codec.encode(buffer, payload);
-            buffer.capacity(buffer.readableBytes());
-            int bufferSize = buffer.readableBytes();
-            if (bufferSize <= partSize) {
-                sender.accept(payload);
-                buffer.release();
-                return;
-            }
-
-            UUID id = UUID.randomUUID();
-            sender.accept(new SplitPacketHeader(id, Math.ceilDiv(bufferSize, partSize), type.id()));
-            int i = 0;
-            for (int index = 0; index < bufferSize; index += partSize) {
-                int resolvedPartSize = Math.min(bufferSize - index, partSize);
-                var buffer1 = buffer.retainedSlice(buffer.readerIndex(), resolvedPartSize);
-                buffer.skipBytes(resolvedPartSize);
-                var packet = new SplitPacketBody(id, i, buffer1.array());
-                sender.accept(packet);
-                i++;
-            }
-            buffer.release();
-        });
+        this.split(type, codec, payload, partSize, sender, () -> new FriendlyByteBuf(Unpooled.buffer()));
     }
 
     public <T extends CustomPacketPayload> void split(
@@ -89,28 +67,42 @@ public class PacketSplitter {
         RegistryAccess registryAccess,
         Consumer<CustomPacketPayload> sender
     ) {
-        this.workThread.submit(() -> {
-            var buffer = new RegistryFriendlyByteBuf(Unpooled.buffer(), registryAccess, ConnectionType.NEOFORGE);
-            codec.encode(buffer, payload);
-            buffer.capacity(buffer.readableBytes());
-            int bufferSize = buffer.readableBytes();
-            if (bufferSize <= partSize) {
-                sender.accept(payload);
-                buffer.release();
-                return;
-            }
+        this.split(type, codec, payload, partSize, sender,
+            () -> new RegistryFriendlyByteBuf(Unpooled.buffer(), registryAccess, ConnectionType.NEOFORGE));
+    }
 
-            UUID id = UUID.randomUUID();
-            sender.accept(new SplitPacketHeader(id, Math.ceilDiv(bufferSize, partSize), type.id()));
-            int i = 0;
-            for (int index = 0; index < bufferSize; index += partSize) {
-                int resolvedPartSize = Math.min(bufferSize - index, partSize);
-                var buffer1 = buffer.retainedSlice(buffer.readerIndex(), resolvedPartSize);
-                buffer.skipBytes(resolvedPartSize);
-                sender.accept(new SplitPacketBody(id, i, buffer1.array()));
-                i++;
+    private <B extends FriendlyByteBuf, T extends CustomPacketPayload> void split(
+        CustomPacketPayload.Type<T> type,
+        StreamCodec<? super B, T> codec,
+        T payload,
+        int partSize,
+        Consumer<CustomPacketPayload> sender,
+        Supplier<B> buffers
+    ) {
+        if (partSize <= 0) {
+            throw new IllegalArgumentException("Invalid packet part size: " + partSize);
+        }
+        this.workThread.execute(() -> {
+            B buffer = buffers.get();
+            try {
+                codec.encode(buffer, payload);
+                int size = buffer.readableBytes();
+                if (size <= partSize) {
+                    sender.accept(payload);
+                    return;
+                }
+                UUID id = UUID.randomUUID();
+                int total = Math.ceilDiv(size, partSize);
+                sender.accept(new SplitPacketHeader(id, total, type.id()));
+                for (int index = 0; index < total; index++) {
+                    // 分片可能在原缓冲释放后才发送，必须持有各自的有效字节。
+                    byte[] data = new byte[Math.min(buffer.readableBytes(), partSize)];
+                    buffer.readBytes(data);
+                    sender.accept(new SplitPacketBody(id, index, data));
+                }
+            } finally {
+                buffer.release();
             }
-            buffer.release();
         });
     }
 
