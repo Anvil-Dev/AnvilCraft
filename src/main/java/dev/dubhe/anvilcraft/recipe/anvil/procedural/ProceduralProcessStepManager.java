@@ -5,7 +5,6 @@ import dev.dubhe.anvilcraft.AnvilCraft;
 import dev.dubhe.anvilcraft.api.event.AnvilEvent;
 import dev.dubhe.anvilcraft.block.entity.WipBlockEntity;
 import dev.dubhe.anvilcraft.recipe.anvil.wrap.AbstractProcessRecipe;
-import dev.dubhe.anvilcraft.recipe.sync.RecipesRecord;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderSet;
@@ -91,141 +90,134 @@ public class ProceduralProcessStepManager {
     }
 
     public static boolean checkAnyMatches(AnvilEvent.OnLand event) {
-        ServerLevel sl = event.getLevel();
-        RecipeMap recipes = sl.getServer().getRecipeManager().recipeMap();
-        if (ProceduralProcessStepManager.initializedRecipes != recipes) {
-            ProceduralProcessStepManager.initialize(recipes);
+        ServerLevel level = event.getLevel();
+        RecipeMap recipes = level.getServer().getRecipeManager().recipeMap();
+        if (initializedRecipes != recipes) {
+            initialize(recipes);
         }
-        BlockPos hitPos = event.getPos().below();
-        BlockState state = sl.getBlockState(hitPos);
-        if (ProceduralProcessStepManager.PROCEDURAL_PROCESS_EXIST_STEP_INQUIRY.contains(state.getBlock())) {
-            InWorldRecipeContext context = new InWorldRecipeContext(
-                sl,
-                Vec3.atCenterOf(event.getPos()).subtract(0.0, 0.5, 0.0),
-                event.getEntity()
-            );
-            WipBlockEntity wip = ProceduralProcessRecipe.getWipBlockFromContext(context);
-            if (wip != null && wip.getRecipeId() != null) {
-                Identifier recipeId = wip.getRecipeId();
-                ResourceKey<Recipe<?>> key = ResourceKey.create(Registries.RECIPE, recipeId);
-                RecipeHolder<?> recipeHolder = RecipesRecord.getRecipes(sl).byKey(key);
-                if (recipeHolder != null && recipeHolder.value() instanceof ProceduralProcessRecipe ppr) {
-                    int loopMax = ppr.loop();
-                    int oneLoopSize = ppr.steps().size();
-                    int q = wip.getStepCount() / oneLoopSize;
-                    int r = wip.getStepCount() - q * oneLoopSize;
-                    ProceduralProcessStep step;
-                    if (r == 0 && ppr.multiLoopFirstStep().isPresent() && q >= 1) {
-                        step = ppr.multiLoopFirstStep().get();
-                    } else {
-                        step = ppr.steps().get(r);
-                    }
-                    if (
-                        q < loopMax
-                        && step.getContent() instanceof AbstractProcessRecipe<?> apr
-                        && apr.matches(context, sl)
-                    ) {
-                        BlockState initialBlock = wip.getInitialBlock();
-                        apr.assemble(context);
-                        context.accept();
-                        WipBlockEntity wip2 = ProceduralProcessRecipe.getWipBlockFromContext(context);
-                        if (wip2 != null && q == loopMax - 1 && r == oneLoopSize - 1) {
-                            BlockPos pos = wip2.getBlockPos();
-                            Map.Entry<BlockState, CompoundTag> entry = ppr.resultBlock().getResult(sl);
-                            if (entry != null) {
-                                sl.setBlock(pos, entry.getKey(), Block.UPDATE_ALL);
-                                BlockEntity be = sl.getBlockEntity(pos);
-                                if (be != null) {
-                                    be.loadCustomOnly(TagValueInput.create(
-                                        ProblemReporter.DISCARDING,
-                                        sl.registryAccess(),
-                                        entry.getValue()
-                                    ));
-                                    be.setChanged();
-                                    sl.sendBlockUpdated(pos, be.getBlockState(), be.getBlockState(), Block.UPDATE_ALL);
-                                }
-                            }
-                        } else {
-                            if (wip2 != null) {
-                                wip2.setStepCount(q * oneLoopSize + step.stepIndex + 1);
-                                wip2.setInitialBlock(initialBlock);
-                                wip2.setRecipeId(recipeId);
-                                wip2.setChanged();
-                                sl.sendBlockUpdated(
-                                    wip2.getBlockPos(), wip2.getBlockState(), wip2.getBlockState(), Block.UPDATE_ALL
-                                );
-                            }
-                        }
-                        return true;
-                    }
-                }
-            } else {
-                List<ProceduralProcessStep> possibleSteps = ProceduralProcessStepManager.PROCEDURAL_PROCESS_FIRST_STEP_INQUIRY.get(
-                    state.getBlock());
-                if (possibleSteps == null || possibleSteps.isEmpty()) return false;
-                for (ProceduralProcessStep step : possibleSteps) {
-                    InWorldRecipeContext contextOfStep = new InWorldRecipeContext(
-                        sl,
-                        Vec3.atCenterOf(event.getPos()).subtract(0.0, 0.5, 0.0),
-                        event.getEntity()
-                    );
-                    if (step.getContent() instanceof AbstractProcessRecipe<?> apr) {
-                        if (apr.matches(contextOfStep, sl)) {
-                            Identifier stepRecipeId = step.getPpRecipeId();
-                            ResourceKey<Recipe<?>> key = ResourceKey.create(Registries.RECIPE, stepRecipeId);
-                            RecipeHolder<?> holder = RecipesRecord.getRecipes(sl).byKey(key);
-                            if (holder != null && holder.value() instanceof ProceduralProcessRecipe ppr) {
-                                BlockPos pos = BlockPos.containing(contextOfStep.getPos());
-                                pos = pos.below();
-                                HolderSet<Block> initialBlocks = ppr.initialBlock().getBlocks();
-                                if (!(initialBlocks instanceof HolderSet.Direct<?>) && initialBlocks.size() == 0) {
-                                    continue;
-                                }
-                                BlockState initialBlockState = initialBlocks.size() == 0
-                                    ? sl.getBlockState(pos) : initialBlocks.get(0).value().defaultBlockState();
-                                BlockPos potentialPos = pos;
-                                for (int i = 0; i < ProceduralProcessStepManager.WIP_BLOCK_DETECTION_DEPTH; i++) {
-                                    if (ppr.initialBlock().test(sl, sl.getBlockState(potentialPos), sl.getBlockEntity(potentialPos))) {
-                                        initialBlockState = sl.getBlockState(potentialPos);
-                                        break;
-                                    }
-                                    potentialPos = potentialPos.below();
-                                }
-                                apr.assemble(contextOfStep);
-                                contextOfStep.accept();
-                                WipBlockEntity wip0 = ProceduralProcessRecipe.getWipBlockFromContext(contextOfStep);
-                                if (wip0 != null && ppr.loop() == 1 && ppr.steps().size() == 1) {
-                                    BlockPos pos1 = wip0.getBlockPos();
-                                    Map.Entry<BlockState, CompoundTag> entry = ppr.resultBlock().getResult(sl);
-                                    if (entry != null) {
-                                        sl.setBlock(pos1, entry.getKey(), Block.UPDATE_ALL);
-                                        BlockEntity be = sl.getBlockEntity(pos1);
-                                        if (be != null) {
-                                            be.loadCustomOnly(TagValueInput.create(
-                                                ProblemReporter.DISCARDING,
-                                                sl.registryAccess(),
-                                                entry.getValue()
-                                            ));
-                                            be.setChanged();
-                                            sl.sendBlockUpdated(pos1, be.getBlockState(), be.getBlockState(), Block.UPDATE_ALL);
-                                        }
-                                    }
-                                } else if (wip0 != null) {
-                                    wip0.setStepCount(1);
-                                    wip0.setInitialBlock(initialBlockState);
-                                    wip0.setRecipeId(step.getPpRecipeId());
-                                    wip0.setChanged();
-                                    sl.sendBlockUpdated(
-                                        wip0.getBlockPos(), wip0.getBlockState(), wip0.getBlockState(), Block.UPDATE_ALL
-                                    );
-                                }
-                                return true;
-                            }
-                        }
-                    }
-                }
+        BlockPos contact = event.getPos().below();
+        Block block = level.getBlockState(contact).getBlock();
+        if (!PROCEDURAL_PROCESS_EXIST_STEP_INQUIRY.contains(block)) {
+            return false;
+        }
+
+        InWorldRecipeContext context = contextFor(event);
+        @Nullable WipBlockEntity active = ProceduralProcessRecipe.getWipBlockFromContext(context);
+        @Nullable Identifier recipeId = active == null ? null : active.getRecipeId();
+        if (active != null && recipeId != null) {
+            return advance(level, recipes, context, active, recipeId);
+        }
+        return start(event, recipes, block);
+    }
+
+    private static InWorldRecipeContext contextFor(AnvilEvent.OnLand event) {
+        return new InWorldRecipeContext(event.getLevel(), Vec3.atBottomCenterOf(event.getPos()), event.getEntity());
+    }
+
+    private static @Nullable ProceduralProcessRecipe findRecipe(RecipeMap recipes, Identifier id) {
+        ResourceKey<Recipe<?>> key = ResourceKey.create(Registries.RECIPE, id);
+        @Nullable RecipeHolder<?> holder = recipes.byKey(key);
+        return holder != null && holder.value() instanceof ProceduralProcessRecipe recipe ? recipe : null;
+    }
+
+    private static boolean advance(
+        ServerLevel level, RecipeMap recipes, InWorldRecipeContext context, WipBlockEntity active, Identifier recipeId
+    ) {
+        @Nullable ProceduralProcessRecipe recipe = findRecipe(recipes, recipeId);
+        int completed = active.getStepCount();
+        if (recipe == null || completed < 0) {
+            return false;
+        }
+        int stepsPerLoop = recipe.steps().size();
+        int loop = completed / stepsPerLoop;
+        if (loop >= recipe.loop()) {
+            return false;
+        }
+        int index = completed % stepsPerLoop;
+        ProceduralProcessStep step = recipe.steps().get(index);
+        if (loop > 0 && index == 0) {
+            step = recipe.multiLoopFirstStep().orElse(step);
+        }
+        if (!(step.getContent() instanceof AbstractProcessRecipe<?> process) || !process.matches(context, level)) {
+            return false;
+        }
+        applyStep(level, context, recipe, process, recipeId, active.getInitialBlock(), completed + 1);
+        return true;
+    }
+
+    private static boolean start(AnvilEvent.OnLand event, RecipeMap recipes, Block block) {
+        ServerLevel level = event.getLevel();
+        for (ProceduralProcessStep step : PROCEDURAL_PROCESS_FIRST_STEP_INQUIRY.getOrDefault(block, List.of())) {
+            // 匹配时可能预留原料，不同候选配方不能共享模拟结果。
+            InWorldRecipeContext context = contextFor(event);
+            if (!(step.getContent() instanceof AbstractProcessRecipe<?> process) || !process.matches(context, level)) {
+                continue;
             }
+            @Nullable ProceduralProcessRecipe recipe = findRecipe(recipes, step.getPpRecipeId());
+            if (recipe == null) {
+                continue;
+            }
+            @Nullable BlockState initial = findInitialBlock(level, event.getPos().below(), recipe);
+            if (initial == null) {
+                continue;
+            }
+            applyStep(level, context, recipe, process, step.getPpRecipeId(), initial, 1);
+            return true;
         }
         return false;
+    }
+
+    private static @Nullable BlockState findInitialBlock(ServerLevel level, BlockPos contact, ProceduralProcessRecipe recipe) {
+        HolderSet<Block> blocks = recipe.initialBlock().getBlocks();
+        if (!(blocks instanceof HolderSet.Direct<?>) && blocks.size() == 0) {
+            return null;
+        }
+        for (int depth = 0; depth < WIP_BLOCK_DETECTION_DEPTH; depth++) {
+            BlockPos candidate = contact.below(depth);
+            BlockState state = level.getBlockState(candidate);
+            if (recipe.initialBlock().test(level, state, level.getBlockEntity(candidate))) {
+                return state;
+            }
+        }
+        return blocks.size() == 0 ? level.getBlockState(contact) : blocks.get(0).value().defaultBlockState();
+    }
+
+    private static void applyStep(
+        ServerLevel level, InWorldRecipeContext context, ProceduralProcessRecipe recipe,
+        AbstractProcessRecipe<?> process, Identifier recipeId, BlockState initial, int completed
+    ) {
+        process.assemble(context);
+        context.accept();
+        // 加工可以替换半成品所在的方块，进度必须写入提交后的实体。
+        @Nullable WipBlockEntity current = ProceduralProcessRecipe.getWipBlockFromContext(context);
+        if (current == null) {
+            return;
+        }
+        if (completed == (long) recipe.loop() * recipe.steps().size()) {
+            applyRecipeResult(level, current.getBlockPos(), recipe);
+            return;
+        }
+        current.setStepCount(completed);
+        current.setInitialBlock(initial);
+        current.setRecipeId(recipeId);
+        syncBlock(level, current);
+    }
+
+    private static void applyRecipeResult(ServerLevel level, BlockPos target, ProceduralProcessRecipe recipe) {
+        Map.@Nullable Entry<BlockState, CompoundTag> result = recipe.resultBlock().getResult(level);
+        if (result == null) {
+            return;
+        }
+        level.setBlock(target, result.getKey(), Block.UPDATE_ALL);
+        @Nullable BlockEntity entity = level.getBlockEntity(target);
+        if (entity != null) {
+            entity.loadCustomOnly(TagValueInput.create(ProblemReporter.DISCARDING, level.registryAccess(), result.getValue()));
+            syncBlock(level, entity);
+        }
+    }
+
+    private static void syncBlock(ServerLevel level, BlockEntity entity) {
+        entity.setChanged();
+        level.sendBlockUpdated(entity.getBlockPos(), entity.getBlockState(), entity.getBlockState(), Block.UPDATE_ALL);
     }
 }
