@@ -107,7 +107,7 @@ public class RedstoneDiceInputListener {
     }
 
     private static WheelMenuModel buildWheel(BlockPos pos) {
-        WheelMenuBuilder builder = WheelMenuBuilder.create()
+        WheelMenuBuilder builder = WheelMenuBuilder.create().withoutFocus()
             .selectionEffect(WheelSelectionEffect.ANNULAR_SECTOR).slotsPerPage(2);
         boolean currentUniform = Minecraft.getInstance().level != null
             && Minecraft.getInstance().level.getBlockEntity(pos) instanceof RedstoneDiceBlockEntity dice && dice.isUniform();

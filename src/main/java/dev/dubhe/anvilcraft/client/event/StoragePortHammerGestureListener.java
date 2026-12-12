@@ -124,7 +124,7 @@ public class StoragePortHammerGestureListener {
      * 构建「清除标记」轮盘：仅一个选项，图标渲染为屏障方块。
      */
     private static WheelMenuModel buildClearMarkWheel(BlockPos pos) {
-        return WheelMenuBuilder.create()
+        return WheelMenuBuilder.create().withoutFocus()
             .selectionEffect(WheelSelectionEffect.ANNULAR_SECTOR)
             .slotsPerPage(1)
             .action(

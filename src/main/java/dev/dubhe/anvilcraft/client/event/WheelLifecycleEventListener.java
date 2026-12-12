@@ -9,6 +9,7 @@ import dev.dubhe.anvilcraft.AnvilCraft;
 import dev.dubhe.anvilcraft.block.multipart.FlexibleMultiPartBlock;
 import dev.dubhe.anvilcraft.block.multipart.IMultiPartBlockModelHolder;
 import dev.dubhe.anvilcraft.block.multipart.IMultiPartBlockModelHolder.ModelRenderTarget;
+import dev.dubhe.anvilcraft.client.gui.screen.HammerWheelScreen;
 import dev.dubhe.anvilcraft.client.init.ModKeyMappings;
 import dev.dubhe.anvilcraft.client.support.HammerPreviewState;
 import dev.dubhe.anvilcraft.client.support.HammerWheelIconRenderer;
@@ -114,15 +115,6 @@ public class WheelLifecycleEventListener {
                && WheelLifecycleEventListener.hammerWheelCache.isPresent();
     }
 
-    @SuppressWarnings("BooleanMethodIsAlwaysInverted")
-    public static boolean isHammerWheelModel(WheelMenuModel model) {
-        return WheelLifecycleEventListener.hammerWheelCache != null && WheelLifecycleEventListener.hammerWheelCache.orElse(null) == model;
-    }
-
-    public static @Nullable HammerPreviewState hammerPreview(WheelMenuModel model) {
-        return WheelLifecycleEventListener.isHammerWheelModel(model) ? WheelLifecycleEventListener.hammerPreview : null;
-    }
-
     @SubscribeEvent
     public static void onClientTick(ClientTickEvent.Post event) {
         Minecraft client = Minecraft.getInstance();
@@ -213,7 +205,9 @@ public class WheelLifecycleEventListener {
         if (gameTime - WheelLifecycleEventListener.hammerKeyTime < 3) {
             return;
         }
-        WheelLifecycleEventListener.CONTROLLER.onHoldKeyPressed(WheelLifecycleEventListener.hammerWheelCache.get());
+        WheelMenuModel menu = WheelLifecycleEventListener.hammerWheelCache.get();
+        HammerPreviewState preview = Objects.requireNonNull(WheelLifecycleEventListener.hammerPreview);
+        WheelLifecycleEventListener.CONTROLLER.openHold(() -> new HammerWheelScreen(menu, preview));
         WheelLifecycleEventListener.hammerKeyWasDown = true;
     }
 
@@ -385,7 +379,7 @@ public class WheelLifecycleEventListener {
     private static WheelMenuModel getAnvilHammerWheel(InteractionHand hand, ItemStack holding) {
         Multiphase multiphase = holding.get(ModComponents.MULTIPHASE);
         int slots = multiphase == null ? 1 : multiphase.forDisplay(holding).phases().size();
-        WheelMenuBuilder builder = WheelMenuBuilder.create().slotsPerPage(slots);
+        WheelMenuBuilder builder = WheelMenuBuilder.create().withoutFocus().slotsPerPage(slots);
         return WheelLifecycleEventListener.withPhasePage(builder, hand, holding).build();
     }
 
@@ -443,7 +437,7 @@ public class WheelLifecycleEventListener {
     }
 
     private static WheelMenuModel getResonatorWheel(InteractionHand hand, ItemStack holding) {
-        WheelMenuBuilder builder = WheelMenuBuilder.create()
+        WheelMenuBuilder builder = WheelMenuBuilder.create().withoutFocus()
             .slotsPerPage(5)
             .action(
                 "auto",
@@ -510,7 +504,7 @@ public class WheelLifecycleEventListener {
     }
 
     private static WheelMenuModel getHeavyHalberdWheel(InteractionHand hand, ItemStack holding) {
-        WheelMenuBuilder builder = WheelMenuBuilder.create()
+        WheelMenuBuilder builder = WheelMenuBuilder.create().withoutFocus()
             .slotsPerPage(4)
             .action(
                 "trident",
@@ -565,7 +559,7 @@ public class WheelLifecycleEventListener {
     }
 
     private static WheelMenuModel getMultitoolWheel(InteractionHand hand, ItemStack holding) {
-        WheelMenuBuilder builder = WheelMenuBuilder.create()
+        WheelMenuBuilder builder = WheelMenuBuilder.create().withoutFocus()
             .slotsPerPage(9)
             .action(
                 "all",
@@ -955,7 +949,7 @@ public class WheelLifecycleEventListener {
     }
 
     private static WheelMenuModel getBalanceWheel() {
-        return WheelMenuBuilder.create()
+        return WheelMenuBuilder.create().withoutFocus()
             .selectionEffect(WheelSelectionEffect.ANNULAR_SECTOR)
             .slotsPerPage(4)
             .action(
@@ -1044,7 +1038,7 @@ public class WheelLifecycleEventListener {
     private static WheelMenuModel getEquipmentWheel(InteractionHand hand, ItemStack holding) {
         EquipmentSlot slot = ((EquipmentArmorItem) holding.getItem()).getEquipmentSlot();
         String ability = slot == EquipmentSlot.HEAD ? "night_vision" : "charged_jump";
-        return WheelMenuBuilder.create()
+        return WheelMenuBuilder.create().withoutFocus()
             .selectionEffect(WheelSelectionEffect.ANNULAR_SECTOR)
             .slotsPerPage(2)
             .action("enable", Component.translatable("screen.anvilcraft.equipment." + ability + ".on"),
@@ -1096,7 +1090,7 @@ public class WheelLifecycleEventListener {
     }
 
     private static WheelMenuModel getDragonRodWheel(InteractionHand hand, ItemStack holding) {
-        WheelMenuBuilder builder = WheelMenuBuilder.create()
+        WheelMenuBuilder builder = WheelMenuBuilder.create().withoutFocus()
             .selectionEffect(WheelSelectionEffect.ANNULAR_SECTOR)
             .slotsPerPage(2);
         // 龙杖默认停在相位页，滚轮才切到「保护 / 吞噬容器」

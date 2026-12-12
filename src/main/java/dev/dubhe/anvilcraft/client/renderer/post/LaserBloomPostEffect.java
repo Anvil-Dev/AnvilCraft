@@ -64,7 +64,6 @@ public final class LaserBloomPostEffect implements AutoCloseable {
     private @Nullable TextureTarget second;
     private @Nullable GpuBuffer horizontal;
     private @Nullable GpuBuffer vertical;
-    private int targetOverrideDepth;
     private boolean dirty;
 
     private LaserBloomPostEffect() {
@@ -79,7 +78,6 @@ public final class LaserBloomPostEffect implements AutoCloseable {
     @SubscribeEvent
     public static void beginFrame(RenderFrameEvent.Pre event) {
         INSTANCE.dirty = false;
-        INSTANCE.targetOverrideDepth = 0;
     }
 
     @SubscribeEvent(priority = EventPriority.LOW)
@@ -100,18 +98,6 @@ public final class LaserBloomPostEffect implements AutoCloseable {
     public static RenderTarget lineTarget() {
         INSTANCE.prepare();
         return Objects.requireNonNull(INSTANCE.input);
-    }
-
-    public static void beginTargetOverride() {
-        INSTANCE.targetOverrideDepth++;
-    }
-
-    public static void endTargetOverride() {
-        INSTANCE.targetOverrideDepth = Math.max(0, INSTANCE.targetOverrideDepth - 1);
-    }
-
-    public static boolean isTargetOverrideActive() {
-        return INSTANCE.targetOverrideDepth > 0;
     }
 
     private void prepare() {
@@ -216,6 +202,5 @@ public final class LaserBloomPostEffect implements AutoCloseable {
     @Override
     public void close() {
         this.releaseBuffers();
-        this.targetOverrideDepth = 0;
     }
 }

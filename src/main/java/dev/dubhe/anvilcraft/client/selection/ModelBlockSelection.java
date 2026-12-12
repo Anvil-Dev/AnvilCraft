@@ -12,6 +12,7 @@ import dev.anvilcraft.lib.v2.cube.geometry.PackedOutline;
 import dev.anvilcraft.lib.v2.cube.geometry.SelectionGeometry;
 import dev.dubhe.anvilcraft.AnvilCraft;
 import dev.dubhe.anvilcraft.block.RedstoneWireBlock;
+import dev.dubhe.anvilcraft.block.RuinsBlock;
 import dev.dubhe.anvilcraft.block.entity.ChutePlates;
 import dev.dubhe.anvilcraft.block.entity.RuinsBlockEntity;
 import dev.dubhe.anvilcraft.block.multipart.AbstractMultiPartBlock;
@@ -101,7 +102,13 @@ public final class ModelBlockSelection {
         FALLBACK.invalidateAll();
         CHUTE_OUTLINES.invalidateAll();
         WireOutline.clear();
+        CubeSelection.registerOutlineExclusion(AnvilCraft.of("combined_outline"), state ->
+            state.getBlock() instanceof RedstoneWireBlock
+                || AnvilCraft.MOD_ID.equals(BuiltInRegistries.BLOCK.getKey(state.getBlock()).getNamespace()));
         for (Block block : BuiltInRegistries.BLOCK) {
+            if (block instanceof RuinsBlock) {
+                CubeSelection.registerTargetProvider(block, ModelBlockSelection::ruinsTarget);
+            }
             if (!AnvilCraft.MOD_ID.equals(BuiltInRegistries.BLOCK.getKey(block).getNamespace())) continue;
             AABB bounds = null;
             for (BlockState state : block.getStateDefinition().getPossibleStates()) {
@@ -114,6 +121,16 @@ public final class ModelBlockSelection {
             if (CubeSelection.supportedBounds(checked)) {
                 CubeSelection.registerDynamic(block, bounds, false, ModelBlockSelection::parts);
             }
+        }
+    }
+
+    private static CubeSelection.@Nullable Target ruinsTarget(ClientLevel level, BlockPos pos, BlockState state, float partialTick) {
+        if (!(level.getBlockEntity(pos) instanceof RuinsBlockEntity ruins)) {
+            return CubeSelection.modelTarget(level, pos, state, partialTick);
+        }
+        try (var ignored = RuinsRenderContext.enter(level)) {
+            RuinsSelection.prepare(ruins);
+            return CubeSelection.modelTarget(level, pos, ruins.getDisplayState(), partialTick);
         }
     }
 

@@ -4,12 +4,15 @@ import com.mojang.blaze3d.pipeline.RenderTarget;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.PoseStack;
 import dev.anvilcraft.lib.v2.integration.IntegrationHook;
+import dev.anvilcraft.lib.v2.rendering.cachedber.pipeline.CachedBlockEntityRenderingPipeline;
 import dev.anvilcraft.lib.v2.rendering.cachedber.renderer.CachedBlockEntityRenderDispatcher;
 import dev.anvilcraft.lib.v2.rendering.foundation.FeatureRendering;
 import dev.dubhe.anvilcraft.AnvilCraft;
+import dev.dubhe.anvilcraft.client.building.BuildingRodPlacementAnimation;
 import dev.dubhe.anvilcraft.client.init.ModCreativeVariantGroups;
 import dev.dubhe.anvilcraft.client.init.ModModelLayers;
 import dev.dubhe.anvilcraft.client.init.ModPostEffects;
+import dev.dubhe.anvilcraft.client.init.ModRenderTypes;
 import dev.dubhe.anvilcraft.client.particle.IonoCraftBackpackExhaustParticle;
 import dev.dubhe.anvilcraft.client.particle.OverseerTrailParticle;
 import dev.dubhe.anvilcraft.client.particle.PlasmaJetsParticle;
@@ -20,6 +23,9 @@ import dev.dubhe.anvilcraft.client.renderer.item.ItemUseAnimationTransform;
 import dev.dubhe.anvilcraft.client.renderer.item.decoration.TerminalInsertionDecoration;
 import dev.dubhe.anvilcraft.client.renderer.item.decoration.WeatherproofChestplateDecoration;
 import dev.dubhe.anvilcraft.client.renderer.laser.CachedLaserBlockEntityRenderer;
+import dev.dubhe.anvilcraft.client.renderer.post.LaserBloomPostEffect;
+import dev.dubhe.anvilcraft.client.support.HammerPreviewEntity;
+import dev.dubhe.anvilcraft.client.support.HammerPreviewState;
 import dev.dubhe.anvilcraft.client.support.InspectionSupport;
 import dev.dubhe.anvilcraft.client.support.PillSelectorSupport;
 import dev.dubhe.anvilcraft.client.support.StorageStructurePreview;
@@ -93,6 +99,14 @@ public class AnvilCraftClient {
         ModCreativeVariantGroups.register();
         event.enqueueWork(() -> {
             StorageStructurePreview.register();
+            CachedBlockEntityRenderDispatcher.INSTANCE.registerExtractionExclusion(
+                AnvilCraft.of("placement_preview"),
+                entity -> !HammerPreviewEntity.isExtracting() && (BuildingRodPlacementAnimation.hidesBlock(entity.getBlockPos())
+                    || HammerPreviewState.hidesBlockEntity(entity))
+            );
+            CachedBlockEntityRenderingPipeline.registerBloomTarget(
+                ModRenderTypes.LASER_TRANSLUCENT_BLOOM, LaserBloomPostEffect::lineTarget
+            );
             CachedBlockEntityRenderDispatcher.INSTANCE.registerRenderer(
                 ModBlockEntities.CREATIVE_LASER.get(),
                 new CachedLaserBlockEntityRenderer<>()
