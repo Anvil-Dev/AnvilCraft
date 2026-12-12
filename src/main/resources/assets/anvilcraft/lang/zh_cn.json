@@ -3692,6 +3692,8 @@
   "tooltip.minecraft.item.stonecutter": "当铁砧下砸时，破坏其上方的方块",
   "anvilcraft.configuration.ui.storage_jei_incomplete_fill": "存储 JEI 不完整填充",
   "anvilcraft.configuration.ui.storage_jei_incomplete_fill.tooltip": "控制当配方所需物品无法完全满足时，存储界面的 JEI 合成转移是否使用实际可用的材料填充合成",
+  "anvilcraft.configuration.ui.enable_jei_block_drops": "JEI 破坏掉落页面",
+  "anvilcraft.configuration.ui.enable_jei_block_drops.tooltip": "控制是否在 JEI 中显示本模组添加的破坏掉落页面",
   "jei.anvilcraft.tooltip.storage.incomplete": "缺失物品将被忽略",
   "attribute.name.anvilcraft.pocket_count": "口袋数量",
   "config.jade.plugin_anvilcraft.cauldron_processing_preview": "处理预览",
