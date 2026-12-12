@@ -1,5 +1,6 @@
 package dev.dubhe.anvilcraft.api.giantanvil;
 
+import dev.dubhe.anvilcraft.AnvilCraft;
 import dev.dubhe.anvilcraft.event.giantanvil.shock.ShockContext;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.Identifier;
@@ -9,7 +10,7 @@ import net.minecraft.world.level.block.Block;
 /** 定义撼地破坏模式生成单个掉落物的方式。 */
 @FunctionalInterface
 public interface ShockDropBehavior {
-    Identifier DEFAULT_ID = Identifier.fromNamespaceAndPath("anvilcraft", "default_shock_drop");
+    Identifier DEFAULT_ID = AnvilCraft.of("default_shock_drop");
 
     /** 不改变原版掉落物随机抛出的默认处理器。 */
     ShockDropBehavior DEFAULT = (context, pos, stack) -> Block.popResource(context.level(), pos, stack);

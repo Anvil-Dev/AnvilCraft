@@ -2,6 +2,7 @@ package dev.dubhe.anvilcraft.init.command;
 
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
+import dev.dubhe.anvilcraft.AnvilCraft;
 import dev.dubhe.anvilcraft.command.BlueprintCommand;
 import dev.dubhe.anvilcraft.command.MultiBlockCommand;
 import dev.dubhe.anvilcraft.command.MultiphaseCommand;
@@ -16,7 +17,7 @@ import net.minecraft.commands.Commands;
 
 public class ModCommands {
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
-        LiteralArgumentBuilder<CommandSourceStack> root = Commands.literal("anvilcraft");
+        LiteralArgumentBuilder<CommandSourceStack> root = Commands.literal(AnvilCraft.MOD_ID);
         ModInspections.INSTANCE.registerCommand(root);
         BlueprintCommand.registerCommand(root);
         PowerGridCommand.registerCommand(root);

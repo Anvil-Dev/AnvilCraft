@@ -13,6 +13,7 @@ import dev.anvilcraft.lib.v2.cube.client.SelectionPart;
 import dev.anvilcraft.lib.v2.cube.geometry.ConvexShape;
 import dev.anvilcraft.lib.v2.cube.geometry.SelectionGeometry;
 import dev.anvilcraft.lib.v2.cube.mixin.client.WeightedModelAccessor;
+import dev.dubhe.anvilcraft.AnvilCraft;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.geom.builders.UVPair;
 import net.minecraft.client.renderer.block.BlockAndTintGetter;
@@ -47,7 +48,7 @@ import java.util.Comparator;
 import java.util.List;
 
 /** 阴影网格只保存模型面；几何复杂度受顶点预算限制，与屏幕上的像素数无关。 */
-@EventBusSubscriber(modid = "anvilcraft", value = Dist.CLIENT)
+@EventBusSubscriber(modid = AnvilCraft.MOD_ID, value = Dist.CLIENT)
 final class MunShadowMesh implements AutoCloseable {
     private static final int MAX_MODEL_QUADS = 1024;
     private static final int[] TRIANGLE_INDICES = {0, 1, 2, 0, 2, 3};

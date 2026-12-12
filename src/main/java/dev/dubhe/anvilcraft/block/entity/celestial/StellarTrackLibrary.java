@@ -5,7 +5,7 @@ import com.google.gson.JsonParser;
 import com.mojang.logging.LogUtils;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.JsonOps;
-import net.minecraft.resources.Identifier;
+import dev.dubhe.anvilcraft.AnvilCraft;
 import net.minecraft.server.packs.resources.ResourceManager;
 import org.jspecify.annotations.Nullable;
 
@@ -216,7 +216,7 @@ public final class StellarTrackLibrary {
     }
 
     private static JsonElement resourceJson(ResourceManager manager, String path) throws IOException {
-        var resource = manager.getResource(Identifier.fromNamespaceAndPath("anvilcraft", path));
+        var resource = manager.getResource(AnvilCraft.of(path));
         if (resource.isEmpty()) return bundledJson(path);
         try (var reader = resource.get().openAsReader()) {
             return JsonParser.parseReader(reader);

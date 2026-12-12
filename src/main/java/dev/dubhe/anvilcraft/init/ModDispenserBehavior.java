@@ -1,6 +1,7 @@
 package dev.dubhe.anvilcraft.init;
 
 import com.mojang.serialization.MapCodec;
+import dev.dubhe.anvilcraft.AnvilCraft;
 import dev.dubhe.anvilcraft.block.storage.MagnetBlock;
 import dev.dubhe.anvilcraft.fluid.HoneyFluid;
 import dev.dubhe.anvilcraft.init.block.ModBlocks;
@@ -54,14 +55,11 @@ import java.util.List;
 import java.util.UUID;
 
 public class ModDispenserBehavior {
-    // "anvilcraft".hashcode() == 976850d4
-    // "dispenser".hashcode() == e652ab5
-    // "representing".hashcode() == 83d24bba
-    // "all_players".hashcode() == 75a6b114
+    // 保留既有发射器身份，避免已绑定的假玩家数据失效。
     public static final UUID ANVILCRAFT_DISPENSER = new UUID(0x976850D40E652AB5L, 0x83D24BBA75A6B114L);
 
     public static final DeferredRegister<MapCodec<? extends DispenseBehavior>> DISPENSE_BEHAVIOR_TYPES =
-        DeferredRegister.create(Registries.DISPENSE_BEHAVIOR_TYPE, "anvilcraft");
+        DeferredRegister.create(Registries.DISPENSE_BEHAVIOR_TYPE, AnvilCraft.MOD_ID);
 
     public static final DispenseBehavior FLUID_BUCKET = new SimpleBehavior() {
         @Override

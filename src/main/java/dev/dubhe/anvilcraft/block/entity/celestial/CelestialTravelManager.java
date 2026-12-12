@@ -1,5 +1,6 @@
 package dev.dubhe.anvilcraft.block.entity.celestial;
 
+import dev.dubhe.anvilcraft.AnvilCraft;
 import dev.dubhe.anvilcraft.block.CelestialBackGateBlock;
 import dev.dubhe.anvilcraft.block.entity.CelestialBackGateBlockEntity;
 import dev.dubhe.anvilcraft.init.block.ModBlocks;
@@ -36,11 +37,11 @@ public final class CelestialTravelManager {
     public static final ResourceKey<Level> OVERWORLD_LIKE_LEVEL =
         ResourceKey.create(Registries.DIMENSION, OVERWORLD_LIKE_DIMENSION);
     public static final Identifier VOID_PLANET_DIMENSION =
-        Identifier.fromNamespaceAndPath("anvilcraft", "void_planet");
+        AnvilCraft.of("void_planet");
     public static final ResourceKey<Level> VOID_PLANET_LEVEL =
         ResourceKey.create(Registries.DIMENSION, VOID_PLANET_DIMENSION);
     public static final Identifier MUN_DIMENSION =
-        Identifier.fromNamespaceAndPath("anvilcraft", "mun");
+        AnvilCraft.of("mun");
     public static final ResourceKey<Level> MUN_LEVEL =
         ResourceKey.create(Registries.DIMENSION, MUN_DIMENSION);
 

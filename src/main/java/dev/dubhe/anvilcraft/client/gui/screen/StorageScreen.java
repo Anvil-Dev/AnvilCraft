@@ -171,7 +171,7 @@ public class StorageScreen extends AbstractContainerScreen<StorageMenu> {
     private static final Identifier SLIDER = SharedTextures.textureGui("misc/storage_station/slider_big");
     private static final Identifier SLOT_HIGHLIGHT_BACK_SPRITE = Identifier.withDefaultNamespace("container/slot_highlight_back");
     private static final Identifier SLOT_HIGHLIGHT_FRONT_SPRITE = Identifier.withDefaultNamespace("container/slot_highlight_front");
-    private static final Identifier SMALL_FONT = Identifier.fromNamespaceAndPath("anvilcraft", "small");
+    private static final Identifier SMALL_FONT = AnvilCraft.of("small");
     private static final int BG_WIDTH = 300;
     private static final int BG_HEIGHT = 222;
     private static final int STORAGE_COLUMNS = 9;

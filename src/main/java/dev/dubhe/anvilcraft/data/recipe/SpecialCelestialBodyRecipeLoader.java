@@ -48,7 +48,7 @@ public class SpecialCelestialBodyRecipeLoader {
     }
 
     private static Identifier anvil(String path) {
-        return Identifier.fromNamespaceAndPath("anvilcraft", path);
+        return AnvilCraft.of(path);
     }
 
     private static SpecialCelestialBodyRecipe.WeightedEntry item(String id, int weight) {

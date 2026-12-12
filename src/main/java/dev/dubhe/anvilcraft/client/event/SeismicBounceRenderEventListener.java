@@ -1,5 +1,6 @@
 package dev.dubhe.anvilcraft.client.event;
 
+import dev.dubhe.anvilcraft.AnvilCraft;
 import dev.dubhe.anvilcraft.client.support.SeismicBounceManager;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.block.BlockModelRenderState;
@@ -24,7 +25,7 @@ import java.util.Map;
  * 因为 {@code submitMovingBlock} 会把模型里的 quad 按材质层 (SOLID / CUTOUT / TRANSLUCENT)
  * 分发到正确的 RenderPipeline，所以同时支持实体方块、裁剪方块以及透明方块。
  */
-@EventBusSubscriber(modid = "anvilcraft", value = Dist.CLIENT)
+@EventBusSubscriber(modid = AnvilCraft.MOD_ID, value = Dist.CLIENT)
 public class SeismicBounceRenderEventListener {
 
     @SubscribeEvent

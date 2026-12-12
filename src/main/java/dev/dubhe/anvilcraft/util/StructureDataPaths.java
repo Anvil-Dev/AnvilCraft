@@ -14,7 +14,7 @@ import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 
 public final class StructureDataPaths {
-    private static final String MOD_DIRECTORY = "anvilcraft";
+    private static final String MOD_DIRECTORY = AnvilCraft.MOD_ID;
     private static final String HANDBOOK_DIRECTORY = "ageratum";
     private static final Set<Path> REPORTED_CONFLICTS = ConcurrentHashMap.newKeySet();
 

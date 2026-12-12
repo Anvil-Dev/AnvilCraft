@@ -3,6 +3,7 @@ package dev.dubhe.anvilcraft.block.entity.celestial;
 import com.mojang.datafixers.util.Either;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
+import dev.dubhe.anvilcraft.AnvilCraft;
 import lombok.Getter;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.RegistryFriendlyByteBuf;
@@ -26,7 +27,7 @@ public record CelestialTravelData(
     ReturnRule returnRule
 ) {
     public static final Identifier OVERWORLD_LIKE_DIMENSION =
-        Identifier.fromNamespaceAndPath("anvilcraft", "overworld_like");
+        AnvilCraft.of("overworld_like");
     public static final MapCodecHolder CODECS = new MapCodecHolder();
 
     /** The coordinate used when a rule omits its optional position fields. */

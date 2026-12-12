@@ -34,7 +34,7 @@ public class ModCategories {
     public static final ResourceKey<ICategory> BLOCK = ModCategories.key("block");
     public static final ResourceKey<ICategory> UNSTACKABLE = ModCategories.key("unstackable");
     public static final ResourceKey<ICategory> FOOD_AND_DRINK = ModCategories.key("food_and_drink");
-    public static final ResourceKey<ICategory> ANVILCRAFT = ModCategories.key("anvilcraft");
+    public static final ResourceKey<ICategory> ANVILCRAFT = ModCategories.key(AnvilCraft.MOD_ID);
     public static final ResourceKey<ICategory> REDSTONE = ModCategories.key("redstone");
     public static final ResourceKey<ICategory> ENCHANTED = ModCategories.key("enchanted");
     public static final ResourceKey<ICategory> FLUID = ModCategories.key("fluid");
