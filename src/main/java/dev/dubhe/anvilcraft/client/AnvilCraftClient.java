@@ -55,6 +55,7 @@ import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.api.distmarker.Dist;
+import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.ModContainer;
@@ -160,7 +161,8 @@ public class AnvilCraftClient {
         e.register(ModItems.HYPERDIMENSION_TERMINAL, terminal);
     }
 
-    @SubscribeEvent
+    // 引力透镜需要同时扭曲光源和泛光，否则弯曲的光束旁会留下未变形的光晕。
+    @SubscribeEvent(priority = EventPriority.LOWEST)
     public static void on(RenderLevelStageEvent.AfterLevel event) {
         if (!RenderState.isLensEffectEnabled()) {
             return;

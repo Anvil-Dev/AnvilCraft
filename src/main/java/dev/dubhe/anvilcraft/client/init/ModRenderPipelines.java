@@ -385,7 +385,7 @@ public class ModRenderPipelines {
                     .withColorTargetState(new ColorTargetState(ModRenderPipelines.LASER_BLEND))
                     .withDepthStencilState(DepthStencilState.DEFAULT),
                 null,
-                null,
+                accumulate -> accumulate.withFragmentShader(AnvilCraft.of("core/laser_accumulate")),
                 colorOutputBuilder -> colorOutputBuilder.withBindGroupLayout(BindGroupLayouts.SAMPLER2),
                 null
             );
