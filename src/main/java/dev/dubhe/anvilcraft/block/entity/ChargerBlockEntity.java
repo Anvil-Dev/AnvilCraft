@@ -246,8 +246,9 @@ public class ChargerBlockEntity extends BlockEntity
         } else {
             ChargerChargingRecipe recipe = this.getItemRecipe(resource);
             if (recipe == null || this.checkRecipeItemNotValid(recipe)) {
-                // 非配方物品直接移回输入槽
-                this.itemHandler.set(0, resource, 1);
+                // 配方失效时输入槽可能已有下一件原料，此时从已确认空闲的输出槽退料。
+                int destination = this.itemHandler.getResource(0).isEmpty() ? 0 : 2;
+                this.itemHandler.set(destination, resource, 1);
             } else {
                 ItemStack transformed = recipe.assemble(new SingleRecipeInput(resource.toStack()));
                 this.itemHandler.set(2, ItemResource.of(transformed), transformed.getCount());
