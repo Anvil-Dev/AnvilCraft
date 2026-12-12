@@ -151,7 +151,9 @@ public class PowerGridSupport {
         int index = packet.chunkIndex();
         if (count <= 0 || index < 0 || index >= count) return;
         PENDING.compute(packet.gridId(), (id, pending) -> {
-            if (pending == null || pending.count != count) pending = new PendingGridSync(count);
+            if (pending == null || !pending.matches(packet)) {
+                pending = new PendingGridSync(packet);
+            }
             pending.chunks.put(index, packet.components());
             if (!pending.complete()) return pending;
             List<PowerComponentInfo> components = new ArrayList<>();
@@ -200,15 +202,25 @@ public class PowerGridSupport {
     }
 
     private static final class PendingGridSync {
-        private final int count;
+        private final PowerGridSyncChunkPacket first;
         private final Map<Integer, List<PowerComponentInfo>> chunks = new HashMap<>();
 
-        private PendingGridSync(int size) {
-            this.count = size;
+        private PendingGridSync(PowerGridSyncChunkPacket first) {
+            this.first = first;
+        }
+
+        // 电网编号会被复用，不能只根据编号和分片数量拼接不同维度或不同状态的快照。
+        private boolean matches(PowerGridSyncChunkPacket packet) {
+            return this.first.totalChunks() == packet.totalChunks()
+                && this.first.level().equals(packet.level())
+                && this.first.pos().equals(packet.pos())
+                && this.first.generate() == packet.generate()
+                && this.first.consume() == packet.consume()
+                && this.first.infinitePower() == packet.infinitePower();
         }
 
         private boolean complete() {
-            return this.chunks.size() == this.count;
+            return this.chunks.size() == this.first.totalChunks();
         }
     }
 
