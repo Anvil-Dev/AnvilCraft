@@ -113,7 +113,7 @@ public class JeiItemUtil {
         List<ItemStack> items = Arrays.stream(input.getItems()).map(ItemStackTemplate::create).toList();
         var predicate = input.components().partial().get(ModDataComponentPredicates.SAVED_ENTITY.get());
         if (!(predicate instanceof ItemSavedEntityPredicate saved)
-            || input.components().exact().asPatch().getPatch(ModComponents.SAVED_ENTITY) != null) {
+            || input.components().exact().asPatch().isPatched(ModComponents.SAVED_ENTITY)) {
             return items;
         }
         List<EntityType<?>> types = saved.entities().isEmpty()
