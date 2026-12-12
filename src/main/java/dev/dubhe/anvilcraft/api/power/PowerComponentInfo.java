@@ -20,6 +20,10 @@ public record PowerComponentInfo(
     PowerComponentType type,
     boolean infinitePower
 ) {
+    public PowerComponentInfo {
+        pos = pos.immutable();
+    }
+
     public PowerComponentInfo(BlockPos pos, int consumes, int produces, int stores, int capacity, int range,
                               AABB boundingBox, PowerComponentType type) {
         this(pos, consumes, produces, stores, capacity, range, boundingBox, type, false);

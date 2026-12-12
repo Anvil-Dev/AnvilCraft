@@ -3,6 +3,7 @@ package dev.dubhe.anvilcraft.api.tooltip.impl;
 import dev.dubhe.anvilcraft.api.power.IPowerComponent;
 import dev.dubhe.anvilcraft.api.power.PowerComponentInfo;
 import dev.dubhe.anvilcraft.api.power.PowerComponentType;
+import dev.dubhe.anvilcraft.api.power.PowerGridIndex;
 import dev.dubhe.anvilcraft.api.power.SimplePowerGrid;
 import dev.dubhe.anvilcraft.api.tooltip.providers.ITooltipProvider;
 import dev.dubhe.anvilcraft.block.entity.ChargerBlockEntity;
@@ -33,7 +34,7 @@ public class ChargerTooltipProvider extends ITooltipProvider.BlockEntityTooltipP
         if (charger.getBlockState().hasProperty(IPowerComponent.OVERLOAD)) {
             overloaded = charger.getBlockState().getValueOrElse(IPowerComponent.OVERLOAD, true).equals(Boolean.TRUE);
         }
-        Optional<SimplePowerGrid> powerGrids = SimplePowerGrid.findPowerGrid(pos);
+        Optional<SimplePowerGrid> powerGrids = PowerGridIndex.find(value.getLevel(), pos);
         if (powerGrids.isEmpty()) return List.of();
         SimplePowerGrid grid = powerGrids.get();
         final Optional<PowerComponentInfo> optional = grid.getInfoForPos(pos);
