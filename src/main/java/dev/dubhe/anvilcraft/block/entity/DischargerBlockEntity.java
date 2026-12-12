@@ -106,6 +106,10 @@ public class DischargerBlockEntity extends AbstractEnergyMachineBlockEntity impl
     @Override
     protected void saveAdditional(ValueOutput output) {
         super.saveAdditional(output);
+        // 配方在开始时就把原料换成产物，重载时无法从加工槽反推发电功率。
+        if (this.timeLeft > 0 && !this.isFeDischarging) {
+            output.putInt("PowerValue", this.powerValue);
+        }
         output.putBoolean("FeDischarging", this.isFeDischarging);
         output.putBoolean("FeDischarged", this.isFeDischarged);
     }
@@ -115,6 +119,8 @@ public class DischargerBlockEntity extends AbstractEnergyMachineBlockEntity impl
         super.loadAdditional(input);
         this.isFeDischarging = input.getBooleanOr("FeDischarging", false);
         this.isFeDischarged = input.getBooleanOr("FeDischarged", false);
+        this.powerValue = this.timeLeft > 0 && !this.isFeDischarging && !this.itemHandler.getResource(PROCESSING).isEmpty()
+            ? Math.max(0, input.getIntOr("PowerValue", 0)) : 0;
     }
 
     @Override
