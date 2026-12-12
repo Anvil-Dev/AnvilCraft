@@ -153,7 +153,9 @@ public class ChargerBlockEntity extends AbstractEnergyMachineBlockEntity impleme
         }
         @Nullable ChargerChargingRecipe recipe = this.getItemRecipe(processed);
         if (recipe == null || !this.acceptsPower(recipe.power())) {
-            this.itemHandler.set(INPUT, processed, 1);
+            // 配方重载期间输入槽可能已收到下一件原料。输出槽由调用方确认空闲。
+            int destination = this.itemHandler.getResource(INPUT).isEmpty() ? INPUT : OUTPUT;
+            this.itemHandler.set(destination, processed, 1);
             return;
         }
         ItemStack result = recipe.assemble(new SingleRecipeInput(processed.toStack()));
