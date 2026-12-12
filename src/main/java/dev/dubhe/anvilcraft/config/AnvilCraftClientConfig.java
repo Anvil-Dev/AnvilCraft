@@ -371,6 +371,10 @@ public class AnvilCraftClientConfig {
         )
         public boolean storageJeiIncompleteFill = true;
 
+        @SerializedName("JEI Block Drops Category")
+        @Comment("Controls whether the Block Drops page added by this mod is shown in JEI")
+        public boolean enableJeiBlockDrops = true;
+
         @Comment("Controls the number of fluids the Fluid Tank tooltip shows at once")
         @BoundedDiscrete(min = 1, max = 64)
         public int fluidTankTooltipMaxVisibleFluids = 5;

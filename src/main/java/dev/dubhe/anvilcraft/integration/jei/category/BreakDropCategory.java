@@ -1,5 +1,6 @@
 package dev.dubhe.anvilcraft.integration.jei.category;
 
+import dev.dubhe.anvilcraft.AnvilCraft;
 import dev.dubhe.anvilcraft.init.block.ModBlocks;
 import dev.dubhe.anvilcraft.integration.jei.AnvilCraftJeiPlugin;
 import dev.dubhe.anvilcraft.integration.jei.recipe.BreakDropRecipe;
@@ -170,10 +171,12 @@ public class BreakDropCategory implements IRecipeCategory<BreakDropRecipe> {
     }
 
     public static void registerRecipes(IRecipeRegistration registration) {
+        if (!AnvilCraft.CLIENT_CONFIG.ui.enableJeiBlockDrops) return;
         registration.addRecipes(AnvilCraftJeiPlugin.BREAK_DROP, BreakDropRecipe.allRecipes());
     }
 
     public static void registerRecipeCatalysts(IRecipeCatalystRegistration registration) {
+        if (!AnvilCraft.CLIENT_CONFIG.ui.enableJeiBlockDrops) return;
         registration.addRecipeCatalyst(
             new ItemStack(ModBlocks.ANCIENT_SEA_REEF),
             AnvilCraftJeiPlugin.BREAK_DROP
