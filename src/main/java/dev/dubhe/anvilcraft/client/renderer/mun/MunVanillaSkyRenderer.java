@@ -38,57 +38,55 @@ final class MunVanillaSkyRenderer {
     }
 
     static void prepare(MunSkyRenderer.Frame frame, MunSkyDraw draw) {
-        List<MunSkyDraw.Layer> layers = new ArrayList<>();
-        drawBackground(layers);
-        var rotation = MunSkyMath.skyRotation(frame.x(), frame.z(), frame.time(), frame.partialTime());
-        drawStars(rotation, frame.time(), frame.partialTime(), frame.daylight(), layers);
-        drawSun(rotation, frame.time(), frame.partialTime(), frame.daylight(), layers);
-        drawEarth(rotation, frame.time(), frame.partialTime(), layers);
-        drawHorizon(layers);
-        draw.uploadVanilla(layers);
-    }
-
-    private static void drawBackground(List<MunSkyDraw.Layer> layers) {
-        try (ByteBufferBuilder memory = new ByteBufferBuilder(256)) {
-            BufferBuilder buffer = new BufferBuilder(memory, PrimitiveTopology.QUADS, DefaultVertexFormat.POSITION_COLOR);
-            buffer.addVertex(-1, -1, 0).setColor(0, 0, 0, 255);
-            buffer.addVertex(1, -1, 0).setColor(0, 0, 0, 255);
-            buffer.addVertex(1, 1, 0).setColor(0, 0, 0, 255);
-            buffer.addVertex(-1, 1, 0).setColor(0, 0, 0, 255);
-            var mesh = buffer.build();
-            if (mesh != null) {
-                layers.add(new MunSkyDraw.Layer(MunSkyPipelines.BACKGROUND, null, mesh, true));
-            }
+        // MeshData 引用构建器中的原始顶点。所有图层上传完成后才能释放这片内存。
+        try (ByteBufferBuilder memory = new ByteBufferBuilder(128 * 1024)) {
+            List<MunSkyDraw.Layer> layers = new ArrayList<>();
+            drawBackground(memory, layers);
+            var rotation = MunSkyMath.skyRotation(frame.x(), frame.z(), frame.time(), frame.partialTime());
+            drawStars(memory, rotation, frame.time(), frame.partialTime(), frame.daylight(), layers);
+            drawSun(memory, rotation, frame.time(), frame.partialTime(), frame.daylight(), layers);
+            drawEarth(memory, rotation, frame.time(), frame.partialTime(), layers);
+            drawHorizon(memory, layers);
+            draw.uploadVanilla(layers);
         }
     }
 
-    private static void drawHorizon(List<MunSkyDraw.Layer> layers) {
-        try (ByteBufferBuilder memory = new ByteBufferBuilder(16384)) {
-            BufferBuilder buffer = new BufferBuilder(memory, PrimitiveTopology.TRIANGLES, DefaultVertexFormat.POSITION_COLOR);
-            for (HorizonVertex vertex : HORIZON) {
-                Vector point = vertex.position();
-                buffer.addVertex((float) (point.x() * 100), (float) (point.y() * 100), (float) (point.z() * 100))
-                    .setColor(0, 0, 0, vertex.alpha());
-            }
-            addLayer(buffer, MunSkyPipelines.TRANSLUCENT, null, layers);
+    private static void drawBackground(ByteBufferBuilder memory, List<MunSkyDraw.Layer> layers) {
+        BufferBuilder buffer = new BufferBuilder(memory, PrimitiveTopology.QUADS, DefaultVertexFormat.POSITION_COLOR);
+        buffer.addVertex(-1, -1, 0).setColor(0, 0, 0, 255);
+        buffer.addVertex(1, -1, 0).setColor(0, 0, 0, 255);
+        buffer.addVertex(1, 1, 0).setColor(0, 0, 0, 255);
+        buffer.addVertex(-1, 1, 0).setColor(0, 0, 0, 255);
+        var mesh = buffer.build();
+        if (mesh != null) {
+            layers.add(new MunSkyDraw.Layer(MunSkyPipelines.BACKGROUND, null, mesh, true));
         }
+    }
+
+    private static void drawHorizon(ByteBufferBuilder memory, List<MunSkyDraw.Layer> layers) {
+        BufferBuilder buffer = new BufferBuilder(memory, PrimitiveTopology.TRIANGLES, DefaultVertexFormat.POSITION_COLOR);
+        for (HorizonVertex vertex : HORIZON) {
+            Vector point = vertex.position();
+            buffer.addVertex((float) (point.x() * 100), (float) (point.y() * 100), (float) (point.z() * 100))
+                .setColor(0, 0, 0, vertex.alpha());
+        }
+        addLayer(buffer, MunSkyPipelines.TRANSLUCENT, null, layers);
     }
 
     private static void drawStars(
-        MunSkyMath.Rotation rotation, long time, double partialTick, float daylight, List<MunSkyDraw.Layer> layers
+        ByteBufferBuilder memory, MunSkyMath.Rotation rotation, long time, double partialTick, float daylight,
+        List<MunSkyDraw.Layer> layers
     ) {
         float brightness = 0.85F - 0.55F * daylight;
-        try (ByteBufferBuilder memory = new ByteBufferBuilder(32768)) {
-            BufferBuilder buffer = new BufferBuilder(memory, PrimitiveTopology.TRIANGLES, DefaultVertexFormat.POSITION_COLOR);
-            for (List<SkyVertex> star : STARS) {
-                List<SkyVertex> vertices = new ArrayList<>(4);
-                for (SkyVertex vertex : star) {
-                    vertices.add(new SkyVertex(rotation.apply(solarDirection(vertex.position(), time, partialTick)), 0, 0));
-                }
-                emit(buffer, clipHorizon(vertices), brightness, false);
+        BufferBuilder buffer = new BufferBuilder(memory, PrimitiveTopology.TRIANGLES, DefaultVertexFormat.POSITION_COLOR);
+        for (List<SkyVertex> star : STARS) {
+            List<SkyVertex> vertices = new ArrayList<>(4);
+            for (SkyVertex vertex : star) {
+                vertices.add(new SkyVertex(rotation.apply(solarDirection(vertex.position(), time, partialTick)), 0, 0));
             }
-            addLayer(buffer, MunSkyPipelines.COLOR, null, layers);
+            emit(buffer, clipHorizon(vertices), brightness, false);
         }
+        addLayer(buffer, MunSkyPipelines.COLOR, null, layers);
     }
 
     static Vector solarDirection(Vector vector, long time, double partialTick) {
@@ -98,44 +96,45 @@ final class MunVanillaSkyRenderer {
     }
 
     private static void drawSun(
-        MunSkyMath.Rotation rotation, long time, double partialTick, float daylight, List<MunSkyDraw.Layer> layers
+        ByteBufferBuilder memory, MunSkyMath.Rotation rotation, long time, double partialTick, float daylight,
+        List<MunSkyDraw.Layer> layers
     ) {
-        try (ByteBufferBuilder memory = new ByteBufferBuilder(16384)) {
-            BufferBuilder halo = new BufferBuilder(memory, PrimitiveTopology.TRIANGLES, DefaultVertexFormat.POSITION_COLOR);
-            for (int layer = 32; layer > 0; layer--) {
-                double inner = 0.30 * Math.pow((layer - 1) / 32.0, 2);
-                double outer = 0.30 * Math.pow(layer / 32.0, 2);
-                double scale = 1 + outer / MunSkyMath.SUN_DISC_HALF_SIZE;
-                float alpha = daylight * (sunGlow(inner) - sunGlow(outer));
-                for (int face = 0; face < FACES.length; face++) {
-                    if (!sunFaceVisible(face, scale)) continue;
-                    emit(halo, sunFace(face, scale, rotation, time, partialTick), 1, 0.92F, 0.74F, alpha, false);
+        BufferBuilder halo = new BufferBuilder(memory, PrimitiveTopology.TRIANGLES, DefaultVertexFormat.POSITION_COLOR);
+        for (int layer = 32; layer > 0; layer--) {
+            double inner = 0.30 * Math.pow((layer - 1) / 32d, 2);
+            double outer = 0.30 * Math.pow(layer / 32d, 2);
+            double scale = 1 + outer / MunSkyMath.SUN_DISC_HALF_SIZE;
+            float alpha = daylight * (sunGlow(inner) - sunGlow(outer));
+            for (int face = 0; face < FACES.length; face++) {
+                if (!sunFaceVisible(face, scale)) {
+                    continue;
                 }
+                emit(halo, sunFace(face, scale, rotation, time, partialTick), 1, 0.92F, 0.74F, alpha, false);
             }
-            addLayer(halo, MunSkyPipelines.ADDITIVE, null, layers);
         }
+        addLayer(halo, MunSkyPipelines.ADDITIVE, null, layers);
         TextureAtlasSprite sprite = Minecraft.getInstance().getAtlasManager()
             .get(new SpriteId(Sheets.BLOCKS_MAPPER.sheet(), SUN));
-        try (ByteBufferBuilder memory = new ByteBufferBuilder(4096)) {
-            BufferBuilder buffer = new BufferBuilder(memory, PrimitiveTopology.TRIANGLES, DefaultVertexFormat.POSITION_TEX_COLOR);
-            for (int face = 0; face < FACES.length; face++) {
-                if (!sunFaceVisible(face, 1)) continue;
-                float brightness = face == 3 ? 1 : face == 1 ? 0.97F : 0.94F;
-                List<SkyVertex> vertices = sunFace(face, 1, rotation, time, partialTick).stream()
-                    .map(vertex -> new SkyVertex(vertex.position(), sprite.getU(vertex.u()), sprite.getV(vertex.v()))).toList();
-                emit(buffer, vertices, brightness, brightness * 0.985F, brightness * 0.94F, 1, true);
+        BufferBuilder buffer = new BufferBuilder(memory, PrimitiveTopology.TRIANGLES, DefaultVertexFormat.POSITION_TEX_COLOR);
+        for (int face = 0; face < FACES.length; face++) {
+            if (!sunFaceVisible(face, 1)) {
+                continue;
             }
-            addLayer(buffer, MunSkyPipelines.TEXTURED, Sheets.BLOCKS_MAPPER.sheet(), layers);
+            float brightness = face == 3 ? 1 : face == 1 ? 0.97F : 0.94F;
+            List<SkyVertex> vertices = sunFace(face, 1, rotation, time, partialTick).stream()
+                .map(vertex -> new SkyVertex(vertex.position(), sprite.getU(vertex.u()), sprite.getV(vertex.v()))).toList();
+            emit(buffer, vertices, brightness, brightness * 0.985F, brightness * 0.94F, 1, true);
         }
-        try (ByteBufferBuilder memory = new ByteBufferBuilder(4096)) {
-            BufferBuilder core = new BufferBuilder(memory, PrimitiveTopology.TRIANGLES, DefaultVertexFormat.POSITION_COLOR);
-            for (int face = 0; face < FACES.length; face++) {
-                if (!sunFaceVisible(face, 1)) continue;
-                float brightness = face == 3 ? 1 : face == 1 ? 0.97F : 0.94F;
-                emit(core, sunFace(face, 1, rotation, time, partialTick), brightness, brightness * 0.985F, brightness * 0.94F, 0.9F, false);
+        addLayer(buffer, MunSkyPipelines.TEXTURED, Sheets.BLOCKS_MAPPER.sheet(), layers);
+        BufferBuilder core = new BufferBuilder(memory, PrimitiveTopology.TRIANGLES, DefaultVertexFormat.POSITION_COLOR);
+        for (int face = 0; face < FACES.length; face++) {
+            if (!sunFaceVisible(face, 1)) {
+                continue;
             }
-            addLayer(core, MunSkyPipelines.TRANSLUCENT, null, layers);
+            float brightness = face == 3 ? 1 : face == 1 ? 0.97F : 0.94F;
+            emit(core, sunFace(face, 1, rotation, time, partialTick), brightness, brightness * 0.985F, brightness * 0.94F, 0.9F, false);
         }
+        addLayer(core, MunSkyPipelines.TRANSLUCENT, null, layers);
     }
 
     private static float sunGlow(double distance) {
@@ -162,21 +161,21 @@ final class MunVanillaSkyRenderer {
     }
 
     private static void drawEarth(
-        MunSkyMath.Rotation rotation, long time, double partialTick, List<MunSkyDraw.Layer> layers
+        ByteBufferBuilder memory, MunSkyMath.Rotation rotation, long time, double partialTick, List<MunSkyDraw.Layer> layers
     ) {
-        try (ByteBufferBuilder memory = new ByteBufferBuilder(4096)) {
-            BufferBuilder buffer = new BufferBuilder(memory, PrimitiveTopology.TRIANGLES, DefaultVertexFormat.POSITION_TEX_COLOR);
-            Vector sun = MunSkyMath.referenceSun(time, partialTick);
-            Vector center = MunSkyMath.earthCenter(time, partialTick);
-            for (int face = 0; face < FACES.length; face++) {
-                Vector normal = MunSkyMath.earthNormal(NORMALS[face], time, partialTick);
-                // 弱透视等效于沿地球中心方向拉远观察者，剔除也须使用相同距离。
-                if (normal.dot(center) / MunSkyMath.EARTH_PERSPECTIVE + MunSkyMath.EARTH_HALF_SIZE >= 0) continue;
-                float light = (float) (0.18 + 0.82 * Math.sqrt(Math.max(0, normal.dot(sun))));
-                emit(buffer, earthFace(face, rotation, time, partialTick), light, true);
+        BufferBuilder buffer = new BufferBuilder(memory, PrimitiveTopology.TRIANGLES, DefaultVertexFormat.POSITION_TEX_COLOR);
+        Vector sun = MunSkyMath.referenceSun(time, partialTick);
+        Vector center = MunSkyMath.earthCenter(time, partialTick);
+        for (int face = 0; face < FACES.length; face++) {
+            Vector normal = MunSkyMath.earthNormal(NORMALS[face], time, partialTick);
+            // 弱透视等效于沿地球中心方向拉远观察者，剔除也须使用相同距离。
+            if (normal.dot(center) / MunSkyMath.EARTH_PERSPECTIVE + MunSkyMath.EARTH_HALF_SIZE >= 0) {
+                continue;
             }
-            addLayer(buffer, MunSkyPipelines.TEXTURED, EARTH, layers);
+            float light = (float) (0.18 + 0.82 * Math.sqrt(Math.max(0, normal.dot(sun))));
+            emit(buffer, earthFace(face, rotation, time, partialTick), light, true);
         }
+        addLayer(buffer, MunSkyPipelines.TEXTURED, EARTH, layers);
     }
 
     static List<SkyVertex> earthFace(int face, MunSkyMath.Rotation rotation, long time, double partialTick) {
