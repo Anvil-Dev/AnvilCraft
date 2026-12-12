@@ -24,8 +24,6 @@ import dev.dubhe.anvilcraft.init.block.ModBlocks;
 import dev.dubhe.anvilcraft.init.block.ModFluidTags;
 import dev.dubhe.anvilcraft.init.block.ModFluids;
 import dev.dubhe.anvilcraft.init.item.ModItemTags;
-import dev.dubhe.anvilcraft.init.recipe.ModRecipeTypes;
-import dev.dubhe.anvilcraft.recipe.FluidMixingRecipe;
 import dev.dubhe.anvilcraft.recipe.LiquidEnchantmentCauldronRecipe;
 import dev.dubhe.anvilcraft.recipe.anvil.outcome.DamageAnvil;
 import dev.dubhe.anvilcraft.recipe.anvil.predicate.block.HasCauldron;
@@ -665,7 +663,7 @@ public class LargeCauldronBlockEntity extends BlockEntity
 
         if (main.fluids.hasSameFluids(initialFluids)) {
             while (processed < maxProcessEfficiency) {
-                if (main.tryProcessFluidMixingRecipe(serverLevel)) {
+                if (LargeCauldronMixing.process(main, serverLevel)) {
                     processed++;
                     continue;
                 }
@@ -813,91 +811,6 @@ public class LargeCauldronBlockEntity extends BlockEntity
         if (level.getBlockEntity(helper) instanceof BurningHeaterBlockEntity heater) {
             heater.consumeBurnTime(240 * 20);
         }
-    }
-
-    private boolean tryProcessFluidMixingRecipe(ServerLevel level) {
-        List<FluidStack> storedFluids = this.fluids.copyFluids();
-        for (RecipeHolder<FluidMixingRecipe> holder
-            : RecipesRecord.getRecipes(level).byType(ModRecipeTypes.FLUID_MIXING.get())) {
-            FluidMixingRecipe recipe = holder.value();
-            int maximumBatches = recipe.getMaximumBatches(storedFluids);
-            if (maximumBatches <= 0) continue;
-            List<FluidStack> mixedFluids = recipe.consumesMaximum()
-                ? LargeCauldronBlockEntity.findLargestFluidMixingResult(recipe, storedFluids, maximumBatches)
-                : LargeCauldronBlockEntity.simulateFluidMixing(recipe, storedFluids, 1);
-            if (mixedFluids == null) continue;
-
-            if (!this.mixingOutputsFit(recipe.getItemResults())) {
-                continue;
-            }
-
-            this.fluids.setFluids(mixedFluids);
-            for (ItemStack result : recipe.getItemResults()) {
-                ItemStack output = NeoForge.EVENT_BUS.post(new LargeCauldronEvent.MixingOutput(this, result.copy())).getResult();
-                LargeCauldronBlockEntity.insertItem(this.output, output);
-            }
-            return true;
-        }
-        return false;
-    }
-
-    private boolean mixingOutputsFit(List<ItemStack> results) {
-        if (results.isEmpty()) {
-            return true;
-        }
-        var simulated = new ItemStacksResourceHandler(this.output.size());
-        for (int slot = 0; slot < this.output.size(); slot++) {
-            int count = this.output.getAmountAsInt(slot);
-            if (count > 0) {
-                simulated.set(slot, this.output.getResource(slot), count);
-            }
-        }
-        for (ItemStack result : results) {
-            ItemStack output = NeoForge.EVENT_BUS.post(new LargeCauldronEvent.MixingOutput(this, result.copy())).getResult();
-            if (!insertItem(simulated, output).isEmpty()) {
-                return false;
-            }
-        }
-        return true;
-    }
-
-    private static @Nullable List<FluidStack> findLargestFluidMixingResult(
-        FluidMixingRecipe recipe,
-        List<FluidStack> storedFluids,
-        int maximumBatches
-    ) {
-        int low = 1;
-        int high = maximumBatches;
-        List<FluidStack> best = null;
-        while (low <= high) {
-            int middle = low + (high - low) / 2;
-            List<FluidStack> candidate = LargeCauldronBlockEntity.simulateFluidMixing(recipe, storedFluids, middle);
-            if (candidate == null) {
-                high = middle - 1;
-            } else {
-                best = candidate;
-                low = middle + 1;
-            }
-        }
-        return best;
-    }
-
-    private static @Nullable List<FluidStack> simulateFluidMixing(
-        FluidMixingRecipe recipe,
-        List<FluidStack> storedFluids,
-        int batches
-    ) {
-        var remainingFluids = recipe.consume(storedFluids, batches);
-        var fluidResults = recipe.getFluidResults(batches);
-        if (remainingFluids.isEmpty() || fluidResults.isEmpty()) return null;
-
-        LargeCauldronFluidHandler simulatedFluids = new LargeCauldronFluidHandler(() -> {});
-        simulatedFluids.setFluids(remainingFluids.get());
-        for (FluidStack result : fluidResults.get()) {
-            int filled = LargeCauldronBlockEntity.insertFluid(simulatedFluids, result);
-            if (filled != result.getAmount()) return null;
-        }
-        return simulatedFluids.copyFluids();
     }
 
     private RecipeExecution tryProcessItemGroup(
@@ -1802,7 +1715,7 @@ public class LargeCauldronBlockEntity extends BlockEntity
         }
     }
 
-    private static int insertFluid(ResourceHandler<FluidResource> handler, FluidStack stack) {
+    static int insertFluid(ResourceHandler<FluidResource> handler, FluidStack stack) {
         if (stack.isEmpty()) return 0;
         try (Transaction transaction = Transaction.openRoot()) {
             int inserted = handler.insert(FluidResource.of(stack), stack.getAmount(), transaction);
