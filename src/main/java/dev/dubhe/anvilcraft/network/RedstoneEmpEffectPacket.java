@@ -3,9 +3,7 @@ package dev.dubhe.anvilcraft.network;
 import dev.anvilcraft.lib.v2.network.packet.IClientboundPacket;
 import dev.anvilcraft.lib.v2.network.packet.IPacket;
 import dev.dubhe.anvilcraft.AnvilCraft;
-import dev.dubhe.anvilcraft.client.support.AnvilParticleManager;
 import io.netty.buffer.ByteBuf;
-import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
@@ -32,7 +30,6 @@ public record RedstoneEmpEffectPacket(BlockPos centerPos, int radius, List<Block
 
     @Override
     public void handleOnClient(Player player) {
-        if (!AnvilCraft.CLIENT_CONFIG.effects.displayRedstoneEmpParticles) return;
-        AnvilParticleManager.redstoneEmp((ClientLevel) player.level(), this.centerPos, this.radius, this.affectedTorches);
+        ClientPacketHandlers.get().handle(this, player);
     }
 }

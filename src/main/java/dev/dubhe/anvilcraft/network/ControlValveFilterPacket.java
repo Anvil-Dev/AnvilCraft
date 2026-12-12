@@ -3,9 +3,7 @@ package dev.dubhe.anvilcraft.network;
 import dev.anvilcraft.lib.v2.network.packet.IPacket;
 import dev.anvilcraft.lib.v2.network.packet.ISensitiveBiPacket;
 import dev.dubhe.anvilcraft.AnvilCraft;
-import dev.dubhe.anvilcraft.client.gui.screen.ControlValveScreen;
 import dev.dubhe.anvilcraft.inventory.ControlValveMenu;
-import net.minecraft.client.Minecraft;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
@@ -31,9 +29,7 @@ public record ControlValveFilterPacket(int index, FluidStack fluid) implements I
 
     @Override
     public void handleOnClient(Player player) {
-        if (Minecraft.getInstance().gui.screen() instanceof ControlValveScreen screen) {
-            screen.setFilter(this.index, this.fluid);
-        }
+        ClientPacketHandlers.get().handle(this);
     }
 
     @Override

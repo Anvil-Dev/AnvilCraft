@@ -4,10 +4,8 @@ import dev.anvilcraft.lib.v2.network.packet.IPacket;
 import dev.anvilcraft.lib.v2.network.packet.ISensitiveBiPacket;
 import dev.anvilcraft.lib.v2.util.Util;
 import dev.dubhe.anvilcraft.AnvilCraft;
-import dev.dubhe.anvilcraft.client.gui.screen.IFilterScreen;
 import dev.dubhe.anvilcraft.inventory.IFilterMenu;
 import io.netty.buffer.ByteBuf;
-import net.minecraft.client.Minecraft;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.world.entity.player.Player;
@@ -30,8 +28,7 @@ public record SlotDisableChangePacket(int index, boolean state) implements ISens
 
     @Override
     public void handleOnClient(Player player) {
-        if (!(Minecraft.getInstance().gui.screen() instanceof IFilterScreen<?> screen)) return;
-        screen.setSlotDisabled(this.index, this.state);
+        ClientPacketHandlers.get().handle(this);
     }
 
     @Override

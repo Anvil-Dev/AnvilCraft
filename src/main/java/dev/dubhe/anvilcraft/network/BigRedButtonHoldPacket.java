@@ -6,7 +6,6 @@ import dev.anvilcraft.lib.v2.network.packet.ISensitiveBiPacket;
 import dev.anvilcraft.lib.v2.util.Util;
 import dev.dubhe.anvilcraft.AnvilCraft;
 import dev.dubhe.anvilcraft.block.entity.BigRedButtonBlockEntity;
-import dev.dubhe.anvilcraft.client.event.BigRedButtonInputListener;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
@@ -37,7 +36,7 @@ public record BigRedButtonHoldPacket(BlockPos pos, Vec3 hitLocation, boolean hel
 
     @Override
     public void handleOnClient(Player player) {
-        BigRedButtonInputListener.handleHoldResult(this.pos, this.holdId, this.held);
+        ClientPacketHandlers.get().handle(this);
     }
 
     @Override

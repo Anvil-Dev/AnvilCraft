@@ -3,11 +3,8 @@ package dev.dubhe.anvilcraft.network;
 import dev.anvilcraft.lib.v2.network.packet.IClientboundPacket;
 import dev.anvilcraft.lib.v2.network.packet.IPacket;
 import dev.dubhe.anvilcraft.AnvilCraft;
-import dev.dubhe.anvilcraft.block.RedstoneWireClientPowerCache;
 import io.netty.handler.codec.DecoderException;
-import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.SectionPos;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.world.entity.player.Player;
@@ -92,20 +89,7 @@ public record RedstoneWirePowerSyncPacket(long chunkPos, boolean replace, List<P
 
     @Override
     public void handleOnClient(Player player) {
-        if (!player.level().isClientSide()) {
-            return;
-        }
-        var dirtySections = RedstoneWireClientPowerCache.apply(player.level(), this);
-        Minecraft minecraft = Minecraft.getInstance();
-        if (minecraft.level != player.level()) {
-            return;
-        }
-        for (long section : dirtySections) {
-            int sx = SectionPos.x(section);
-            int sy = SectionPos.y(section);
-            int sz = SectionPos.z(section);
-            minecraft.level.setSectionRangeDirty(sx, sy, sz, sx, sy, sz);
-        }
+        ClientPacketHandlers.get().handle(this, player);
     }
 
     /** 将世界坐标压缩为区块内 x/z 和 16 位有符号 y。 */

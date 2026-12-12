@@ -4,7 +4,6 @@ import dev.anvilcraft.lib.v2.network.packet.IClientboundPacket;
 import dev.dubhe.anvilcraft.AnvilCraft;
 import dev.dubhe.anvilcraft.api.power.PowerGrid;
 import dev.dubhe.anvilcraft.api.power.SimplePowerGrid;
-import dev.dubhe.anvilcraft.client.support.PowerGridSupport;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.world.entity.player.Player;
@@ -29,6 +28,6 @@ public record PowerGridSyncPacket(SimplePowerGrid grid) implements IClientboundP
 
     @Override
     public void handleOnClient(Player player) {
-        PowerGridSupport.acceptGrid(this.grid);
+        ClientPacketHandlers.get().handle(this);
     }
 }

@@ -3,7 +3,6 @@ package dev.dubhe.anvilcraft.network;
 import dev.anvilcraft.lib.v2.network.packet.IClientboundPacket;
 import dev.anvilcraft.lib.v2.network.packet.IPacket;
 import dev.dubhe.anvilcraft.AnvilCraft;
-import dev.dubhe.anvilcraft.client.hud.EnergyWeaponUseHUD;
 import io.netty.buffer.ByteBuf;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.codec.ByteBufCodecs;
@@ -58,6 +57,6 @@ public record WeaponChargeProgressPacket(
 
     @Override
     public void handleOnClient(Player player) {
-        EnergyWeaponUseHUD.update(this);
+        ClientPacketHandlers.get().handle(this);
     }
 }

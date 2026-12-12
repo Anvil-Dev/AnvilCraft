@@ -3,7 +3,6 @@ package dev.dubhe.anvilcraft.network;
 import dev.anvilcraft.lib.v2.network.packet.IClientboundPacket;
 import dev.anvilcraft.lib.v2.network.packet.IPacket;
 import dev.dubhe.anvilcraft.AnvilCraft;
-import dev.dubhe.anvilcraft.client.support.ScreenShakeManager;
 import io.netty.buffer.ByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
@@ -76,8 +75,6 @@ public record ScreenShakePacket(double x, double y, double z, float radius, int 
 
     @Override
     public void handleOnClient(Player player) {
-        ShakeType[] types = ShakeType.values();
-        if (this.shakeOrdinal < 0 || this.shakeOrdinal >= types.length) return;
-        ScreenShakeManager.getInstance().trigger(new Vec3(this.x, this.y, this.z), this.radius, types[this.shakeOrdinal]);
+        ClientPacketHandlers.get().handle(this);
     }
 }

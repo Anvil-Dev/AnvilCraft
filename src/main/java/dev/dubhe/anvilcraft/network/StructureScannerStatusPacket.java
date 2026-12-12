@@ -3,8 +3,6 @@ package dev.dubhe.anvilcraft.network;
 import dev.anvilcraft.lib.v2.network.packet.IClientboundPacket;
 import dev.anvilcraft.lib.v2.network.packet.IPacket;
 import dev.dubhe.anvilcraft.AnvilCraft;
-import dev.dubhe.anvilcraft.client.gui.screen.StructureScannerScreen;
-import net.minecraft.client.Minecraft;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.ComponentSerialization;
@@ -27,9 +25,6 @@ public record StructureScannerStatusPacket(int containerId, Component message) i
 
     @Override
     public void handleOnClient(Player player) {
-        if (Minecraft.getInstance().gui.screen() instanceof StructureScannerScreen screen
-            && screen.getMenu().containerId == this.containerId) {
-            screen.showStatus(this.message);
-        }
+        ClientPacketHandlers.get().handle(this);
     }
 }

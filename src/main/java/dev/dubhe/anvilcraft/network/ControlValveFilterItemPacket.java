@@ -3,12 +3,10 @@ package dev.dubhe.anvilcraft.network;
 import dev.anvilcraft.lib.v2.network.packet.IPacket;
 import dev.anvilcraft.lib.v2.network.packet.ISensitiveBiPacket;
 import dev.dubhe.anvilcraft.AnvilCraft;
-import dev.dubhe.anvilcraft.client.gui.screen.ControlValveScreen;
 import dev.dubhe.anvilcraft.init.item.ModComponents;
 import dev.dubhe.anvilcraft.init.item.ModItems;
 import dev.dubhe.anvilcraft.inventory.ControlValveMenu;
 import dev.dubhe.anvilcraft.item.property.component.FilterContent;
-import net.minecraft.client.Minecraft;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.server.level.ServerPlayer;
@@ -30,7 +28,7 @@ public record ControlValveFilterItemPacket(ItemStack filterItem) implements ISen
 
     @Override
     public void handleOnClient(Player player) {
-        if (Minecraft.getInstance().gui.screen() instanceof ControlValveScreen screen) screen.setFilterItem(this.filterItem);
+        ClientPacketHandlers.get().handle(this);
     }
 
     @Override

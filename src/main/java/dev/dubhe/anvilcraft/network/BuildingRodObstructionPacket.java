@@ -3,7 +3,6 @@ package dev.dubhe.anvilcraft.network;
 import dev.anvilcraft.lib.v2.network.packet.IClientboundPacket;
 import dev.anvilcraft.lib.v2.network.packet.IPacket;
 import dev.dubhe.anvilcraft.AnvilCraft;
-import dev.dubhe.anvilcraft.client.building.BuildingRodObstructionHighlight;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
@@ -23,6 +22,6 @@ public record BuildingRodObstructionPacket(List<Integer> entities) implements IC
 
     @Override
     public void handleOnClient(Player player) {
-        BuildingRodObstructionHighlight.show(player.level(), this.entities);
+        ClientPacketHandlers.get().handle(this, player);
     }
 }

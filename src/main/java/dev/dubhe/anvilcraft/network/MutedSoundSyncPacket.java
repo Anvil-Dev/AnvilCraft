@@ -3,9 +3,7 @@ package dev.dubhe.anvilcraft.network;
 import dev.anvilcraft.lib.v2.network.packet.IClientboundPacket;
 import dev.anvilcraft.lib.v2.network.packet.IPacket;
 import dev.dubhe.anvilcraft.AnvilCraft;
-import dev.dubhe.anvilcraft.client.gui.screen.ActiveSilencerScreen;
 import io.netty.buffer.ByteBuf;
-import net.minecraft.client.Minecraft;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.resources.Identifier;
@@ -28,7 +26,6 @@ public record MutedSoundSyncPacket(List<Identifier> sounds) implements IClientbo
 
     @Override
     public void handleOnClient(Player player) {
-        if (!(Minecraft.getInstance().gui.screen() instanceof ActiveSilencerScreen screen)) return;
-        screen.handleSync(this.sounds);
+        ClientPacketHandlers.get().handle(this);
     }
 }

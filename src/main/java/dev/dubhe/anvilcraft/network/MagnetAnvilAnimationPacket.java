@@ -3,7 +3,6 @@ package dev.dubhe.anvilcraft.network;
 import dev.anvilcraft.lib.v2.network.packet.IClientboundPacket;
 import dev.anvilcraft.lib.v2.network.packet.IPacket;
 import dev.dubhe.anvilcraft.AnvilCraft;
-import dev.dubhe.anvilcraft.client.support.MagnetAnvilAnimation;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
@@ -32,6 +31,6 @@ public record MagnetAnvilAnimationPacket(Vec3 start, BlockPos end, BlockState st
 
     @Override
     public void handleOnClient(Player player) {
-        MagnetAnvilAnimation.start(this.start, this.end, this.state, this.requiresMagnet);
+        ClientPacketHandlers.get().handle(this);
     }
 }

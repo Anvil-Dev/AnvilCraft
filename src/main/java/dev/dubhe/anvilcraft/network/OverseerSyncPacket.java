@@ -4,7 +4,6 @@ import dev.anvilcraft.lib.v2.network.packet.IClientboundPacket;
 import dev.anvilcraft.lib.v2.network.packet.IPacket;
 import dev.dubhe.anvilcraft.AnvilCraft;
 import dev.dubhe.anvilcraft.api.world.load.LoadChunkData;
-import dev.dubhe.anvilcraft.client.overseer.OverseerMapData;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.FriendlyByteBuf;
@@ -67,6 +66,6 @@ public record OverseerSyncPacket(ResourceKey<Level> dimension, BlockPos source, 
 
     @Override
     public void handleOnClient(Player player) {
-        OverseerMapData.update(this);
+        ClientPacketHandlers.get().handle(this);
     }
 }

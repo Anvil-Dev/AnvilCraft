@@ -3,7 +3,6 @@ package dev.dubhe.anvilcraft.network;
 import dev.anvilcraft.lib.v2.network.packet.IClientboundPacket;
 import dev.anvilcraft.lib.v2.network.packet.IPacket;
 import dev.dubhe.anvilcraft.AnvilCraft;
-import dev.dubhe.anvilcraft.client.gui.screen.RuinsScreen;
 import io.netty.buffer.ByteBuf;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.codec.ByteBufCodecs;
@@ -29,6 +28,6 @@ public record RuinsEditScreenPacket(BlockPos pos, String drops, boolean fragile,
 
     @Override
     public void handleOnClient(Player player) {
-        RuinsScreen.open(this.pos, this.drops, this.fragile, this.suggestions);
+        ClientPacketHandlers.get().handle(this);
     }
 }

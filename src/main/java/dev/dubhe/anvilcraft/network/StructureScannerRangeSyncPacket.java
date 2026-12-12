@@ -3,10 +3,7 @@ package dev.dubhe.anvilcraft.network;
 import dev.anvilcraft.lib.v2.network.packet.IClientboundPacket;
 import dev.anvilcraft.lib.v2.network.packet.IPacket;
 import dev.dubhe.anvilcraft.AnvilCraft;
-import dev.dubhe.anvilcraft.block.entity.StructureScannerBlockEntity;
-import dev.dubhe.anvilcraft.inventory.StructureScannerMenu;
 import io.netty.buffer.ByteBuf;
-import net.minecraft.client.Minecraft;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.world.entity.player.Player;
@@ -32,17 +29,6 @@ public record StructureScannerRangeSyncPacket(int rangeX, int rangeY, int rangeZ
 
     @Override
     public void handleOnClient(Player player) {
-        if (Minecraft.getInstance().gui.screen() == null) {
-            return;
-        }
-
-        if (player.containerMenu instanceof StructureScannerMenu menu) {
-            StructureScannerBlockEntity blockEntity = menu.getBlockEntity();
-
-            // 更新客户端的范围值
-            blockEntity.getRangeX().fromIndex(this.rangeX);
-            blockEntity.getRangeY().fromIndex(this.rangeY);
-            blockEntity.getRangeZ().fromIndex(this.rangeZ);
-        }
+        ClientPacketHandlers.get().handle(this, player);
     }
 }

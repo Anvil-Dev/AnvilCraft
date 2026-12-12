@@ -5,10 +5,8 @@ import dev.anvilcraft.lib.v2.network.packet.ISensitiveBiPacket;
 import dev.anvilcraft.lib.v2.util.Util;
 import dev.dubhe.anvilcraft.AnvilCraft;
 import dev.dubhe.anvilcraft.block.entity.IFilterBlockEntity;
-import dev.dubhe.anvilcraft.client.gui.screen.IFilterScreen;
 import dev.dubhe.anvilcraft.inventory.IFilterMenu;
 import io.netty.buffer.ByteBuf;
-import net.minecraft.client.Minecraft;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.world.entity.player.Player;
@@ -32,9 +30,7 @@ public record SlotFilterMaxStackSizeChangePacket(int index, int maxStackSize) im
 
     @Override
     public void handleOnClient(Player player) {
-        if (!(Minecraft.getInstance().gui.screen() instanceof IFilterScreen<?> screen)) return;
-        IFilterBlockEntity filter = screen.getFilterMenu().getFilterBlockEntity();
-        filter.setSlotLimit(this.index, this.maxStackSize);
+        ClientPacketHandlers.get().handle(this);
     }
 
     @Override

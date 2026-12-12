@@ -2,7 +2,6 @@ package dev.dubhe.anvilcraft.network;
 
 import dev.anvilcraft.lib.v2.network.packet.IClientboundPacket;
 import dev.dubhe.anvilcraft.AnvilCraft;
-import dev.dubhe.anvilcraft.client.support.StructureDiskPreviewSupport;
 import io.netty.buffer.ByteBuf;
 import net.minecraft.core.UUIDUtil;
 import net.minecraft.nbt.CompoundTag;
@@ -37,7 +36,6 @@ public record StructurePreviewResponsePacket(UUID structureUuid, CompoundTag str
 
     @Override
     public void handleOnClient(Player player) {
-        // 将服务端返回的结构数据写入预览缓存
-        StructureDiskPreviewSupport.receiveStructureData(this.structureUuid, this.structureData);
+        ClientPacketHandlers.get().handle(this);
     }
 }

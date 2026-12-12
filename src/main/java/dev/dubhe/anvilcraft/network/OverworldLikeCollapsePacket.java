@@ -3,7 +3,6 @@ package dev.dubhe.anvilcraft.network;
 import dev.anvilcraft.lib.v2.network.packet.IClientboundPacket;
 import dev.anvilcraft.lib.v2.network.packet.IPacket;
 import dev.dubhe.anvilcraft.AnvilCraft;
-import dev.dubhe.anvilcraft.client.support.OverworldLikeClientState;
 import io.netty.buffer.ByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
@@ -24,6 +23,6 @@ public record OverworldLikeCollapsePacket(int elapsedTicks) implements IClientbo
 
     @Override
     public void handleOnClient(Player player) {
-        OverworldLikeClientState.beginCollapse(this.elapsedTicks);
+        ClientPacketHandlers.get().handle(this);
     }
 }

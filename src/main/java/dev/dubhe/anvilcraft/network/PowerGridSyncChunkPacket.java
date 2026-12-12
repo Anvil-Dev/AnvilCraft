@@ -5,7 +5,6 @@ import dev.dubhe.anvilcraft.AnvilCraft;
 import dev.dubhe.anvilcraft.api.power.PowerComponentInfo;
 import dev.dubhe.anvilcraft.api.power.PowerGrid;
 import dev.dubhe.anvilcraft.api.power.SimplePowerGrid;
-import dev.dubhe.anvilcraft.client.support.PowerGridSupport;
 import io.netty.buffer.ByteBuf;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.codec.ByteBufCodecs;
@@ -121,6 +120,6 @@ public record PowerGridSyncChunkPacket(
 
     @Override
     public void handleOnClient(Player player) {
-        PowerGridSupport.mergeSyncChunk(this);
+        ClientPacketHandlers.get().handle(this);
     }
 }

@@ -4,9 +4,7 @@ import dev.anvilcraft.lib.v2.network.packet.IClientboundPacket;
 import dev.anvilcraft.lib.v2.network.packet.IPacket;
 import dev.dubhe.anvilcraft.AnvilCraft;
 import dev.dubhe.anvilcraft.block.state.LensType;
-import dev.dubhe.anvilcraft.client.gui.screen.CreativeLaserScreen;
 import io.netty.buffer.ByteBuf;
-import net.minecraft.client.Minecraft;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.world.entity.player.Player;
@@ -33,8 +31,7 @@ public record CreativeLaserInitPacket(int level, LensType lensType, boolean gamm
 
     @Override
     public void handleOnClient(Player player) {
-        if (!(Minecraft.getInstance().gui.screen() instanceof CreativeLaserScreen screen)) return;
-        screen.setValue(this.level, this.lensType, this.gamma);
+        ClientPacketHandlers.get().handle(this);
     }
 
     private static LensType parseLensType(String name) {

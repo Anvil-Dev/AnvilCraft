@@ -4,9 +4,7 @@ import dev.anvilcraft.lib.v2.network.packet.IPacket;
 import dev.anvilcraft.lib.v2.network.packet.ISensitiveBiPacket;
 import dev.anvilcraft.lib.v2.util.Util;
 import dev.dubhe.anvilcraft.AnvilCraft;
-import dev.dubhe.anvilcraft.client.gui.screen.IFilterScreen;
 import dev.dubhe.anvilcraft.inventory.IFilterMenu;
-import net.minecraft.client.Minecraft;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
@@ -39,8 +37,7 @@ public record SlotFilterChangePacket(int index, ItemStack filter) implements ISe
 
     @Override
     public void handleOnClient(Player player) {
-        if (!(Minecraft.getInstance().gui.screen() instanceof IFilterScreen<?> screen)) return;
-        screen.setFilter(this.index, this.filter);
+        ClientPacketHandlers.get().handle(this);
     }
 
     @Override

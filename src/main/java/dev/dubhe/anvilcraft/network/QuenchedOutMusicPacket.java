@@ -3,7 +3,6 @@ package dev.dubhe.anvilcraft.network;
 import dev.anvilcraft.lib.v2.network.packet.IClientboundPacket;
 import dev.anvilcraft.lib.v2.network.packet.IPacket;
 import dev.dubhe.anvilcraft.AnvilCraft;
-import dev.dubhe.anvilcraft.client.event.QuenchedOutMusicHandler;
 import io.netty.buffer.ByteBuf;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.codec.ByteBufCodecs;
@@ -38,10 +37,6 @@ public record QuenchedOutMusicPacket(BlockPos pos, boolean start) implements ICl
 
     @Override
     public void handleOnClient(Player player) {
-        if (this.start) {
-            QuenchedOutMusicHandler.start(this.pos);
-        } else {
-            QuenchedOutMusicHandler.stop(this.pos);
-        }
+        ClientPacketHandlers.get().handle(this);
     }
 }

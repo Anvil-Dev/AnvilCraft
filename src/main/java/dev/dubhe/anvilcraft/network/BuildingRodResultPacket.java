@@ -3,12 +3,8 @@ package dev.dubhe.anvilcraft.network;
 import dev.anvilcraft.lib.v2.network.packet.IClientboundPacket;
 import dev.anvilcraft.lib.v2.network.packet.IPacket;
 import dev.dubhe.anvilcraft.AnvilCraft;
-import dev.dubhe.anvilcraft.client.building.BuildingRodClient;
-import dev.dubhe.anvilcraft.client.building.BuildingRodItemRenderer;
-import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.RegistryFriendlyByteBuf;
-import net.minecraft.network.chat.Component;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.world.entity.player.Player;
@@ -48,15 +44,6 @@ public record BuildingRodResultPacket(boolean complete, ItemStack placed, long s
 
     @Override
     public void handleOnClient(Player player) {
-        if (this.complete) {
-            BuildingRodClient.cancel();
-            Minecraft.getInstance().gui.hud.setOverlayMessage(
-                Component.translatable("message.anvilcraft.building_rod.placed"), false);
-        } else if (!this.placed.isEmpty()) {
-            BuildingRodItemRenderer.placedOffhand(this.placed);
-        } else {
-            BuildingRodClient.placementConfirmed(this.seed, this.changes);
-            BuildingRodItemRenderer.placed();
-        }
+        ClientPacketHandlers.get().handle(this);
     }
 }

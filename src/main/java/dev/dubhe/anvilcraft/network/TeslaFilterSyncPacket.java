@@ -5,10 +5,8 @@ import dev.anvilcraft.lib.v2.network.packet.IClientboundPacket;
 import dev.anvilcraft.lib.v2.network.packet.IPacket;
 import dev.dubhe.anvilcraft.AnvilCraft;
 import dev.dubhe.anvilcraft.api.teslatower.TeslaFilter;
-import dev.dubhe.anvilcraft.client.gui.screen.TeslaTowerScreen;
 import io.netty.buffer.ByteBuf;
 import it.unimi.dsi.fastutil.Pair;
-import net.minecraft.client.Minecraft;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.world.entity.player.Player;
@@ -34,8 +32,7 @@ public record TeslaFilterSyncPacket(List<FilterData> filters) implements IClient
 
     @Override
     public void handleOnClient(Player player) {
-        if (!(Minecraft.getInstance().gui.screen() instanceof TeslaTowerScreen screen)) return;
-        screen.handleSync(Lists.transform(this.filters, data -> Pair.of(data.filter, data.extra)));
+        ClientPacketHandlers.get().handle(this);
     }
 
     public record FilterData(TeslaFilter filter, String extra) {

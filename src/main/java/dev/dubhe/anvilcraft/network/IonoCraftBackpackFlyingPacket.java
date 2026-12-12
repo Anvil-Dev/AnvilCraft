@@ -3,7 +3,6 @@ package dev.dubhe.anvilcraft.network;
 import dev.anvilcraft.lib.v2.network.packet.IClientboundPacket;
 import dev.anvilcraft.lib.v2.network.packet.IPacket;
 import dev.dubhe.anvilcraft.AnvilCraft;
-import dev.dubhe.anvilcraft.client.event.IonoCraftBackpackClientHandler;
 import io.netty.buffer.ByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
@@ -34,6 +33,6 @@ public record IonoCraftBackpackFlyingPacket(int playerId, boolean flying) implem
 
     @Override
     public void handleOnClient(Player player) {
-        IonoCraftBackpackClientHandler.onFlyingSync(this.playerId, this.flying);
+        ClientPacketHandlers.get().handle(this);
     }
 }

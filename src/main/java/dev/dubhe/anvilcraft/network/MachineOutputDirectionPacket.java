@@ -4,10 +4,8 @@ import dev.anvilcraft.lib.v2.network.packet.IPacket;
 import dev.anvilcraft.lib.v2.network.packet.ISensitiveBiPacket;
 import dev.anvilcraft.lib.v2.util.Util;
 import dev.dubhe.anvilcraft.AnvilCraft;
-import dev.dubhe.anvilcraft.client.gui.screen.BaseMachineScreen;
 import dev.dubhe.anvilcraft.inventory.BaseMachineMenu;
 import io.netty.buffer.ByteBuf;
-import net.minecraft.client.Minecraft;
 import net.minecraft.core.Direction;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.world.entity.player.Player;
@@ -28,9 +26,7 @@ public record MachineOutputDirectionPacket(Direction direction) implements ISens
 
     @Override
     public void handleOnClient(Player player) {
-        if (!(Minecraft.getInstance().gui.screen() instanceof BaseMachineScreen<?> screen)) return;
-        if (screen.getDirectionButton() == null) return;
-        screen.getDirectionButton().setDirection(this.direction);
+        ClientPacketHandlers.get().handle(this);
     }
 
     @Override

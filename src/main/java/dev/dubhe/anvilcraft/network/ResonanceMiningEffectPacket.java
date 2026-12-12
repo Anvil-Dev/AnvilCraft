@@ -3,7 +3,6 @@ package dev.dubhe.anvilcraft.network;
 import dev.anvilcraft.lib.v2.network.packet.IClientboundPacket;
 import dev.anvilcraft.lib.v2.network.packet.IPacket;
 import dev.dubhe.anvilcraft.AnvilCraft;
-import dev.dubhe.anvilcraft.client.support.SeismicBounceManager;
 import io.netty.buffer.ByteBuf;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.codec.ByteBufCodecs;
@@ -29,10 +28,6 @@ public record ResonanceMiningEffectPacket(BlockPos pos, int durationTicks) imple
 
     @Override
     public void handleOnClient(Player player) {
-        if (this.durationTicks > 0) {
-            SeismicBounceManager.getInstance().startResonance(this.pos, this.durationTicks);
-        } else {
-            SeismicBounceManager.getInstance().stopResonance(this.pos);
-        }
+        ClientPacketHandlers.get().handle(this);
     }
 }

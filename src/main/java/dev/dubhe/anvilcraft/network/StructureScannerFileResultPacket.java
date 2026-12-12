@@ -3,7 +3,6 @@ package dev.dubhe.anvilcraft.network;
 import dev.anvilcraft.lib.v2.network.packet.IClientboundPacket;
 import dev.anvilcraft.lib.v2.network.packet.IPacket;
 import dev.dubhe.anvilcraft.AnvilCraft;
-import dev.dubhe.anvilcraft.client.building.BlueprintClientFiles;
 import dev.dubhe.anvilcraft.util.StructureFileTransfer;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
@@ -33,6 +32,6 @@ public record StructureScannerFileResultPacket(UUID id, String error, int total,
 
     @Override
     public void handleOnClient(Player player) {
-        BlueprintClientFiles.receive(this);
+        ClientPacketHandlers.get().handle(this);
     }
 }

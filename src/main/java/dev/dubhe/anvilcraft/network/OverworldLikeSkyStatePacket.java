@@ -3,7 +3,6 @@ package dev.dubhe.anvilcraft.network;
 import dev.anvilcraft.lib.v2.network.packet.IClientboundPacket;
 import dev.anvilcraft.lib.v2.network.packet.IPacket;
 import dev.dubhe.anvilcraft.AnvilCraft;
-import dev.dubhe.anvilcraft.client.support.OverworldLikeClientState;
 import dev.dubhe.anvilcraft.saved.OverworldLikeWorldState;
 import io.netty.buffer.ByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
@@ -42,6 +41,6 @@ public record OverworldLikeSkyStatePacket(
 
     @Override
     public void handleOnClient(Player player) {
-        OverworldLikeClientState.update(this.generation, this.visualSeed, this.orbitEpochGameTime, this.phase);
+        ClientPacketHandlers.get().handle(this);
     }
 }
