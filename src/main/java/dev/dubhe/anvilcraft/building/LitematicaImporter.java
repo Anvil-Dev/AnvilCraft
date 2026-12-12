@@ -100,7 +100,9 @@ public final class LitematicaImporter {
         // 输出调色板:空气固定占第 0 位,区域调色板逐项映射。
         List<CompoundTag> paletteOut = new ArrayList<>();
         CompoundTag airState = new CompoundTag();
-        airState.putString("Name", "minecraft:air");
+        // 中间结构保留源文件的数据版本，补入的空气也要使用源调色板的格式。
+        CompoundTag firstState = parsedRegions.getFirst().palette().getCompoundOrEmpty(0);
+        airState.putString(firstState.contains("id") ? "id" : "Name", "minecraft:air");
         paletteOut.add(airState);
 
         int[] stateByPosition = new int[(int) volume];

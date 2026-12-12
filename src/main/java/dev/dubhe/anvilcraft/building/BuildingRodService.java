@@ -22,10 +22,8 @@ import dev.dubhe.anvilcraft.network.BuildingRodResultPacket;
 import dev.dubhe.anvilcraft.util.StructureLoadUtil;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
-import net.minecraft.nbt.NbtUtils;
 import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
@@ -356,8 +354,7 @@ public final class BuildingRodService {
                 if (!"minecraft:piston".equals(source.getStringOr("id", "")) || !Float.isFinite(source.getFloatOr("progress", 0))) {
                     throw new IllegalArgumentException("Invalid moving piston runtime data");
                 }
-                BlockState moved = NbtUtils.readBlockState(player.registryAccess().lookupOrThrow(Registries.BLOCK),
-                    source.getCompoundOrEmpty("blockState"));
+                BlockState moved = BlueprintVanillaIds.readState(source, "blockState");
                 if (BuildingBlockMaterial.extract(moved, null, player.level()).requiresOperator() && !player.canUseGameMasterBlocks()) {
                     message(player, "blocked");
                     return false;

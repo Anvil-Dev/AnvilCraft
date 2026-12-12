@@ -29,7 +29,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.UUIDUtil;
-import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.ByteArrayTag;
 import net.minecraft.nbt.CompoundTag;
@@ -317,13 +316,13 @@ public final class BlueprintBlockConfiguration {
         CompoundTag config, BlueprintPlacement placement, @Nullable BlockPos sourceOrigin
     ) {
         if ("minecraft:piston".equals(config.getStringOr("id", ""))) {
-            var moved = NbtUtils.readBlockState(BuiltInRegistries.BLOCK, config.getCompoundOrEmpty("blockState"));
+            var moved = BlueprintVanillaIds.readState(config, "blockState");
             config.put("blockState", NbtUtils.writeBlockState(placement.stateOf(moved)));
             Direction facing = Direction.from3DDataValue(config.getIntOr("facing", 0));
             config.putInt("facing", placement.rotation().rotate(placement.mirror().mirror(facing)).get3DDataValue());
         }
-        if (config.get("InitialBlock") instanceof CompoundTag) {
-            var initial = NbtUtils.readBlockState(BuiltInRegistries.BLOCK, config.getCompoundOrEmpty("InitialBlock"));
+        if (config.contains("InitialBlock")) {
+            var initial = BlueprintVanillaIds.readState(config, "InitialBlock");
             config.put("InitialBlock", NbtUtils.writeBlockState(placement.stateOf(initial)));
         }
         if (config.contains("Facing")) {

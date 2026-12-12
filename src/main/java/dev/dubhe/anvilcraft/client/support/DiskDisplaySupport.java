@@ -8,6 +8,7 @@ import dev.anvilcraft.lib.v2.util.predicate.BlockStatePredicate;
 import dev.dubhe.anvilcraft.AnvilCraft;
 import dev.dubhe.anvilcraft.block.entity.StructureScannerBlockEntity;
 import dev.dubhe.anvilcraft.building.BlueprintNormalizer;
+import dev.dubhe.anvilcraft.building.BlueprintVanillaIds;
 import dev.dubhe.anvilcraft.building.ConstructionBlueprintException;
 import dev.dubhe.anvilcraft.building.StructureSnapshot;
 import dev.dubhe.anvilcraft.building.StructureSnapshotCodec;
@@ -249,11 +250,11 @@ public final class DiskDisplaySupport {
             default -> Rotation.NONE;
         };
         for (int i = 0; i < palette.size(); i++) {
-            CompoundTag entry = palette.getCompoundOrEmpty(i);
-            Identifier name = Identifier.tryParse(entry.getStringOr("Name", ""));
+            CompoundTag entry = BlueprintVanillaIds.blockState(palette.getCompoundOrEmpty(i));
+            Identifier name = Identifier.tryParse(entry.getStringOr("id", ""));
             if (name == null || !BuiltInRegistries.BLOCK.containsKey(name)) return Optional.empty();
             Block block = BuiltInRegistries.BLOCK.getValue(name);
-            CompoundTag properties = entry.getCompoundOrEmpty("Properties");
+            CompoundTag properties = entry.getCompoundOrEmpty("properties");
             for (String key : properties.keySet()) {
                 var property = block.getStateDefinition().getProperty(key);
                 if (property == null || property.getValue(properties.getStringOr(key, "")).isEmpty()) return Optional.empty();

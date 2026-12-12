@@ -2,7 +2,6 @@ package dev.dubhe.anvilcraft.building;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.DoubleTag;
 import net.minecraft.nbt.FloatTag;
@@ -36,7 +35,7 @@ public final class BuildingEntityTransform {
         if (tag.contains("block_pos")) tag.store("block_pos", BlockPos.CODEC, block);
         if (BuildingEntityTransform.isNode(tag)) {
             tag.store("block_pos", BlockPos.CODEC, block);
-            var state = NbtUtils.readBlockState(BuiltInRegistries.BLOCK, tag.getCompoundOrEmpty("block_state"));
+            var state = BlueprintVanillaIds.readState(tag, "block_state");
             state = placement.stateOf(state);
             tag.put("block_state", NbtUtils.writeBlockState(state));
             double height = state.getCollisionShape(EmptyBlockGetter.INSTANCE, block).max(Direction.Axis.Y, 0.5, 0.5);
@@ -72,11 +71,11 @@ public final class BuildingEntityTransform {
             Direction side = Direction.from3DDataValue(tag.getIntOr("attached_direction", 0));
             side = placement.rotation().rotate(placement.mirror().mirror(side));
             tag.putInt("attached_direction", side.get3DDataValue());
-            var state = NbtUtils.readBlockState(BuiltInRegistries.BLOCK, tag.getCompoundOrEmpty("cauldron_state"));
+            var state = BlueprintVanillaIds.readState(tag, "cauldron_state");
             tag.put("cauldron_state", NbtUtils.writeBlockState(placement.stateOf(state)));
         }
         if (tag.contains("BlockState") && !BuildingEntityTransform.isNode(tag)) {
-            var state = NbtUtils.readBlockState(BuiltInRegistries.BLOCK, tag.getCompoundOrEmpty("BlockState"));
+            var state = BlueprintVanillaIds.readState(tag, "BlockState");
             tag.put("BlockState", NbtUtils.writeBlockState(placement.stateOf(state)));
         }
         if (tag.get("SlidingBlocks") instanceof CompoundTag) {
@@ -101,7 +100,7 @@ public final class BuildingEntityTransform {
                 BlockPos offset = part.read("offset", BlockPos.CODEC).orElseThrow();
                 BlockPos rotated = placement.localOf(offset);
                 part.store("offset", BlockPos.CODEC, rotated);
-                var state = NbtUtils.readBlockState(BuiltInRegistries.BLOCK, part.getCompoundOrEmpty("state"));
+                var state = BlueprintVanillaIds.readState(part, "state");
                 part.put("state", NbtUtils.writeBlockState(placement.stateOf(state)));
                 BuildingEntityTransform.rename(part, "entityData", "entity_data");
                 CompoundTag data = part.getCompoundOrEmpty("entity_data");
@@ -150,14 +149,16 @@ public final class BuildingEntityTransform {
     }
 
     static BlockPos nodeSupport(StructureSnapshot snapshot, StructureSnapshot.EntityEntry entry) {
-        CompoundTag tag = entry.nbt().getCompound("block_state").orElseGet(() -> entry.nbt().getCompoundOrEmpty("BlockState"));
-        String block = tag.getStringOr("Name", "");
+        CompoundTag tag = entry.nbt();
+        var block = BlueprintVanillaIds.readState(tag, tag.contains("block_state") ? "block_state" : "BlockState").getBlock();
         BlockPos column = BlockPos.containing(entry.pos());
         for (var candidate : snapshot.blocks()) {
             BlockPos pos = candidate.pos();
             if (pos.getX() != column.getX() || pos.getZ() != column.getZ()) continue;
             var state = snapshot.stateOf(candidate);
-            if (!BuiltInRegistries.BLOCK.getKey(state.getBlock()).toString().equals(block)) continue;
+            if (!state.is(block)) {
+                continue;
+            }
             double height = state.getCollisionShape(EmptyBlockGetter.INSTANCE, pos).max(Direction.Axis.Y, 0.5, 0.5);
             if (Math.abs(pos.getY() + height - entry.pos().y) < 1.0E-5) return pos;
         }

@@ -16,6 +16,7 @@ import dev.dubhe.anvilcraft.api.power.PowerGrid;
 import dev.dubhe.anvilcraft.block.placement.BlueprintMaterialBudget;
 import dev.dubhe.anvilcraft.block.power.consumer.SmartBlockPlacerBlock;
 import dev.dubhe.anvilcraft.building.BlueprintMultiblocks;
+import dev.dubhe.anvilcraft.building.BlueprintVanillaIds;
 import dev.dubhe.anvilcraft.init.ModMenuTypes;
 import dev.dubhe.anvilcraft.init.block.ModBlockEntities;
 import dev.dubhe.anvilcraft.init.item.ModComponents;
@@ -32,13 +33,11 @@ import lombok.Setter;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.HolderGetter;
-import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.ByteArrayTag;
 import net.minecraft.nbt.ByteTag;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.NbtOps;
-import net.minecraft.nbt.NbtUtils;
 import net.minecraft.nbt.Tag;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.Component;
@@ -923,7 +922,7 @@ public class SmartBlockPlacerBlockEntity extends BlockEntity
         private static final Codec<List<List<BlueprintPart>>> GROUPS_CODEC = RecordCodecBuilder.<BlueprintPart>create(instance ->
             instance.group(
                 BlockPos.CODEC.fieldOf("pos").forGetter(BlueprintPart::gridPos),
-                BlockState.CODEC.fieldOf("state").forGetter(BlueprintPart::state)
+                BlueprintVanillaIds.BLOCK_STATE.fieldOf("state").forGetter(BlueprintPart::state)
             ).apply(instance, BlueprintPart::new)
         ).listOf(1, Integer.MAX_VALUE).listOf();
     }
@@ -1213,12 +1212,11 @@ public class SmartBlockPlacerBlockEntity extends BlockEntity
     private void loadBlueprintData(CompoundTag tag, HolderGetter.Provider registries) {
         BlockState[] blueprintStates = new BlockState[POSITION_COUNT];
         Arrays.fill(blueprintStates, Blocks.AIR.defaultBlockState());
-        var lookup = registries.lookupOrThrow(Registries.BLOCK);
         for (Tag value : tag.getListOrEmpty("blueprintStates")) {
-            if (value instanceof CompoundTag entry && entry.get("state") instanceof CompoundTag state) {
+            if (value instanceof CompoundTag entry) {
                 int index = entry.getIntOr("index", 0);
                 if (index >= 0 && index < POSITION_COUNT) {
-                    blueprintStates[index] = NbtUtils.readBlockState(lookup, state);
+                    blueprintStates[index] = entry.read("state", BlueprintVanillaIds.BLOCK_STATE).orElse(Blocks.AIR.defaultBlockState());
                 }
             }
         }
@@ -1274,13 +1272,8 @@ public class SmartBlockPlacerBlockEntity extends BlockEntity
             ItemStack stack = parseStack(registries, displayedBlockTag.getCompoundOrEmpty("item"));
             return stack.isEmpty() ? null : Either.left(stack);
         }
-        if ((displayedBlockTag.get("state") instanceof CompoundTag)) {
-            return Either.right(NbtUtils.readBlockState(
-                registries.lookupOrThrow(Registries.BLOCK),
-                displayedBlockTag.getCompoundOrEmpty("state")
-            ));
-        }
-        return null;
+        return displayedBlockTag.read("state", BlueprintVanillaIds.BLOCK_STATE)
+            .<Either<ItemStack, BlockState>>map(Either::right).orElse(null);
     }
 
     private static @Nullable Either<ItemStack, BlockState> loadLegacyDisplayedBlock(CompoundTag tag, HolderGetter.Provider registries) {

@@ -7,10 +7,8 @@ import dev.dubhe.anvilcraft.entity.IonocraftEntity;
 import dev.dubhe.anvilcraft.entity.SlidingBlockEntity;
 import dev.dubhe.anvilcraft.init.block.ModBlocks;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtOps;
-import net.minecraft.nbt.NbtUtils;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.Container;
 import net.minecraft.world.entity.Entity;
@@ -40,8 +38,7 @@ final class DynamicBuildingEntities implements EntityBuildAdapter {
                 BuildingBlockMaterial.extract(block.state(), block.beTag(level.registryAccess()), level).requiresOperator());
         }
         if (tag.contains("BlockState") && !MagnetizedNodeBuildAdapter.isNode(tag)) {
-            var state = NbtUtils.readBlockState(level.holderLookup(Registries.BLOCK),
-                tag.getCompoundOrEmpty("BlockState"));
+            var state = BlueprintVanillaIds.readState(tag, "BlockState");
             return BuildingBlockMaterial.extract(state, tag.getCompoundOrEmpty("TileEntityData"), level).requiresOperator();
         }
         return false;
