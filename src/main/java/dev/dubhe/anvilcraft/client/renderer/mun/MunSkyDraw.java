@@ -9,6 +9,7 @@ import com.mojang.renderpearl.api.pipeline.PrimitiveTopology;
 import dev.dubhe.anvilcraft.worldgen.MunSkyMath;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.Sheets;
+import net.minecraft.client.renderer.texture.TextureHandle;
 import net.minecraft.resources.Identifier;
 import org.joml.Matrix4f;
 import org.joml.Matrix4fc;
@@ -22,7 +23,7 @@ import java.nio.ByteBuffer;
 import java.util.ArrayList;
 import java.util.List;
 
-/** Reuses native GPU buffers without writing buffers inside an active RenderPass. */
+/** 在提取阶段准备月球天空的顶点和纹理，绘制阶段只绑定已就绪的资源。 */
 final class MunSkyDraw implements AutoCloseable {
     private static final int UNIFORM_SIZE = 192;
     private final GpuBuffer sky = RenderSystem.getDevice().createBuffer(() -> "Mun sky uniforms",
@@ -33,6 +34,8 @@ final class MunSkyDraw implements AutoCloseable {
     private GpuBuffer vertices = RenderSystem.getDevice().createBuffer(() -> "Mun sky vertices",
         GpuBuffer.USAGE_COPY_DST | GpuBuffer.USAGE_VERTEX, 65536);
     private int vertexCapacity = 65536;
+    private @Nullable TextureHandle earth;
+    private @Nullable TextureHandle blocks;
 
     MunSkyDraw() {
         try (var stack = MemoryStack.stackPush()) {
@@ -44,6 +47,10 @@ final class MunSkyDraw implements AutoCloseable {
 
     void uploadStandard(MunSkyRenderer.Frame frame) {
         this.entries.clear();
+        // 首次访问和资源重载后的纹理可能需要上传，此时不能有正在执行的渲染通道。
+        var textures = Minecraft.getInstance().getTextureManager();
+        this.earth = textures.getTexture(MunSkyRenderer.EARTH_TEXTURE);
+        this.blocks = textures.getTexture(Sheets.BLOCKS_MAPPER.sheet());
         try (var stack = MemoryStack.stackPush()) {
             var data = stack.malloc(UNIFORM_SIZE);
             frame.skyRotation().get(0, data);
@@ -76,7 +83,9 @@ final class MunSkyDraw implements AutoCloseable {
                 if (indexed) {
                     maxQuadIndices = Math.max(maxQuadIndices, count);
                 }
-                this.entries.add(new Entry(layer.pipeline, layer.texture, totalBytes, byteLength, count, indexed, layer.identity));
+                @Nullable TextureHandle texture = layer.texture == null
+                    ? null : Minecraft.getInstance().getTextureManager().getTexture(layer.texture);
+                this.entries.add(new Entry(layer.pipeline, texture, totalBytes, byteLength, count, indexed, layer.identity));
                 totalBytes += byteLength;
             }
             if (totalBytes <= 0) {
@@ -121,7 +130,7 @@ final class MunSkyDraw implements AutoCloseable {
 
     boolean drawStandard(RenderPass renderPass, Matrix4fc view) {
         var compiled = RenderSystem.getCompiledPipelineNullable(MunSkyPipelines.STANDARD, renderPass.activeSubpass());
-        if (compiled == null) {
+        if (compiled == null || this.earth == null || this.blocks == null) {
             return false;
         }
         renderPass.setPipeline(compiled);
@@ -129,11 +138,8 @@ final class MunSkyDraw implements AutoCloseable {
         var transforms = RenderSystem.getDynamicUniforms().writeTransform(new Matrix4f(view));
         renderPass.setUniform("DynamicTransforms", transforms);
         renderPass.setUniform("MunSky", this.sky);
-        var client = Minecraft.getInstance();
-        var earth = client.getTextureManager().getTexture(MunSkyRenderer.EARTH_TEXTURE);
-        var blocks = client.getTextureManager().getTexture(Sheets.BLOCKS_MAPPER.sheet());
-        renderPass.setUniform("Sampler0", earth.textureView(), earth.sampler());
-        renderPass.setUniform("Sampler1", blocks.textureView(), blocks.sampler());
+        renderPass.setUniform("Sampler0", this.earth.textureView(), this.earth.sampler());
+        renderPass.setUniform("Sampler1", this.blocks.textureView(), this.blocks.sampler());
         renderPass.draw(3, 1, 0, 0);
         return true;
     }
@@ -142,7 +148,6 @@ final class MunSkyDraw implements AutoCloseable {
         if (this.entries.isEmpty()) {
             return;
         }
-        var client = Minecraft.getInstance();
         var sequential = RenderSystem.getSequentialBuffer(PrimitiveTopology.QUADS);
         for (Entry entry : this.entries) {
             if (entry.count <= 0) {
@@ -162,8 +167,7 @@ final class MunSkyDraw implements AutoCloseable {
             );
             renderPass.setUniform("DynamicTransforms", transforms);
             if (entry.texture != null) {
-                var tex = client.getTextureManager().getTexture(entry.texture);
-                renderPass.setUniform("Sampler0", tex.textureView(), tex.sampler());
+                renderPass.setUniform("Sampler0", entry.texture.textureView(), entry.texture.sampler());
             }
             renderPass.setVertexBuffer(0, this.vertices.slice(entry.byteOffset, entry.byteLength));
             if (entry.indexed) {
@@ -188,7 +192,7 @@ final class MunSkyDraw implements AutoCloseable {
 
     private record Entry(
         RenderPipeline pipeline,
-        @Nullable Identifier texture,
+        @Nullable TextureHandle texture,
         long byteOffset,
         int byteLength,
         int count,
