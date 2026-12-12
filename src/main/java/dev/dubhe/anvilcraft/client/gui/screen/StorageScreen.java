@@ -569,10 +569,7 @@ public class StorageScreen extends AbstractContainerScreen<StorageMenu> {
 
     // 两个功能区整体换位，区块内部的控件与槽位顺序保持不变。
     private int sx(int localX) {
-        if (!this.flipped) {
-            return this.left + localX;
-        }
-        return this.left + (localX < 106 ? localX + 194 : localX - 106);
+        return this.left + (this.flipped ? localX < 106 ? localX + 194 : localX - 106 : localX);
     }
 
     private static Identifier craftingTexture(String name) {
@@ -1006,7 +1003,10 @@ public class StorageScreen extends AbstractContainerScreen<StorageMenu> {
     }
 
     private void takeCraftingResult(boolean stonecutter) {
-        ItemStack output = stonecutter ? this.stonecutterResult() : this.craftingResult;
+        int selected = this.crafting.stonecutterSelected();
+        ItemStack output = stonecutter
+            ? selected >= 0 && selected < this.stonecutterRecipes.size() ? this.stonecutterRecipes.get(selected) : ItemStack.EMPTY
+            : this.craftingResult;
         if (!this.craftingLoaded || !this.craftingPrediction.add(this.carried, output)) return;
         this.interactionPending = true;
         this.craftingRequest++;
@@ -1233,12 +1233,8 @@ public class StorageScreen extends AbstractContainerScreen<StorageMenu> {
             int y = this.top + 120 + i / 3 * 18;
             boolean chosen = i + this.recipeHead == this.recipeGridSelected();
             boolean hover = MathUtil.isInRange(mouseX, mouseY, x, y, x + 18, y + 18);
-            int textureY = chosen ? 18 : 0;
-            if (hover && !chosen) {
-                textureY = 36;
-            }
             graphics.blit(GuiPipeline.TEXTURED, SharedTextures.SWITCH_TABLE_BUTTON, x, y,
-                0, textureY, 18, 18, 18, 54);
+                0, chosen ? 18 : hover ? 36 : 0, 18, 18, 18, 54);
             ItemStack item = this.recipeGridIcons.get(i + this.recipeHead);
             graphics.item(item, x + 1, y + (chosen ? 1 : 0));
             if (hover && this.carried.isEmpty()) graphics.setTooltipForNextFrame(this.font, item, mouseX, mouseY);
@@ -1293,31 +1289,13 @@ public class StorageScreen extends AbstractContainerScreen<StorageMenu> {
         }
     }
 
-    private ItemStack stonecutterResult() {
-        int selected = this.crafting.stonecutterSelected();
-        return selected >= 0 && selected < this.stonecutterRecipes.size() ? this.stonecutterRecipes.get(selected) : ItemStack.EMPTY;
-    }
-
-    private Identifier backgroundTexture() {
-        if (this.flipped) {
-            return this.craftingMode ? FLIPPED_CRAFTING_BACKGROUND : FLIPPED_BACKGROUND;
-        }
-        return this.craftingMode ? CRAFTING_BACKGROUND : BACKGROUND;
-    }
-
-    private static int dropMode(KeyEvent event) {
-        if (!event.hasControlDown()) {
-            return 0;
-        }
-        return event.hasShiftDown() ? 2 : 1;
-    }
-
     // region Extract(Render)
     @Override
     public void extractRenderState(GuiGraphicsExtractor graphics) {
         graphics.blit(
             GuiPipeline.TEXTURED,
-            this.backgroundTexture(),
+            this.flipped ? (this.craftingMode ? FLIPPED_CRAFTING_BACKGROUND : FLIPPED_BACKGROUND)
+                : (this.craftingMode ? CRAFTING_BACKGROUND : BACKGROUND),
             this.left,
             this.top,
             0,
@@ -2412,7 +2390,8 @@ public class StorageScreen extends AbstractContainerScreen<StorageMenu> {
                     this.interactWithStorage(storageSlot, 0, StorageInput.CLONE);
                     return true;
                 } else if (this.minecraft.options.keyDrop.isActiveAndMatches(key)) {
-                    this.interactWithStorage(storageSlot, dropMode(event), StorageInput.THROW);
+                    int dropMode = event.hasControlDown() ? event.hasShiftDown() ? 2 : 1 : 0;
+                    this.interactWithStorage(storageSlot, dropMode, StorageInput.THROW);
                     return true;
                 }
             }
@@ -2630,11 +2609,10 @@ public class StorageScreen extends AbstractContainerScreen<StorageMenu> {
             }
             int result = this.craftingResultAt(mouseX, mouseY);
             if (result >= 0) {
-                ItemStack stack = result == 1 ? this.craftingResult : this.stonecutterResult();
-                if (stack.isEmpty()) {
-                    return null;
-                }
-                return new ItemArea(stack, this.sx(83), this.top + (result == 0 ? 162 : 198));
+                int selected = this.crafting.stonecutterSelected();
+                ItemStack stack = result == 1 ? this.craftingResult
+                    : selected >= 0 && selected < this.stonecutterRecipes.size() ? this.stonecutterRecipes.get(selected) : ItemStack.EMPTY;
+                return stack.isEmpty() ? null : new ItemArea(stack, this.sx(83), this.top + (result == 0 ? 162 : 198));
             }
             for (int i = 0; i < 6 && i + this.recipeHead < this.recipeGridIcons.size(); i++) {
                 int x = this.sx(39) + i % 3 * 18;

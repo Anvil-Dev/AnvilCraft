@@ -548,11 +548,7 @@ public final class StorageServerStub {
         }
         if (targets.isEmpty()) return new InteractionResult(carried, false);
         boolean clone = button == 2;
-        int perSlot = switch (button) {
-            case 0 -> carried.getCount() / targets.size();
-            case 2 -> carried.getMaxStackSize();
-            default -> 1;
-        };
+        int perSlot = button == 0 ? carried.getCount() / targets.size() : clone ? carried.getMaxStackSize() : 1;
         ItemStack remaining = carried.copy();
         CraftingStorage crafting = target.read();
         boolean changed = false;
@@ -612,10 +608,7 @@ public final class StorageServerStub {
         CraftingStorage state = target.read();
         ItemStack carried = target.player.containerMenu.getCarried();
         // 收集不创建物品，即使是创造玩家也不能用客户端旧快照替换服务端指针。
-        ItemStack sample = carried;
-        if (sample.isEmpty() && first >= 0) {
-            sample = craftingInput(state, first);
-        }
+        ItemStack sample = !carried.isEmpty() ? carried : first >= 0 ? craftingInput(state, first) : ItemStack.EMPTY;
         if (sample.isEmpty()) return new InteractionResult(carried, false);
         int count = carried.getCount();
         int maximum = sample.getMaxStackSize();
@@ -787,15 +780,15 @@ public final class StorageServerStub {
         }
         var positioned = CraftingInput.ofPositioned(3, 3, crafting.craftingInput());
         var input = positioned.input();
-        @Nullable RecipeHolder<?> holder;
+        RecipeHolder<?> holder;
         if (lockedId == null) {
             List<RecipeHolder<CraftingRecipe>> matches = RecipesRecord.getRecipes(player.level())
                 .getRecipesFor(RecipeType.CRAFTING, input, player.level()).toList();
             // 只有一个匹配配方时不存在冲突，无需向 Polymorph 询问
-            holder = matches.size() > 1 ? StorageServerStub.selectedCraftingRecipe(player, input) : null;
-            if (holder == null && !matches.isEmpty()) {
-                holder = matches.getFirst();
-            }
+            RecipeHolder<CraftingRecipe> selected = matches.size() > 1
+                ? StorageServerStub.selectedCraftingRecipe(player, input)
+                : null;
+            holder = selected != null ? selected : matches.isEmpty() ? null : matches.getFirst();
         } else {
             holder = player.level().getServer().getRecipeManager().recipeMap()
                 .byKey(ResourceKey.create(Registries.RECIPE, lockedId));
@@ -1161,13 +1154,6 @@ public final class StorageServerStub {
         return changed;
     }
 
-    private static int transferCount(boolean stonecutter, IntList counts, int slot) {
-        if (stonecutter) {
-            return 1;
-        }
-        return slot < counts.size() ? counts.getInt(slot) : 0;
-    }
-
     private static CraftingStorage transferCraftingRound(
         CraftingTarget target, CraftingStorage current, boolean stonecutter, List<ItemStack> inputs, IntList counts
     ) {
@@ -1175,7 +1161,7 @@ public final class StorageServerStub {
             CraftingStorage next = current;
             for (int i = 0; i < (stonecutter ? 1 : inputs.size()); i++) {
                 ItemStack wanted = inputs.get(i);
-                int requested = transferCount(stonecutter, counts, i);
+                int requested = stonecutter ? 1 : i < counts.size() ? counts.getInt(i) : 0;
                 if (wanted.isEmpty() || requested == 0) continue;
                 ItemStack present = stonecutter ? current.stonecutterInput() : current.craftingInput().get(i);
                 if (requested > wanted.getMaxStackSize() - present.getCount()) continue;
@@ -1202,7 +1188,7 @@ public final class StorageServerStub {
         CraftingStorage next = current;
         for (int i = 0; i < (stonecutter ? 1 : inputs.size()); i++) {
             ItemStack wanted = inputs.get(i);
-            int requested = transferCount(stonecutter, counts, i);
+            int requested = stonecutter ? 1 : i < counts.size() ? counts.getInt(i) : 0;
             if (wanted.isEmpty() || requested == 0) {
                 continue;
             }
@@ -2001,11 +1987,7 @@ public final class StorageServerStub {
         ItemResource resource = view.resource(slot);
         ItemStack stack = resource.toStack();
         int stackCount = stack.getMaxStackSize();
-        long requested = switch (button) {
-            case 0 -> 1;
-            case 1 -> stackCount;
-            default -> 9L * stackCount;
-        };
+        long requested = button == 0 ? 1 : (long) stackCount * (button == 1 ? 1 : 9);
         int amount = (int) Math.min(view.amount(slot), requested);
         try (Transaction transaction = Transaction.openRoot()) {
             int extracted = view.extract(slot, resource, amount, transaction);
