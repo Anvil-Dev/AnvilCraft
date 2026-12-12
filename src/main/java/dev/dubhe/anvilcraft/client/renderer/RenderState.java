@@ -4,7 +4,6 @@ import dev.anvilcraft.lib.v2.util.Util;
 import dev.dubhe.anvilcraft.client.AnvilCraftClient;
 import dev.dubhe.anvilcraft.integration.iris.IrisState;
 import lombok.Getter;
-import net.minecraft.client.Minecraft;
 
 public class RenderState {
     private static final boolean IRIS_PRESENT;
@@ -28,7 +27,8 @@ public class RenderState {
     }
 
     public static boolean isEnhancedRenderingAvailable() {
-        return !Minecraft.getInstance().gameRenderer.useImprovedTransparency() && !IrisState.isShaderEnabled();
+        // 泛光和引力透镜在场景合成后绘制，缓存几何由砧库按当前透明度阶段提交。
+        return !IrisState.isShaderEnabled();
     }
 
     public static boolean isBloomEffectEnabled() {
