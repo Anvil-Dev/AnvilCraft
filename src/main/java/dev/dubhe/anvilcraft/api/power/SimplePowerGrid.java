@@ -2,12 +2,12 @@ package dev.dubhe.anvilcraft.api.power;
 
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
+import dev.anvilcraft.lib.v2.math.geometry.DelaunayTriangulator;
 import dev.anvilcraft.lib.v2.util.OutlineUtil;
 import dev.anvilcraft.lib.v2.util.client.Line;
 import dev.dubhe.anvilcraft.AnvilCraft;
 import dev.dubhe.anvilcraft.client.support.PowerGridSupport;
 import dev.dubhe.anvilcraft.util.ColorUtil;
-import dev.dubhe.anvilcraft.util.geometry.DelaunayTriangulator;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.Setter;
