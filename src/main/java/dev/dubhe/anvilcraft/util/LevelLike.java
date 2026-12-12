@@ -8,7 +8,6 @@ import dev.dubhe.anvilcraft.building.BuildingEntityTransform;
 import dev.dubhe.anvilcraft.building.EntityBuildAdapters;
 import dev.dubhe.anvilcraft.building.StructureSnapshot;
 import lombok.Getter;
-import lombok.Setter;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.block.BlockAndTintGetter;
@@ -54,7 +53,6 @@ public class LevelLike implements BlockAndTintGetter {
     @Getter
     private int currentVisibleLayer = 0;
 
-    @Setter
     @Getter
     private boolean allLayersVisible = true;
 
@@ -71,6 +69,7 @@ public class LevelLike implements BlockAndTintGetter {
                 BlueprintBlockConfiguration.transform(transformed, placement, sourceOrigin);
                 return transformed;
             }).orElse(null);
+            this.alwaysRendered.remove(block.pos());
             this.storeBlockEntityData(block.pos(), data);
             BlockEntity entity = BlueprintBlockEntities.create(this.parent, block.pos(), block.state(), data);
             this.blocks.put(block.pos().immutable(), block.state());
@@ -131,47 +130,48 @@ public class LevelLike implements BlockAndTintGetter {
     }
 
     public int horizontalSize() {
-        Set<BlockPos> keys = this.blocks.keySet();
-        return Math.max(
-            keys.stream()
-                .map(BlockPos::getX)
-                .max(Integer::compare)
-                .map(it -> it + 1)
-                .orElse(0),
-            keys.stream()
-                .map(BlockPos::getZ)
-                .max(Integer::compare)
-                .map(it -> it + 1)
-                .orElse(0));
+        if (this.blocks.isEmpty()) {
+            return 0;
+        }
+        BlockPos min = this.getMinPos().orElseThrow();
+        BlockPos max = this.getMaxPos().orElseThrow();
+        int width = Math.max(0, max.getX()) - Math.min(0, min.getX()) + 1;
+        int depth = Math.max(0, max.getZ()) - Math.min(0, min.getZ()) + 1;
+        return Math.max(width, depth);
     }
 
     public int verticalSize() {
-        Set<BlockPos> keys = this.blocks.keySet();
-        return keys.stream()
-            .map(BlockPos::getY)
-            .max(Integer::compare)
-            .map(it -> it + 1)
-            .orElse(0);
+        return this.blocks.isEmpty() ? 0 : this.lastLayer() - this.firstLayer() + 1;
+    }
+
+    private int firstLayer() {
+        return Math.min(0, this.getMinPos().orElse(BlockPos.ZERO).getY());
+    }
+
+    private int lastLayer() {
+        return Math.max(0, this.getMaxPos().orElse(BlockPos.ZERO).getY());
     }
 
     @Override
     public @Nullable BlockEntity getBlockEntity(BlockPos blockPos) {
-        return this.blockEntities.get(blockPos);
+        return this.isVisible(blockPos) ? this.blockEntities.get(blockPos) : null;
     }
 
     public void setBlockState(BlockPos pos, BlockState state) {
+        // 扫描器会复用可变坐标，作为索引的键必须固定在当前格。
+        BlockPos key = pos.immutable();
         this.revision++;
-        this.blockEntities.remove(pos);
-        this.blockEntityData.remove(pos);
-        this.blocks.put(pos, state);
-        // BlockEntities stored in LevelLike is only for render
-        // If any block entity don't have its own renderer we don't need to store an instance for it
+        this.blockEntities.remove(key);
+        this.blockEntityData.remove(key);
+        this.alwaysRendered.remove(key);
+        this.blocks.put(key, state);
         if (state.getBlock() instanceof EntityBlock entityBlock) {
-            BlockEntity blockEntity = entityBlock.newBlockEntity(pos, state);
-            if (blockEntity == null) return;
-            if (Minecraft.getInstance().getBlockEntityRenderDispatcher().getRenderer(blockEntity) == null) return;
+            @Nullable BlockEntity blockEntity = entityBlock.newBlockEntity(key, state);
+            if (blockEntity == null || Minecraft.getInstance().getBlockEntityRenderDispatcher().getRenderer(blockEntity) == null) {
+                return;
+            }
             blockEntity.setLevel(this.parent);
-            this.blockEntities.put(pos, blockEntity);
+            this.blockEntities.put(key, blockEntity);
         }
     }
 
@@ -188,7 +188,10 @@ public class LevelLike implements BlockAndTintGetter {
 
     /** 原始配置用于只读 GUI，避免渲染方块实体的加载回调改写数据。 */
     public @Nullable CompoundTag getBlockEntityData(BlockPos pos) {
-        CompoundTag data = this.blockEntityData.get(pos);
+        if (!this.isVisible(pos)) {
+            return null;
+        }
+        @Nullable CompoundTag data = this.blockEntityData.get(pos);
         return data == null ? null : data.copy();
     }
 
@@ -204,7 +207,17 @@ public class LevelLike implements BlockAndTintGetter {
     }
 
     public void setCurrentVisibleLayer(int layer) {
-        this.currentVisibleLayer = layer;
+        if (this.currentVisibleLayer != layer) {
+            this.currentVisibleLayer = layer;
+            this.revision++;
+        }
+    }
+
+    public void setAllLayersVisible(boolean visible) {
+        if (this.allLayersVisible != visible) {
+            this.allLayersVisible = visible;
+            this.revision++;
+        }
     }
 
     public void setBlockStateAlwaysRender(BlockPos pos, BlockState state) {
@@ -212,8 +225,13 @@ public class LevelLike implements BlockAndTintGetter {
         this.alwaysRendered.add(pos.immutable());
     }
 
+    private boolean isVisible(BlockPos pos) {
+        return this.allLayersVisible || this.alwaysRendered.contains(pos) || pos.getY() == this.currentVisibleLayer;
+    }
+
+    @Override
     public BlockState getBlockState(BlockPos pos) {
-        if (!this.allLayersVisible && !this.alwaysRendered.contains(pos) && pos.getY() != this.currentVisibleLayer) {
+        if (!this.isVisible(pos)) {
             return Blocks.AIR.defaultBlockState();
         }
         return this.blocks.getOrDefault(pos, Blocks.AIR.defaultBlockState());
@@ -271,19 +289,11 @@ public class LevelLike implements BlockAndTintGetter {
     }
 
     public void nextLayer() {
-        if (this.currentVisibleLayer >= this.verticalSize() - 1) {
-            this.currentVisibleLayer = 0;
-        } else {
-            this.currentVisibleLayer++;
-        }
+        this.setCurrentVisibleLayer(this.currentVisibleLayer >= this.lastLayer() ? this.firstLayer() : this.currentVisibleLayer + 1);
     }
 
     public void previousLayer() {
-        if (this.currentVisibleLayer <= 0) {
-            this.currentVisibleLayer = this.verticalSize() - 1;
-        } else {
-            this.currentVisibleLayer--;
-        }
+        this.setCurrentVisibleLayer(this.currentVisibleLayer <= this.firstLayer() ? this.lastLayer() : this.currentVisibleLayer - 1);
     }
 
     @Override
