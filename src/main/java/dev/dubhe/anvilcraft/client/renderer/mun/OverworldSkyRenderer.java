@@ -23,6 +23,7 @@ import net.minecraft.client.renderer.BindGroupLayouts;
 import net.minecraft.client.renderer.RenderPassLayouts;
 import net.minecraft.client.renderer.Sheets;
 import net.minecraft.client.renderer.state.level.SkyRenderState;
+import net.minecraft.client.renderer.texture.TextureHandle;
 import net.minecraft.client.resources.model.sprite.SpriteId;
 import net.minecraft.data.AtlasIds;
 import net.minecraft.resources.Identifier;
@@ -92,7 +93,17 @@ public final class OverworldSkyRenderer {
             ? OverworldSkyState.at(event.getLevel().getOverworldClockTime(),
                 MunClientSky.partialDayTime(event.getLevel(), partialTick), sky.sunAngle / (Math.PI * 2))
             : OverworldSkyState.vanilla(sky.sunAngle, sky.moonAngle - Math.PI, sky.moonPhase.index());
-        frame = new Frame(state, sky.rainBrightness, vanillaStyle);
+        // 特殊月球纹理可能尚未上传，不能等到天空通道已经开始绘制后再加载。
+        TextureHandle moon;
+        TextureHandle atlas;
+        if (vanillaStyle) {
+            moon = client.getAtlasManager().getAtlasOrThrow(AtlasIds.CELESTIALS).getTexture();
+            atlas = moon;
+        } else {
+            moon = client.getTextureManager().getTexture(MOON);
+            atlas = client.getTextureManager().getTexture(Sheets.BLOCKS_MAPPER.sheet());
+        }
+        frame = new Frame(state, sky.rainBrightness, vanillaStyle, moon, atlas);
     }
 
     public static boolean isActive() {
@@ -179,11 +190,8 @@ public final class OverworldSkyRenderer {
             var dynamicTransforms = RenderSystem.getDynamicUniforms().writeTransform(RenderSystem.getModelViewMatrixCopy());
             renderPass.setUniform("DynamicTransforms", dynamicTransforms);
             renderPass.setUniform("OverworldSky", Objects.requireNonNull(uniforms));
-            var client = Minecraft.getInstance();
-            var celestials = client.getAtlasManager().getAtlasOrThrow(AtlasIds.CELESTIALS);
-            var moon = frame.vanillaStyle ? celestials.getTexture() : client.getTextureManager().getTexture(MOON);
-            var atlas = frame.vanillaStyle ? celestials.getTexture()
-                : client.getTextureManager().getTexture(Sheets.BLOCKS_MAPPER.sheet());
+            TextureHandle moon = frame.moon;
+            TextureHandle atlas = frame.atlas;
             renderPass.setUniform("Sampler0", moon.textureView(), moon.sampler());
             renderPass.setUniform("Sampler1", atlas.textureView(), atlas.sampler());
             var sampler2View = !frame.vanillaStyle && atmosphereView != null ? atmosphereView : moon.textureView();
@@ -226,6 +234,6 @@ public final class OverworldSkyRenderer {
         close();
     }
 
-    private record Frame(OverworldSkyState state, float visibility, boolean vanillaStyle) {
+    private record Frame(OverworldSkyState state, float visibility, boolean vanillaStyle, TextureHandle moon, TextureHandle atlas) {
     }
 }
