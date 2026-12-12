@@ -604,6 +604,8 @@
   "anvilcraft.configuration.ui.storage_flyout_hold_ticks.tooltip": "Controls the time the Storage Screen's missing workbench flyout stays visible (in ticks)",
   "anvilcraft.configuration.ui.storage_jei_incomplete_fill": "Storage Jei Incomplete Fill",
   "anvilcraft.configuration.ui.storage_jei_incomplete_fill.tooltip": "Controls whether the Storage Screen's JEI crafting transfer fills the crafting grid with the materials that are actually available when the recipe cannot be fully satisfied",
+  "anvilcraft.configuration.ui.enable_jei_block_drops": "JEI Block Drops Category",
+  "anvilcraft.configuration.ui.enable_jei_block_drops.tooltip": "Controls whether the Block Drops page added by this mod is shown in JEI",
   "anvilcraft.configuration.ui.storage_tooltip_max_visible_types": "Storage Tooltip Max Visible Types",
   "anvilcraft.configuration.ui.storage_tooltip_max_visible_types.tooltip": "Controls the number of item types a storage's tooltip shows at once",
   "anvilcraft.configuration.ui.thought_max_seconds": "Thought Max Seconds",
