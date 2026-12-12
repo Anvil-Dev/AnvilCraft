@@ -2,27 +2,20 @@ package dev.dubhe.anvilcraft.api;
 
 import com.google.common.collect.HashBasedTable;
 import com.google.common.collect.Table;
-import dev.dubhe.anvilcraft.block.container.storage.HyperdimensionStorageStationBlock;
-import dev.dubhe.anvilcraft.block.container.storage.ShulkerContainerBlock;
+import dev.dubhe.anvilcraft.api.storage.StoragePortTopologies;
 import dev.dubhe.anvilcraft.block.entity.StorageFluidPortBlockEntity;
 import dev.dubhe.anvilcraft.block.entity.StoragePortBlockEntity;
-import dev.dubhe.anvilcraft.block.entity.storage.StorageBlockEntity;
 import dev.dubhe.anvilcraft.rpc.StorageServerStub;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Direction;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.fluids.capability.IFluidHandler;
 import net.neoforged.neoforge.server.ServerLifecycleHooks;
 
-import java.util.ArrayDeque;
 import java.util.ArrayList;
-import java.util.Deque;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
@@ -51,9 +44,6 @@ public final class StoragePortManager {
      */
     public static final int FLUID_SLOT_BASE = 1 << 24;
 
-    /** 相连关系扫描的端口访问上限，防止极端链式摆放造成性能问题 */
-    private static final int CONNECTIVITY_LIMIT = 512;
-
     /** （维度 × 存储 ID）→ 端口位置集合 */
     private static final Table<ResourceKey<Level>, UUID, Set<BlockPos>> PORTS = HashBasedTable.create();
 
@@ -79,45 +69,7 @@ public final class StoragePortManager {
      * @return 连通组件的核心与端口；未加载的相邻方块不参与扫描
      */
     public static LinkedPorts scan(Level level, BlockPos start) {
-        Set<BlockPos> cores = new HashSet<>();
-        List<IStoragePort> ports = new ArrayList<>();
-        Set<BlockPos> visited = new HashSet<>();
-        Deque<BlockPos> queue = new ArrayDeque<>();
-        queue.addLast(start);
-        visited.add(start);
-        int visitedPorts = 0;
-        while (!queue.isEmpty() && visitedPorts < StoragePortManager.CONNECTIVITY_LIMIT) {
-            BlockPos pos = queue.removeFirst();
-            visitedPorts++;
-            for (Direction direction : Direction.values()) {
-                BlockPos neighbor = pos.relative(direction);
-                if (visited.contains(neighbor) || !level.isLoaded(neighbor)) {
-                    continue;
-                }
-                BlockState state = level.getBlockState(neighbor);
-                Block block = state.getBlock();
-                BlockPos coreMain = null;
-                if (block instanceof ShulkerContainerBlock shulker) {
-                    coreMain = shulker.getMainPartPos(neighbor, state);
-                } else if (block instanceof HyperdimensionStorageStationBlock station) {
-                    coreMain = station.getMainPartPos(neighbor, state);
-                }
-                if (coreMain != null) {
-                    if (level.getBlockEntity(coreMain) instanceof StorageBlockEntity storage
-                        && storage.getId() != null) {
-                        cores.add(coreMain);
-                    }
-                    continue;
-                }
-                if (level.getBlockEntity(neighbor) instanceof IStoragePort port) {
-                    visited.add(neighbor);
-                    queue.addLast(neighbor);
-                    ports.add(port);
-                }
-            }
-        }
-        // 连通组件必须恰好接触一个核心（紧贴两个核心则整条链不工作）
-        return new LinkedPorts(cores.size() == 1 ? cores.iterator().next() : null, List.copyOf(ports));
+        return StoragePortTopologies.linkedPorts(level, start);
     }
 
     /**
@@ -181,6 +133,7 @@ public final class StoragePortManager {
     public static void clear() {
         StoragePortManager.PORTS.clear();
         StoragePortManager.ITEM_PORT_VERSIONS.clear();
+        StoragePortTopologies.onServerStopped();
     }
 
     /**

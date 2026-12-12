@@ -6,8 +6,8 @@ import dev.dubhe.anvilcraft.api.fluid.FluidHandlerWrapper;
 import dev.dubhe.anvilcraft.api.fluid.IFluidHandlerHolder;
 import dev.dubhe.anvilcraft.api.fluid.network.FluidNetworkManager;
 import dev.dubhe.anvilcraft.api.fluid.network.FluidNetworkScanner;
+import dev.dubhe.anvilcraft.api.storage.StoragePortTopologies;
 import dev.dubhe.anvilcraft.block.AbstractStoragePortBlock;
-import dev.dubhe.anvilcraft.block.entity.storage.StorageBlockEntity;
 import dev.dubhe.anvilcraft.init.block.ModBlockEntities;
 import dev.dubhe.anvilcraft.init.block.ModBlocks;
 import dev.dubhe.anvilcraft.rpc.StorageServerStub;
@@ -422,19 +422,16 @@ public class StorageFluidPortBlockEntity extends BlockEntity implements IFluidHa
         if (!(this.level instanceof ServerLevel serverLevel)) {
             return;
         }
+        StoragePortTopologies.ComponentSnapshot snapshot = StoragePortTopologies.snapshot(this.level, this.worldPosition);
         UUID previousId = this.storageId;
         // 先清掉旧存储名下的登记再重新登记：端口可能从 A 存储改挂到 B 存储（链路重排），
         // 若不清旧条目，A 的 UI 仍会显示本端口的流体、drain(A) 还会抽走属于 B 的流体
         StoragePortManager.unregister(previousId, serverLevel.dimension(), this.worldPosition);
         this.storageId = null;
 
-        BlockPos core = StoragePortManager.findSoleCore(this.level, this.worldPosition);
+        BlockPos core = snapshot.corePos();
         AbstractStoragePortBlock.refreshType(this.level, this.worldPosition, core);
-        UUID id = null;
-        if (core != null
-            && this.level.getBlockEntity(core) instanceof StorageBlockEntity storage) {
-            id = storage.getId();
-        }
+        UUID id = snapshot.storageId();
         this.storageId = id;
         if (id != null) {
             // 自报给注册表，供仓储 UI 反查该存储可显示的流体

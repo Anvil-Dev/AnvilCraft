@@ -6,7 +6,9 @@ import dev.dubhe.anvilcraft.block.entity.StoragePortBlockEntity;
 import net.minecraft.world.item.ItemStack;
 
 import java.util.HashSet;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 
@@ -37,6 +39,43 @@ public class LinkedStorageItems extends UnlimitedItemStacksResourceHandler {
             }
         }
         return this.ports;
+    }
+
+    /**
+     * 一次遍历统计 Jade 预览需要的物品种类与数量，避免逐槽重复解析端口归属与核心容器。
+     */
+    public Map<ResourceKey, Long> collectCounts(int maxTypes) {
+        Map<ResourceKey, Long> counts = new LinkedHashMap<>();
+        if (maxTypes <= 0) {
+            return counts;
+        }
+        List<StoragePortBlockEntity> ports = this.ports();
+        int coreSize = this.core.size();
+        for (int slot = 0; slot < coreSize && counts.size() < maxTypes; slot++) {
+            long amount = this.core.getAmountAsLong(slot);
+            if (amount <= 0) {
+                continue;
+            }
+            ItemStack stack = this.core.getUnlimitedStackInSlot(slot).toStack().copyWithCount(1);
+            counts.merge(ResourceKey.of(stack), amount, Long::sum);
+        }
+        for (StoragePortBlockEntity port : ports) {
+            if (counts.size() >= maxTypes) {
+                break;
+            }
+            if (!port.isConnectedTo(this.storageId)) {
+                continue;
+            }
+            var buffer = port.getBuffer();
+            for (int slot = 0; slot < buffer.getSlots() && counts.size() < maxTypes; slot++) {
+                ItemStack stack = buffer.getStackInSlot(slot);
+                if (stack.isEmpty()) {
+                    continue;
+                }
+                counts.merge(ResourceKey.of(stack), (long) stack.getCount(), Long::sum);
+            }
+        }
+        return counts;
     }
 
     @Override

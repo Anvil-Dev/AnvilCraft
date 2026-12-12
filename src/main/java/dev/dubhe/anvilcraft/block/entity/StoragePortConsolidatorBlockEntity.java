@@ -8,6 +8,7 @@ import dev.dubhe.anvilcraft.api.item.ICannotFitInStationItem;
 import dev.dubhe.anvilcraft.api.itemhandler.IItemHandlerHolder;
 import dev.dubhe.anvilcraft.api.itemhandler.unlimited.UnlimitedItemStacksResourceHandler;
 import dev.dubhe.anvilcraft.api.itemhandler.unlimited.UnlimitedItemStacksResourceHandler.ResourceKey;
+import dev.dubhe.anvilcraft.api.storage.StoragePortTopologies;
 import dev.dubhe.anvilcraft.block.AbstractStoragePortBlock;
 import dev.dubhe.anvilcraft.block.entity.storage.StorageBlockEntity;
 import dev.dubhe.anvilcraft.item.AnvilHammerItem;
@@ -89,6 +90,10 @@ public class StoragePortConsolidatorBlockEntity extends BlockEntity
     private long fluidTargetCacheVersion = -1L;
     /** 快照对应的相邻端口数量 */
     private int fluidTargetCachePorts = -1;
+    /** 已应用的拓扑快照 tick；同一 tick 复用已解析的端口与标记。 */
+    private long linkedRound = -1L;
+    /** 标记发生变化后只需要在同轮内重建 marks。 */
+    private boolean marksDirty;
     /** 直连仓储核心时的输入缓存；未直连时不使用 */
     private final ItemStackHandler buffer = new ItemStackHandler(BUFFER_SLOTS) {
         @Override
@@ -209,11 +214,23 @@ public class StoragePortConsolidatorBlockEntity extends BlockEntity
         return last != 0 && now - last <= StoragePortConsolidatorBlockEntity.DOUBLE_CLICK_INTERVAL;
     }
 
+    @Override
+    public List<IStoragePort> interactionPorts(Level level) {
+        if (this.level == null) {
+            return List.of();
+        }
+        StoragePortManager.LinkedPorts linked = StoragePortTopologies.linkedPorts(level, this.worldPosition);
+        return linked.ports();
+    }
+
     /**
      * 右键：先尝试倒入流体，再把手持物品塞入相连端口（双击时塞入身上全部）。
      */
     @Override
     public boolean onRightClick(Player player, InteractionHand hand, List<IStoragePort> ports) {
+        if (this.level == null || this.level.isClientSide) {
+            return false;
+        }
         ItemStack stack = player.getItemInHand(hand);
         // 铁砧锤：右键交给锤子自身（长按滑动去标记、潜行拆除等），不塞物品
         if (stack.getItem() instanceof AnvilHammerItem) {
@@ -323,30 +340,78 @@ public class StoragePortConsolidatorBlockEntity extends BlockEntity
      * 一次遍历同时收集仓储端口（附标记）与流体端口，并刷新本整合器在存储名下的登记。
      */
     private void refreshLinks() {
+        if (this.level == null || this.level.isClientSide) {
+            return;
+        }
+        StoragePortTopologies.ComponentSnapshot snapshot = StoragePortTopologies.snapshot(this.level, this.worldPosition);
+        if (snapshot.tick() == this.linkedRound) {
+            if (this.marksDirty) {
+                this.refreshMarks();
+                this.marksDirty = false;
+            }
+            this.updateRegistration(snapshot.corePos());
+            return;
+        }
+        this.linkedRound = snapshot.tick();
+        this.marksDirty = false;
         this.ports.clear();
         this.marks.clear();
         this.fluidPorts.clear();
         // 端口集合重算后快照必然过期
         this.invalidateFluidTargets();
-        if (this.level == null) {
-            return;
-        }
-        StoragePortManager.LinkedPorts linked = StoragePortManager.scan(this.level, this.worldPosition);
-        AbstractStoragePortBlock.refreshType(this.level, this.worldPosition, linked.core());
-        for (IStoragePort port : linked.ports()) {
-            if (port instanceof StoragePortBlockEntity itemPort) {
-                this.ports.add(itemPort.getBlockPos());
+        AbstractStoragePortBlock.refreshType(this.level, this.worldPosition, snapshot.corePos());
+        for (BlockPos pos : snapshot.portsByKind().getOrDefault(
+            StoragePortTopologies.PortKind.ITEM_PORT, Set.of())) {
+            if (!this.level.isLoaded(pos)) {
+                continue;
+            }
+            if (this.level.getBlockEntity(pos) instanceof StoragePortBlockEntity itemPort) {
+                this.ports.add(pos);
                 this.marks.add(itemPort.getMarkedItem());
-            } else if (port instanceof StorageFluidPortBlockEntity fluidPort) {
-                this.fluidPorts.add(fluidPort.getBlockPos());
             }
         }
-        BlockPos directCore = linked.ports().isEmpty() ? linked.core() : null;
+        for (BlockPos pos : snapshot.portsByKind().getOrDefault(
+            StoragePortTopologies.PortKind.FLUID_PORT, Set.of())) {
+            if (this.level.isLoaded(pos)) {
+                this.fluidPorts.add(pos);
+            }
+        }
+        BlockPos directCore = this.ports.isEmpty() && this.fluidPorts.isEmpty() ? snapshot.corePos() : null;
         if (!Objects.equals(this.directCorePos, directCore)) {
             this.directCorePos = directCore;
             this.invalidateCapabilities();
         }
-        this.updateRegistration(linked.core());
+        this.updateRegistration(snapshot.corePos());
+    }
+
+    /** 端口集合不变时只刷新轻量标记，避免每轮重复遍历整个大型端口网。 */
+    private void refreshMarks() {
+        this.marks.clear();
+        for (int index = 0; index < this.ports.size(); index++) {
+            StoragePortBlockEntity port = this.portAt(index);
+            this.marks.add(port == null ? ItemStack.EMPTY : port.getMarkedItem());
+        }
+    }
+
+    /**
+     * 端口标记变化后让同轮缓存的整合器重建轻量标记列表。
+     *
+     * <p>标记变化只影响物品槽位排序与重复标记去重，端口集合和流体端口不变，因此只置脏标记，
+     * 下一次重校验仍走 {@link #refreshMarks} 而不重建整组端口。</p>
+     */
+    public static void invalidateMarks(Level level, BlockPos pos) {
+        if (level.isClientSide) {
+            return;
+        }
+        // 标记变化不能有快照发布滞后；同步解析当前组件，避免首次加载时漏掉同轮标记刷新。
+        for (IStoragePort port : StoragePortTopologies.liveLinkedPorts(level, pos)) {
+            if (port instanceof StoragePortConsolidatorBlockEntity consolidator) {
+                consolidator.marksDirty = true;
+            }
+        }
+        if (level.getBlockEntity(pos) instanceof StoragePortConsolidatorBlockEntity consolidator) {
+            consolidator.marksDirty = true;
+        }
     }
 
     /**
