@@ -6,6 +6,7 @@ import dev.dubhe.anvilcraft.api.StoragePortManager;
 import dev.dubhe.anvilcraft.api.item.ICannotFitInStationItem;
 import dev.dubhe.anvilcraft.api.itemhandler.IItemHandlerHolder;
 import dev.dubhe.anvilcraft.api.itemhandler.unlimited.UnlimitedItemStacksResourceHandler;
+import dev.dubhe.anvilcraft.api.storage.StoragePortTopologies;
 import dev.dubhe.anvilcraft.block.AbstractStoragePortBlock;
 import dev.dubhe.anvilcraft.block.StoragePortBlock;
 import dev.dubhe.anvilcraft.block.entity.storage.CrateBlockEntity;
@@ -244,6 +245,7 @@ public class StoragePortBlockEntity extends BlockEntity implements IItemHandlerH
         }
         this.markedItem = mark;
         if (this.level != null && !this.level.isClientSide) {
+            StoragePortConsolidatorBlockEntity.invalidateMarks(this.level, this.worldPosition);
             BlockState state = this.level.getBlockState(this.worldPosition);
             boolean shouldMark = !mark.isEmpty();
             if (state.hasProperty(StoragePortBlock.MARKED)
@@ -506,12 +508,13 @@ public class StoragePortBlockEntity extends BlockEntity implements IItemHandlerH
         if (this.level == null) {
             return;
         }
-        BlockPos core = StoragePortManager.findSoleCore(this.level, this.worldPosition);
-        UUID id = core != null && this.level.getBlockEntity(core) instanceof StorageBlockEntity storage
-            ? storage.getId() : null;
+        StoragePortTopologies.ComponentSnapshot snapshot = StoragePortTopologies.snapshot(this.level, this.worldPosition);
+        BlockPos core = snapshot.corePos();
+        UUID id = snapshot.storageId();
         boolean changed = !java.util.Objects.equals(this.storageId, id);
         if (changed) {
-            StoragePortManager.unregister(this.storageId, this.level.dimension(), this.worldPosition);
+            UUID previousId = this.storageId;
+            StoragePortManager.unregister(previousId, this.level.dimension(), this.worldPosition);
             this.storageId = id;
             if (id != null) {
                 StoragePortManager.register(id, this.level, this.worldPosition);

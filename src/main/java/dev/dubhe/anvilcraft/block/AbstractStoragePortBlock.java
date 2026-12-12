@@ -1,7 +1,6 @@
 package dev.dubhe.anvilcraft.block;
 
 import dev.dubhe.anvilcraft.api.IStoragePort;
-import dev.dubhe.anvilcraft.api.StoragePortManager;
 import dev.dubhe.anvilcraft.api.hammer.IHammerRemovable;
 import dev.dubhe.anvilcraft.block.container.storage.HyperdimensionStorageStationBlock;
 import dev.dubhe.anvilcraft.block.state.StoragePortType;
@@ -92,7 +91,7 @@ public abstract class AbstractStoragePortBlock extends BaseEntityBlock implement
         if (!(level.getBlockEntity(pos) instanceof IStoragePort port)) {
             return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
         }
-        List<IStoragePort> ports = StoragePortManager.scan(level, pos).ports();
+        List<IStoragePort> ports = port.interactionPorts(level);
         return port.onClick(ClickAction.SECONDARY, player, hand, ports)
             ? ItemInteractionResult.sidedSuccess(level.isClientSide())
             : ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
@@ -118,7 +117,7 @@ public abstract class AbstractStoragePortBlock extends BaseEntityBlock implement
         if (!(level.getBlockEntity(pos) instanceof IStoragePort port)) {
             return false;
         }
-        List<IStoragePort> ports = StoragePortManager.scan(level, pos).ports();
+        List<IStoragePort> ports = port.interactionPorts(level);
         return port.onClick(ClickAction.PRIMARY, player, InteractionHand.MAIN_HAND, ports);
     }
 

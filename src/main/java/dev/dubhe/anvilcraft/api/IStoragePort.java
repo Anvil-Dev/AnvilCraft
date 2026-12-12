@@ -3,6 +3,7 @@ package dev.dubhe.anvilcraft.api;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.ClickAction;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.BlockHitResult;
 
 import java.util.List;
@@ -67,5 +68,15 @@ public interface IStoragePort {
             case PRIMARY -> this.onLeftClick(player, ports);
             case SECONDARY -> this.onRightClick(player, hand, ports);
         };
+    }
+
+    /**
+     * 返回交互实际需要的相连端口列表。
+     *
+     * <p>不使用相连端口列表的交互实现返回空表，避免每次点击都做扫描；整合器倒流体时必须列出
+     * 相连流体端口，因此覆写本方法从共享拓扑快照解析当前相连端口，不包含自身。</p>
+     */
+    default List<IStoragePort> interactionPorts(Level level) {
+        return List.of();
     }
 }
