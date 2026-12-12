@@ -151,8 +151,12 @@ public class PacketSplitter {
         }
 
         @Override
+        public void bidirectionalHandler(IPayloadContext ctx) {
+            ctx.enqueueWork(() -> PacketCollector.body(this, ctx));
+        }
+
+        @Override
         public void handleOnBothSide(Player player) {
-            PacketCollector.body(this);
         }
     }
 }
