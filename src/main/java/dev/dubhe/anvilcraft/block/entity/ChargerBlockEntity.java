@@ -146,18 +146,19 @@ public class ChargerBlockEntity extends AbstractEnergyMachineBlockEntity impleme
     }
 
     @Override
-    protected void finish(ItemResource processed) {
+    protected void finish(ItemResource resource) {
         if (this.isFeCharging || this.isFeCharged) {
-            this.itemHandler.set(OUTPUT, processed, 1);
-            return;
+            this.itemHandler.set(OUTPUT, resource, 1);
+        } else {
+            @Nullable ChargerChargingRecipe recipe = this.getItemRecipe(resource);
+            if (recipe == null || !this.acceptsPower(recipe.power())) {
+                // 非配方物品直接移回输入槽
+                this.itemHandler.set(0, resource, 1);
+            } else {
+                ItemStack transformed = recipe.assemble(new SingleRecipeInput(resource.toStack()));
+                this.itemHandler.set(OUTPUT, ItemResource.of(transformed), transformed.getCount());
+            }
         }
-        @Nullable ChargerChargingRecipe recipe = this.getItemRecipe(processed);
-        if (recipe == null || !this.acceptsPower(recipe.power())) {
-            this.itemHandler.set(INPUT, processed, 1);
-            return;
-        }
-        ItemStack result = recipe.assemble(new SingleRecipeInput(processed.toStack()));
-        this.itemHandler.set(OUTPUT, ItemResource.of(result), result.getCount());
     }
 
     @Override
