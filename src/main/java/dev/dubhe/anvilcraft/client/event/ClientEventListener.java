@@ -4,7 +4,6 @@ import com.mojang.blaze3d.platform.InputConstants;
 import dev.dubhe.anvilcraft.AnvilCraft;
 import dev.dubhe.anvilcraft.api.sound.SoundHelper;
 import dev.dubhe.anvilcraft.api.thought.ThoughtManager;
-import dev.dubhe.anvilcraft.api.tooltip.ItemTooltipManager;
 import dev.dubhe.anvilcraft.block.entity.ItemCollectorBlockEntity;
 import dev.dubhe.anvilcraft.client.AnvilCraftClient;
 import dev.dubhe.anvilcraft.client.gui.tooltip.TooltipHoverWindow;
@@ -96,7 +95,6 @@ public class ClientEventListener {
         SoundHelper.INSTANCE.clear();
         RecipesRecord.CLIENTSIDE = null;
         StorageTerminalClientStub.clear();
-        ItemTooltipManager.clearStorageTooltips();
         TerminalReachabilityCache.clear();
         TerminalJeiStorageCache.clear();
         StructureDiskPreviewSupport.clearCache();

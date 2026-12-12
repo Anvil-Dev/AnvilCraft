@@ -1,13 +1,17 @@
 package dev.dubhe.anvilcraft.data.lang;
 
 import dev.anvilcraft.lib.v2.registrum.providers.RegistrumLangProvider;
-import dev.dubhe.anvilcraft.api.tooltip.ItemTooltipManager;
 
 public class ItemTooltipLang {
-    // 禁用行长警告"""
     public static void init(RegistrumLangProvider provider) {
-        ItemTooltipManager.NEED_TOOLTIP_ITEMS.forEach((item, s) -> provider.add(ItemTooltipManager.getTranslationKey(item), s));
-        ItemTooltipManager.getShiftMap().forEach((item, s) -> provider.add(ItemTooltipManager.getTranslationKeyShift(item), s));
+        new ItemTooltipEntries().generate(provider);
+        provider.add("tooltip.anvilcraft.item.lens.royal",
+            "Royal (cyan): drops raw ore blocks instead of raw materials, including Core Shard Ore and Void Stone");
+        provider.add("tooltip.anvilcraft.item.lens.frost",
+            "Frost (light blue): drops Experience Gems instead of ores, 10%% chance per mined block; Core Shard Ore and Void"
+                + " Stone also convert to EXP");
+        provider.add("tooltip.anvilcraft.item.lens.ember",
+            "Ember (yellow): drops smelted results directly; Core Shard Ore and Void Stone have no smelted form and remain unchanged");
         provider.add("tooltip.anvilcraft.item.reinforced_concrete", "Creeper proof");
         provider.add("tooltip.anvilcraft.item.recipe.processing.chance", "%1$s%% Chance");
         provider.add("tooltip.anvilcraft.item.resin_block.resentment", "Resentment: %s%%");
@@ -55,5 +59,4 @@ public class ItemTooltipLang {
         provider.add("tooltip.anvilcraft.comrade_amulet.player", "· %s");
         provider.add("tooltip.anvilcraft.thought", "Press [%s] for more info");
     }
-    // 启用行长警告"""
 }
