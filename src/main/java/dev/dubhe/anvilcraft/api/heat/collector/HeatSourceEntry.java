@@ -1,13 +1,15 @@
 package dev.dubhe.anvilcraft.api.heat.collector;
 
+import dev.anvilcraft.lib.v2.heat.HeatCollection;
 import lombok.Getter;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 
 import java.util.function.Function;
 
+/** 为集热器提供热量与热源方块转化规则。 */
 @Getter
-public abstract class HeatSourceEntry {
+public abstract class HeatSourceEntry implements HeatCollection.Fuel {
     private final int charge;
 
     public HeatSourceEntry(int charge) {

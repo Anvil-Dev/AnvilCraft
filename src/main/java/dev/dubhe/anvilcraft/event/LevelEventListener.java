@@ -7,6 +7,7 @@ import dev.dubhe.anvilcraft.api.entity.fakeplayer.AnvilCraftFakeBlockPlacer;
 import dev.dubhe.anvilcraft.api.entity.fakeplayer.AnvilCraftFakeDestroyer;
 import dev.dubhe.anvilcraft.api.entity.fakeplayer.AnvilCraftFakeKiller;
 import dev.dubhe.anvilcraft.api.entity.fakeplayer.AnvilCraftFakePlayers;
+import dev.dubhe.anvilcraft.api.heat.HeaterManager;
 import dev.dubhe.anvilcraft.api.heat.collector.HeatCollectorManager;
 import dev.dubhe.anvilcraft.api.world.load.LevelLoadManager;
 import dev.dubhe.anvilcraft.block.RedstoneWireClientPowerCache;
@@ -70,6 +71,7 @@ public class LevelEventListener {
         if (accessor instanceof ServerLevel serverLevel) {
             AnvilCraftFakePlayers.clear(serverLevel);
             LevelLoadManager.removeAll(serverLevel);
+            HeaterManager.remove(serverLevel);
             // LEVELS 按 ServerLevel 对象持有强引用，世界卸载时清理才能释放整张拓扑缓存。
             RedstoneWireNetworkManager.clear(serverLevel);
             TerminalSourceManager.clear(serverLevel);

@@ -63,10 +63,7 @@ public class HeatTierLine {
     }
 
     public Optional<Point> getPoint(int count) {
-        for (Integer toNext : this.points.keySet()) {
-            if (count < toNext) return Optional.ofNullable(this.points.get(toNext));
-        }
-        return Optional.empty();
+        return Optional.ofNullable(this.points.higherEntry(count)).map(entry -> entry.getValue());
     }
 
     public record Point(HeatTier tier, int duration) {

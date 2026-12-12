@@ -1,5 +1,6 @@
 package dev.dubhe.anvilcraft.api.heat;
 
+import dev.anvilcraft.lib.v2.heat.HeatSource;
 import dev.dubhe.anvilcraft.util.BlockInfo;
 import net.minecraft.core.BlockPos;
 import net.minecraft.tags.TagKey;
@@ -16,13 +17,18 @@ import java.util.function.Function;
 import java.util.function.Supplier;
 import java.util.function.ToIntFunction;
 
+/** 将砧艺的热源等级曲线和方块查找规则接入热网。 */
 public record HeaterInfo<T>(
     BiFunction<Level, BlockPos, Optional<T>> getter,
     Function<T, Set<BlockPos>> posesGetter,
     BiFunction<T, BlockPos, Integer> tierOffsetGetter,
     HeatTierLine line,
     ToIntFunction<T> countGetter
-) {
+) implements HeatSource<T, HeatTierLine.Point> {
+    @Override
+    public Optional<HeatTierLine.Point> heat(int count, int tierOffset) {
+        return this.line.getPoint(count).flatMap(point -> point.lower(tierOffset));
+    }
 
     private static <T> BiFunction<T, BlockPos, Integer> noTierOffset() {
         return (_, _) -> 0;

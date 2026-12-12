@@ -59,6 +59,7 @@ public class ServerLifecycleEventListener {
         StoragePortManager.clear();
         PowerGrid.isServerClosing = false;
         PowerGrid.clear();
+        HeaterManager.clear();
         HeatCollectorManager.clear();
         FluidNetworkManager.INSTANCE.clear();
         SoundHelper.INSTANCE.clear();

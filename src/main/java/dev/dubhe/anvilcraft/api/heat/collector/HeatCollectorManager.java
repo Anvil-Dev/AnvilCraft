@@ -1,5 +1,6 @@
 package dev.dubhe.anvilcraft.api.heat.collector;
 
+import dev.anvilcraft.lib.v2.heat.HeatCollection;
 import dev.anvilcraft.lib.v2.util.Util;
 import dev.dubhe.anvilcraft.AnvilCraft;
 import dev.dubhe.anvilcraft.api.power.PowerGrid;
@@ -9,8 +10,6 @@ import dev.dubhe.anvilcraft.block.entity.VoidEnergyCollectorBlockEntity;
 import dev.dubhe.anvilcraft.init.block.ModBlockTags;
 import dev.dubhe.anvilcraft.init.block.ModBlocks;
 import dev.dubhe.anvilcraft.util.TriggerUtil;
-import it.unimi.dsi.fastutil.doubles.Double2ObjectAVLTreeMap;
-import it.unimi.dsi.fastutil.doubles.Double2ObjectMap;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
@@ -22,12 +21,10 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
-import org.joml.Vector3i;
 
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
-import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
@@ -80,7 +77,9 @@ public class HeatCollectorManager {
 
     /// 获取当前维度的HeatCollectorManager
     public static HeatCollectorManager getInstance(Level level) {
-        if (level.isClientSide()) return new HeatCollectorManager(level);
+        if (level.isClientSide()) {
+            return new HeatCollectorManager(level);
+        }
         synchronized (HeatCollectorManager.INSTANCES) {
             return HeatCollectorManager.INSTANCES.computeIfAbsent(level, HeatCollectorManager::new);
         }
@@ -93,7 +92,9 @@ public class HeatCollectorManager {
     }
 
     public static void remove(Level level) {
-        HeatCollectorManager.INSTANCES.remove(level);
+        synchronized (HeatCollectorManager.INSTANCES) {
+            HeatCollectorManager.INSTANCES.remove(level);
+        }
     }
 
     public static void registerEntry(HeatSourceEntry entry) {
@@ -102,14 +103,18 @@ public class HeatCollectorManager {
 
     public static Optional<HeatSourceEntry> getEntry(BlockState state) {
         for (HeatSourceEntry entry : HeatCollectorManager.SOURCE_ENTRIES) {
-            if (entry.accepts(state) > 0) return Optional.of(entry);
+            if (entry.accepts(state) > 0) {
+                return Optional.of(entry);
+            }
         }
         return Optional.empty();
     }
 
     public static void addHeatCollector(BlockPos pos, Level level) {
-        if (level.isClientSide()) return;
-        HeatCollectorManager.getInstance(level).heatCollectors.add(pos);
+        if (level.isClientSide()) {
+            return;
+        }
+        HeatCollectorManager.getInstance(level).heatCollectors.add(pos.immutable());
     }
 
     public static void removeHeatCollector(BlockPos pos, Level level) {
@@ -117,8 +122,10 @@ public class HeatCollectorManager {
     }
 
     public static void addInfiniteCollector(BlockPos pos, Level level) {
-        if (level.isClientSide()) return;
-        HeatCollectorManager.getInstance(level).infiniteCollectors.add(pos);
+        if (level.isClientSide()) {
+            return;
+        }
+        HeatCollectorManager.getInstance(level).infiniteCollectors.add(pos.immutable());
     }
 
     public static void removeInfiniteCollector(BlockPos pos, Level level) {
@@ -128,53 +135,53 @@ public class HeatCollectorManager {
     public static void checkWhenPlaceCollector(BlockPlaceContext ctx, BlockPos pos, Level level) {
         HeatCollectorManager manager = HeatCollectorManager.getInstance(level);
         AABB validRange = AABB.ofSize(Vec3.atCenterOf(pos), 9, 9, 9);
-        for (BlockPos checkedPos : manager.heatCollectors) {
+        for (BlockPos checkedPos : copyPositions(manager.heatCollectors)) {
             if (validRange.contains(Vec3.atCenterOf(checkedPos))) {
                 Optional.ofNullable(ctx.getPlayer()).ifPresent(player -> player.sendOverlayMessage(
                     Component.translatable("block.anvilcraft.heat_collector.placement_too_close_to_another")
                         .withStyle(ChatFormatting.RED)
                 ));
-                manager.heatCollectors.add(pos);
+                manager.heatCollectors.add(pos.immutable());
                 return;
             }
         }
-        for (BlockPos checkedPos : manager.infiniteCollectors) {
+        for (BlockPos checkedPos : copyPositions(manager.infiniteCollectors)) {
             if (validRange.contains(Vec3.atCenterOf(checkedPos))) {
                 Optional.ofNullable(ctx.getPlayer()).ifPresent(player -> player.sendOverlayMessage(
                     Component.translatable("block.anvilcraft.heat_collector.placement_too_close_to_another")
                         .withStyle(ChatFormatting.RED)
                 ));
-                manager.heatCollectors.add(pos);
+                manager.heatCollectors.add(pos.immutable());
                 return;
             }
         }
-        manager.heatCollectors.add(pos);
+        manager.heatCollectors.add(pos.immutable());
     }
 
     public static void checkWhenPlaceInfiniteCollector(BlockPlaceContext ctx, BlockPos pos, Level level) {
         HeatCollectorManager manager = HeatCollectorManager.getInstance(level);
         AABB validRange = AABB.ofSize(Vec3.atCenterOf(pos), 9, 9, 9);
-        for (BlockPos checkedPos : manager.heatCollectors) {
+        for (BlockPos checkedPos : copyPositions(manager.heatCollectors)) {
             if (validRange.contains(Vec3.atCenterOf(checkedPos))) {
                 Optional.ofNullable(ctx.getPlayer()).ifPresent(player -> player.sendOverlayMessage(
                     Component.translatable("block.anvilcraft.infinite_collector.placement_too_close_to_another")
                         .withStyle(ChatFormatting.RED)
                 ));
-                manager.infiniteCollectors.add(pos);
+                manager.infiniteCollectors.add(pos.immutable());
                 return;
             }
         }
-        for (BlockPos checkedPos : manager.infiniteCollectors) {
+        for (BlockPos checkedPos : copyPositions(manager.infiniteCollectors)) {
             if (validRange.contains(Vec3.atCenterOf(checkedPos))) {
                 Optional.ofNullable(ctx.getPlayer()).ifPresent(player -> player.sendOverlayMessage(
                     Component.translatable("block.anvilcraft.infinite_collector.placement_too_close_to_another")
                         .withStyle(ChatFormatting.RED)
                 ));
-                manager.infiniteCollectors.add(pos);
+                manager.infiniteCollectors.add(pos.immutable());
                 return;
             }
         }
-        manager.infiniteCollectors.add(pos);
+        manager.infiniteCollectors.add(pos.immutable());
     }
 
     HeatCollectorManager(Level level) {
@@ -190,88 +197,28 @@ public class HeatCollectorManager {
     }
 
     private void tick() {
-        if (this.level.isClientSide()) return;
-        if (this.level.getGameTime() % PowerGrid.gridInterval() != 0) return;
-        List<IHeatCollector> collectors = this.getCollectorsFromNWToSE();
-        Map<Entry, Double2ObjectMap<IHeatCollector>> heatSources = new HashMap<>();
-        for (IHeatCollector collector : collectors) {
-            this.collectSources(collector, heatSources);
+        if (this.level.isClientSide() || this.level.getGameTime() % PowerGrid.gridInterval() != 0) {
+            return;
         }
-        for (Entry entry : heatSources.keySet()) {
-            int heat = entry.accepts();
-            for (IHeatCollector entity : heatSources.get(entry).values()) {
-                heat = entity.inputHeat(heat);
-                if (heat == 0) break;
-            }
-            if (this.level.getGameTime() % entry.entry().timeToTransform() == 0) {
-                this.level.setBlockAndUpdate(entry.pos(), entry.transform());
-            }
-        }
+        int range = Math.max(2, Math.max(AnvilCraft.CONFIG.machines.infiniteCollectorRange, VoidEnergyCollectorBlockEntity.RANGE));
+        HeatCollection.collect(this.level, this.getCollectorsFromNWToSE(), range, this::interferenceRange,
+            HeatCollectorManager::getEntry, (pos, state) -> TriggerUtil.heatCollectOn(this.level, pos, state, this.level.getBlockEntity(pos)));
     }
 
-    private void collectSources(IHeatCollector collector, Map<Entry, Double2ObjectMap<IHeatCollector>> heatSources) {
-        BlockPos collectorPos = collector.getCollectorPos();
-        int collectorRange = collector.getCollectorRange();
-        int overlapRange = collectorRange + AnvilCraft.CONFIG.machines.infiniteCollectorRange;
-        Map<Entry, Double2ObjectMap<IHeatCollector>> heatSourcesCache = new HashMap<>();
-        for (BlockPos pos : BlockPos.betweenClosed(
-            collectorPos.above(overlapRange).east(overlapRange).south(overlapRange),
-            collectorPos.below(overlapRange).west(overlapRange).north(overlapRange)
-        )) {
-            pos = pos.immutable();
-            if (!this.level.isLoaded(pos)) continue;
-            BlockState state = this.level.getBlockState(pos);
-            if (!pos.equals(collectorPos)) {
-                int otherCollectorRange = collector instanceof InfiniteCollectorBlockEntity
-                    && state.is(ModBlocks.VOID_ENERGY_COLLECTOR.get())
-                    ? VoidEnergyCollectorBlockEntity.RANGE : this.getCollectorRange(state);
-                if (otherCollectorRange > 0
-                    && this.isRangeOverlapping(collectorPos, pos, collectorRange, otherCollectorRange)) {
-                    collector.setCollectorWorking(false);
-                    return;
-                }
-            }
-            if (Math.abs(pos.getX() - collectorPos.getX()) > collectorRange
-                || Math.abs(pos.getY() - collectorPos.getY()) > collectorRange
-                || Math.abs(pos.getZ() - collectorPos.getZ()) > collectorRange
-            ) {
-                continue;
-            }
-            BlockPos finalPos = pos;
-            HeatCollectorManager.getEntry(state)
-                .ifPresent(entry -> {
-                    heatSourcesCache.computeIfAbsent(new Entry(finalPos, state, entry), _ -> new Double2ObjectAVLTreeMap<>())
-                        .put(
-                            Vector3i.distance(
-                                finalPos.getX(), finalPos.getY(), finalPos.getZ(),
-                                collector.getCollectorPos().getX(), collector.getCollectorPos().getY(), collector.getCollectorPos().getZ()
-                            ), collector
-                    );
-                    TriggerUtil.heatCollectOn(this.level, finalPos, state, this.level.getBlockEntity(finalPos));
-                });
+    private int interferenceRange(IHeatCollector collector, BlockState state) {
+        if (collector instanceof InfiniteCollectorBlockEntity && state.is(ModBlocks.VOID_ENERGY_COLLECTOR.get())) {
+            return VoidEnergyCollectorBlockEntity.RANGE;
         }
-        collector.setCollectorWorking(true);
-        for (var entry : heatSourcesCache.entrySet()) {
-            heatSources
-                .computeIfAbsent(entry.getKey(), _ -> new Double2ObjectAVLTreeMap<>())
-                .putAll(entry.getValue());
-        }
-    }
-
-    private boolean isRangeOverlapping(
-        BlockPos collectorPos,
-        BlockPos otherPos,
-        int collectorRange,
-        int otherCollectorRange
-    ) {
-        return Math.abs(otherPos.getX() - collectorPos.getX()) <= collectorRange + otherCollectorRange
-            && Math.abs(otherPos.getY() - collectorPos.getY()) <= collectorRange + otherCollectorRange
-            && Math.abs(otherPos.getZ() - collectorPos.getZ()) <= collectorRange + otherCollectorRange;
+        return this.getCollectorRange(state);
     }
 
     private int getCollectorRange(BlockState state) {
-        if (state.is(ModBlocks.HEAT_COLLECTOR)) return 2;
-        if (state.is(ModBlocks.INFINITE_COLLECTOR)) return AnvilCraft.CONFIG.machines.infiniteCollectorRange;
+        if (state.is(ModBlocks.HEAT_COLLECTOR)) {
+            return 2;
+        }
+        if (state.is(ModBlocks.INFINITE_COLLECTOR)) {
+            return AnvilCraft.CONFIG.machines.infiniteCollectorRange;
+        }
         return 0;
     }
 
@@ -294,21 +241,6 @@ public class HeatCollectorManager {
     private static List<BlockPos> copyPositions(Set<BlockPos> positions) {
         synchronized (positions) {
             return List.copyOf(positions);
-        }
-    }
-
-    private record Entry(BlockPos pos, BlockState state, HeatSourceEntry entry) {
-        public int accepts() {
-            return this.entry.accepts(this.state);
-        }
-
-        public BlockState transform() {
-            return this.entry.transform(this.state);
-        }
-
-        @Override
-        public boolean equals(Object obj) {
-            return obj == this || (obj instanceof Entry entry1 && this.pos.equals(entry1.pos));
         }
     }
 }
