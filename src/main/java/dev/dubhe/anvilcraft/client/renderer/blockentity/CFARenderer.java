@@ -473,7 +473,10 @@ public class CFARenderer implements BlockEntityRenderer<CelestialForgingAnvilBlo
                 boolean convective = "fully_convective_main_sequence".equals(visual.surfaceStyle());
                 boolean radiative = "radiative_core_main_sequence".equals(visual.surfaceStyle());
                 if (strength > 0 || convective || radiative) {
-                    int shells = strength > 0 ? 4 : (convective ? 3 : 1);
+                    int shells = convective ? 3 : 1;
+                    if (strength > 0) {
+                        shells = 4;
+                    }
                     for (int shell = 0; shell < shells; shell++) {
                         float flow = (visual.flowProgress() * (2 + strength * 5) + shell / (float) shells) % 1;
                         float scale = strength > 0 ? 1.05f + flow * (0.5f + strength) : 1.012f + shell * 0.014f;
@@ -1891,10 +1894,17 @@ public class CFARenderer implements BlockEntityRenderer<CelestialForgingAnvilBlo
             radius = Math.max(radius, ringRadius(3) * be.getSmoothRingScale());
         } else {
             if (amplified && body instanceof StarData) {
-                int ring = largeDyson ? 5 : (smallDyson || penrose || coil || decompressor ? 4 : 0);
-                if (smallDyson && small) ring = 5;
-                if (largeDyson && !small) ring = 6;
-                if (ring != 0) radius = Math.max(radius, ringRadius(ring) * be.getSmoothRingScale());
+                int ring = 0;
+                if (largeDyson) {
+                    ring = small ? 5 : 6;
+                } else if (smallDyson && small) {
+                    ring = 5;
+                } else if (smallDyson || penrose || coil || decompressor) {
+                    ring = 4;
+                }
+                if (ring != 0) {
+                    radius = Math.max(radius, ringRadius(ring) * be.getSmoothRingScale());
+                }
             }
         }
         return radius;
@@ -1923,7 +1933,11 @@ public class CFARenderer implements BlockEntityRenderer<CelestialForgingAnvilBlo
             }
             if (bodyScale >= 0.001f) half = Math.max(half, bodyRadiusFactor(be, body, partialTicks) * bodyScale);
             if (body.ringType() != RingType.NONE) {
-                float multiplier = body instanceof RockyPlanetData ? 1.35f : (body instanceof GiantPlanetData ? 1.3f : 1.4f);
+                float multiplier = switch (body) {
+                    case RockyPlanetData ignored -> 1.35f;
+                    case GiantPlanetData ignored -> 1.3f;
+                    default -> 1.4f;
+                };
                 float ringScale = scale * multiplier;
                 if (ringScale >= 0.001f) {
                     half = Math.max(half, ringScale);

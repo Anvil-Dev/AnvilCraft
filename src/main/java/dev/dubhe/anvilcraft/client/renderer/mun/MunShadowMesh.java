@@ -309,14 +309,24 @@ final class MunShadowMesh implements AutoCloseable {
         boolean columns(int[] columns, int height, int slice) {
             if (slice >= height + 35 || this.full()) return true;
             if (this.columnFaces.length != 16 * height) this.columnFaces = new int[16 * height];
-            int axis = slice < 17 ? 0 : (slice < height + 18 ? 1 : 2);
-            int plane = axis == 0 ? slice : (axis == 1 ? slice - 17 : slice - height - 18);
+            int axis;
+            int plane;
+            if (slice < 17) {
+                axis = 0;
+                plane = slice;
+            } else if (slice < height + 18) {
+                axis = 1;
+                plane = slice - 17;
+            } else {
+                axis = 2;
+                plane = slice - height - 18;
+            }
             int rows = axis == 1 ? 16 : height;
             for (int v = 0; v < rows; v++) {
                 for (int u = 0; u < 16; u++) {
                     boolean before = occupied(columns, height, axis, plane - 1, u, v);
                     boolean after = occupied(columns, height, axis, plane, u, v);
-                    this.columnFaces[v * 16 + u] = before == after ? 0 : (before ? 1 : -1);
+                    this.columnFaces[v * 16 + u] = Boolean.compare(before, after);
                 }
             }
             this.faces(this.columnFaces, axis, plane, rows);
@@ -327,7 +337,11 @@ final class MunShadowMesh implements AutoCloseable {
             if (plane < 0 || plane >= (axis == 1 ? height : 16)) return false;
             int x = axis == 0 ? plane : u;
             int y = axis == 1 ? plane : v;
-            int z = axis == 0 ? u : (axis == 1 ? v : plane);
+            int z = switch (axis) {
+                case 0 -> u;
+                case 1 -> v;
+                default -> plane;
+            };
             return (columns[(y >> 5) * 256 + z * 16 + x] & (1 << (y & 31))) != 0;
         }
 
@@ -352,8 +366,12 @@ final class MunShadowMesh implements AutoCloseable {
                     for (int index : TRIANGLE_INDICES) {
                         float a = u + (index == 1 || index == 2 ? width : 0);
                         float b = v + (index >= 2 ? height : 0);
-                        this.vertex(axis == 0 ? plane : a, axis == 1 ? plane : b,
-                            axis == 0 ? a : (axis == 1 ? b : plane), 0, 0, true, 255);
+                        float z = switch (axis) {
+                            case 0 -> a;
+                            case 1 -> b;
+                            default -> plane;
+                        };
+                        this.vertex(axis == 0 ? plane : a, axis == 1 ? plane : b, z, 0, 0, true, 255);
                     }
                 }
             }
