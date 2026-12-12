@@ -5,6 +5,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.neoforged.neoforge.network.PacketDistributor;
+import org.jspecify.annotations.Nullable;
 
 import java.util.Collection;
 import java.util.Collections;
@@ -26,8 +27,11 @@ public class PowerGridManager {
 
     public synchronized void addComponent(IPowerComponent component) {
         try {
-            if (component.getCurrentLevel() == null) return;
-            this.addQueue.offer(Map.entry(component.getCurrentLevel(), component), 500, TimeUnit.MICROSECONDS);
+            @Nullable Level level = component.getCurrentLevel();
+            if (level == null) {
+                return;
+            }
+            this.addQueue.offer(Map.entry(level, component), 500, TimeUnit.MICROSECONDS);
         } catch (InterruptedException e) {
             throw new RuntimeException(e);
         }
@@ -58,10 +62,15 @@ public class PowerGridManager {
             Map.Entry<Level, IPowerComponent> entry = this.addQueue.poll();
             if (entry == null) continue;
             IPowerComponent component = entry.getValue();
+            Level level = entry.getKey();
+            // 元件可能在排队期间被卸载或移到其他世界，旧请求不能再参与合网。
+            if (component.getCurrentLevel() != level) {
+                continue;
+            }
             if (component instanceof BlockEntity entity && entity.isRemoved()) continue;
             if (component.getComponentType() == PowerComponentType.INVALID) continue;
             AtomicReference<PowerGrid> grid = new AtomicReference<>(null);
-            Set<PowerGrid> grids = this.getGridSet(entry.getKey());
+            Set<PowerGrid> grids = this.getGridSet(level);
             Set<PowerGrid> remove = Collections.synchronizedSet(new HashSet<>());
             grids.forEach(powerGrid -> {
                 if (powerGrid.markedRemoval || !powerGrid.isInRange(component)) return;
@@ -74,8 +83,8 @@ public class PowerGridManager {
                 }
             });
             grids.removeAll(remove);
-            if (grid.get() == null && component.getCurrentLevel() != null) {
-                grid.set(new PowerGrid(component.getCurrentLevel()));
+            if (grid.get() == null) {
+                grid.set(new PowerGrid(level));
             }
             grid.get().add(component);
             grids.add(grid.get());
