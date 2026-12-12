@@ -1,5 +1,6 @@
 package dev.dubhe.anvilcraft.building;
 
+import dev.anvilcraft.lib.v2.blueprint.StructureScanner;
 import dev.dubhe.anvilcraft.block.cake.LargeCakeBlock;
 import dev.dubhe.anvilcraft.block.multipart.AbstractMultiPartBlock;
 import dev.dubhe.anvilcraft.item.block.LargeCakeBlockItem;
@@ -197,13 +198,12 @@ public final class BlueprintMultiblocks {
     }
 
     public static List<PlacedBlock> expand(StructureSnapshot snapshot, BlueprintPlacement placement, int layer) {
-        List<PlacedBlock> blocks = new ArrayList<>();
-        for (var entry : snapshot.blocks()) {
-            if (layer >= 0 && entry.pos().getY() != layer) continue;
-            BlockState state = snapshot.stateOf(entry);
-            if (OrdinaryBlockAdapter.mapping(state) == OrdinaryBlockAdapter.Mapping.AIR) continue;
-            blocks.add(new PlacedBlock(placement.worldOf(entry.pos()), placement.stateOf(state), entry.nbt()));
-        }
-        return List.copyOf(blocks);
+        return StructureScanner.plan(
+            snapshot.blocks(), placement, layer,
+            StructureSnapshot.BlockEntry::pos,
+            snapshot::stateOf,
+            state -> OrdinaryBlockAdapter.mapping(state) != OrdinaryBlockAdapter.Mapping.AIR,
+            (pos, state, entry) -> new PlacedBlock(pos, state, entry.nbt())
+        );
     }
 }
