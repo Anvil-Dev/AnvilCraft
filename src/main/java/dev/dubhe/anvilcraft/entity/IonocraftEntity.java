@@ -132,8 +132,9 @@ public class IonocraftEntity extends VehicleEntity {
 
     private Optional<SimplePowerGrid> clientFindPowerGridContains(AABB aabb) {
         Collection<SimplePowerGrid> powerGrids = PowerGridSupport.getGridMap().values();
+        String dimension = this.level().dimension().identifier().toString();
         for (SimplePowerGrid it : powerGrids) {
-            if (it.collideFast(aabb)) {
+            if (it.getLevel().equals(dimension) && it.collideFast(aabb)) {
                 return Optional.of(it);
             }
         }

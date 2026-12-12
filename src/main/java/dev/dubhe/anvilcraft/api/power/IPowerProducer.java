@@ -39,7 +39,7 @@ public interface IPowerProducer extends IPowerComponent {
 
     /// 实际电量
     default int getServerPower() {
-        Optional<SimplePowerGrid> s = SimplePowerGrid.findPowerGrid(this.getPos());
+        Optional<SimplePowerGrid> s = PowerGridIndex.find(this.getCurrentLevel(), this.getPos());
         if (s.isPresent()) {
             if (s.get().getConsume() > s.get().getGenerate()) {
                 return 0;

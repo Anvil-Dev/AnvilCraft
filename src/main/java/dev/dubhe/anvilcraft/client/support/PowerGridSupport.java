@@ -1,9 +1,11 @@
 package dev.dubhe.anvilcraft.client.support;
 
+import com.google.common.collect.Maps;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import dev.anvilcraft.lib.v2.util.client.Line;
 import dev.dubhe.anvilcraft.api.power.PowerComponentInfo;
+import dev.dubhe.anvilcraft.api.power.PowerGridIndex;
 import dev.dubhe.anvilcraft.api.power.SimplePowerGrid;
 import dev.dubhe.anvilcraft.client.AnvilCraftClient;
 import dev.dubhe.anvilcraft.client.init.ModRenderTypes;
@@ -15,8 +17,7 @@ import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.core.BlockPos;
-import net.minecraft.resources.ResourceKey;
-import net.minecraft.world.level.Level;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
@@ -29,74 +30,46 @@ import java.util.Optional;
 import java.util.concurrent.ConcurrentHashMap;
 
 public class PowerGridSupport {
-    private static final Map<Integer, SimplePowerGrid> GRID_MAP = new ConcurrentHashMap<>();
-    private static final Map<String, Map<BlockPos, SimplePowerGrid>> GRID_BY_LEVEL_AND_POS = new ConcurrentHashMap<>();
-    private static final Object GRID_LOCK = new Object();
-
-    private static final Map<Integer, PendingGridSync> PENDING = Collections.synchronizedMap(new HashMap<>());
-    private static volatile @Nullable ResourceKey<Level> cachedLevelKey;
-    private static volatile @Nullable String cachedLevelId;
+    private static final Map<Integer, PowerGridVisual> VISUALS = new ConcurrentHashMap<>();
+    private static final Map<Integer, SimplePowerGrid> GRIDS = Collections.unmodifiableMap(
+        Maps.transformValues(VISUALS, visual -> visual.grid)
+    );
+    private static final Map<Integer, PendingGridSync> PENDING = new HashMap<>();
 
     public static Map<Integer, SimplePowerGrid> getGridMap() {
-        return PowerGridSupport.GRID_MAP;
+        return GRIDS;
     }
 
     public static Optional<SimplePowerGrid> findGrid(BlockPos pos) {
-        String level = PowerGridSupport.currentLevelId();
-        if (level != null) {
-            return PowerGridSupport.findGrid(level, pos);
-        }
-        for (Map<BlockPos, SimplePowerGrid> posMap : PowerGridSupport.GRID_BY_LEVEL_AND_POS.values()) {
-            SimplePowerGrid grid = posMap.get(pos);
-            if (grid != null) {
-                return Optional.of(grid);
-            }
-        }
-        return Optional.empty();
+        return PowerGridIndex.find(Minecraft.getInstance().level, pos);
     }
 
     public static Optional<SimplePowerGrid> findGrid(String level, BlockPos pos) {
-        Map<BlockPos, SimplePowerGrid> posMap = PowerGridSupport.GRID_BY_LEVEL_AND_POS.get(level);
-        if (posMap == null) {
-            return Optional.empty();
-        }
-        return Optional.ofNullable(posMap.get(pos));
+        return PowerGridIndex.find(Identifier.parse(level), pos);
     }
 
-    private static @Nullable String currentLevelId() {
-        Minecraft minecraft = Minecraft.getInstance();
-        if (minecraft == null || minecraft.level == null) {
-            return null;
-        }
-        ResourceKey<Level> dimension = minecraft.level.dimension();
-        if (dimension == PowerGridSupport.cachedLevelKey) {
-            return PowerGridSupport.cachedLevelId;
-        }
-        String levelId = dimension.identifier().toString();
-        PowerGridSupport.cachedLevelId = levelId;
-        PowerGridSupport.cachedLevelKey = dimension;
-        return levelId;
-    }
-
-    /// 渲染
     public static void submitPowerGridBounds(PoseStack poseStack, SubmitNodeCollector nodeCollector, Vec3 camera) {
-        if (Minecraft.getInstance().level == null) return;
-        String level = Minecraft.getInstance().level.dimension().identifier().toString();
-        List<SimplePowerGrid> gridsToRender = new ArrayList<>();
-        for (SimplePowerGrid grid : PowerGridSupport.GRID_MAP.values()) {
-            if (!grid.shouldRender(camera)) continue;
-            if (!grid.getLevel().equals(level)) continue;
-            grid.requestGridOutline();
-            if (grid.getPowerGridBoundLines().isEmpty()) continue;
-            gridsToRender.add(grid);
+        Minecraft client = Minecraft.getInstance();
+        if (client.level == null) {
+            return;
         }
-        if (gridsToRender.isEmpty()) return;
+        String level = client.level.dimension().identifier().toString();
+        int distance = client.options.getEffectiveRenderDistance() * 16;
+        List<PowerGridVisual> gridsToRender = new ArrayList<>();
+        for (PowerGridVisual grid : VISUALS.values()) {
+            if (grid.visible(level, camera, distance) && !grid.outline().isEmpty()) {
+                gridsToRender.add(grid);
+            }
+        }
+        if (gridsToRender.isEmpty()) {
+            return;
+        }
         float width = lineWidth();
         nodeCollector.submitCustomGeometry(
             poseStack, RenderTypes.lines(), (pose, buffer) -> {
-                for (SimplePowerGrid grid : gridsToRender) {
-                    for (Line line : grid.getPowerGridBoundLines()) {
-                        renderLine(line, pose, buffer, camera, grid.getColor(), width);
+                for (PowerGridVisual grid : gridsToRender) {
+                    for (Line line : grid.outline()) {
+                        renderLine(line, pose, buffer, camera, grid.color, width);
                     }
                 }
             }
@@ -117,18 +90,26 @@ public class PowerGridSupport {
         PoseStack poseStack, SubmitNodeCollector collector, Vec3 camera,
         RenderType renderType
     ) {
-        if (!AnvilCraftClient.CONFIG.graphics.renderPowerTransmitterLines || Minecraft.getInstance().level == null) return;
-        String level = Minecraft.getInstance().level.dimension().identifier().toString();
+        Minecraft client = Minecraft.getInstance();
+        if (!AnvilCraftClient.CONFIG.graphics.renderPowerTransmitterLines || client.level == null) {
+            return;
+        }
+        String level = client.level.dimension().identifier().toString();
+        int distance = client.options.getEffectiveRenderDistance() * 16;
         List<Line> lines = new ArrayList<>();
-        synchronized (GRID_MAP) {
-            for (SimplePowerGrid grid : GRID_MAP.values()) {
-                if (grid.shouldRender(camera) && grid.getLevel().equals(level)) lines.addAll(grid.getPowerTransmitterLines());
+        for (PowerGridVisual visual : VISUALS.values()) {
+            if (!visual.links.isEmpty() && visual.visible(level, camera, distance)) {
+                lines.addAll(visual.links);
             }
         }
-        if (lines.isEmpty()) return;
+        if (lines.isEmpty()) {
+            return;
+        }
         float width = lineWidth();
         collector.submitCustomGeometry(poseStack, renderType, (pose, buffer) -> {
-            for (Line line : lines) renderLine(line, pose, buffer, camera, Constant.TRANSMITTER_LINE_COLOR, width);
+            for (Line line : lines) {
+                renderLine(line, pose, buffer, camera, Constant.TRANSMITTER_LINE_COLOR, width);
+            }
         });
     }
 
@@ -146,56 +127,73 @@ public class PowerGridSupport {
             (float) (line.end().z - camera.z)).setColor(color).setLineWidth(width).setNormal(pose, dx, dy, dz);
     }
 
-    public static void mergeSyncChunk(PowerGridSyncChunkPacket packet) {
+    public static synchronized void mergeSyncChunk(PowerGridSyncChunkPacket packet) {
         int count = packet.totalChunks();
         int index = packet.chunkIndex();
-        if (count <= 0 || index < 0 || index >= count) return;
-        PENDING.compute(packet.gridId(), (id, pending) -> {
-            if (pending == null || pending.count != count) pending = new PendingGridSync(count);
-            pending.chunks.put(index, packet.components());
-            if (!pending.complete()) return pending;
-            List<PowerComponentInfo> components = new ArrayList<>();
-            for (int part = 0; part < count; part++) components.addAll(pending.chunks.get(part));
-            installGrid(new SimplePowerGrid(packet.gridId(), packet.level(), packet.pos(), components,
-                packet.generate(), packet.consume(), packet.infinitePower()));
-            return null;
-        });
+        if (count <= 0 || index < 0 || index >= count) {
+            return;
+        }
+        int id = packet.gridId();
+        @Nullable PendingGridSync pending = PENDING.get(id);
+        if (pending == null || !pending.matches(packet)) {
+            pending = new PendingGridSync(packet);
+            PENDING.put(id, pending);
+        }
+        pending.chunks.put(index, packet.components());
+        if (!pending.complete()) {
+            return;
+        }
+        List<PowerComponentInfo> components = new ArrayList<>();
+        for (int part = 0; part < count; part++) {
+            components.addAll(pending.chunks.get(part));
+        }
+        acceptGrid(new SimplePowerGrid(id, packet.level(), packet.pos(), components,
+            packet.generate(), packet.consume(), packet.infinitePower()));
     }
 
-    public static void acceptGrid(SimplePowerGrid grid) {
-        PENDING.remove(grid.getId());
-        installGrid(grid);
-    }
-
-    private static void installGrid(SimplePowerGrid grid) {
-        synchronized (PowerGridSupport.GRID_LOCK) {
-            SimplePowerGrid previous = PowerGridSupport.GRID_MAP.put(grid.getId(), grid);
-            grid.rebuildTransmitterVisualLines(previous);
-            PowerGridSupport.indexGrid(grid);
-            if (previous != null && previous != grid) {
-                PowerGridSupport.unindexGrid(previous);
-                previous.destroy();
-            }
+    public static synchronized void acceptGrid(SimplePowerGrid grid) {
+        int id = grid.getId();
+        if (grid.getPowerComponentInfoList().isEmpty()) {
+            removeGrid(id);
+            return;
+        }
+        PENDING.remove(id);
+        @Nullable PowerGridVisual previous = VISUALS.get(id);
+        if (previous != null && previous.grid == grid) {
+            return;
+        }
+        PowerGridVisual visual = new PowerGridVisual(grid, previous);
+        VISUALS.put(id, visual);
+        PowerGridIndex.index(grid);
+        if (previous != null) {
+            PowerGridIndex.remove(previous.grid);
+            previous.cancel();
         }
     }
 
-    public static void removeGrid(int id) {
-        PowerGridSupport.PENDING.remove(id);
-        synchronized (PowerGridSupport.GRID_LOCK) {
-            SimplePowerGrid grid = PowerGridSupport.GRID_MAP.remove(id);
-            if (grid != null) {
-                PowerGridSupport.unindexGrid(grid);
-                grid.destroy();
-            }
+    public static synchronized void removeGrid(int id) {
+        PENDING.remove(id);
+        @Nullable PowerGridVisual visual = VISUALS.remove(id);
+        if (visual != null) {
+            PowerGridIndex.remove(visual.grid);
+            visual.cancel();
         }
     }
 
     private static final class PendingGridSync {
         private final int count;
+        private final String level;
+        private final BlockPos origin;
         private final Map<Integer, List<PowerComponentInfo>> chunks = new HashMap<>();
 
-        private PendingGridSync(int size) {
-            this.count = size;
+        private PendingGridSync(PowerGridSyncChunkPacket packet) {
+            this.count = packet.totalChunks();
+            this.level = packet.level();
+            this.origin = packet.pos().immutable();
+        }
+
+        private boolean matches(PowerGridSyncChunkPacket packet) {
+            return this.count == packet.totalChunks() && this.level.equals(packet.level()) && this.origin.equals(packet.pos());
         }
 
         private boolean complete() {
@@ -203,38 +201,11 @@ public class PowerGridSupport {
         }
     }
 
-    public static void clearAllGrid() {
-        PowerGridSupport.PENDING.clear();
-        synchronized (PowerGridSupport.GRID_LOCK) {
-            SimplePowerGrid.recreateExecutorLimitedParallelism();
-            for (SimplePowerGrid value : PowerGridSupport.GRID_MAP.values()) {
-                value.destroy();
-            }
-            PowerGridSupport.GRID_MAP.clear();
-            PowerGridSupport.GRID_BY_LEVEL_AND_POS.clear();
-        }
-    }
-
-    private static void indexGrid(SimplePowerGrid grid) {
-        Map<BlockPos, SimplePowerGrid> posMap = PowerGridSupport.GRID_BY_LEVEL_AND_POS.computeIfAbsent(
-            grid.getLevel(),
-            ignored -> new ConcurrentHashMap<>()
-        );
-        for (BlockPos block : grid.getBlocks()) {
-            posMap.put(block, grid);
-        }
-    }
-
-    private static void unindexGrid(SimplePowerGrid grid) {
-        Map<BlockPos, SimplePowerGrid> posMap = PowerGridSupport.GRID_BY_LEVEL_AND_POS.get(grid.getLevel());
-        if (posMap == null) {
-            return;
-        }
-        for (BlockPos block : grid.getBlocks()) {
-            posMap.remove(block, grid);
-        }
-        if (posMap.isEmpty()) {
-            PowerGridSupport.GRID_BY_LEVEL_AND_POS.remove(grid.getLevel(), posMap);
-        }
+    public static synchronized void clearAllGrid() {
+        PENDING.clear();
+        VISUALS.values().forEach(PowerGridVisual::cancel);
+        VISUALS.clear();
+        PowerGridIndex.clear();
+        PowerGridVisual.shutdown();
     }
 }
