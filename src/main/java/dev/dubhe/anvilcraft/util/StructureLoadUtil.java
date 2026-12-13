@@ -99,7 +99,7 @@ public class StructureLoadUtil {
         }
         try {
             var snapshot = BlueprintNormalizer.load(tag, level.registryAccess(), disk.direction(), disk.upsideDown());
-            var result = Optional.of(PlacerGrid.fit(snapshot, disk.direction()) != null);
+            var result = Optional.of(PlacerGrid.fit(snapshot, disk.direction(), false) != null);
             PLACER_CHECKS.put(key, result);
             return result;
         } catch (ConstructionBlueprintException | RuntimeException exception) {
@@ -222,6 +222,11 @@ public class StructureLoadUtil {
      */
     @Nullable
     public static StructureData loadStructureFromDisk(Level level, ItemStack diskStack) {
+        return loadStructureFromDisk(level, diskStack, false);
+    }
+
+    /** 网格贴合放置器的安装面，磁盘的倒挂标记只用于还原扫描坐标。 */
+    public static @Nullable StructureData loadStructureFromDisk(Level level, ItemStack diskStack, boolean upsideDown) {
         // 不过滤多方块方块，保留所有部件以便智能放置器正确应用蓝图状态
 
         // 从磁盘读取结构信息
@@ -266,7 +271,7 @@ public class StructureLoadUtil {
             // 解析结构数据
             HolderLookup.Provider registry = level.registryAccess();
             StructureData data = new StructureData(structureDiskData);
-            StructureLoadUtil.parseStructureNBT(data, structureTag, registry);
+            StructureLoadUtil.parseStructureNBT(data, structureTag, registry, upsideDown);
 
             // LOGGER.debug("Structure loaded: {} ({} blocks)", structureName, data.blocks.size());
             return data;
@@ -286,12 +291,13 @@ public class StructureLoadUtil {
     private static void parseStructureNBT(
         StructureData data,
         CompoundTag tag,
-        HolderLookup.Provider registry
+        HolderLookup.Provider registry,
+        boolean upsideDown
     ) throws ConstructionBlueprintException {
         StructureDiskData diskData = data.diskData;
         var snapshot = BlueprintNormalizer.load(tag, registry, diskData.direction(), diskData.upsideDown());
         var groups = BlueprintMultiblocks.partialGroups(snapshot);
-        var grid = PlacerGrid.fit(snapshot, diskData.direction(), groups);
+        var grid = PlacerGrid.fit(snapshot, diskData.direction(), upsideDown, groups);
         if (grid == null) {
             return;
         }
