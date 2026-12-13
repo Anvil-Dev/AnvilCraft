@@ -29,7 +29,7 @@ public class LevelEventListener {
             // 网络缓存不持久化，区块进入服务端内存时必须用其中的导线作为重建种子。
             RedstoneWireNetworkManager.chunkLoaded(serverLevel, event.getChunk());
             // 流体管网缓存持有扫描时解析出的容器处理器对象，重新加载的方块实体是新实例，需要重扫才能纳入。
-            FluidNetworkManager.INSTANCE.markDirty(serverLevel);
+            FluidNetworkManager.INSTANCE.onChunkLoad(serverLevel, event.getChunk().getPos());
         }
     }
 
@@ -39,7 +39,7 @@ public class LevelEventListener {
             // 主动拆除跨区块缓存，避免网络继续引用已卸载节点或从其读取幽灵信号。
             RedstoneWireNetworkManager.chunkUnloaded(serverLevel, event.getChunk().getPos());
             // 流体管网缓存引用区块内容器的处理器对象，重扫后才会排除未加载的位置。
-            FluidNetworkManager.INSTANCE.markDirty(serverLevel);
+            FluidNetworkManager.INSTANCE.onChunkUnload(serverLevel, event.getChunk().getPos());
         } else if (event.getLevel() instanceof Level level) {
             RedstoneWireClientPowerCache.clearChunk(level, event.getChunk().getPos());
         }
