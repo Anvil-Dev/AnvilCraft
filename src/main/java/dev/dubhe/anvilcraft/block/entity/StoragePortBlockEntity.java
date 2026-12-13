@@ -6,6 +6,7 @@ import dev.dubhe.anvilcraft.api.StoragePortManager;
 import dev.dubhe.anvilcraft.api.item.ICannotFitInStationItem;
 import dev.dubhe.anvilcraft.api.itemhandler.IItemResourceHandlerHolder;
 import dev.dubhe.anvilcraft.api.itemhandler.ItemHandlerUtil;
+import dev.dubhe.anvilcraft.api.storage.StoragePortTopologies;
 import dev.dubhe.anvilcraft.block.entity.storage.StorageBlockEntity;
 import dev.dubhe.anvilcraft.block.logistics.storage.AbstractStoragePortBlock;
 import dev.dubhe.anvilcraft.block.logistics.storage.StoragePortBlock;
@@ -191,6 +192,9 @@ public class StoragePortBlockEntity extends BlockEntity implements IItemResource
         }
         this.setChanged();
         this.refreshAvailableItems();
+        if (this.level != null && !this.level.isClientSide()) {
+            StoragePortConsolidatorBlockEntity.invalidateMarks(this.level, this.worldPosition);
+        }
         if (this.level != null) {
             this.level.sendBlockUpdated(this.worldPosition, this.getBlockState(), this.getBlockState(), Block.UPDATE_ALL);
         }
@@ -443,9 +447,10 @@ public class StoragePortBlockEntity extends BlockEntity implements IItemResource
         if (this.level == null) {
             return;
         }
-        BlockPos core = StoragePortManager.findSoleCore(this.level, this.worldPosition);
-        UUID nextId = core != null && this.level.getBlockEntity(core) instanceof StorageBlockEntity storage
-            ? storage.getId() : null;
+        StoragePortTopologies.ComponentSnapshot snapshot =
+            StoragePortTopologies.snapshot(this.level, this.worldPosition);
+        BlockPos core = snapshot.corePos();
+        UUID nextId = snapshot.storageId();
         boolean changed = !Objects.equals(this.storageId, nextId);
         if (changed) {
             StoragePortManager.unregister(this.storageId, this.level.dimension(), this.worldPosition);
