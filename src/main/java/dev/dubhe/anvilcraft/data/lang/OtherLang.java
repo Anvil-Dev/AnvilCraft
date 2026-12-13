@@ -39,6 +39,7 @@ public class OtherLang {
         provider.add("pack.anvilcraft.builtin_pack", "AnvilCraft Builtin ResourcePack");
         provider.add("pack.anvilcraft.builtin_data_pack", "AnvilCraft Builtin DataPack");
         provider.add("pack.anvilcraft.transparent_cauldron.description", "Transparent Cauldron");
+        provider.add("pack.anvilcraft.old_resonator_heavy_halberd.description", "Old Resonator & Heavy Halberd");
         provider.add("pack.anvilcraft.first_ancient_debris.description", "First Ancient Debris");
 
         // 原版没有维度名的翻译键，这里补齐矿物涌泉等界面需要展示的维度
