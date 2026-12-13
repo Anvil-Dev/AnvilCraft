@@ -3,6 +3,7 @@ package dev.dubhe.anvilcraft.item;
 import dev.dubhe.anvilcraft.api.tooltip.providers.IItemTooltipProvider;
 import dev.dubhe.anvilcraft.init.item.ModComponents;
 import dev.dubhe.anvilcraft.item.property.component.StructureDiskData;
+import dev.dubhe.anvilcraft.util.StructureLoadUtil;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.Item;
@@ -40,12 +41,15 @@ public class StructureDiskItem extends Item implements IItemTooltipProvider {
             String sizeText = sizeX + " x " + sizeY + " x " + sizeZ;
             builder.accept(Component.translatable("item.anvilcraft.structure_disk.size", sizeText));
 
-            // 检查结构是否超过5x5x5
-            if (sizeX <= 5 && sizeY <= 5 && sizeZ <= 5) {
+            var fits = StructureLoadUtil.fitsPlacer(context.level(), structureDiskData);
+            if (fits.isEmpty()) {
+                return;
+            }
+            if (fits.get()) {
                 builder.accept(Component.translatable("item.anvilcraft.structure_disk.fit_placer")
                     .withStyle(ChatFormatting.GREEN));
             } else {
-                builder.accept(Component.translatable("item.anvilcraft.structure_disk.too_large_for_placer")
+                builder.accept(Component.translatable("item.anvilcraft.structure_disk.targets_out_of_range")
                     .withStyle(ChatFormatting.RED));
             }
         }
