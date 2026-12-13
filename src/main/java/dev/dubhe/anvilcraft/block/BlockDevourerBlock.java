@@ -224,10 +224,6 @@ public class BlockDevourerBlock extends DirectionalBlock implements HammerRotate
         @Nullable List<IItemHandler> itemHandlerList, Vec3 center
     ) {
         if (PistonMoveGuard.isReserved(level, devourBlockPos)) return;
-        AABB aabb = new AABB(center.add(-0.125, -0.125, -0.125), center.add(0.125, 0.125, 0.125));
-        final boolean insertEnabled = itemHandlerList != null && !itemHandlerList.isEmpty();
-        final boolean dropOriginalPlace = !level.noCollision(aabb);
-
         if (filteredBlockPosList.contains(devourBlockPos)) return;
         BlockState devourBlockState = level.getBlockState(devourBlockPos);
         if (!DevourUtil.shouldDevour(devourBlockState)) return;
@@ -245,6 +241,10 @@ public class BlockDevourerBlock extends DirectionalBlock implements HammerRotate
             level.destroyBlock(devourBlockPos, false);
             return;
         }
+        // 碰撞查询放在全部提前返回之后：被跳过的位置和按概率直接破坏的位置不需要该结果，不再触发查询。
+        AABB aabb = new AABB(center.add(-0.125, -0.125, -0.125), center.add(0.125, 0.125, 0.125));
+        final boolean insertEnabled = itemHandlerList != null && !itemHandlerList.isEmpty();
+        final boolean dropOriginalPlace = !level.noCollision(aabb);
         if (miningEffect.isDisintegration()) {
             BreakBlockUtil.dropExperience(level, devourBlockPos, devourBlockState, miningEffect);
         }
