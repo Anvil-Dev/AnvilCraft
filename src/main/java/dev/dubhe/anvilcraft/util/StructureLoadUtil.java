@@ -93,7 +93,7 @@ public class StructureLoadUtil {
         }
         try {
             var snapshot = BlueprintNormalizer.load(tag, level.registryAccess(), disk.direction(), disk.upsideDown());
-            var result = Optional.of(PlacerGrid.fit(snapshot, disk.direction()) != null);
+            var result = Optional.of(PlacerGrid.fit(snapshot, disk.direction(), false) != null);
             PLACER_CHECKS.put(key, result);
             return result;
         } catch (Exception exception) {
@@ -228,6 +228,11 @@ public class StructureLoadUtil {
      */
     @Nullable
     public static StructureData loadStructureFromDisk(Level level, ItemStack diskStack) {
+        return loadStructureFromDisk(level, diskStack, false);
+    }
+
+    /** 网格贴合放置器的安装面，磁盘的倒挂标记只用于还原扫描坐标。 */
+    public static @Nullable StructureData loadStructureFromDisk(Level level, ItemStack diskStack, boolean upsideDown) {
         // 不过滤多方块方块，保留所有部件以便智能放置器正确应用蓝图状态
         // 从磁盘读取结构信息
         StructureDiskData structureDiskData = diskStack.get(ModComponents.STRUCTURE_DISK_DATA);
@@ -273,7 +278,7 @@ public class StructureLoadUtil {
             StructureData data = new StructureData(structureDiskData);
             var snapshot = BlueprintNormalizer.load(structureTag, registry, structureDiskData.direction(), structureDiskData.upsideDown());
             var groups = BlueprintMultiblocks.partialGroups(snapshot);
-            var grid = PlacerGrid.fit(snapshot, structureDiskData.direction(), groups);
+            var grid = PlacerGrid.fit(snapshot, structureDiskData.direction(), upsideDown, groups);
             if (grid == null) {
                 return null;
             }

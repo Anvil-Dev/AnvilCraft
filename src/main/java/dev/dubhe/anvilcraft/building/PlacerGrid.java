@@ -14,12 +14,12 @@ import java.util.List;
 public record PlacerGrid(BlueprintPlacement local, int width, int height, int depth) {
     public static final int SIZE = 5;
 
-    public static @Nullable PlacerGrid fit(StructureSnapshot snapshot, Direction facing) {
-        return fit(snapshot, facing, BlueprintMultiblocks.partialGroups(snapshot));
+    public static @Nullable PlacerGrid fit(StructureSnapshot snapshot, Direction facing, boolean upsideDown) {
+        return fit(snapshot, facing, upsideDown, BlueprintMultiblocks.partialGroups(snapshot));
     }
 
     public static @Nullable PlacerGrid fit(
-        StructureSnapshot snapshot, Direction facing, List<BlueprintMultiblocks.PartialGroup> groups
+        StructureSnapshot snapshot, Direction facing, boolean upsideDown, List<BlueprintMultiblocks.PartialGroup> groups
     ) {
         var frame = new BlueprintPlacement(BlockPos.ZERO, BlueprintPlacement.facingPlayer(facing, Direction.SOUTH), Mirror.NONE);
         var bounds = frame.bounds(snapshot.size());
@@ -49,9 +49,11 @@ public record PlacerGrid(BlueprintPlacement local, int width, int height, int de
             }
             var occupied = BoundingBox.encapsulatingPositions(snapshot.blocks().stream()
                 .map(entry -> frame.localOf(entry.pos())).toList()).orElseThrow();
+            // 正放贴底、倒挂贴顶，只有放置点超出网格时才沿竖直方向平移。
+            int baseY = upsideDown ? bounds.maxY() - Math.min(height, SIZE) + 1 : bounds.minY();
             origin = new BlockPos(
                 start(bounds.minX(), width, occupied.minX(), points.minX(), points.maxX()),
-                start(bounds.minY(), height, occupied.minY(), points.minY(), points.maxY()),
+                Math.clamp(baseY, points.maxY() - SIZE + 1, points.minY()),
                 start(bounds.minZ(), depth, occupied.minZ(), points.minZ(), points.maxZ())
             );
         }
