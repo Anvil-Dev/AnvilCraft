@@ -16,6 +16,8 @@ import dev.dubhe.anvilcraft.api.block.IIgnitableCauldron;
 import dev.dubhe.anvilcraft.api.entity.IEntityCauldron;
 import dev.dubhe.anvilcraft.api.fluid.IFluidHandlerHolder;
 import dev.dubhe.anvilcraft.api.fluid.LargeCauldronFluidHandler;
+import dev.dubhe.anvilcraft.block.FishTankBlock;
+import dev.dubhe.anvilcraft.block.entity.FishTankBlockEntity;
 import dev.dubhe.anvilcraft.block.entity.LargeCauldronBlockEntity;
 import dev.dubhe.anvilcraft.init.recipe.ModRecipePredicateTypes;
 import dev.dubhe.anvilcraft.recipe.anvil.util.WrapUtils;
@@ -137,8 +139,8 @@ public record HasCauldron(
 
         BlockPos pos = BlockPos.containing(context.getPos().add(this.offset()));
         BlockCache cache = context.computeIfAbsent(BlockCache.BLOCK_CACHE);
-        IEntityCauldron entityCauldron = findEntityCauldron(context, pos);
         BlockState state = cache.getBlockState(pos);
+        @Nullable IEntityCauldron entityCauldron = isFishTankSnapshot(cache, pos, state) ? null : findEntityCauldron(context, pos);
         if (!state.is(BlockTags.CAULDRONS) && entityCauldron == null) {
             return false;
         }
@@ -221,7 +223,8 @@ public record HasCauldron(
         if (context.getLevel().getRandom().nextFloat() > this.chance()) return;
         if (this.consume() == 0 && this.transforms().isEmpty()) return;
 
-        IEntityCauldron entityCauldron = findEntityCauldron(context, pos);
+        @Nullable IEntityCauldron entityCauldron = isFishTankSnapshot(cache, pos, cache.getBlockState(pos))
+            ? null : findEntityCauldron(context, pos);
         FluidStack curFluid = HasCauldron.getCurFluidStack(cache, pos, entityCauldron);
         double cur = HasCauldron.getCur(cache, pos, entityCauldron);
         double afterConsume = cur - this.consume();
@@ -440,6 +443,12 @@ public record HasCauldron(
             }
             return List.copyOf(candidates);
         });
+    }
+
+    private static boolean isFishTankSnapshot(BlockCache cache, BlockPos pos, BlockState state) {
+        // 鱼缸副本没有世界引用。模拟批次可能因输出已满而被舍弃，此时不能对附近的实体锅执行流体操作。
+        return state.getBlock() instanceof FishTankBlock
+            && cache.getBlockEntity(pos) instanceof FishTankBlockEntity tank && !tank.hasLevel();
     }
 
     private static @Nullable IEntityCauldron findEntityCauldron(InWorldRecipeContext context, BlockPos pos) {
