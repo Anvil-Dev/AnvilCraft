@@ -21,10 +21,12 @@ import dev.anvilcraft.lib.v2.recipe.util.InWorldRecipeManager;
 import dev.anvilcraft.lib.v2.recipe.util.ItemBatchPlan;
 import dev.anvilcraft.lib.v2.recipe.util.Range;
 import dev.dubhe.anvilcraft.AnvilCraft;
+import dev.dubhe.anvilcraft.api.recipe.CauldronProcessing;
 import dev.dubhe.anvilcraft.block.entity.FishTankBlockEntity;
 import dev.dubhe.anvilcraft.init.recipe.ModRecipeTriggers;
 import dev.dubhe.anvilcraft.recipe.anvil.outcome.DamageAnvil;
 import dev.dubhe.anvilcraft.recipe.anvil.outcome.RoyalPreferenceOutcome;
+import dev.dubhe.anvilcraft.recipe.anvil.predicate.block.HasCauldronProcessor;
 import dev.dubhe.anvilcraft.recipe.anvil.wrap.AbstractProcessRecipe;
 import dev.dubhe.anvilcraft.recipe.anvil.wrap.FastCookingRecipe;
 import dev.dubhe.anvilcraft.recipe.anvil.wrap.ItemCompressRecipe;
@@ -75,17 +77,13 @@ public final class FishTankRecipes {
                 }
                 continue;
             }
-            if (!canMatch(recipe, impact, tank)) {
+            int limit = batchLimit(process, impact, tank);
+            if (limit == 0) {
                 continue;
             }
             FishTankBlockEntity snapshot = tank.copyForRecipe();
             List<ItemStack> inputs = stacks(tank.getInput());
             List<BatchState> batches = new ArrayList<>();
-            int limit = Math.min(process.maxEfficiency(), AnvilLibRecipe.CONFIG.inWorldRecipeMaxEfficiency);
-            // 压榨只消耗一个世界方块，提交前每批的独立方块缓存都会读到同一份原料。
-            if (recipe.getClass() == SqueezingRecipe.class) {
-                limit = Math.min(limit, 1);
-            }
             Predicate<ItemBatchPlan.Batch> prepare = batch -> prepare(holder, impact, tank, snapshot, batches, batch);
             ItemBatchPlan.SlotCapacity capacity = (slot, stack) -> tank.getOutputHandler().getSlotLimit(slot);
             ItemBatchPlan plan = tank.isProcessingOutput()
@@ -114,47 +112,115 @@ public final class FishTankRecipes {
         return true;
     }
 
-    private static boolean canMatch(InWorldRecipe recipe, InWorldRecipeContext impact, FishTankBlockEntity tank) {
+    private static int batchLimit(AbstractProcessRecipe<?> recipe, InWorldRecipeContext impact, FishTankBlockEntity tank) {
+        int limit = Math.min(recipe.maxEfficiency(), AnvilLibRecipe.CONFIG.inWorldRecipeMaxEfficiency);
         if (recipe.getClass() == SqueezingRecipe.class) {
-            // 压榨原料可能位于鱼缸上方，必须按条件的偏移查找原料方块。
             for (var predicate : recipe.nonConflicting()) {
                 if (predicate instanceof HasBlockIngredient block) {
                     BlockPos pos = BlockPos.containing(impact.getPos().add(block.getOffset()));
-                    if (block.getPredicate().cannotMatch(impact.getLevel().getBlockState(pos))) {
-                        return false;
+                    if (!block.getPredicate().testWithoutEntity(impact.getLevel().getBlockState(pos))) {
+                        return 0;
                     }
                 }
             }
+            // 每批使用独立的方块缓存，提交前只能压榨同一位置的原料一次。
+            return Math.min(limit, 1);
         }
         if (!ITEM_RECIPES.contains(recipe.getClass())) {
-            return true;
+            return limit;
         }
-        // 只按物品类型计算数量上限。组件、来源和多个条件争用同一槽位仍由完整匹配判定。
-        IItemHandler input = tank.getInput();
+        limit = itemLimit(recipe, tank.getInput(), limit);
+        if (limit == 0) {
+            return 0;
+        }
+        for (var predicate : recipe.nonConflicting()) {
+            if (predicate instanceof HasCauldronProcessor processor) {
+                BlockPos pos = BlockPos.containing(impact.getPos().add(processor.offset()));
+                if (!CauldronProcessing.matches(processor.category(), impact.getLevel().getBlockState(pos))) {
+                    return 0;
+                }
+            }
+        }
+        return limit;
+    }
+
+    private static int itemLimit(InWorldRecipe recipe, IItemHandler input, int limit) {
         var predicates = recipe.conflicting();
+        int used = 0;
+        boolean shared = false;
+        int @Nullable [] candidates = null;
         for (int index = 0; index < predicates.size(); index++) {
             if (!(predicates.get(index) instanceof HasItemIngredient ingredient)) {
                 continue;
             }
-            @Nullable HolderSet<Item> types = ingredient.getItem().items().orElse(null);
+            var item = ingredient.getItem();
+            @Nullable HolderSet<Item> types = item.items().orElse(null);
             if (types != null && !(types instanceof HolderSet.Direct<?>) && types.getClass() != HolderSet.Named.class) {
                 continue;
             }
-            int missing = ingredient.getItem().count();
+            // 扣料可能改变子谓词的结果，预检只使用物品类型和组件。
+            int slots = 0;
+            int available = 0;
             for (int slot = 0; slot < input.getSlots(); slot++) {
                 ItemStack stack = input.getStackInSlot(slot);
-                if (!stack.isEmpty() && (types == null || stack.is(types))) {
-                    missing -= stack.getCount();
-                    if (missing <= 0) {
-                        break;
-                    }
+                if (!stack.isEmpty() && (types == null || stack.is(types)) && item.components().test(stack)) {
+                    available += stack.getCount();
+                    slots |= 1 << slot;
                 }
             }
-            if (missing > 0) {
-                return false;
+            if (available < item.count()) {
+                return 0;
+            }
+            if (ingredient.isConsume()) {
+                limit = Math.min(limit, available / item.count());
+            }
+            if (predicates.size() > 1 && input.getSlots() <= 8) {
+                if (candidates == null) {
+                    candidates = new int[predicates.size()];
+                }
+                candidates[index] = slots;
+                shared |= (used & slots) != 0;
+                used |= slots;
             }
         }
-        return true;
+        if (!shared || candidates == null) {
+            return limit;
+        }
+
+        // 鱼缸两组库存各有八个槽。只检查命中槽的非空子集，避免无关原料的余量掩盖局部缺料。
+        for (int group = used; group != 0; group = (group - 1) & used) {
+            int consumed = 0;
+            int reserved = 0;
+            int covered = 0;
+            for (int index = 0; index < candidates.length; index++) {
+                int slots = candidates[index];
+                if (slots == 0 || (slots & group) != slots) {
+                    continue;
+                }
+                covered |= slots;
+                var ingredient = (HasItemIngredient) predicates.get(index);
+                if (ingredient.isConsume()) {
+                    consumed += ingredient.getItem().count();
+                } else {
+                    reserved += ingredient.getItem().count();
+                }
+            }
+            if (covered != group) {
+                continue;
+            }
+            int stock = 0;
+            for (int slots = group; slots != 0; slots &= slots - 1) {
+                stock += input.getStackInSlot(Integer.numberOfTrailingZeros(slots)).getCount();
+            }
+            if (consumed + reserved > stock) {
+                return 0;
+            }
+            // 催化剂每批归还，只需在最后一批扣料后留出一份。
+            if (consumed > 0) {
+                limit = Math.min(limit, (stock - reserved) / consumed);
+            }
+        }
+        return limit;
     }
 
     private static boolean prepare(
