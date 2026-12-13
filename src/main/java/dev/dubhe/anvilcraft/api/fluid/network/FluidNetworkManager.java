@@ -63,7 +63,12 @@ public final class FluidNetworkManager {
 
     // ---- 容器登记（自有容器生命周期与服务端方块实体事件共同调用） ----
 
-    /** 容器加载时注册。管道部件不注册（它们无 BlockEntity）。 */
+    /**
+     * 容器加载时注册。管道部件不注册（它们无 BlockEntity）。
+     *
+     * <p>重复注册也置脏：缓存网络持有扫描时解析出的处理器对象，同一位置登记不变时容器实例仍可能变化，
+     * 例如流体罐车进入已有容器的位置，或离开后位置仍被其他容器占用。</p>
+     */
     public void addContainer(Level level, BlockPos pos) {
         if (level.isClientSide()) {
             return;
@@ -90,7 +95,13 @@ public final class FluidNetworkManager {
         d.pendingContainers.add(pos.immutable());
     }
 
-    /** 容器移除时注销。 */
+    /**
+     * 容器移除时注销。
+     *
+     * <p>服务端的方块实体卸载事件对任意类型的方块实体都会调用本方法，未登记的位置也会进入这里。
+     * 只有登记集合真的移除了该位置才置脏。候选集合里的位置尚未确认是容器，从未参与网络构建，
+     * 只从候选集合移除时管网不变，因此不置脏。</p>
+     */
     public void removeContainer(Level level, BlockPos pos) {
         if (level.isClientSide()) {
             return;
@@ -99,8 +110,9 @@ public final class FluidNetworkManager {
         if (d != null) {
             d.pendingContainers.remove(pos);
             d.readyContainers.remove(pos);
-            d.containers.remove(pos);
-            d.dirty = true;
+            if (d.containers.remove(pos)) {
+                d.dirty = true;
+            }
         }
     }
 
