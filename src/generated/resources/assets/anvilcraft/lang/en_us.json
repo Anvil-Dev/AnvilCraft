@@ -1915,7 +1915,7 @@
   "screen.anvilcraft.button.pulse_generator.start_mode.loop": "Mode: Loop Mode",
   "screen.anvilcraft.button.pulse_generator.start_mode.rising": "Mode: Rising Mode",
   "screen.anvilcraft.button.record": "Retention item filtering: %s",
-  "screen.anvilcraft.button.redstone_control": "Redstone control on",
+  "screen.anvilcraft.button.redstone_control": "Redstone control on\nUse alternate signal to determine thresholds",
   "screen.anvilcraft.button.redstone_control_off": "Redstone control off",
   "screen.anvilcraft.button.reverse": "Output reverse",
   "screen.anvilcraft.button.reverse_off": "Output normal",
