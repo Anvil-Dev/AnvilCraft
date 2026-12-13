@@ -14,6 +14,8 @@ import dev.anvilcraft.lib.v2.recipe.outcome.IPlannedItemOutcome;
 import dev.anvilcraft.lib.v2.recipe.outcome.IRecipeOutcome;
 import dev.anvilcraft.lib.v2.recipe.outcome.PlannedItem;
 import dev.anvilcraft.lib.v2.recipe.predicate.IRecipePredicate;
+import dev.anvilcraft.lib.v2.recipe.predicate.block.HasBlockIngredient;
+import dev.anvilcraft.lib.v2.recipe.predicate.item.HasItemIngredient;
 import dev.anvilcraft.lib.v2.recipe.util.InWorldRecipeContext;
 import dev.anvilcraft.lib.v2.recipe.util.InWorldRecipeManager;
 import dev.anvilcraft.lib.v2.recipe.util.ItemBatchPlan;
@@ -24,22 +26,38 @@ import dev.dubhe.anvilcraft.init.recipe.ModRecipeTriggers;
 import dev.dubhe.anvilcraft.recipe.anvil.outcome.DamageAnvil;
 import dev.dubhe.anvilcraft.recipe.anvil.outcome.RoyalPreferenceOutcome;
 import dev.dubhe.anvilcraft.recipe.anvil.wrap.AbstractProcessRecipe;
+import dev.dubhe.anvilcraft.recipe.anvil.wrap.FastCookingRecipe;
+import dev.dubhe.anvilcraft.recipe.anvil.wrap.ItemCompressRecipe;
+import dev.dubhe.anvilcraft.recipe.anvil.wrap.NeutronIrradiationRecipe;
+import dev.dubhe.anvilcraft.recipe.anvil.wrap.SolidLiquidRecipe;
+import dev.dubhe.anvilcraft.recipe.anvil.wrap.SqueezingRecipe;
 import dev.dubhe.anvilcraft.recipe.anvil.wrap.SuperHeatingRecipe;
+import dev.dubhe.anvilcraft.recipe.anvil.wrap.TimeWarpRecipe;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.HolderSet;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.items.IItemHandler;
+import org.jspecify.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Set;
 import java.util.function.Predicate;
 
 /** 在鱼缸副本中匹配加工配方，将容量足够的批次及其流体变化一次提交，避免溢出产物成为掉落物。 */
 public final class FishTankRecipes {
+    // 附属模组可以重写 matches，只有明确要求全部物品条件成立的内置配方才提前排除。
+    private static final Set<Class<?>> ITEM_RECIPES = Set.of(
+        FastCookingRecipe.class, ItemCompressRecipe.class, NeutronIrradiationRecipe.class,
+        SolidLiquidRecipe.class, SuperHeatingRecipe.class, TimeWarpRecipe.class
+    );
+
     private FishTankRecipes() {
     }
 
@@ -57,16 +75,22 @@ public final class FishTankRecipes {
                 }
                 continue;
             }
+            if (!canMatch(recipe, impact, tank)) {
+                continue;
+            }
             FishTankBlockEntity snapshot = tank.copyForRecipe();
             List<ItemStack> inputs = stacks(tank.getInput());
-            List<ItemStack> outputs = stacks(tank.getOutputHandler());
             List<BatchState> batches = new ArrayList<>();
             int limit = Math.min(process.maxEfficiency(), AnvilLibRecipe.CONFIG.inWorldRecipeMaxEfficiency);
+            // 压榨只消耗一个世界方块，提交前每批的独立方块缓存都会读到同一份原料。
+            if (recipe.getClass() == SqueezingRecipe.class) {
+                limit = Math.min(limit, 1);
+            }
             Predicate<ItemBatchPlan.Batch> prepare = batch -> prepare(holder, impact, tank, snapshot, batches, batch);
             ItemBatchPlan.SlotCapacity capacity = (slot, stack) -> tank.getOutputHandler().getSlotLimit(slot);
             ItemBatchPlan plan = tank.isProcessingOutput()
                 ? ItemBatchPlan.shared(inputs, limit, capacity, prepare)
-                : ItemBatchPlan.separate(inputs, outputs, limit, capacity, prepare);
+                : ItemBatchPlan.separate(inputs, stacks(tank.getOutputHandler()), limit, capacity, prepare);
             if (batches.isEmpty()) {
                 continue;
             }
@@ -86,6 +110,49 @@ public final class FishTankRecipes {
                 }));
             }
             return true;
+        }
+        return true;
+    }
+
+    private static boolean canMatch(InWorldRecipe recipe, InWorldRecipeContext impact, FishTankBlockEntity tank) {
+        if (recipe.getClass() == SqueezingRecipe.class) {
+            // 压榨原料可能位于鱼缸上方，必须按条件的偏移查找原料方块。
+            for (var predicate : recipe.nonConflicting()) {
+                if (predicate instanceof HasBlockIngredient block) {
+                    BlockPos pos = BlockPos.containing(impact.getPos().add(block.getOffset()));
+                    if (block.getPredicate().cannotMatch(impact.getLevel().getBlockState(pos))) {
+                        return false;
+                    }
+                }
+            }
+        }
+        if (!ITEM_RECIPES.contains(recipe.getClass())) {
+            return true;
+        }
+        // 只按物品类型计算数量上限。组件、来源和多个条件争用同一槽位仍由完整匹配判定。
+        IItemHandler input = tank.getInput();
+        var predicates = recipe.conflicting();
+        for (int index = 0; index < predicates.size(); index++) {
+            if (!(predicates.get(index) instanceof HasItemIngredient ingredient)) {
+                continue;
+            }
+            @Nullable HolderSet<Item> types = ingredient.getItem().items().orElse(null);
+            if (types != null && !(types instanceof HolderSet.Direct<?>) && types.getClass() != HolderSet.Named.class) {
+                continue;
+            }
+            int missing = ingredient.getItem().count();
+            for (int slot = 0; slot < input.getSlots(); slot++) {
+                ItemStack stack = input.getStackInSlot(slot);
+                if (!stack.isEmpty() && (types == null || stack.is(types))) {
+                    missing -= stack.getCount();
+                    if (missing <= 0) {
+                        break;
+                    }
+                }
+            }
+            if (missing > 0) {
+                return false;
+            }
         }
         return true;
     }
@@ -131,10 +198,10 @@ public final class FishTankRecipes {
         items.syncInputs();
         predicates.forEach(predicate -> predicate.clearStack(context));
         context.getStack().clear();
-        List<ItemStack> after = stacks(snapshot.getInput());
+        IItemHandler after = snapshot.getInput();
         for (int slot = 0; slot < before.size(); slot++) {
             ItemStack stack = before.get(slot);
-            int consumed = stack.getCount() - after.get(slot).getCount();
+            int consumed = stack.getCount() - after.getStackInSlot(slot).getCount();
             if (consumed > 0 && batch.take(value -> ItemStack.isSameItemSameComponents(value, stack), consumed).isEmpty()) {
                 throw new IllegalStateException("Fish tank recipe reservation changed at " + tank.getBlockPos());
             }
@@ -162,7 +229,7 @@ public final class FishTankRecipes {
     }
 
     private static List<ItemStack> stacks(IItemHandler handler) {
-        List<ItemStack> stacks = new ArrayList<>();
+        List<ItemStack> stacks = new ArrayList<>(handler.getSlots());
         for (int slot = 0; slot < handler.getSlots(); slot++) {
             stacks.add(handler.getStackInSlot(slot).copy());
         }

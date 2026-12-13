@@ -43,6 +43,7 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.fluids.capability.IFluidHandler;
+import org.jspecify.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -51,7 +52,6 @@ import java.util.Optional;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.function.Function;
-import javax.annotation.Nullable;
 
 /**
  * 炼药锅条件谓词
@@ -168,7 +168,8 @@ public record HasCauldron(
 
     private boolean matchesSingleTank(BlockCache cache, BlockPos pos, @Nullable IEntityCauldron entityCauldron) {
         double capacity = HasCauldron.getCapacity(cache, pos, entityCauldron);
-        if (this.consume() > capacity || this.produce() > capacity) {
+        int produced = this.produce();
+        if (this.consume() > capacity || produced > capacity) {
             return false;
         }
         FluidStack curFluid = HasCauldron.getCurFluidStack(cache, pos, entityCauldron);
@@ -189,7 +190,7 @@ public record HasCauldron(
                 return false;
             }
         }
-        if (this.consume() == 0 && this.produce() == 0) {
+        if (this.consume() == 0 && produced == 0) {
             return true;
         }
         double cur = HasCauldron.getCur(cache, pos, entityCauldron);
@@ -197,7 +198,7 @@ public record HasCauldron(
             return false;
         }
         double afterConsume = cur - this.consume();
-        if (afterConsume + this.produce() > capacity) {
+        if (afterConsume + produced > capacity) {
             return false;
         }
         return cur <= 0 || this.transforms().isEmpty()
@@ -270,7 +271,14 @@ public record HasCauldron(
     }
 
     public int produce() {
-        return this.transforms.stream().mapToInt(FluidStack::getAmount).sum();
+        if (this.transforms.isEmpty()) {
+            return 0;
+        }
+        int total = 0;
+        for (FluidStack transform : this.transforms) {
+            total += transform.getAmount();
+        }
+        return total;
     }
 
     public boolean hasMultipleFluidOutputs() {
@@ -435,15 +443,23 @@ public record HasCauldron(
     }
 
     private static @Nullable IEntityCauldron findEntityCauldron(InWorldRecipeContext context, BlockPos pos) {
+        List<IEntityCauldron> candidates = getEntityCauldronCandidates(context, pos);
+        if (candidates.isEmpty() && ENTITY_CAULDRON_SELECTORS.isEmpty()) {
+            return null;
+        }
         Vec3 center = pos.getCenter();
         AABB lookupArea = new AABB(pos).inflate(0.0625);
-        IEntityCauldron closest = null;
+        @Nullable IEntityCauldron closest = null;
         double closestDistance = Double.POSITIVE_INFINITY;
-        for (IEntityCauldron candidate : getEntityCauldronCandidates(context, pos)) {
+        for (IEntityCauldron candidate : candidates) {
             Entity entity = (Entity) candidate;
-            if (!entity.isAlive() || !entity.getBoundingBox().intersects(lookupArea)) continue;
+            if (!entity.isAlive() || !entity.getBoundingBox().intersects(lookupArea)) {
+                continue;
+            }
             double distance = entity.getBoundingBox().getCenter().distanceToSqr(center);
-            if (distance >= closestDistance) continue;
+            if (distance >= closestDistance) {
+                continue;
+            }
             closest = candidate;
             closestDistance = distance;
         }
