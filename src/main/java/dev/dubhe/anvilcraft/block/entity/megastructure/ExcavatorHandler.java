@@ -104,6 +104,10 @@ public class ExcavatorHandler extends BaseMegastructureHandler {
         Item item = BuiltInRegistries.ITEM.get(chosenItem);
         if (item == Items.AIR) return;
 
+        // 先确认存在物流接口再掷战利品表：没有接口时产物本来就会全部丢弃，不再消耗随机数。
+        var logistics = findOutputLogisticsInterfaces(be);
+        if (logistics.size() == 0) return;
+
         List<ItemStack> outputs = new ArrayList<>();
         Block resourceBlock = Block.byItem(item);
         BlockState resourceState = resourceBlock == Blocks.AIR ? null : resourceBlock.defaultBlockState();
@@ -128,9 +132,6 @@ public class ExcavatorHandler extends BaseMegastructureHandler {
             }
         }
         if (outputs.isEmpty()) return;
-
-        var logistics = findOutputLogisticsInterfaces(be);
-        if (logistics.size() == 0) return;
 
         for (ItemStack output : outputs) {
             ItemOutputResult result = insertOutputItem(logistics, output, this.logisticsRoundRobin);
