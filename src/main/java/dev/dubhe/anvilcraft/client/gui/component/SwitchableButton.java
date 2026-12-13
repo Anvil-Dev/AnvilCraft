@@ -3,15 +3,16 @@ package dev.dubhe.anvilcraft.client.gui.component;
 import dev.anvilcraft.lib.v2.util.MathUtil;
 import lombok.Getter;
 import lombok.Setter;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.input.MouseButtonInfo;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 
-import java.util.Collections;
 import java.util.List;
 import java.util.function.BiConsumer;
 import java.util.function.Consumer;
@@ -88,7 +89,7 @@ public class SwitchableButton extends Button {
             && !this.message.isEmpty()
             && this.textures.size() == this.message.size()
         ) {
-            graphics.setTooltipForNextFrame(Collections.singletonList(this.getMessage().getVisualOrderText()), mouseX, mouseY);
+            graphics.setTooltipForNextFrame(Tooltip.splitTooltip(Minecraft.getInstance(), this.getMessage()), mouseX, mouseY);
         }
     }
 

@@ -116,7 +116,7 @@ public class ScreenLang {
 
         provider.add("screen.anvilcraft.button.compare_mode_hysteresis", "Mode: Hysteresis");
         provider.add("screen.anvilcraft.button.compare_mode_window", "Mode: Window");
-        provider.add("screen.anvilcraft.button.redstone_control", "Redstone control on");
+        provider.add("screen.anvilcraft.button.redstone_control", "Redstone control on\nUse alternate signal to determine thresholds");
         provider.add("screen.anvilcraft.button.redstone_control_off", "Redstone control off");
         provider.add("screen.anvilcraft.button.reverse_off", "Output normal");
         provider.add("screen.anvilcraft.button.reverse", "Output reverse");
