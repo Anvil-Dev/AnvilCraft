@@ -1,8 +1,10 @@
 package dev.dubhe.anvilcraft.api;
 
+import dev.dubhe.anvilcraft.api.storage.StoragePortTopologies;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.ClickAction;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.BlockHitResult;
 import org.jspecify.annotations.Nullable;
 
@@ -11,11 +13,21 @@ import java.util.List;
 /**
  * 仓储端口父接口：仓储端口、仓储流体端口与仓储端口整合器都实现本接口。
  *
- * <p>三者共用同一套相连关系（面相邻的端口可互相延伸，见 {@link StoragePortManager#scan}），
+ * <p>三者共用同一套相连关系（面相邻的端口可互相延伸，见 {@link StoragePortTopologies#snapshot}），
  * 方块层与网络包只经由本接口转发左右键，不关心具体端口类型。各端口按自身语义实现行为：
  * 左键为「取出」一类的即时动作，右键为「标记 / 塞入 / 倒流体」一类的交互。</p>
  */
 public interface IStoragePort {
+    /**
+     * 返回本端口本次交互需要使用的相连端口，默认返回空列表以避免重复快照扫描。
+     *
+     * @param level 世界
+     * @return 本次交互使用的其它端口
+     */
+    default List<IStoragePort> interactionPorts(Level level) {
+        return List.of();
+    }
+
     /**
      * 左键行为（服务端执行）。
      *

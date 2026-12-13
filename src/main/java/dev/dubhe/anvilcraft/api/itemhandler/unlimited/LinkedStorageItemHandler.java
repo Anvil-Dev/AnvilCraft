@@ -6,7 +6,9 @@ import net.neoforged.neoforge.transfer.TransferPreconditions;
 import net.neoforged.neoforge.transfer.item.ItemResource;
 import net.neoforged.neoforge.transfer.transaction.TransactionContext;
 
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 
 /**
@@ -146,5 +148,40 @@ public final class LinkedStorageItemHandler extends UnlimitedItemStacksResourceH
     @Override
     public double getFullness() {
         return this.core.getFullness();
+    }
+
+    /**
+     * 汇总核心与相连端口中的物品种类及数量，最多返回 {@code maxTypes} 种。
+     */
+    public Map<ItemResource, Long> collectCounts(int maxTypes) {
+        Map<ItemResource, Long> counts = new LinkedHashMap<>();
+        for (int slot = 0; slot < this.core.size(); slot++) {
+            ItemResource resource = this.core.getResource(slot);
+            if (!resource.isEmpty() && counts.size() >= maxTypes && !counts.containsKey(resource)) {
+                break;
+            }
+            if (!resource.isEmpty()) {
+                counts.merge(resource, this.core.getAmountAsLong(slot), Long::sum);
+            }
+        }
+        if (counts.size() >= maxTypes) {
+            return counts;
+        }
+        for (StoragePortBlockEntity port : this.ports()) {
+            if (!port.isConnectedTo(this.storageId)) {
+                continue;
+            }
+            for (int slot = 0; slot < StoragePortBlockEntity.BUFFER_SLOTS; slot++) {
+                ItemResource resource = port.getBuffer().getResource(slot);
+                if (resource.isEmpty()) {
+                    continue;
+                }
+                if (counts.size() >= maxTypes && !counts.containsKey(resource)) {
+                    return counts;
+                }
+                counts.merge(resource, port.getBuffer().getAmountAsLong(slot), Long::sum);
+            }
+        }
+        return counts;
     }
 }
