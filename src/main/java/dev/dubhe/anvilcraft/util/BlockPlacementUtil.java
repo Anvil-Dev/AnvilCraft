@@ -9,6 +9,7 @@ import dev.dubhe.anvilcraft.block.fluid.PipeBlock;
 import dev.dubhe.anvilcraft.block.multipart.AbstractMultiPartBlock;
 import dev.dubhe.anvilcraft.block.multipart.MultiPartBlockEntity;
 import dev.dubhe.anvilcraft.block.state.Cube3x3PartHalf;
+import dev.dubhe.anvilcraft.building.BlueprintMultiblocks;
 import dev.dubhe.anvilcraft.building.BuildingCommit;
 import dev.dubhe.anvilcraft.init.item.ModItems;
 import dev.dubhe.anvilcraft.item.block.LargeCakeBlockItem;
@@ -329,6 +330,10 @@ public final class BlockPlacementUtil {
         return block instanceof BedBlock || block instanceof DoorBlock || block instanceof DoublePlantBlock;
     }
 
+    public static boolean isBlueprintTarget(BlockState state) {
+        return !state.isAir() && !state.is(Blocks.STRUCTURE_VOID) && !isSecondaryBlueprintPart(state);
+    }
+
     public static boolean isSecondaryBlueprintPart(BlockState state) {
         return state.is(Blocks.PISTON_HEAD) || isSecondaryMultiblockPart(state) || state.getBlock() instanceof LargeCakeBlock
             && state.getValue(LargeCakeBlock.HALF) != Cube3x3PartHalf.BOTTOM_CENTER;
@@ -529,15 +534,6 @@ public final class BlockPlacementUtil {
             );
         }
 
-        public BlueprintExtent clamp(int gridSize) {
-            int minRow = Math.clamp(this.minRow, 0, gridSize - 1);
-            int maxRow = Math.clamp(this.maxRow, 0, gridSize - 1);
-            int minColumn = Math.clamp(this.minColumn, 0, gridSize - 1);
-            int maxColumn = Math.clamp(this.maxColumn, 0, gridSize - 1);
-            int maxLayer = Math.clamp(this.maxLayer, 0, gridSize - 1);
-            return new BlueprintExtent(minRow, maxRow, minColumn, maxColumn, maxLayer);
-        }
-
         public int width() {
             return this.maxColumn - this.minColumn + 1;
         }
@@ -561,7 +557,8 @@ public final class BlockPlacementUtil {
         int gridSize,
         int distance,
         BlueprintExtent extent,
-        BlockState[] states
+        BlockState[] states,
+        List<MultiblockPart> outsideParts
     ) {
         public int getStorageIndexForOrder(int orderIndex) {
             boolean rotated = this.getLayoutRotation() % 2 == 1;
@@ -652,7 +649,11 @@ public final class BlockPlacementUtil {
         }
 
         public BlockPos getPosition(BlockPos gridPosition) {
-            return this.getPosition(gridPosition.getX(), gridPosition.getY(), gridPosition.getZ(), this.targetFacing, this.upsideDown);
+            return this.getPosition(gridPosition, this.targetFacing, this.upsideDown);
+        }
+
+        public BlockPos getPosition(BlockPos gridPosition, Direction targetFacing, boolean upsideDown) {
+            return this.getPosition(gridPosition.getX(), gridPosition.getY(), gridPosition.getZ(), targetFacing, upsideDown);
         }
 
         private BlockPos getPosition(int column, int layer, int row, Direction targetFacing, boolean upsideDown) {
@@ -729,24 +730,22 @@ public final class BlockPlacementUtil {
         }
 
         public BlockState getState(BlockPos pos, BlockState storedState) {
-            return transformBlueprintState(
-                storedState,
-                this.level,
-                pos,
-                this.getLayoutFacing(this.targetFacing),
-                this.scannerFacing,
-                this.upsideDown
-            );
+            return this.getState(pos, storedState, this.targetFacing, this.upsideDown);
         }
 
         public BlockState getState(int storageIndex, Direction targetFacing, boolean upsideDown) {
             if (storageIndex < 0 || storageIndex >= this.states.length) {
                 return Blocks.AIR.defaultBlockState();
             }
+            BlockPos pos = this.getPosition(storageIndex, targetFacing, upsideDown);
+            return this.getState(pos, this.states[storageIndex], targetFacing, upsideDown);
+        }
+
+        public BlockState getState(BlockPos pos, BlockState state, Direction targetFacing, boolean upsideDown) {
             return transformBlueprintState(
-                this.states[storageIndex],
+                state,
                 this.level,
-                this.getPosition(storageIndex, targetFacing, upsideDown),
+                pos,
                 this.getLayoutFacing(targetFacing),
                 this.scannerFacing,
                 upsideDown
@@ -759,19 +758,9 @@ public final class BlockPlacementUtil {
             BlockState requiredState
         ) {
             List<BlueprintPartSnapshot> snapshots = new ArrayList<>();
-            List<MultiblockPart> expected = new ArrayList<>();
-            if (requiredState.getBlock() instanceof LargeCakeBlock) {
-                LargeCakeBlockItem.forEachPlacedBlock(LargeCakeBlockItem.origin(targetPos, requiredState), requiredState,
-                    (pos, state) -> expected.add(new MultiblockPart(pos, state)));
-            } else {
-                expected.addAll(getExpectedMultiblockParts(targetPos, requiredState));
-            }
-            for (MultiblockPart expectedPart : expected) {
+            for (var expectedPart : BlueprintMultiblocks.expectedParts(targetPos, requiredState)) {
                 int storageIndex = this.getStorageIndex(expectedPart.pos());
-                if (storageIndex < 0) {
-                    return List.of();
-                }
-                BlockState partState = this.getState(storageIndex);
+                BlockState partState = storageIndex < 0 ? this.outsideState(expectedPart.pos()) : this.getState(storageIndex);
                 if (!matchesMultiblockPart(partState, expectedPart.state())) {
                     return List.of();
                 }
@@ -782,6 +771,15 @@ public final class BlockPlacementUtil {
                 ));
             }
             return List.copyOf(snapshots);
+        }
+
+        private BlockState outsideState(BlockPos pos) {
+            for (var part : this.outsideParts) {
+                if (this.getPosition(part.pos()).equals(pos)) {
+                    return this.getState(pos, part.state());
+                }
+            }
+            return Blocks.AIR.defaultBlockState();
         }
 
         private int getStorageIndex(BlockPos pos) {

@@ -954,7 +954,7 @@ public class StructureScannerScreen extends AbstractContainerScreen<StructureSca
         if (mouseX >= hoverStartX && mouseX < hoverStartX + scaledWidth && mouseY >= statusY && mouseY < statusY + scaledHeight) {
             // 收集tooltip
             Component tooltip = switch (status) {
-                case LARGE_STRUCTURE -> Component.translatable("screen.anvilcraft.structure_scanner.tooltip.large_structure");
+                case LARGE_STRUCTURE -> Component.translatable("screen.anvilcraft.structure_scanner.tooltip.placer_range");
                 case UNKNOWN_BLOCKS -> Component.translatable("screen.anvilcraft.structure_scanner.tooltip.unknown_blocks");
                 case TOO_LARGE -> Component.translatable("screen.anvilcraft.structure_scanner.tooltip.too_large");
                 default -> Component.empty();
