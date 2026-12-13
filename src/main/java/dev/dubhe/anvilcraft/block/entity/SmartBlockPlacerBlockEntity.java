@@ -1128,7 +1128,7 @@ public class SmartBlockPlacerBlockEntity extends BlockEntity
             return;
         }
 
-        StructureLoadUtil.StructureData structure = StructureLoadUtil.loadStructureFromDisk(this.level, blueprint);
+        StructureLoadUtil.StructureData structure = StructureLoadUtil.loadStructureFromDisk(this.level, blueprint, this.isUpsideDown());
         if (structure == null || structure.isEmpty()) {
             this.blueprint = new StructureBlueprint(
                 diskData.name(), this.blueprint.states(), true, this.blueprint.extent());

@@ -1449,7 +1449,7 @@ public class SmartBlockPlacerScreen extends AbstractContainerScreen<SmartBlockPl
         if (snapshot == null || disk == null || !snapshot.hasBlockEntities()) {
             return Map.of();
         }
-        var grid = PlacerGrid.fit(snapshot, disk.direction());
+        var grid = PlacerGrid.fit(snapshot, disk.direction(), upsideDown);
         if (grid == null) {
             return Map.of();
         }
