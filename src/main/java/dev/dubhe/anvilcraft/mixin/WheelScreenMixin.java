@@ -47,7 +47,7 @@ public abstract class WheelScreenMixin implements IWheelScreenExtension {
         }
     }
 
-    @WrapOperation(method = "rebuildWheelWidget", at = @At(value = "NEW",
+    @WrapOperation(method = "createWheelWidget", at = @At(value = "NEW",
         target = "(IIIIFFLjava/util/List;I)Ldev/anvilcraft/lib/v2/wheel/client/gui/component/WheelWidget;"))
     private WheelWidget anvilcraft$scaleHammerWheel(
         int x, int y, int width, int height, float inner, float outer, List<WheelWidget.RawSection> sections,

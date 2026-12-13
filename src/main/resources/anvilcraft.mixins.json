@@ -11,7 +11,6 @@
     "AvoidEntityGoalMixin",
     "BeaconMenuMixin",
     "BlockBehaviourMixin",
-    "BlockCacheMixin",
     "BlockMixin",
     "BlockPlaceContextMixin",
     "BlockStateMixin",
