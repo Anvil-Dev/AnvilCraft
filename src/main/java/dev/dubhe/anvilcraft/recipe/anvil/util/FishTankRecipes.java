@@ -232,7 +232,8 @@ public final class FishTankRecipes {
          * <p>坩埚条件在昂贵的快照和批次规划之前就能判定，提前判定可以避免为必然失败的配方构建整套准备。</p>
          *
          * @param recipe 带坩埚条件的加工配方
-         * @return 所有坩埚谓词都成立，或者配方里找不到坩埚谓词时为 true
+         * @return 所有坩埚谓词都成立，或者配方里找不到坩埚谓词时为 true。非坩埚谓词不在这里判定，
+         *     配方最终是否成立仍由 {@code prepare} 里的 {@code recipe.matches} 决定
          */
         private boolean allows(InWorldRecipe recipe) {
             @Nullable InWorldRecipeContext context = this.context;
