@@ -7,7 +7,6 @@ import com.mojang.blaze3d.pipeline.TextureTarget;
 import com.mojang.blaze3d.shaders.UniformType;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.textures.FilterMode;
-import com.mojang.blaze3d.textures.GpuTextureView;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.VertexFormat;
 import dev.dubhe.anvilcraft.AnvilCraft;
@@ -47,8 +46,6 @@ public final class LaserBloomPostEffect implements AutoCloseable {
     private @Nullable TextureTarget second;
     private @Nullable GpuBuffer horizontal;
     private @Nullable GpuBuffer vertical;
-    private @Nullable GpuTextureView previousColor;
-    private @Nullable GpuTextureView previousDepth;
     private boolean dirty;
 
     private LaserBloomPostEffect() {
@@ -85,21 +82,6 @@ public final class LaserBloomPostEffect implements AutoCloseable {
         var input = Objects.requireNonNull(INSTANCE.input);
         input.copyDepthFrom(Minecraft.getInstance().getMainRenderTarget());
         return input;
-    }
-
-    public static void beginDraw() {
-        var input = lineTarget();
-        INSTANCE.previousColor = RenderSystem.outputColorTextureOverride;
-        INSTANCE.previousDepth = RenderSystem.outputDepthTextureOverride;
-        RenderSystem.outputColorTextureOverride = input.getColorTextureView();
-        RenderSystem.outputDepthTextureOverride = input.getDepthTextureView();
-    }
-
-    public static void endDraw() {
-        RenderSystem.outputColorTextureOverride = INSTANCE.previousColor;
-        RenderSystem.outputDepthTextureOverride = INSTANCE.previousDepth;
-        INSTANCE.previousColor = null;
-        INSTANCE.previousDepth = null;
     }
 
     private void prepare() {
