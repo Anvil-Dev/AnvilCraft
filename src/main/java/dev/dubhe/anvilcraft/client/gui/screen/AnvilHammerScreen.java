@@ -6,6 +6,7 @@ import dev.anvilcraft.lib.v2.wheel.api.WheelMenuModel;
 import dev.anvilcraft.lib.v2.wheel.api.WheelOpenMode;
 import dev.anvilcraft.lib.v2.wheel.client.gui.component.WheelWidget;
 import dev.anvilcraft.lib.v2.wheel.client.gui.screen.WheelScreen;
+import dev.dubhe.anvilcraft.AnvilCraft;
 import dev.dubhe.anvilcraft.api.hammer.IHasHammerEffect;
 import dev.dubhe.anvilcraft.api.input.IMouseHandlerExtension;
 import dev.dubhe.anvilcraft.block.multipart.FlexibleMultiPartBlock;
@@ -14,7 +15,6 @@ import dev.dubhe.anvilcraft.block.multipart.IMultiPartBlockModelHolder.ModelRend
 import dev.dubhe.anvilcraft.client.init.ModRenderTypes;
 import dev.dubhe.anvilcraft.client.support.HammerPreviewState;
 import dev.dubhe.anvilcraft.integration.iris.IrisState;
-import dev.dubhe.anvilcraft.mixin.accessor.WheelScreenAccessor;
 import dev.dubhe.anvilcraft.network.HammerChangeBlockPacket;
 import dev.dubhe.anvilcraft.network.HammerChangeFlexibleMultiPartBlockPacket;
 import dev.dubhe.anvilcraft.network.HammerUsePacket;
@@ -49,7 +49,6 @@ public class AnvilHammerScreen extends WheelScreen implements IHasHammerEffect {
     private final BlockState initialBlockState;
     private final ModelRenderTarget initialModelTarget;
     private final List<BlockState> possibleStates;
-    private final int pageSize;
     private final InteractionHand hand;
     private final BlockHitResult hitVec;
     private final long displayTime = System.currentTimeMillis();
@@ -74,7 +73,6 @@ public class AnvilHammerScreen extends WheelScreen implements IHasHammerEffect {
         this.targetBlockPos = pos;
         this.initialBlockState = initial;
         this.possibleStates = states;
-        this.pageSize = model.slotsPerPage();
         this.previewIndex = Math.max(0, states.indexOf(initial));
         this.hand = hand;
         this.hitVec = hitVec;
@@ -111,17 +109,19 @@ public class AnvilHammerScreen extends WheelScreen implements IHasHammerEffect {
     }
 
     @Override
-    protected void init() {
-        int initialIndex = Math.max(0, this.previewIndex);
-        var access = (WheelScreenAccessor) this;
-        access.anvilcraft$setPageIndex(initialIndex / this.pageSize);
-        super.init();
-        this.wheel = access.anvilcraft$getWheelWidget();
-        this.wheel.setCurrentIndex(initialIndex % this.pageSize);
-        var client = Minecraft.getInstance();
-        var window = client.getWindow();
-        this.holdSelectionAt(client.mouseHandler.xpos() * window.getGuiScaledWidth() / window.getScreenWidth(),
-            client.mouseHandler.ypos() * window.getGuiScaledHeight() / window.getScreenHeight());
+    protected int initialEntryIndex() {
+        return Math.max(0, this.previewIndex);
+    }
+
+    @Override
+    protected WheelWidget createWheelWidget(List<WheelWidget.RawSection> sections) {
+        float availableRadius = Math.min(this.width * 0.38f, this.height * 0.405f);
+        float scale = Math.min((float) AnvilCraft.CLIENT_CONFIG.ui.anvilHammerWheelScale, availableRadius / 122);
+        this.wheel = new WheelWidget(
+            0, 0, this.width, this.height, 43 * scale, 122 * scale, 0, 300, 150, 0x88000000,
+            WheelMenuModel.DEFAULT_SELECTION_EFFECT_COLOR, 5, 0xfdfdfd, scale, sections, Math.round(15 * scale)
+        );
+        return this.wheel;
     }
 
     @Override
@@ -134,7 +134,7 @@ public class AnvilHammerScreen extends WheelScreen implements IHasHammerEffect {
             Minecraft.getInstance().setScreen(null);
             return;
         }
-        if (!this.wheel.isClosingAnimationStarted() && !this.isValidState(level)) {
+        if (!this.isClosing() && !this.isValidState(level)) {
             this.onClose();
             return;
         }
@@ -146,13 +146,13 @@ public class AnvilHammerScreen extends WheelScreen implements IHasHammerEffect {
             HammerPreviewState.begin(level, this.targetBlockPos, this.initialModelTarget);
         }
         super.render(graphics, mouseX, mouseY, partialTick);
-        if (!this.wheel.isClosingAnimationStarted()) {
+        if (!this.isClosing()) {
             this.updatePreview(level);
         }
     }
 
     private void updatePreview(Level level) {
-        int index = ((WheelScreenAccessor) this).anvilcraft$selectedEntryIndex();
+        int index = this.selectedEntryIndex();
         if (index != this.previewIndex) {
             this.previewIndex = index;
             this.currentModelTarget = index < 0 ? this.initialModelTarget
@@ -174,7 +174,7 @@ public class AnvilHammerScreen extends WheelScreen implements IHasHammerEffect {
     public void onClose() {
         if (!this.shouldRender()) {
             Minecraft.getInstance().setScreen(null);
-        } else if (this.wheel == null || !this.wheel.isClosingAnimationStarted()) {
+        } else if (!this.isClosing()) {
             super.onClose();
         }
     }
@@ -210,7 +210,7 @@ public class AnvilHammerScreen extends WheelScreen implements IHasHammerEffect {
 
     @Override
     public void tick() {
-        if (this.wheel != null && this.wheel.isClosingAnimationStarted()) {
+        if (this.isClosing()) {
             Minecraft.getInstance().handleKeybinds();
         }
     }
@@ -237,7 +237,7 @@ public class AnvilHammerScreen extends WheelScreen implements IHasHammerEffect {
     }
 
     private void releaseUse(double mouseX, double mouseY) {
-        if (this.wheel == null || this.wheel.isClosingAnimationStarted()) {
+        if (this.wheel == null || this.isClosing()) {
             return;
         }
         var client = Minecraft.getInstance();
