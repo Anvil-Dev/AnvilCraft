@@ -168,7 +168,6 @@ public class ModItems {
     // 工具
     public static final ItemEntry<MagnetItem> MAGNET = REGISTRUM
         .item("magnet", properties -> new MagnetItem(properties.durability(255)))
-        .tag(ModItemTags.MAGNET_INGOTS)
         .recipe(RegistrumItemRecipeLoader::magnet)
         .register();
     public static final ItemEntry<GeodeItem> GEODE = REGISTRUM.item("geode", GeodeItem::new).register();
