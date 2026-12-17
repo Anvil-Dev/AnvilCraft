@@ -62,7 +62,6 @@ public class SmartBlockPlacerMenu extends AbstractContainerMenu {
         };
 
         // 添加Structure Disk物品栏槽位（1个槽位）
-        // Smart Block Placer 需要限制结构大小不超过 5x5x5
         int diskSlotX = 8;
         int diskSlotY = 119;
         this.addSlot(new ResourceHandlerSlot(
