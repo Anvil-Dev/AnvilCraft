@@ -12,6 +12,7 @@ import dev.dubhe.anvilcraft.block.entity.SmartBlockPlacerBlockEntity;
 import dev.dubhe.anvilcraft.block.power.consumer.SmartBlockPlacerBlock;
 import dev.dubhe.anvilcraft.building.BlueprintBlockConfiguration;
 import dev.dubhe.anvilcraft.building.BlueprintPlacement;
+import dev.dubhe.anvilcraft.building.PlacerGrid;
 import dev.dubhe.anvilcraft.building.StructureSnapshot;
 import dev.dubhe.anvilcraft.client.AnvilCraftClient;
 import dev.dubhe.anvilcraft.client.gui.component.StructureScannerButtonState;
@@ -59,7 +60,6 @@ import net.minecraft.world.level.block.HorizontalDirectionalBlock;
 import net.minecraft.world.level.block.Mirror;
 import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
@@ -1380,23 +1380,21 @@ public class SmartBlockPlacerScreen extends AbstractContainerScreen<SmartBlockPl
 
         // 蓝图模式：渲染磁盘中的结构
         if (this.isBlueprintMode) {
-            Map<Integer, CompoundTag> blockData = this.blueprintBlockData(blockEntity, upsideDown, new BlockPos(placerX, placerY, placerZ));
-            BlockState[] blueprintStates = blockEntity.getBlueprint().states();
-            for (int layer = 0; layer < SmartBlockPlacerBlockEntity.POSITION_GRID_SIZE; layer++) {
-                for (int position = 0; position < SmartBlockPlacerBlockEntity.POSITIONS_PER_LAYER; position++) {
-                    int index = SmartBlockPlacerBlockEntity.getPositionIndex(layer, position);
-                    if (blueprintStates[index].isAir()) {
-                        continue;
-                    }
-                    BlockState blueprintState = blockEntity.getBlueprintStateForPlacement(
-                        index,
-                        Direction.NORTH,
-                        upsideDown
-                    );
-                    BlockPos previewPos = blockEntity.getBlueprintPosition(index, Direction.NORTH, upsideDown)
-                        .subtract(blockEntity.getBlockPos()).offset(placerX, placerY, placerZ);
-                    previewLevelLike.setBlockState(previewPos, blueprintState, blockData.get(index));
+            var layout = blockEntity.getBlueprintLayout();
+            BlockPos offset = new BlockPos(placerX, placerY, placerZ).subtract(blockEntity.getBlockPos());
+            var blockData = this.blueprintBlockData(blockEntity, layout, upsideDown, offset);
+            for (int index = 0; index < layout.states().length; index++) {
+                if (layout.states()[index].isAir()) {
+                    continue;
                 }
+                BlockPos pos = layout.getPosition(index, Direction.NORTH, upsideDown).offset(offset);
+                previewLevelLike.setBlockState(pos, layout.getState(index, Direction.NORTH, upsideDown), blockData.get(pos));
+            }
+            for (var part : layout.outsideParts()) {
+                BlockPos worldPos = layout.getPosition(part.pos(), Direction.NORTH, upsideDown);
+                BlockPos pos = worldPos.offset(offset);
+                var state = layout.getState(worldPos, part.state(), Direction.NORTH, upsideDown);
+                previewLevelLike.setBlockState(pos, state, blockData.get(pos));
             }
             return previewLevelLike;
         }
@@ -1429,56 +1427,35 @@ public class SmartBlockPlacerScreen extends AbstractContainerScreen<SmartBlockPl
         return previewLevelLike;
     }
 
-    private Map<Integer, CompoundTag> blueprintBlockData(SmartBlockPlacerBlockEntity blockEntity, boolean upsideDown, BlockPos placerPos) {
+    private Map<BlockPos, CompoundTag> blueprintBlockData(
+        SmartBlockPlacerBlockEntity blockEntity, BlockPlacementUtil.BlueprintLayout layout, boolean upsideDown, BlockPos offset
+    ) {
         var snapshot = this.cachedBlueprintSnapshot;
         var disk = blockEntity.getBlueprintItem().get(ModComponents.STRUCTURE_DISK_DATA);
-        if (snapshot == null || disk == null) {
+        if (snapshot == null || disk == null || !snapshot.hasBlockEntities()) {
             return Map.of();
         }
-        var frame = new BlueprintPlacement(BlockPos.ZERO,
-            BlueprintPlacement.facingPlayer(disk.direction(), Direction.SOUTH), Mirror.NONE);
-        var bounds = frame.bounds(snapshot.size());
-        int gridSize = SmartBlockPlacerBlockEntity.POSITION_GRID_SIZE;
-        int half = gridSize / 2;
-        int centerIndex = half * gridSize + half;
-        BlockPos center = blockEntity.getBlueprintPosition(centerIndex, Direction.NORTH, upsideDown);
-        BlockPos columnStep = blockEntity.getBlueprintPosition(centerIndex + 1, Direction.NORTH, upsideDown).subtract(center);
-        BlockPos rowStep = blockEntity.getBlueprintPosition(centerIndex + gridSize, Direction.NORTH, upsideDown).subtract(center);
-        BlockPos gridOrigin = this.blueprintGridPos(BlockPos.ZERO, frame, bounds);
-        BlockPos origin = center.subtract(blockEntity.getBlockPos()).offset(placerPos)
-            .offset(columnStep.multiply(gridOrigin.getX() - half)).offset(rowStep.multiply(gridOrigin.getZ() - half));
-        BlockPos gridStep = this.blueprintGridPos(new BlockPos(1, 0, 0), frame, bounds).subtract(gridOrigin);
-        BlockPos delta = columnStep.multiply(gridStep.getX()).offset(rowStep.multiply(gridStep.getZ()));
+        var grid = PlacerGrid.fit(snapshot, disk.direction(), upsideDown);
+        if (grid == null) {
+            return Map.of();
+        }
+        BlockPos origin = layout.getPosition(grid.gridPosition(BlockPos.ZERO), Direction.NORTH, upsideDown).offset(offset);
+        BlockPos next = layout.getPosition(grid.gridPosition(new BlockPos(1, 0, 0)), Direction.NORTH, upsideDown).offset(offset);
+        BlockPos delta = next.subtract(origin);
         Rotation rotation = delta.getX() == 1 ? Rotation.NONE : delta.getX() == -1 ? Rotation.CLOCKWISE_180
             : delta.getZ() == 1 ? Rotation.CLOCKWISE_90 : Rotation.COUNTERCLOCKWISE_90;
         var placement = new BlueprintPlacement(origin, rotation, Mirror.NONE);
         BlockPos sourceOrigin = BlueprintBlockConfiguration.sourceOrigin(snapshot);
-        Map<Integer, CompoundTag> result = new HashMap<>();
+        Map<BlockPos, CompoundTag> result = new HashMap<>();
         for (var entry : snapshot.blocks()) {
             if (entry.nbt().isEmpty()) {
                 continue;
             }
-            BlockPos grid = this.blueprintGridPos(entry.pos(), frame, bounds);
-            int size = SmartBlockPlacerBlockEntity.POSITION_GRID_SIZE;
-            if (grid.getX() < 0 || grid.getX() >= size || grid.getY() < 0 || grid.getY() >= size
-                || grid.getZ() < 0 || grid.getZ() >= size) {
-                continue;
-            }
-            int index = grid.getY() * size * size + grid.getZ() * size + grid.getX();
             CompoundTag tag = entry.nbt().orElseThrow().copy();
             BlueprintBlockConfiguration.transform(tag, placement, sourceOrigin);
-            result.put(index, tag);
+            result.put(placement.worldOf(entry.pos()), tag);
         }
         return result;
-    }
-
-    private BlockPos blueprintGridPos(BlockPos pos, BlueprintPlacement frame, BoundingBox bounds) {
-        BlockPos local = frame.localOf(pos).offset(-bounds.minX(), -bounds.minY(), -bounds.minZ());
-        int width = bounds.getXSpan();
-        int depth = bounds.getZSpan();
-        int column = (5 - width) / 2 + width - local.getX() - 1;
-        int row = (5 - depth) / 2 + depth - local.getZ() - 1;
-        return new BlockPos(column, local.getY(), row);
     }
 
     private static boolean hasNoSelectedPositions(boolean[] layerPositions) {

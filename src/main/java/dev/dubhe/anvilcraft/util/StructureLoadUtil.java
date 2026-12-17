@@ -1,5 +1,7 @@
 package dev.dubhe.anvilcraft.util;
 
+import com.google.common.cache.Cache;
+import com.google.common.cache.CacheBuilder;
 import dev.anvilcraft.lib.v2.util.DistExecutor;
 import dev.dubhe.anvilcraft.api.IHasMultiBlock;
 import dev.dubhe.anvilcraft.block.multipart.AbstractMultiPartBlock;
@@ -8,6 +10,7 @@ import dev.dubhe.anvilcraft.building.BlueprintMultiblocks;
 import dev.dubhe.anvilcraft.building.BlueprintNormalizer;
 import dev.dubhe.anvilcraft.building.BlueprintPlacement;
 import dev.dubhe.anvilcraft.building.ConstructionBlueprintException;
+import dev.dubhe.anvilcraft.building.PlacerGrid;
 import dev.dubhe.anvilcraft.building.StructureSnapshot;
 import dev.dubhe.anvilcraft.init.item.ModComponents;
 import dev.dubhe.anvilcraft.item.property.component.StructureDiskData;
@@ -26,7 +29,6 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.BedBlock;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.DoorBlock;
-import net.minecraft.world.level.block.Mirror;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BedPart;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
@@ -46,6 +48,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.regex.Pattern;
 
@@ -55,6 +58,8 @@ import java.util.regex.Pattern;
  */
 public class StructureLoadUtil {
     private static final Logger LOGGER = LoggerFactory.getLogger(StructureLoadUtil.class);
+    private static final Cache<PlacerCheck, Optional<Boolean>> PLACER_CHECKS = CacheBuilder.newBuilder()
+        .maximumSize(100).expireAfterWrite(10, TimeUnit.SECONDS).build();
     private static final Pattern VALID_STRUCTURE_FILE = Pattern.compile("^[\\p{L}\\p{N}_\\-]+_[a-f0-9\\-]+\\.nbt$");
     private static final int MAX_STRUCTURE_FILE_LENGTH = 128;
     private static final int MAX_PREVIEW_BLOCKS = 4096;
@@ -63,6 +68,46 @@ public class StructureLoadUtil {
     private static final Map<String, CompoundTag> STRUCTURE_NBT_CACHE = new LinkedHashMap<>();
     private static final Map<String, Boolean> MISSING_STRUCTURE_FILES = new LinkedHashMap<>();
     private static final Map<String, Long> LAST_REQUEST_TIME = new LinkedHashMap<>();
+
+    private record PlacerCheck(@Nullable Path directory, StructureDiskData disk) {
+    }
+
+    /** 大蓝图需要读取实际放置点。客户端等待完整预览时暂不显示判定结果。 */
+    public static Optional<Boolean> fitsPlacer(@Nullable Level level, StructureDiskData disk) {
+        if (disk.sizeX() <= 0 || disk.sizeY() <= 0 || disk.sizeZ() <= 0) {
+            return Optional.of(false);
+        }
+        if (disk.sizeX() <= PlacerGrid.SIZE && disk.sizeY() <= PlacerGrid.SIZE && disk.sizeZ() <= PlacerGrid.SIZE) {
+            return Optional.of(true);
+        }
+        if (level == null) {
+            return Optional.empty();
+        }
+        // 漏斗会重复模拟插入，缓存判定时按存档隔离同名结构文件。
+        var key = new PlacerCheck(level instanceof ServerLevel server ? StructureDataPaths.worldRoot(server.getServer()) : null, disk);
+        var cached = PLACER_CHECKS.getIfPresent(key);
+        if (cached != null) {
+            return cached;
+        }
+        CompoundTag tag = level instanceof ServerLevel server
+            ? readStructureFileOnServer(server, disk.file()) : getStructureNbtForPreview(level, disk).orElse(null);
+        if (tag == null) {
+            if (level instanceof ServerLevel) {
+                PLACER_CHECKS.put(key, Optional.empty());
+            }
+            return Optional.empty();
+        }
+        try {
+            var snapshot = BlueprintNormalizer.load(tag, level.registryAccess(), disk.direction(), disk.upsideDown());
+            var result = Optional.of(PlacerGrid.fit(snapshot, disk.direction(), false) != null);
+            PLACER_CHECKS.put(key, result);
+            return result;
+        } catch (ConstructionBlueprintException | RuntimeException exception) {
+            LOGGER.warn("无法检查结构磁盘 {} 的放置范围", disk.file(), exception);
+            PLACER_CHECKS.put(key, Optional.empty());
+            return Optional.empty();
+        }
+    }
 
     /** 只读访问完整预览 NBT；返回的标签不可修改，缓存未命中时向服务端请求。 */
     public static Optional<CompoundTag> getStructureNbtForPreview(Level level, StructureDiskData data) {
@@ -91,6 +136,7 @@ public class StructureLoadUtil {
     /** null 表示服务端确认文件不存在或读取失败。 */
     public static void cacheStructureNbt(String file, @Nullable CompoundTag tag) {
         if (isInvalidStructureFile(file)) return;
+        invalidatePlacerCheck(file);
         LAST_REQUEST_TIME.remove(file);
         if (tag == null) {
             STRUCTURE_NBT_CACHE.remove(file);
@@ -112,11 +158,17 @@ public class StructureLoadUtil {
     }
 
     public static void removeCachedStructureNbt(String file) {
+        invalidatePlacerCheck(file);
         STRUCTURE_NBT_CACHE.remove(file);
         MISSING_STRUCTURE_FILES.remove(file);
     }
 
+    private static void invalidatePlacerCheck(String file) {
+        PLACER_CHECKS.asMap().keySet().removeIf(key -> key.directory() == null && key.disk().file().equals(file));
+    }
+
     public static void clearClientStructureCache() {
+        PLACER_CHECKS.asMap().keySet().removeIf(key -> key.directory() == null);
         STRUCTURE_NBT_CACHE.clear();
         MISSING_STRUCTURE_FILES.clear();
         LAST_REQUEST_TIME.clear();
@@ -170,6 +222,11 @@ public class StructureLoadUtil {
      */
     @Nullable
     public static StructureData loadStructureFromDisk(Level level, ItemStack diskStack) {
+        return loadStructureFromDisk(level, diskStack, false);
+    }
+
+    /** 网格贴合放置器的安装面，磁盘的倒挂标记只用于还原扫描坐标。 */
+    public static @Nullable StructureData loadStructureFromDisk(Level level, ItemStack diskStack, boolean upsideDown) {
         // 不过滤多方块方块，保留所有部件以便智能放置器正确应用蓝图状态
 
         // 从磁盘读取结构信息
@@ -214,7 +271,7 @@ public class StructureLoadUtil {
             // 解析结构数据
             HolderLookup.Provider registry = level.registryAccess();
             StructureData data = new StructureData(structureDiskData);
-            StructureLoadUtil.parseStructureNBT(data, structureTag, registry);
+            StructureLoadUtil.parseStructureNBT(data, structureTag, registry, upsideDown);
 
             // LOGGER.debug("Structure loaded: {} ({} blocks)", structureName, data.blocks.size());
             return data;
@@ -234,18 +291,20 @@ public class StructureLoadUtil {
     private static void parseStructureNBT(
         StructureData data,
         CompoundTag tag,
-        HolderLookup.Provider registry
+        HolderLookup.Provider registry,
+        boolean upsideDown
     ) throws ConstructionBlueprintException {
         StructureDiskData diskData = data.diskData;
         var snapshot = BlueprintNormalizer.load(tag, registry, diskData.direction(), diskData.upsideDown());
-        var frame = new BlueprintPlacement(BlockPos.ZERO,
-            BlueprintPlacement.facingPlayer(diskData.direction(), Direction.SOUTH), Mirror.NONE);
-        var bounds = frame.bounds(snapshot.size());
-        var local = new BlueprintPlacement(new BlockPos(-bounds.minX(), -bounds.minY(), -bounds.minZ()), frame.rotation(), frame.mirror());
+        var groups = BlueprintMultiblocks.partialGroups(snapshot);
+        var grid = PlacerGrid.fit(snapshot, diskData.direction(), upsideDown, groups);
+        if (grid == null) {
+            return;
+        }
+        var local = grid.local();
         for (var entry : snapshot.blocks()) {
             data.blocks.add(new BlockPosition(local.worldOf(entry.pos()), snapshot.stateOf(entry)));
         }
-        var groups = BlueprintMultiblocks.partialGroups(snapshot);
         for (var group : groups) {
             for (var replacement : group.replacementGroups().values()) {
                 if (replacement.size() > 1) {
@@ -256,9 +315,9 @@ public class StructureLoadUtil {
         for (var group : groups) {
             data.deferredGroups.add(placementGroup(local, group.parts()));
         }
-        data.width = bounds.getXSpan();
-        data.depth = bounds.getZSpan();
-        data.height = bounds.getYSpan();
+        data.width = grid.width();
+        data.depth = grid.depth();
+        data.height = grid.height();
     }
 
     private static List<BlockPosition> placementGroup(BlueprintPlacement local, List<BlueprintMultiblocks.PlacedBlock> parts) {

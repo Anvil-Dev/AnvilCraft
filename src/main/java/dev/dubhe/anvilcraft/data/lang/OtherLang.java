@@ -68,7 +68,10 @@ public class OtherLang {
         provider.add("item.anvilcraft.structure_disk.structure", "Structure: %s");
         provider.add("item.anvilcraft.structure_disk.size", "Size: %s");
         provider.add("item.anvilcraft.structure_disk.fit_placer", "✓ Can be placed by Smart Block Placer");
-        provider.add("item.anvilcraft.structure_disk.too_large_for_placer", "✗ Too large for Smart Block Placer (max 5×5×5)");
+        provider.add(
+            "item.anvilcraft.structure_disk.targets_out_of_range",
+            "✗ Placement targets exceed the Smart Block Placer's 5×5×5 range"
+        );
 
         provider.add("book.anvilcraft.material_list.missing_header", "Missing:");
 
