@@ -4,6 +4,7 @@ import dev.dubhe.anvilcraft.client.renderer.item.CustomRenderItemClientExtension
 import dev.dubhe.anvilcraft.client.renderer.item.DiskItemRenderer;
 import dev.dubhe.anvilcraft.init.item.ModComponents;
 import dev.dubhe.anvilcraft.item.property.component.StructureDiskData;
+import dev.dubhe.anvilcraft.util.StructureLoadUtil;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -45,12 +46,15 @@ public class StructureDiskItem extends Item {
             int sizeZ = structureDiskData.sizeZ();
             tooltipComponents.add(Component.translatable("item.anvilcraft.structure_disk.size", sizeX, sizeY, sizeZ));
 
-            // 检查结构是否超过5x5x5
-            if (sizeX <= 5 && sizeY <= 5 && sizeZ <= 5) {
+            var fits = StructureLoadUtil.fitsPlacer(context.level(), structureDiskData);
+            if (fits.isEmpty()) {
+                return;
+            }
+            if (fits.get()) {
                 tooltipComponents.add(Component.translatable("item.anvilcraft.structure_disk.fit_placer")
                     .withStyle(net.minecraft.ChatFormatting.GREEN));
             } else {
-                tooltipComponents.add(Component.translatable("item.anvilcraft.structure_disk.too_large_for_placer")
+                tooltipComponents.add(Component.translatable("item.anvilcraft.structure_disk.targets_out_of_range")
                     .withStyle(net.minecraft.ChatFormatting.RED));
             }
         }
