@@ -39,6 +39,7 @@ public class OtherLang {
         provider.add("pack.anvilcraft.builtin_pack", "AnvilCraft Builtin ResourcePack");
         provider.add("pack.anvilcraft.builtin_data_pack", "AnvilCraft Builtin DataPack");
         provider.add("pack.anvilcraft.transparent_cauldron.description", "Transparent Cauldron");
+        provider.add("pack.anvilcraft.old_resonator_heavy_halberd.description", "Old Resonator & Heavy Halberd");
         provider.add("pack.anvilcraft.first_ancient_debris.description", "First Ancient Debris");
 
         // 原版没有维度名的翻译键，这里补齐矿物涌泉等界面需要展示的维度
@@ -67,7 +68,10 @@ public class OtherLang {
         provider.add("item.anvilcraft.structure_disk.structure", "Structure: %s");
         provider.add("item.anvilcraft.structure_disk.size", "Size: %s");
         provider.add("item.anvilcraft.structure_disk.fit_placer", "✓ Can be placed by Smart Block Placer");
-        provider.add("item.anvilcraft.structure_disk.too_large_for_placer", "✗ Too large for Smart Block Placer (max 5×5×5)");
+        provider.add(
+            "item.anvilcraft.structure_disk.targets_out_of_range",
+            "✗ Placement targets exceed the Smart Block Placer's 5×5×5 range"
+        );
 
         provider.add("book.anvilcraft.material_list.missing_header", "Missing:");
 

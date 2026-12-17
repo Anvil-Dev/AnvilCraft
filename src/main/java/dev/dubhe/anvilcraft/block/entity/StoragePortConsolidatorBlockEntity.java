@@ -111,6 +111,17 @@ public class StoragePortConsolidatorBlockEntity extends BlockEntity
     private long linkedRound = -1L;
     /** 相连仓储端口的标记在两次重校验之间发生变化，需要即时刷新标记列表。 */
     private boolean marksDirty;
+    /**
+     * {@link #directCorePos} 处核心的缓存，供 {@link #getDirectStorageHandler()} 复用。
+     * AE2 存储总线逐槽扫描，每次调用都重新解析核心会把单次查询放大成成百上千次世界查询。
+     * 核心被移除或存储 ID 变化时由 {@link #getDirectStorageHandler()} 重新解析，
+     * {@link #refreshLinks()} 改变直连目标以及 {@link #setRemoved()} 时清空。
+     */
+    private @Nullable StorageBlockEntity directCoreCache;
+    /** 缓存核心的存储 ID */
+    private @Nullable UUID directCoreCacheId;
+    /** 缓存核心的存储 ID 对应的物品处理器 */
+    private @Nullable ResourceHandler<ItemResource> directStorageHandlerCache;
     private int validateCountdown;
     private int workCountdown;
 
@@ -368,6 +379,8 @@ public class StoragePortConsolidatorBlockEntity extends BlockEntity
         BlockPos directCore = this.ports.isEmpty() && this.fluidPorts.isEmpty() ? snapshot.corePos() : null;
         if (!Objects.equals(this.directCorePos, directCore)) {
             this.directCorePos = directCore;
+            // 直连目标变化后旧核心的缓存失效
+            this.clearDirectCoreCache();
             this.invalidateCapabilities();
         }
         this.updateRegistration(snapshot.corePos());
@@ -431,6 +444,9 @@ public class StoragePortConsolidatorBlockEntity extends BlockEntity
 
     /**
      * 直连仓储核心的物品处理器；未直连或核心不可用时为 {@code null}。
+     *
+     * <p>返回 {@link #directStorageHandlerCache}。每次调用都校验缓存的核心未被移除且存储 ID 未变，
+     * 校验不通过才按当前方块实体重新解析并写回缓存。</p>
      */
     @Nullable
     public ResourceHandler<ItemResource> getDirectStorageHandler() {
@@ -438,13 +454,31 @@ public class StoragePortConsolidatorBlockEntity extends BlockEntity
             || this.directCorePos == null || !this.level.isLoaded(this.directCorePos)) {
             return null;
         }
-        if (this.level.getBlockEntity(this.directCorePos) instanceof StorageBlockEntity storage) {
-            UUID id = storage.getId();
-            if (id != null) {
-                return Storages.get().getOrCreate(id, storage.getStorageType().clazz()).getItems();
+        StorageBlockEntity core = this.directCoreCache;
+        if (core == null || core.isRemoved() || !Objects.equals(this.directCoreCacheId, core.getId())) {
+            this.clearDirectCoreCache();
+            if (this.level.getBlockEntity(this.directCorePos) instanceof StorageBlockEntity storage) {
+                UUID id = storage.getId();
+                if (id != null) {
+                    this.directCoreCache = storage;
+                    this.directCoreCacheId = id;
+                    this.directStorageHandlerCache = Storages.get()
+                        .getOrCreate(id, storage.getStorageType().clazz())
+                        .getItems();
+                }
             }
         }
-        return null;
+        return this.directStorageHandlerCache;
+    }
+
+    /**
+     * 清空直连核心缓存。直连目标变化、核心被移除或存储 ID 变化、整合器自身被移除时调用，
+     * 避免缓存把失效的核心方块实体留在内存里。
+     */
+    private void clearDirectCoreCache() {
+        this.directCoreCache = null;
+        this.directCoreCacheId = null;
+        this.directStorageHandlerCache = null;
     }
 
     @Nullable
@@ -662,6 +696,8 @@ public class StoragePortConsolidatorBlockEntity extends BlockEntity
             StoragePortManager.unregister(this.storageId, this.level.dimension(), this.worldPosition);
         }
         this.storageId = null;
+        // 避免缓存把已移除的核心方块实体留在内存里
+        this.clearDirectCoreCache();
     }
 
     /**

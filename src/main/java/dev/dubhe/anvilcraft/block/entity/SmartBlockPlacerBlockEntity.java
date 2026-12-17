@@ -16,6 +16,7 @@ import dev.dubhe.anvilcraft.api.power.PowerGrid;
 import dev.dubhe.anvilcraft.block.placement.BlueprintMaterialBudget;
 import dev.dubhe.anvilcraft.block.power.consumer.SmartBlockPlacerBlock;
 import dev.dubhe.anvilcraft.building.BlueprintMultiblocks;
+import dev.dubhe.anvilcraft.building.PlacerGrid;
 import dev.dubhe.anvilcraft.init.ModMenuTypes;
 import dev.dubhe.anvilcraft.init.block.ModBlockEntities;
 import dev.dubhe.anvilcraft.init.item.ModComponents;
@@ -24,6 +25,7 @@ import dev.dubhe.anvilcraft.inventory.SmartBlockPlacerMenu;
 import dev.dubhe.anvilcraft.item.property.component.StructureDiskData;
 import dev.dubhe.anvilcraft.util.AabbUtil;
 import dev.dubhe.anvilcraft.util.BlockPlacementUtil;
+import dev.dubhe.anvilcraft.util.BlockPlacementUtil.MultiblockPart;
 import dev.dubhe.anvilcraft.util.BlockStateAndEntity;
 import dev.dubhe.anvilcraft.util.StructureLoadUtil;
 import dev.dubhe.anvilcraft.util.TriggerUtil;
@@ -80,7 +82,7 @@ import java.util.Locale;
 @Setter
 public class SmartBlockPlacerBlockEntity extends BlockEntity
     implements IPowerConsumer, MenuProvider, IDiskCloneable, IItemResourceHandlerHolder {
-    public static final int POSITION_GRID_SIZE = 5;
+    public static final int POSITION_GRID_SIZE = PlacerGrid.SIZE;
     public static final int POSITIONS_PER_LAYER = POSITION_GRID_SIZE * POSITION_GRID_SIZE;
     public static final int POSITION_COUNT = POSITION_GRID_SIZE * POSITIONS_PER_LAYER;
     private static final int POSITION_GRID_RADIUS = POSITION_GRID_SIZE / 2;
@@ -133,10 +135,9 @@ public class SmartBlockPlacerBlockEntity extends BlockEntity
                 return false;
             }
             StructureDiskData data = stack.get(ModComponents.STRUCTURE_DISK_DATA);
-            return data != null
-                && data.sizeX() > 0 && data.sizeX() <= POSITION_GRID_SIZE
-                && data.sizeY() > 0 && data.sizeY() <= POSITION_GRID_SIZE
-                && data.sizeZ() > 0 && data.sizeZ() <= POSITION_GRID_SIZE;
+            Level level = SmartBlockPlacerBlockEntity.this.level;
+            // 客户端可能尚未收到预览，实际插入由服务端读取磁盘确认。
+            return data != null && StructureLoadUtil.fitsPlacer(level, data).orElse(level != null && level.isClientSide());
         }
 
         @Override
@@ -799,15 +800,7 @@ public class SmartBlockPlacerBlockEntity extends BlockEntity
         return this.getBlueprintLayout().getState(storageIndex);
     }
 
-    public BlockState getBlueprintStateForPlacement(
-        int storageIndex,
-        Direction targetFacing,
-        boolean upsideDown
-    ) {
-        return this.getBlueprintLayout().getState(storageIndex, targetFacing, upsideDown);
-    }
-
-    private BlockPlacementUtil.BlueprintLayout getBlueprintLayout() {
+    public BlockPlacementUtil.BlueprintLayout getBlueprintLayout() {
         Level level = this.getLevel();
         if (level == null) {
             throw new IllegalStateException("Smart Block Placer is not attached to a level");
@@ -825,7 +818,8 @@ public class SmartBlockPlacerBlockEntity extends BlockEntity
             POSITION_GRID_SIZE,
             POSITION_DISTANCE,
             this.blueprint.extent(),
-            this.blueprint.states()
+            this.blueprint.states(),
+            this.blueprint.outsideParts()
         );
     }
 
@@ -888,7 +882,7 @@ public class SmartBlockPlacerBlockEntity extends BlockEntity
         }
         int index = layout.getStorageIndexForOrder(orderIndex);
         BlockState storedState = this.blueprint.states()[index];
-        if (storedState.isAir() || storedState.is(Blocks.STRUCTURE_VOID) || BlockPlacementUtil.isSecondaryBlueprintPart(storedState)) {
+        if (!BlockPlacementUtil.isBlueprintTarget(storedState)) {
             return null;
         }
         for (var group : this.blueprint.deferredGroups()) {
@@ -933,10 +927,18 @@ public class SmartBlockPlacerBlockEntity extends BlockEntity
         BlockState[] states,
         boolean invalid,
         BlockPlacementUtil.BlueprintExtent extent,
-        List<List<BlueprintPart>> deferredGroups
+        List<List<BlueprintPart>> deferredGroups,
+        List<MultiblockPart> outsideParts
     ) {
+        private static final Codec<List<MultiblockPart>> OUTSIDE_CODEC = RecordCodecBuilder.<MultiblockPart>create(instance ->
+            instance.group(
+                BlockPos.CODEC.fieldOf("pos").forGetter(MultiblockPart::pos),
+                BlockState.CODEC.fieldOf("state").forGetter(MultiblockPart::state)
+            ).apply(instance, MultiblockPart::new)
+        ).listOf();
+
         public StructureBlueprint(String name, BlockState[] states, boolean invalid, BlockPlacementUtil.BlueprintExtent extent) {
-            this(name, states, invalid, extent, List.of());
+            this(name, states, invalid, extent, List.of(), List.of());
         }
 
         private static StructureBlueprint empty() {
@@ -1126,7 +1128,7 @@ public class SmartBlockPlacerBlockEntity extends BlockEntity
             return;
         }
 
-        StructureLoadUtil.StructureData structure = StructureLoadUtil.loadStructureFromDisk(this.level, blueprint);
+        StructureLoadUtil.StructureData structure = StructureLoadUtil.loadStructureFromDisk(this.level, blueprint, this.isUpsideDown());
         if (structure == null || structure.isEmpty()) {
             this.blueprint = new StructureBlueprint(
                 diskData.name(), this.blueprint.states(), true, this.blueprint.extent());
@@ -1138,10 +1140,14 @@ public class SmartBlockPlacerBlockEntity extends BlockEntity
         int height = structure.height;
         int columnOffset = (POSITION_GRID_SIZE - width) / 2;
         int rowOffset = (POSITION_GRID_SIZE - depth) / 2;
+        List<MultiblockPart> outsideParts = new ArrayList<>();
         for (StructureLoadUtil.BlockPosition block : structure.blocks) {
-            int index = blueprintIndex(gridPosition(block, columnOffset + width, rowOffset + depth));
+            BlockPos pos = gridPosition(block, columnOffset + width, rowOffset + depth);
+            int index = blueprintIndex(pos);
             if (index >= 0) {
                 this.blueprint.states()[index] = block.state();
+            } else {
+                outsideParts.add(new MultiblockPart(pos, block.state()));
             }
         }
         var groups = structure.deferredGroups.stream().map(parts -> parts.stream()
@@ -1153,8 +1159,9 @@ public class SmartBlockPlacerBlockEntity extends BlockEntity
             false,
             BlockPlacementUtil.BlueprintExtent.fromSize(
                 width, depth, height, columnOffset, rowOffset, 0
-            ).clamp(POSITION_GRID_SIZE),
-            groups
+            ),
+            groups,
+            List.copyOf(outsideParts)
         );
     }
 
@@ -1186,6 +1193,9 @@ public class SmartBlockPlacerBlockEntity extends BlockEntity
         }
         if (!this.blueprint.deferredGroups().isEmpty()) {
             output.store("deferredBlueprintGroups", BlueprintPart.GROUPS_CODEC, this.blueprint.deferredGroups());
+        }
+        if (!this.blueprint.outsideParts().isEmpty()) {
+            output.store("outsideBlueprintParts", StructureBlueprint.OUTSIDE_CODEC, this.blueprint.outsideParts());
         }
         output.putString("loadedStructureName", this.blueprint.name());
         output.putBoolean("invalidStructure", this.blueprint.invalid());
@@ -1227,7 +1237,8 @@ public class SmartBlockPlacerBlockEntity extends BlockEntity
             blueprintStates,
             tag.getBooleanOr("invalidStructure", false),
             loadBlueprintExtent(tag, blueprintStates),
-            tag.read("deferredBlueprintGroups", BlueprintPart.GROUPS_CODEC).orElse(List.of())
+            tag.read("deferredBlueprintGroups", BlueprintPart.GROUPS_CODEC).orElse(List.of()),
+            tag.read("outsideBlueprintParts", StructureBlueprint.OUTSIDE_CODEC).orElse(List.of())
         );
         this.missingBlock = loadDisplayedBlock(tag, "missingBlock", registries);
         if (this.missingBlock == null) {
