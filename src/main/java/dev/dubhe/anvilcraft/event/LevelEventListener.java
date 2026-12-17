@@ -7,6 +7,7 @@ import dev.dubhe.anvilcraft.api.entity.fakeplayer.AnvilCraftFakeBlockPlacer;
 import dev.dubhe.anvilcraft.api.entity.fakeplayer.AnvilCraftFakeDestroyer;
 import dev.dubhe.anvilcraft.api.entity.fakeplayer.AnvilCraftFakeKiller;
 import dev.dubhe.anvilcraft.api.entity.fakeplayer.AnvilCraftFakePlayers;
+import dev.dubhe.anvilcraft.api.fluid.network.FluidNetworkManager;
 import dev.dubhe.anvilcraft.api.heat.collector.HeatCollectorManager;
 import dev.dubhe.anvilcraft.api.world.load.LevelLoadManager;
 import dev.dubhe.anvilcraft.block.RedstoneWireClientPowerCache;
@@ -31,6 +32,8 @@ public class LevelEventListener {
     public static void onChunkLoad(ChunkEvent.Load event) {
         if (event.getLevel() instanceof ServerLevel serverLevel) {
             RedstoneWireNetworkManager.chunkLoaded(serverLevel, event.getChunk());
+            // 流体管网缓存持有扫描时解析出的容器处理器对象，重新加载的方块实体是新实例，需要重扫才能纳入。
+            FluidNetworkManager.INSTANCE.onChunkLoad(serverLevel, event.getChunk().getPos());
         }
     }
 
@@ -38,6 +41,8 @@ public class LevelEventListener {
     public static void onChunkUnload(ChunkEvent.Unload event) {
         if (event.getLevel() instanceof ServerLevel serverLevel) {
             RedstoneWireNetworkManager.chunkUnloaded(serverLevel, event.getChunk().getPos());
+            // 流体管网缓存引用区块内容器的处理器对象，重扫后才会排除未加载的位置。
+            FluidNetworkManager.INSTANCE.onChunkUnload(serverLevel, event.getChunk().getPos());
         } else if (event.getLevel() instanceof Level level) {
             RedstoneWireClientPowerCache.clearChunk(level, event.getChunk().getPos());
         }
