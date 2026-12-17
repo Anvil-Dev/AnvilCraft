@@ -68,7 +68,10 @@ public class ItemTooltipLang {
         provider.add("item.anvilcraft.structure_disk.structure", "Structure: %s");
         provider.add("item.anvilcraft.structure_disk.size", "Size: %s x %s x %s");
         provider.add("item.anvilcraft.structure_disk.fit_placer", "✓ Can be placed by Smart Block Placer");
-        provider.add("item.anvilcraft.structure_disk.too_large_for_placer", "✗ Too large for Smart Block Placer (max 5x5x5)");
+        provider.add(
+            "item.anvilcraft.structure_disk.targets_out_of_range",
+            "✗ Placement targets exceed the Smart Block Placer's 5×5×5 range"
+        );
 
         // Hyperdimension Terminal
         provider.add(

@@ -26,6 +26,7 @@ import dev.dubhe.anvilcraft.block.entity.FishTankBlockEntity;
 import dev.dubhe.anvilcraft.init.recipe.ModRecipeTriggers;
 import dev.dubhe.anvilcraft.recipe.anvil.outcome.DamageAnvil;
 import dev.dubhe.anvilcraft.recipe.anvil.outcome.RoyalPreferenceOutcome;
+import dev.dubhe.anvilcraft.recipe.anvil.predicate.block.HasCauldron;
 import dev.dubhe.anvilcraft.recipe.anvil.predicate.block.HasCauldronProcessor;
 import dev.dubhe.anvilcraft.recipe.anvil.wrap.AbstractProcessRecipe;
 import dev.dubhe.anvilcraft.recipe.anvil.wrap.FastCookingRecipe;
@@ -65,6 +66,7 @@ public final class FishTankRecipes {
 
     /** 返回是否已经处理本次触发；其他类型的配方交回世界内配方管理器。 */
     public static boolean trigger(InWorldRecipeManager manager, InWorldRecipeContext impact, FishTankBlockEntity tank) {
+        final CauldronPrecheck precheck = new CauldronPrecheck(impact, tank);
         for (RecipeHolder<InWorldRecipe> holder : manager.recipeHolders.get(ModRecipeTriggers.ON_ANVIL_FALL_ON.get())) {
             final InWorldRecipe recipe = holder.value();
             if (!(recipe instanceof AbstractProcessRecipe<?> process) || process.getProperty().getHasCauldron() == null) {
@@ -78,7 +80,7 @@ public final class FishTankRecipes {
                 continue;
             }
             int limit = batchLimit(process, impact, tank);
-            if (limit == 0) {
+            if (limit == 0 || !precheck.allows(recipe, !ITEM_RECIPES.contains(recipe.getClass()))) {
                 continue;
             }
             FishTankBlockEntity snapshot = tank.copyForRecipe();
@@ -336,6 +338,74 @@ public final class FishTankRecipes {
 
         private void syncInputs() {
             this.inputs.forEach(ICacheElement::sync);
+        }
+    }
+
+    /**
+     * 加工配方的坩埚条件预检，一次触发内复用同一个预检上下文。
+     */
+    private static final class CauldronPrecheck {
+        private final InWorldRecipeContext impact;
+        private final FishTankBlockEntity tank;
+        private @Nullable InWorldRecipeContext context;
+
+        private CauldronPrecheck(InWorldRecipeContext impact, FishTankBlockEntity tank) {
+            this.impact = impact;
+            this.tank = tank;
+        }
+
+        /**
+         * 判断加工配方声明的坩埚条件在真实鱼缸上是否全部成立。
+         *
+         * <p>坩埚条件在昂贵的快照和批次规划之前就能判定，提前判定可以避免为必然失败的配方构建整套准备。</p>
+         *
+         * @param recipe 带坩埚条件的加工配方
+         * @param checkProcessor 是否需要在这里预检 {@link HasCauldronProcessor}；内置物品配方已提前校验时传 {@code false}
+         * @return 所有坩埚谓词都成立，或者配方里找不到坩埚谓词时为 true。非坩埚谓词不在这里判定，
+         *     配方最终是否成立仍由 {@code prepare} 里的 {@code recipe.matches} 决定
+         */
+        private boolean allows(InWorldRecipe recipe, boolean checkProcessor) {
+            @Nullable InWorldRecipeContext context = this.context;
+            if (context == null) {
+                // 此时快照尚未创建，真实鱼缸与随后创建的快照状态相同。
+                context = new InWorldRecipeContext(this.impact.getLevel(), this.impact.getPos(), this.impact.getEntity());
+                context.computeIfAbsent(BlockCache.BLOCK_CACHE).setBlockEntity(this.tank.getBlockPos(), this.tank);
+                this.context = context;
+            }
+            for (IRecipePredicate<?> predicate : recipe.nonConflicting()) {
+                if (!this.holds(predicate, context, checkProcessor)) {
+                    return false;
+                }
+            }
+            for (IRecipePredicate<?> predicate : recipe.conflicting()) {
+                if (!this.holds(predicate, context, checkProcessor)) {
+                    return false;
+                }
+            }
+            return true;
+        }
+
+        /**
+         * 判断单个谓词是否成立：非坩埚谓词不做判定，坩埚谓词调用自身的判定。
+         * 指向鱼缸本位的 {@link HasCauldron} 直接走单层锅匹配，与模拟副本隔离附近实体锅的行为一致。
+         *
+         * @param predicate 配方谓词
+         * @param context 只登记了真实鱼缸的预检上下文
+         * @param checkProcessor 是否预检 {@link HasCauldronProcessor}
+         * @return 谓词成立，或者谓词不需要预检时为 true
+         */
+        private boolean holds(IRecipePredicate<?> predicate, InWorldRecipeContext context, boolean checkProcessor) {
+            if (predicate instanceof HasCauldron cauldron) {
+                BlockPos pos = BlockPos.containing(context.getPos().add(cauldron.offset()));
+                if (pos.equals(this.tank.getBlockPos())) {
+                    return cauldron.matchesSingleTank(context.computeIfAbsent(BlockCache.BLOCK_CACHE), pos);
+                }
+                return cauldron.test(context);
+            }
+            if (predicate instanceof HasCauldronProcessor) {
+                return !checkProcessor || predicate.test(context);
+            }
+            return true;
         }
     }
 }

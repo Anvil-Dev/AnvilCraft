@@ -181,12 +181,21 @@ public final class GravityManager {
         return getGravityVector(entity, GravitySourceManager.getEntityG(entity));
     }
 
+    /**
+     * 计算实体受到的引力向量。该维度没有引力场索引，或实体位置没有任何引力源时结果为零向量，
+     * 与是否忽略天体引力无关，此时跳过护符求值，因为护符管线会发出 {@code AmuletEvent} 且开销较高。
+     */
     public static Vec3 getGravityVector(Entity entity, double baseGravity) {
+        Vec3 center = entity.getBoundingBox().getCenter();
+        GravityFieldIndex index = GRAVITY_FIELDS.get(entity.level());
+        boolean ignoreCelestialGravity = index != null
+            && !index.sourcesAt(center).isEmpty()
+            && ignoresCelestialGravity(entity);
         Vec3 gravity = GravitySourceManager.calculateGravityVector(
             entity.level(),
-            entity.getBoundingBox().getCenter(),
+            center,
             Math.abs(baseGravity),
-            ignoresCelestialGravity(entity)
+            ignoreCelestialGravity
         );
         if (entity instanceof IAnvilCraftEntityExtension extension) {
             Vec3 additional = extension.anvilcraft$getAdditionalGravity(Math.abs(baseGravity));

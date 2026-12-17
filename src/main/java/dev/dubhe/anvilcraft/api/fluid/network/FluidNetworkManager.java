@@ -2,8 +2,11 @@ package dev.dubhe.anvilcraft.api.fluid.network;
 
 import dev.dubhe.anvilcraft.api.fluid.InfiniteFluidSource;
 import dev.dubhe.anvilcraft.block.entity.fluid.GlassPipeBlockEntity;
+import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
+import it.unimi.dsi.fastutil.longs.LongSet;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.neoforge.fluids.FluidStack;
@@ -52,6 +55,13 @@ public final class FluidNetworkManager {
         List<FluidPipeNetwork> networks = new ArrayList<>();
         final Map<BlockPos, FluidPipeNetwork> partIndex = new HashMap<>();
         boolean dirty = true;
+        /**
+         * 已登记容器所在的区块，以及曾被建入 {@code partIndex} 的管道部件所在的区块。
+         * 区块事件只针对这些区块置脏，玩家穿越没有管网内容的区域时不会重扫，网络的空闲计数也不会被清零。
+         * 键只增不减：未加载区块里的管道不参与重建时的扫描，键要保留到它重新加载；
+         * 管网内容已被拆除的区块保留键，只会让它的加载和卸载多一次重扫。
+         */
+        final LongSet networkChunks = new LongOpenHashSet();
         /** 候选位置分批等待一轮，避免持续加载阻塞已有网络。 */
         final Set<BlockPos> pendingContainers = new HashSet<>();
         Set<BlockPos> readyContainers = new HashSet<>();
@@ -63,7 +73,12 @@ public final class FluidNetworkManager {
 
     // ---- 容器登记（自有容器生命周期与服务端方块实体事件共同调用） ----
 
-    /** 容器加载时注册。管道部件不注册（它们无 BlockEntity）。 */
+    /**
+     * 容器加载时注册。管道部件不注册（它们无 BlockEntity）。
+     *
+     * <p>重复注册也置脏：缓存网络持有扫描时解析出的处理器对象，同一位置登记不变时容器实例仍可能变化，
+     * 例如流体罐车进入已有容器的位置，或离开后位置仍被其他容器占用。</p>
+     */
     public void addContainer(Level level, BlockPos pos) {
         if (level.isClientSide()) {
             return;
@@ -90,7 +105,13 @@ public final class FluidNetworkManager {
         d.pendingContainers.add(pos.immutable());
     }
 
-    /** 容器移除时注销。 */
+    /**
+     * 容器移除时注销。
+     *
+     * <p>服务端的方块实体卸载事件对任意类型的方块实体都会调用本方法，未登记的位置也会进入这里。
+     * 只有登记集合真的移除了该位置才置脏。候选集合里的位置尚未确认是容器，从未参与网络构建，
+     * 只从候选集合移除时管网不变，因此不置脏。</p>
+     */
     public void removeContainer(Level level, BlockPos pos) {
         if (level.isClientSide()) {
             return;
@@ -99,8 +120,9 @@ public final class FluidNetworkManager {
         if (d != null) {
             d.pendingContainers.remove(pos);
             d.readyContainers.remove(pos);
-            d.containers.remove(pos);
-            d.dirty = true;
+            if (d.containers.remove(pos)) {
+                d.dirty = true;
+            }
         }
     }
 
@@ -240,6 +262,62 @@ public final class FluidNetworkManager {
         this.data(level).dirty = true;
     }
 
+    /**
+     * 区块进入服务端内存时调用，区块涉及管网内容时重扫管网缓存。
+     *
+     * <p>网络缓存不持久化，并且持有扫描时解析出的处理器对象。通过能力检测登记的容器在区块重新加载后
+     * 是新的方块实体实例，却不会经过 {@link #addContainer}，只有重扫才能把新实例纳入网络。
+     * 扫描不读取未加载的区块，管道在这里断开；区块加载后重扫，网络才能重新接上。</p>
+     *
+     * @param level    区块所在的服务端世界
+     * @param chunkPos 进入内存的区块
+     */
+    public void onChunkLoad(Level level, ChunkPos chunkPos) {
+        if (level.isClientSide()) {
+            return;
+        }
+        LevelData d = this.byLevel.get(level);
+        if (d != null && touchesNetworkChunks(d, chunkPos)) {
+            this.markDirty(level);
+        }
+    }
+
+    /**
+     * 区块离开服务端内存时调用，区块含管网内容时重扫管网缓存。
+     *
+     * <p>通过能力检测登记的容器在区块卸载时不会注销，缓存网络会继续持有已卸载方块实体的处理器。
+     * 重扫会跳过未加载的位置，这些端点才会离开网络。</p>
+     *
+     * @param level    区块所在的服务端世界
+     * @param chunkPos 离开内存的区块
+     */
+    public void onChunkUnload(Level level, ChunkPos chunkPos) {
+        if (level.isClientSide()) {
+            return;
+        }
+        LevelData d = this.byLevel.get(level);
+        if (d != null && d.networkChunks.contains(chunkPos.toLong())) {
+            this.markDirty(level);
+        }
+    }
+
+    /**
+     * 判断区块的加载是否可能改变网络缓存：区块本身含管网内容，或者某个水平相邻的区块含管网内容。
+     * 管道只沿正交方向相连，扫描会停在未加载区块的边界上，该区块加载后需要重扫才能继续延伸。
+     */
+    private static boolean touchesNetworkChunks(LevelData d, ChunkPos chunkPos) {
+        if (d.networkChunks.contains(chunkPos.toLong())) {
+            return true;
+        }
+        for (Direction direction : Direction.Plane.HORIZONTAL) {
+            long neighbor = ChunkPos.asLong(chunkPos.x + direction.getStepX(), chunkPos.z + direction.getStepZ());
+            if (d.networkChunks.contains(neighbor)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     public void addAdjacentContainers(Level level, BlockPos pipePos) {
         if (level.isClientSide()) {
             return;
@@ -342,8 +420,12 @@ public final class FluidNetworkManager {
                 d.networks.add(network);
                 for (BlockPos part : network.getParts()) {
                     d.partIndex.put(part, network);
+                    d.networkChunks.add(ChunkPos.asLong(part));
                 }
             }
+        }
+        for (BlockPos containerPos : d.containers) {
+            d.networkChunks.add(ChunkPos.asLong(containerPos));
         }
 
         // 活跃显示管道归属变化处理：
