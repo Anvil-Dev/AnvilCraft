@@ -1,6 +1,7 @@
 package dev.dubhe.anvilcraft.integration.jade.provider;
 
 import dev.dubhe.anvilcraft.AnvilCraft;
+import dev.dubhe.anvilcraft.api.itemhandler.unlimited.LinkedStorageItemHandler;
 import dev.dubhe.anvilcraft.block.container.storage.CrateBlock;
 import dev.dubhe.anvilcraft.block.container.storage.HyperdimensionStorageStationBlock;
 import dev.dubhe.anvilcraft.block.container.storage.LargeCrateBlock;
@@ -126,6 +127,9 @@ public enum StoragePortProvider implements IServerExtensionProvider<ItemStack> {
     }
 
     private static Map<ItemResource, Long> collectCounts(ResourceHandler<ItemResource> handler, int maxTypes) {
+        if (handler instanceof LinkedStorageItemHandler linked) {
+            return linked.collectCounts(maxTypes);
+        }
         Map<ItemResource, Long> counts = new LinkedHashMap<>();
         for (int slot = 0; slot < handler.size() && counts.size() < maxTypes; slot++) {
             ItemResource resource = handler.getResource(slot);

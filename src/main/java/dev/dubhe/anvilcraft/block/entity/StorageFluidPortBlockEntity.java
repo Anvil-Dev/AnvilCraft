@@ -6,7 +6,7 @@ import dev.dubhe.anvilcraft.api.fluid.FluidBottleInteraction;
 import dev.dubhe.anvilcraft.api.fluid.IFluidResourceHandlerHolder;
 import dev.dubhe.anvilcraft.api.fluid.network.FluidNetworkManager;
 import dev.dubhe.anvilcraft.api.fluid.network.FluidNetworkScanner;
-import dev.dubhe.anvilcraft.block.entity.storage.StorageBlockEntity;
+import dev.dubhe.anvilcraft.api.storage.StoragePortTopologies;
 import dev.dubhe.anvilcraft.block.logistics.storage.AbstractStoragePortBlock;
 import dev.dubhe.anvilcraft.init.block.ModBlockEntities;
 import dev.dubhe.anvilcraft.init.block.ModBlocks;
@@ -372,13 +372,11 @@ public class StorageFluidPortBlockEntity extends BlockEntity implements IFluidRe
         StoragePortManager.unregister(previousId, serverLevel.dimension(), this.worldPosition);
         this.storageId = null;
 
-        BlockPos core = StoragePortManager.findSoleCore(this.level, this.worldPosition);
+        StoragePortTopologies.ComponentSnapshot snapshot =
+            StoragePortTopologies.snapshot(this.level, this.worldPosition);
+        BlockPos core = snapshot.corePos();
         AbstractStoragePortBlock.refreshType(this.level, this.worldPosition, core);
-        UUID id = null;
-        if (core != null
-            && this.level.getBlockEntity(core) instanceof StorageBlockEntity storage) {
-            id = storage.getId();
-        }
+        UUID id = snapshot.storageId();
         this.storageId = id;
         if (id != null) {
             // 自报给注册表，供仓储 UI 反查该存储可显示的流体
