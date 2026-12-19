@@ -1,15 +1,15 @@
 [versions]
-minecraft = "26.4"
-neoForge = "26.4.0.16-beta"
+minecraft = "26.4.1"
+neoForge = "26.4.1.3-beta"
 jei = "32.3.0.5"
 mezzConfig = "0.7.3"
 emi = "10193551"
 jade = "26.4.1+neoforge"
-modDevGradle = "2.0.150"
+modDevGradle = "2.0.151"
 lombok = "9.2.0"
 machete = "2.0.1"
-anvillib = "2.0.1+snapshot.740"
-ageratum = "1.0.1+build.176"
+anvillib = "2.0.1+snapshot.747"
+ageratum = "1.0.1+build.177"
 sodium = "0.9.4+mc26.4"
 iris = "1.11.4+26.1-neoforge"
 curios = "17.0.2+26.3"
@@ -30,7 +30,7 @@ curios = { group = "top.theillusivec4.curios", name = "curios-neoforge", version
 anvillib-recipe = { group = "dev.anvilcraft.lib", name = "anvillib-recipe-neoforge-26.4", version.ref = "anvillib" }
 anvillib-moveableEntityBlock = { group = "dev.anvilcraft.lib", name = "anvillib-moveable-entity-block-neoforge-26.4", version.ref = "anvillib" }
 anvillib = { group = "dev.anvilcraft.lib", name = "anvillib-neoforge-26.4", version.ref = "anvillib" }
-ageratum = { group = "dev.anvilcraft.resource", name = "ageratum-neoforge-26.4", version.ref = "ageratum" }
+ageratum = { group = "dev.anvilcraft.resource", name = "ageratum-neoforge-26.4.1", version.ref = "ageratum" }
 
 [plugins]
 modDevGradle = { id = "net.neoforged.moddev", version.ref = "modDevGradle" }

@@ -5,7 +5,10 @@ import dev.dubhe.anvilcraft.block.state.Color;
 import dev.dubhe.anvilcraft.util.LiquidEnchantmentClientFluidTypeExtension;
 import net.minecraft.client.renderer.block.FluidModel;
 import net.minecraft.client.resources.model.sprite.Material;
+import net.minecraft.core.TypedInstance;
+import net.minecraft.core.component.DataComponentGetter;
 import net.minecraft.resources.Identifier;
+import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.FluidState;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -13,7 +16,6 @@ import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.RegisterFluidModelsEvent;
 import net.neoforged.neoforge.client.fluid.FluidTintSource;
 import net.neoforged.neoforge.client.fluid.FluidTintSources;
-import net.neoforged.neoforge.fluids.FluidStack;
 
 @EventBusSubscriber(modid = AnvilCraft.MOD_ID, value = Dist.CLIENT)
 public class ClientModFluidModels {
@@ -28,7 +30,7 @@ public class ClientModFluidModels {
             }
 
             @Override
-            public int colorAsStack(FluidStack stack) {
+            public <T extends TypedInstance<Fluid> & DataComponentGetter> int colorAsStack(T stack) {
                 return enchantmentColors.getTintColor(stack);
             }
         };

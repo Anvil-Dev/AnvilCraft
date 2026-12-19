@@ -34,9 +34,9 @@ import net.minecraft.core.HolderGetter;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.data.DataGenerator;
-import net.minecraft.data.PackOutput;
+import net.minecraft.data.registries.VanillaRegistries;
 import net.minecraft.tags.TagKey;
+import net.minecraft.util.Util;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.ItemLike;
 import net.neoforged.bus.api.EventPriority;
@@ -52,24 +52,19 @@ import static dev.dubhe.anvilcraft.AnvilCraft.REGISTRUM;
 public class AnvilCraftDatagen {
     @SubscribeEvent(priority = EventPriority.LOW)
     public static void gatherData(GatherDataEvent.Client event) {
-        DataGenerator generator = event.getGenerator();
-        PackOutput packOutput = generator.getPackOutput();
         CompletableFuture<HolderLookup.Provider> worldLookup = REGISTRUM.getDataProvider(ProviderType.DYNAMIC)
             .map(RegistrumDatapackProvider::getFilledProvider)
-            .orElseGet(event::getWorldLookupProvider);
+            .orElseGet(() -> CompletableFuture.supplyAsync(VanillaRegistries::createWorldLookup, Util.backgroundExecutor()));
         CompletableFuture<HolderLookup.Provider> reloadableLookup = REGISTRUM.getDataProvider(ProviderType.RELOADABLE_DYNAMIC)
             .map(RegistrumReloadableDatapackProvider::getFilledProvider)
-            .orElseGet(event::getReloadableLookupProvider);
+            .orElseGet(event::registries);
 
-        generator.addProvider(true, new ModParticleDescriptionProvider(packOutput));
-        generator.addProvider(true, new ModSoundDefinitionsProvider(packOutput));
-        generator.addProvider(
-            true,
-            ModLootTableProvider.create(packOutput, worldLookup, reloadableLookup)
-        );
-        generator.addProvider(true, new ModLootModifierProvider(packOutput, reloadableLookup));
-        generator.addProvider(true, new ModBlockPlacementRuleProvider(packOutput));
-        event.createProvider(ModDataMapProvider::new);
+        event.addProvider(ModParticleDescriptionProvider::new);
+        event.addProvider(ModSoundDefinitionsProvider::new);
+        event.addProvider(output -> ModLootTableProvider.create(output, worldLookup, reloadableLookup));
+        event.addProvider(output -> new ModLootModifierProvider(output, reloadableLookup));
+        event.addProvider(ModBlockPlacementRuleProvider::new);
+        event.addProvider(ModDataMapProvider::new);
 
         IntegrationHook.setEvent(event);
         AnvilCraft.getINTEGRATION_MANAGER().loadAllClientDataIntegrations();
@@ -77,14 +72,16 @@ public class AnvilCraftDatagen {
 
     @SubscribeEvent
     public static void gatherData(GatherDataEvent.Server event) {
-        DataGenerator generator = event.getGenerator();
-        CompletableFuture<HolderLookup.Provider> lookupProvider = event.getReloadableLookupProvider();
-        PackOutput packOutput = generator.getPackOutput();
+        CompletableFuture<HolderLookup.Provider> worldLookup = CompletableFuture.supplyAsync(
+            VanillaRegistries::createWorldLookup,
+            Util.backgroundExecutor()
+        );
+        CompletableFuture<HolderLookup.Provider> lookupProvider = event.registries();
 
-        generator.addProvider(true, ModLootTableProvider.create(packOutput, event.getWorldLookupProvider(), lookupProvider));
-        generator.addProvider(true, new ModLootModifierProvider(packOutput, lookupProvider));
-        generator.addProvider(true, new ModBlockPlacementRuleProvider(packOutput));
-        event.createProvider(ModDataMapProvider::new);
+        event.addProvider(output -> ModLootTableProvider.create(output, worldLookup, lookupProvider));
+        event.addProvider(output -> new ModLootModifierProvider(output, lookupProvider));
+        event.addProvider(ModBlockPlacementRuleProvider::new);
+        event.addProvider(ModDataMapProvider::new);
 
         IntegrationHook.setEvent(event);
         AnvilCraft.getINTEGRATION_MANAGER().loadAllServerDataIntegrations();

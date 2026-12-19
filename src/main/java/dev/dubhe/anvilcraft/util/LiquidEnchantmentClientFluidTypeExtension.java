@@ -1,9 +1,11 @@
 package dev.dubhe.anvilcraft.util;
 
 import net.minecraft.core.Holder;
+import net.minecraft.core.TypedInstance;
+import net.minecraft.core.component.DataComponentGetter;
 import net.minecraft.tags.EnchantmentTags;
 import net.minecraft.world.item.enchantment.Enchantment;
-import net.neoforged.neoforge.fluids.FluidStack;
+import net.minecraft.world.level.material.Fluid;
 
 import java.util.Optional;
 
@@ -16,7 +18,7 @@ public class LiquidEnchantmentClientFluidTypeExtension extends ModClientFluidTyp
     }
 
     /** 原贴图、魔咒色与诅咒红色按顺序作为独立渲染层。 */
-    public int[] getLayerColors(FluidStack stack) {
+    public <T extends TypedInstance<Fluid> & DataComponentGetter> int[] getLayerColors(T stack) {
         Optional<Holder<Enchantment>> enchantment = LiquidEnchantmentUtil.getEnchantment(stack);
         if (enchantment.isEmpty()) return BASE_LAYER;
         int enchantmentLayer = (LAYER_ALPHA << 24) | LiquidEnchantmentUtil.getColor(enchantment.get());
@@ -27,7 +29,7 @@ public class LiquidEnchantmentClientFluidTypeExtension extends ModClientFluidTyp
         return new int[]{0xFFFFFFFF, enchantmentLayer};
     }
 
-    public int getTintColor(FluidStack stack) {
+    public <T extends TypedInstance<Fluid> & DataComponentGetter> int getTintColor(T stack) {
         int result = 0xFFFFFFFF;
         int[] layers = this.getLayerColors(stack);
         for (int i = 1; i < layers.length; i++) {

@@ -9,7 +9,7 @@ import net.neoforged.neoforge.common.data.SoundDefinitionsProvider;
 
 public class ModSoundDefinitionsProvider extends SoundDefinitionsProvider {
     public ModSoundDefinitionsProvider(PackOutput output) {
-        super(output, AnvilCraft.MOD_ID);
+        super(output.withModId(AnvilCraft.MOD_ID));
     }
 
     @Override

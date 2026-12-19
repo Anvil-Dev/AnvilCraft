@@ -10,6 +10,6 @@ public class CuriosData {
     public void applyClientData() {
         GatherDataEvent event = IntegrationHook.getEvent();
         
-        event.createProvider(ModCuriosProvider::new);
+        event.addProvider(ModCuriosProvider::new);
     }
 }

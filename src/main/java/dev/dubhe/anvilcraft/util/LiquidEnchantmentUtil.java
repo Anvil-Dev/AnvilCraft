@@ -3,6 +3,8 @@ package dev.dubhe.anvilcraft.util;
 import dev.dubhe.anvilcraft.init.block.ModFluids;
 import dev.dubhe.anvilcraft.init.item.ModComponents;
 import net.minecraft.core.Holder;
+import net.minecraft.core.TypedInstance;
+import net.minecraft.core.component.DataComponentGetter;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.resources.Identifier;
 import net.minecraft.tags.EnchantmentTags;
@@ -10,6 +12,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.item.enchantment.ItemEnchantments;
+import net.minecraft.world.level.material.Fluid;
 import net.neoforged.neoforge.fluids.FluidStack;
 
 import java.nio.charset.StandardCharsets;
@@ -33,7 +36,7 @@ public final class LiquidEnchantmentUtil {
         return fluid;
     }
 
-    public static Optional<Holder<Enchantment>> getEnchantment(FluidStack stack) {
+    public static <T extends TypedInstance<Fluid> & DataComponentGetter> Optional<Holder<Enchantment>> getEnchantment(T stack) {
         if (!stack.is(ModFluids.LIQUID_ENCHANTMENT.get())) return Optional.empty();
         return Optional.ofNullable(stack.get(ModComponents.LIQUID_ENCHANTMENT));
     }

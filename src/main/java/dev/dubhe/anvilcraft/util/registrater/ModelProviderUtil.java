@@ -66,10 +66,10 @@ public class ModelProviderUtil {
                                 "neoforge:mask/bucket_fluid_drip"))),
                             Optional.empty()
                         ),
-                        ctx.get().content,
+                        ctx.get().getContent(),
                         flipGas,
                         true,
-                        ctx.get().content != ModFluids.MELT_GEM.get(),
+                        ctx.get().getContent() != ModFluids.MELT_GEM.get(),
                         false
                     )
                 );
