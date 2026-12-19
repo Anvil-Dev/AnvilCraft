@@ -12,7 +12,7 @@ import java.util.concurrent.CompletableFuture;
 
 public class ModLootModifierProvider extends GlobalLootModifierProvider {
     public ModLootModifierProvider(PackOutput output, CompletableFuture<HolderLookup.Provider> registries) {
-        super(output, registries, AnvilCraft.MOD_ID);
+        super(output.withModId(AnvilCraft.MOD_ID), registries);
     }
 
     @Override
