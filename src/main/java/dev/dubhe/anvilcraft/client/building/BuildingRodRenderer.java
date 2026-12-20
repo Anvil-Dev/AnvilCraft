@@ -368,7 +368,8 @@ public final class BuildingRodRenderer {
             VertexConsumer vertices = new GhostConsumer(buffer, null, alpha);
             PoseStack pose = new PoseStack();
             ModelBlockRenderer renderer = new ModelBlockRenderer(true, true, mc.getBlockColors());
-            FluidRenderer fluids = new FluidRenderer(mc.getModelManager().getFluidStateModelSet());
+            var fluidModels = mc.getModelManager().getFluidStateModelSet();
+            FluidRenderer fluids = new FluidRenderer(fluidModels);
             for (BlockPos pos : view.positions()) {
                 view.selectUnit(pos);
                 var state = view.getBlockState(pos);
@@ -384,9 +385,14 @@ public final class BuildingRodRenderer {
                     pose.popPose();
                 }, 0, 0, 0, view, pos, state,
                     mc.getModelManager().getBlockStateModelSet().get(state), state.getSeed(pos));
-                if (!state.getFluidState().isEmpty()) {
-                    fluids.tesselate(view.shifted(pos), BlockPos.ZERO, ignored -> new GhostConsumer(buffer, pose.last(), alpha),
-                        state, state.getFluidState());
+                var fluid = state.getFluidState();
+                if (!fluid.isEmpty()) {
+                    var shifted = view.shifted(pos);
+                    FluidRenderer.Output output = ignored -> new GhostConsumer(buffer, pose.last(), alpha);
+                    var custom = fluidModels.get(fluid).customRenderer();
+                    if (custom == null || !custom.renderFluid(fluids, fluid, shifted, BlockPos.ZERO, output, state)) {
+                        fluids.tesselate(shifted, BlockPos.ZERO, output, state, fluid);
+                    }
                 }
                 pose.popPose();
             }
