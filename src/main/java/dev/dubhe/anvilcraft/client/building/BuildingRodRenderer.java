@@ -21,15 +21,12 @@ import dev.dubhe.anvilcraft.building.StructureSnapshot;
 import dev.dubhe.anvilcraft.integration.iris.IrisState;
 import dev.dubhe.anvilcraft.item.BuildingRodItem;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.model.geom.builders.UVPair;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.FaceInfo;
 import net.minecraft.client.renderer.block.FluidRenderer;
 import net.minecraft.client.renderer.block.ModelBlockRenderer;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
-import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.core.BlockPos;
-import net.minecraft.util.ARGB;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.block.Mirror;
 import net.minecraft.world.level.block.Rotation;
@@ -353,7 +350,8 @@ public final class BuildingRodRenderer {
             VertexConsumer vertices = new GhostConsumer(buffer, null, alpha);
             PoseStack pose = new PoseStack();
             ModelBlockRenderer renderer = new ModelBlockRenderer(true, true, mc.getBlockColors());
-            FluidRenderer fluids = new FluidRenderer(mc.getModelManager().getFluidStateModelSet());
+            var fluidModels = mc.getModelManager().getFluidStateModelSet();
+            FluidRenderer fluids = new FluidRenderer(fluidModels);
             for (BlockPos pos : view.positions()) {
                 view.selectUnit(pos);
                 var state = view.getBlockState(pos);
@@ -369,22 +367,22 @@ public final class BuildingRodRenderer {
                     pose.popPose();
                 }, 0, 0, 0, view, pos, state,
                     mc.getModelManager().getBlockStateModelSet().get(state), state.getSeed(pos));
-                if (!state.getFluidState().isEmpty()) {
-                    fluids.tesselate(view.shifted(pos), BlockPos.ZERO, (layer, fx, fy, fz, quad, color, brightness, lightCoords) -> {
-                        var normal = quad.direction().getUnitVec3f();
-                        int shadedColor = ARGB.scaleRGB(color, brightness);
+                var fluid = state.getFluidState();
+                if (!fluid.isEmpty()) {
+                    var shifted = view.shifted(pos);
+                    FluidRenderer.Output output = (layer, fx, fy, fz, quad, color, brightness, lightCoords) -> {
                         pose.pushPose();
                         pose.translate(fx, fy, fz);
-                        for (int vertex = 0; vertex < 4; vertex++) {
-                            var point = quad.position(vertex);
-                            long packedUv = quad.packedUV(vertex);
-                            vertices.addVertex(pose.last(), point.x(), point.y(), point.z())
-                                .setColor(shadedColor).setUv(UVPair.unpackU(packedUv), UVPair.unpackV(packedUv))
-                                .setOverlay(OverlayTexture.NO_OVERLAY).setLight(lightCoords)
-                                .setNormal(pose.last(), normal.x(), normal.y(), normal.z());
+                        try {
+                            PlacementVertices.putFluidQuad(vertices, pose.last(), quad, color, brightness, lightCoords);
+                        } finally {
+                            pose.popPose();
                         }
-                        pose.popPose();
-                    }, state, state.getFluidState());
+                    };
+                    var custom = fluidModels.get(fluid).customRenderer();
+                    if (custom == null || !custom.renderFluid(fluids, fluid, shifted, BlockPos.ZERO, output, state)) {
+                        fluids.tesselate(shifted, BlockPos.ZERO, output, state, fluid);
+                    }
                 }
                 pose.popPose();
             }
