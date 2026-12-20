@@ -60,7 +60,7 @@ public final class CelestialIrisRenderer {
     private static boolean defer(
         PoseStack.Pose pose, RenderType type, SubmitNodeCollector.CustomGeometryRenderer renderer, boolean atmosphere
     ) {
-        if (!collecting || HandRenderer.INSTANCE.isActive()) return false;
+        if (!collecting || HandRenderer.getInstance().isActive()) return false;
         if (ShadowRenderingState.areShadowsCurrentlyBeingRendered()) return true;
         var projection = RenderSystem.getProjectionMatrixBuffer();
         var fog = RenderSystem.getShaderFog();

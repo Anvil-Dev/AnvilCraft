@@ -1,10 +1,10 @@
 package dev.dubhe.anvilcraft.client.building;
 
 import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.blaze3d.vertex.QuadInstance;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import it.unimi.dsi.fastutil.ints.IntArrayList;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.model.geom.builders.UVPair;
 import net.minecraft.client.renderer.block.BlockAndTintGetter;
 import net.minecraft.client.renderer.block.FluidRenderer;
 import net.minecraft.client.renderer.block.ModelBlockRenderer;
@@ -17,12 +17,16 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.SectionPos;
 import net.minecraft.util.ARGB;
+import net.minecraft.util.LightCoordsUtil;
 import net.minecraft.util.RandomSource;
 import net.minecraft.util.TriState;
 import net.minecraft.world.level.block.RenderShape;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.client.model.DelegateBlockStateModel;
+import net.neoforged.neoforge.client.model.quad.BakedNormals;
+import org.joml.Vector3f;
+import org.joml.Vector3fc;
 import org.jspecify.annotations.NullMarked;
 import org.jspecify.annotations.Nullable;
 
@@ -71,20 +75,53 @@ final class PlacementVertices implements VertexConsumer {
         return terrainEnd;
     }
 
+    static void putFluidQuad(
+        VertexConsumer out, PoseStack.@Nullable Pose pose, BakedQuad quad, int color, int brightness, int lightCoords
+    ) {
+        Vector3fc faceNormal = quad.direction().getUnitVec3f();
+        Vector3f transformedFaceNormal = pose != null ? pose.transformNormal(faceNormal, new Vector3f()) : null;
+        var material = quad.materialInfo();
+        int light = material != null ? LightCoordsUtil.lightCoordsWithEmission(lightCoords, material.lightEmission()) : lightCoords;
+        var bakedColors = quad.bakedColors();
+        var bakedNormals = quad.bakedNormals();
+        Vector3f vertexNormal = null;
+        for (int vertex = 0; vertex < 4; vertex++) {
+            var point = quad.position(vertex);
+            long packedUv = quad.packedUV(vertex);
+            int shadedColor = ARGB.scaleRGB(ARGB.multiply(color, bakedColors.color(vertex)), brightness);
+            int packedNormal = bakedNormals.normal(vertex);
+            Vector3fc normal;
+            if (!BakedNormals.isUnspecified(packedNormal)) {
+                if (vertexNormal == null) {
+                    vertexNormal = new Vector3f();
+                }
+                BakedNormals.unpack(packedNormal, vertexNormal);
+                if (pose != null) {
+                    pose.transformNormal(vertexNormal, vertexNormal);
+                }
+                normal = vertexNormal;
+            } else {
+                normal = transformedFaceNormal != null ? transformedFaceNormal : faceNormal;
+            }
+            VertexConsumer consumer = pose != null
+                ? out.addVertex(pose, point.x(), point.y(), point.z())
+                : out.addVertex(point.x(), point.y(), point.z());
+            consumer.setColor(shadedColor)
+                .setUv(UVPair.unpackU(packedUv), UVPair.unpackV(packedUv))
+                .setOverlay(OverlayTexture.NO_OVERLAY)
+                .setLight(light)
+                .setNormal(normal.x(), normal.y(), normal.z());
+        }
+    }
+
     private int bakeFluid(BlueprintRenderView view, FluidRenderer fluids, BlockPos pos, BlockState state, float x, float y, float z) {
         var fluid = state.getFluidState();
         if (!fluid.isEmpty()) {
-            var pose = new PoseStack().last();
-            var quadInstance = new QuadInstance();
             FluidRenderer.Output output = (layer, fx, fy, fz, quad, color, brightness, lightCoords) -> {
                 this.dx = x - SectionPos.sectionRelative(pos.getX()) + fx;
                 this.dy = y - SectionPos.sectionRelative(pos.getY()) + fy;
                 this.dz = z - SectionPos.sectionRelative(pos.getZ()) + fz;
-                quadInstance.setColor(color);
-                quadInstance.setBrightness((short) brightness);
-                quadInstance.setLightCoords(lightCoords);
-                quadInstance.setOverlayCoords(OverlayTexture.NO_OVERLAY);
-                this.putBakedQuad(pose, quad, quadInstance);
+                putFluidQuad(this, null, quad, color, brightness, lightCoords);
             };
             var custom = Minecraft.getInstance().getModelManager().getFluidStateModelSet().get(fluid).customRenderer();
             if (custom != null && custom.renderFluid(fluids, fluid, view, pos, output, state)) {

@@ -100,8 +100,9 @@ public class IrisState {
     }
 
     private static ShaderKey getUnlitItemCutout(Object pipeline) {
-        if (HandRenderer.INSTANCE.isActive()) {
-            return HandRenderer.INSTANCE.isRenderingSolid()
+        HandRenderer handRenderer = HandRenderer.getInstance();
+        if (handRenderer.isActive()) {
+            return handRenderer.isRenderingSolid()
                 ? ShaderKey.HAND_CUTOUT_BRIGHT
                 : ShaderKey.HAND_WATER_BRIGHT;
         }
@@ -112,8 +113,9 @@ public class IrisState {
     }
 
     private static ShaderKey getUnlitItemTranslucent(Object pipeline) {
-        if (HandRenderer.INSTANCE.isActive()) {
-            return HandRenderer.INSTANCE.isRenderingSolid()
+        HandRenderer handRenderer = HandRenderer.getInstance();
+        if (handRenderer.isActive()) {
+            return handRenderer.isRenderingSolid()
                 ? ShaderKey.HAND_CUTOUT_BRIGHT
                 : ShaderKey.HAND_WATER_BRIGHT;
         }
@@ -169,11 +171,11 @@ public class IrisState {
     }
 
     public static SubmitNodeStorage getHandSubmitNodeStorage(SubmitNodeStorage fallback) {
-        return hasIrisApi() ? getHandSubmitNodeStorageInternal(fallback) : fallback;
+        return isShaderEnabled() ? getHandSubmitNodeStorageInternal(fallback) : fallback;
     }
 
     private static SubmitNodeStorage getHandSubmitNodeStorageInternal(SubmitNodeStorage fallback) {
-        HandRenderer renderer = HandRenderer.INSTANCE;
+        HandRenderer renderer = HandRenderer.getInstance();
         return renderer.isActive() ? ((IrisHandRendererAccessor) renderer).anvilcraft$getSubmitNodeCollector() : fallback;
     }
 
