@@ -14,12 +14,14 @@ embeddium = "1.0.11+mc1.21.1"
 iris = "1.8.1+1.21.1-neoforge"
 curios = "9.5.1+1.21.1"
 emi = "1.1.24+1.21.1"
+aleeveAtlas = "0.0.1+build.80"
 
 modDevGradle = "2.0.147"
 lombok = "9.2.0"
 machete = "2.0.1"
 
 [libraries]
+aleeve-atlas = { group = "dev.dubhe.map", name = "aleeve_atlas-neoforge-1.21.1", version.ref = "aleeveAtlas" }
 xaero-minimap = { group = "maven.modrinth", name = "xaeros-minimap", version = "neoforge-1.21.1-26.6.0" }
 xaero-worldmap = { group = "maven.modrinth", name = "xaeros-world-map", version = "neoforge-1.21.1-1.47.0" }
 anvillib-recipe = { group = "dev.anvilcraft.lib", name = "anvillib-recipe-neoforge-1.21.1", version.ref = "anvillib" }

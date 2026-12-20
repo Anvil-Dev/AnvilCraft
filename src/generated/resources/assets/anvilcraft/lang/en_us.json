@@ -594,7 +594,7 @@
   "anvilcraft.configuration.ui.show_goggle_tooltip_when_jade_present": "Show Goggle Tooltip When Jade Present",
   "anvilcraft.configuration.ui.show_goggle_tooltip_when_jade_present.tooltip": "Controls whether to render Goggle tooltips when Jade is present",
   "anvilcraft.configuration.ui.show_overseer_map_highlights": "Show Overseer Map Highlights",
-  "anvilcraft.configuration.ui.show_overseer_map_highlights.tooltip": "Controls whether to show Overseer loaded chunks on Xaero's World Map and Minimap",
+  "anvilcraft.configuration.ui.show_overseer_map_highlights.tooltip": "Controls whether to show Overseer loaded chunks on supported maps (Xaero's Map and Aleeve Atlas)",
   "anvilcraft.configuration.ui.show_storage_stored_id": "Show Storage Stored ID",
   "anvilcraft.configuration.ui.show_storage_stored_id.tooltip": "Controls whether to add a tooltip line that shows the stored Storage ID",
   "anvilcraft.configuration.ui.storage_flyout_fade_in_ticks": "Storage Flyout Fade In Ticks",
