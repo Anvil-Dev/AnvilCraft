@@ -33,6 +33,8 @@ import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.renderer.block.dispatch.BlockStateModel;
 import net.minecraft.client.renderer.block.dispatch.BlockStateModelPart;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
+import net.minecraft.client.renderer.state.level.CameraRenderState;
+import net.minecraft.client.renderer.state.level.LevelRenderState;
 import net.minecraft.client.resources.model.geometry.BakedQuad;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -59,6 +61,7 @@ import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.ExtractLevelRenderStateEvent;
+import net.neoforged.neoforge.client.event.PrepareRenderBuffersEvent;
 import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
 import net.neoforged.neoforge.client.event.SubmitCustomGeometryEvent;
 import net.neoforged.neoforge.event.level.LevelEvent;
@@ -94,7 +97,8 @@ public class LargeBlockPlacePreviewEventListener {
     private static final ObjectArrayList<RenderEntry> renderEntries = new ObjectArrayList<>();
     private static final PreviewProjection placementProjection = new PreviewProjection();
     private static final PreviewProjection amplifierProjection = new PreviewProjection();
-    private static @Nullable PreviewFrame deferredPreview;
+    private static final ContextKey<List<ProjectionRenderer.Prepared>> PREPARED_PROJECTIONS =
+        new ContextKey<>(AnvilCraft.of("prepared_placement_projections"));
 
     private static final long MISSING_AMPLIFIER_PREVIEW_DURATION_MS = 10_000L;
     private static final Map<BlockPos, Long> missingAmplifierAnvilPositions = new HashMap<>();
@@ -165,7 +169,6 @@ public class LargeBlockPlacePreviewEventListener {
             renderEntries.clear();
             placementProjection.clear();
             amplifierProjection.clear();
-            deferredPreview = null;
         }
     }
 
@@ -384,62 +387,88 @@ public class LargeBlockPlacePreviewEventListener {
         if (!quads.isEmpty()) ghosts.add(new GhostBatch(entry.pos(), new Matrix4f(pose), List.copyOf(quads), color, inset));
     }
 
+    private static boolean useStandalonePass() {
+        return IrisState.isShaderEnabled() || Minecraft.getInstance().gameRenderer.useImprovedTransparency();
+    }
+
     @SubscribeEvent
-    public static void renderProjections(RenderLevelStageEvent.AfterTranslucentBlocks event) {
-        if (IrisState.isRenderingShadows()) {
+    public static void prepareProjections(PrepareRenderBuffersEvent event) {
+        LevelRenderState state = event.getLevelRenderState();
+        state.setRenderData(PREPARED_PROJECTIONS, null);
+        if (IrisState.isRenderingShadows() || useStandalonePass() || !updateProjections(state)) {
             return;
         }
-        PreviewFrame frame = event.getLevelRenderState().getRenderData(PREVIEW);
-        if (IrisState.isShaderEnabled()) {
-            deferredPreview = frame;
-        } else {
-            deferredPreview = null;
-            renderProjectionsInternal(frame, event);
+        // 此时世界的模型视图矩阵已包含相机旋转。
+        var projections = collectProjections(new PoseStack(), state.cameraRenderState);
+        if (!projections.isEmpty()) {
+            ProjectionRenderer.prepareRenderBuffers(projections);
+            state.setRenderData(PREPARED_PROJECTIONS, projections);
+        }
+    }
+
+    @SubscribeEvent
+    public static void renderProjections(RenderLevelStageEvent.AfterTranslucentBlocks event) {
+        LevelRenderState state = event.getLevelRenderState();
+        var projections = state.getRenderData(PREPARED_PROJECTIONS);
+        state.setRenderData(PREPARED_PROJECTIONS, null);
+        if (projections != null && !IrisState.isRenderingShadows() && !useStandalonePass()) {
+            ProjectionRenderer.renderAll(event.getRenderPass(), projections);
         }
     }
 
     @SubscribeEvent
     public static void renderProjectionsAfterLevel(RenderLevelStageEvent.AfterLevel event) {
-        PreviewFrame frame = deferredPreview;
-        deferredPreview = null;
-        if (!IrisState.isShaderEnabled() || IrisState.isRenderingShadows()) {
+        LevelRenderState state = event.getLevelRenderState();
+        state.setRenderData(PREPARED_PROJECTIONS, null);
+        if (IrisState.isRenderingShadows() || !useStandalonePass() || !updateProjections(state)) {
             return;
         }
-        renderProjectionsInternal(frame, event);
-    }
-
-    private static void renderProjectionsInternal(@Nullable PreviewFrame frame, RenderLevelStageEvent event) {
-        Minecraft mc = Minecraft.getInstance();
-        if (frame == null || mc.level == null) {
-            placementProjection.clear();
-            amplifierProjection.clear();
-            return;
-        }
-        placementProjection.update(mc.level, frame.blocks());
-        amplifierProjection.update(mc.level, frame.amplifiers());
         var matrices = RenderSystem.getModelViewStack();
-        matrices.pushMatrix().identity();
-        PoseStack pose = event.getPoseStack();
-        pose.pushPose();
-        pose.setIdentity();
-        pose.mulPose(event.getModelViewMatrix());
+        matrices.pushMatrix();
         try {
-            renderProjection(placementProjection, event);
-            renderProjection(amplifierProjection, event);
+            matrices.identity();
+            PoseStack pose = new PoseStack();
+            pose.mulPose(event.getModelViewMatrix());
+            ProjectionRenderer.renderAll(collectProjections(pose, state.cameraRenderState));
         } finally {
-            pose.popPose();
             matrices.popMatrix();
         }
     }
 
-    private static void renderProjection(PreviewProjection projection, RenderLevelStageEvent event) {
-        Vec3 camera = event.getLevelRenderState().cameraRenderState.pos;
+    private static boolean updateProjections(LevelRenderState state) {
+        PreviewFrame frame = state.getRenderData(PREVIEW);
+        ClientLevel level = Minecraft.getInstance().level;
+        if (frame == null || level == null) {
+            placementProjection.clear();
+            amplifierProjection.clear();
+            return false;
+        }
+        placementProjection.update(level, frame.blocks());
+        amplifierProjection.update(level, frame.amplifiers());
+        return placementProjection.renderer.isValid() || amplifierProjection.renderer.isValid();
+    }
+
+    private static List<ProjectionRenderer.Prepared> collectProjections(PoseStack pose, CameraRenderState camera) {
+        List<ProjectionRenderer.Prepared> projections = new ArrayList<>(2);
+        collectProjection(placementProjection, pose, camera, projections);
+        collectProjection(amplifierProjection, pose, camera, projections);
+        return projections;
+    }
+
+    private static void collectProjection(
+        PreviewProjection projection, PoseStack pose, CameraRenderState camera, List<ProjectionRenderer.Prepared> projections
+    ) {
         BlockPos origin = projection.origin;
-        PoseStack pose = event.getPoseStack();
         pose.pushPose();
-        pose.translate(origin.getX() - camera.x, origin.getY() - camera.y, origin.getZ() - camera.z);
-        projection.renderer.render(pose, event.getLevelRenderState().cameraRenderState);
-        pose.popPose();
+        try {
+            pose.translate(origin.getX() - camera.pos.x, origin.getY() - camera.pos.y, origin.getZ() - camera.pos.z);
+            var prepared = projection.renderer.prepare(pose, camera);
+            if (prepared != null) {
+                projections.add(prepared);
+            }
+        } finally {
+            pose.popPose();
+        }
     }
 
     @SubscribeEvent
