@@ -1,10 +1,10 @@
 package dev.dubhe.anvilcraft.client.building;
 
 import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.blaze3d.vertex.QuadInstance;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import it.unimi.dsi.fastutil.ints.IntArrayList;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.model.geom.builders.UVPair;
 import net.minecraft.client.renderer.block.BlockAndTintGetter;
 import net.minecraft.client.renderer.block.FluidRenderer;
 import net.minecraft.client.renderer.block.ModelBlockRenderer;
@@ -74,17 +74,20 @@ final class PlacementVertices implements VertexConsumer {
     private int bakeFluid(BlueprintRenderView view, FluidRenderer fluids, BlockPos pos, BlockState state, float x, float y, float z) {
         var fluid = state.getFluidState();
         if (!fluid.isEmpty()) {
-            var pose = new PoseStack().last();
-            var quadInstance = new QuadInstance();
             FluidRenderer.Output output = (layer, fx, fy, fz, quad, color, brightness, lightCoords) -> {
                 this.dx = x - SectionPos.sectionRelative(pos.getX()) + fx;
                 this.dy = y - SectionPos.sectionRelative(pos.getY()) + fy;
                 this.dz = z - SectionPos.sectionRelative(pos.getZ()) + fz;
-                quadInstance.setColor(color);
-                quadInstance.setBrightness((short) brightness);
-                quadInstance.setLightCoords(lightCoords);
-                quadInstance.setOverlayCoords(OverlayTexture.NO_OVERLAY);
-                this.putBakedQuad(pose, quad, quadInstance);
+                var normal = quad.direction().getUnitVec3f();
+                int shadedColor = ARGB.scaleRGB(color, brightness);
+                for (int vertex = 0; vertex < 4; vertex++) {
+                    var point = quad.position(vertex);
+                    long packedUv = quad.packedUV(vertex);
+                    this.addVertex(point.x(), point.y(), point.z())
+                        .setColor(shadedColor).setUv(UVPair.unpackU(packedUv), UVPair.unpackV(packedUv))
+                        .setOverlay(OverlayTexture.NO_OVERLAY).setLight(lightCoords)
+                        .setNormal(normal.x(), normal.y(), normal.z());
+                }
             };
             var custom = Minecraft.getInstance().getModelManager().getFluidStateModelSet().get(fluid).customRenderer();
             if (custom != null && custom.renderFluid(fluids, fluid, view, pos, output, state)) {
