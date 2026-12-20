@@ -1,8 +1,5 @@
 {
-  "amount": 2,
+  "amount": 2147483647,
   "random_sequence": "anvilcraft:trade_set/jeweler/level_5",
-  "trades": [
-    "anvilcraft:jeweler/emerald_for_geode",
-    "anvilcraft:jeweler/emerald_for_amulet_box"
-  ]
+  "trades": "#anvilcraft:jeweler/level_5"
 }
