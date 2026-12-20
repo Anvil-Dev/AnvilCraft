@@ -66,8 +66,8 @@ public class IrisState {
             // 仅在目标缺失时写入，保留手持/方块实体/实体/阴影分派，并在第一人称与方块实体路径选用 FULLBRIGHT 跳过光照贴图。
             for (ItemRenderPipelineVariant variant : ItemRenderPipelineVariant.values()) {
                 Function<IrisRenderingPipeline, ShaderKey> mapper = variant.nonOitColorTargetState() == ColorTargetState.DEFAULT
-                    ? IrisState::getUnlitItemCutout
-                    : IrisState::getUnlitItemTranslucent;
+                    ? UnlitItemShaders::cutout
+                    : UnlitItemShaders::translucent;
                 registerUnlitItemPipelineIfAbsent(
                     RenderPipelines.item(new RenderPipelines.ItemParameters(variant, null)),
                     NeoForgeRenderPipelines.itemUnlit(new RenderPipelines.ItemParameters(variant, null)),
@@ -99,30 +99,33 @@ public class IrisState {
         }
     }
 
-    private static ShaderKey getUnlitItemCutout(Object pipeline) {
-        HandRenderer handRenderer = HandRenderer.getInstance();
-        if (handRenderer.isActive()) {
-            return handRenderer.isRenderingSolid()
-                ? ShaderKey.HAND_CUTOUT_BRIGHT
-                : ShaderKey.HAND_WATER_BRIGHT;
+    // 隔离管线类型检查，避免 JVM 在校验 IrisState 时解析可选的 WorldRenderingPipeline。
+    private static final class UnlitItemShaders {
+        private static ShaderKey cutout(Object pipeline) {
+            HandRenderer handRenderer = HandRenderer.getInstance();
+            if (handRenderer.isActive()) {
+                return handRenderer.isRenderingSolid()
+                    ? ShaderKey.HAND_CUTOUT_BRIGHT
+                    : ShaderKey.HAND_WATER_BRIGHT;
+            }
+            if (pipeline instanceof IrisRenderingPipeline irisPipeline && ShaderOverrides.isBlockEntities(irisPipeline)) {
+                return ShaderKey.BLOCK_ENTITY_BRIGHT;
+            }
+            return ShaderKey.ENTITIES_CUTOUT;
         }
-        if (pipeline instanceof IrisRenderingPipeline irisPipeline && ShaderOverrides.isBlockEntities(irisPipeline)) {
-            return ShaderKey.BLOCK_ENTITY_BRIGHT;
-        }
-        return ShaderKey.ENTITIES_CUTOUT;
-    }
 
-    private static ShaderKey getUnlitItemTranslucent(Object pipeline) {
-        HandRenderer handRenderer = HandRenderer.getInstance();
-        if (handRenderer.isActive()) {
-            return handRenderer.isRenderingSolid()
-                ? ShaderKey.HAND_CUTOUT_BRIGHT
-                : ShaderKey.HAND_WATER_BRIGHT;
+        private static ShaderKey translucent(Object pipeline) {
+            HandRenderer handRenderer = HandRenderer.getInstance();
+            if (handRenderer.isActive()) {
+                return handRenderer.isRenderingSolid()
+                    ? ShaderKey.HAND_CUTOUT_BRIGHT
+                    : ShaderKey.HAND_WATER_BRIGHT;
+            }
+            if (pipeline instanceof IrisRenderingPipeline irisPipeline && ShaderOverrides.isBlockEntities(irisPipeline)) {
+                return ShaderKey.BE_TRANSLUCENT;
+            }
+            return ShaderKey.ENTITIES_TRANSLUCENT;
         }
-        if (pipeline instanceof IrisRenderingPipeline irisPipeline && ShaderOverrides.isBlockEntities(irisPipeline)) {
-            return ShaderKey.BE_TRANSLUCENT;
-        }
-        return ShaderKey.ENTITIES_TRANSLUCENT;
     }
 
     public static void copyPipeline(RenderPipeline source, RenderPipeline target) {
