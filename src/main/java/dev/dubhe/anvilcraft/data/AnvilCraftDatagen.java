@@ -113,6 +113,9 @@ public class AnvilCraftDatagen {
             ProviderType.registerDynamicTag("tags/point_of_interest_type", "poi_type", Registries.POINT_OF_INTEREST_TYPE),
             TagsHandler::initPoiType
         );
+        var villagerTradeTags = ProviderType.registerDynamicTag("tags/villager_trade", "villager_trade", Registries.VILLAGER_TRADE);
+        genInit.addDependency(villagerTradeTags, ProviderType.DYNAMIC);
+        REGISTRUM.addDataGenerator(villagerTradeTags, TagsHandler::initVillagerTrade);
     }
 
     public static Criterion<InventoryChangeTrigger.TriggerInstance> has(HolderGetter<Item> lookup, ItemLike itemLike) {

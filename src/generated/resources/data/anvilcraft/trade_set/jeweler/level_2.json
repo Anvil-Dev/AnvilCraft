@@ -1,8 +1,5 @@
 {
-  "amount": 2,
+  "amount": 2147483647,
   "random_sequence": "anvilcraft:trade_set/jeweler/level_2",
-  "trades": [
-    "anvilcraft:jeweler/sea_lantern_for_emerald",
-    "anvilcraft:jeweler/amber_for_emerald"
-  ]
+  "trades": "#anvilcraft:jeweler/level_2"
 }

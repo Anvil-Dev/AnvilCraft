@@ -1,10 +1,10 @@
 package dev.dubhe.anvilcraft.init.entity;
 
 import dev.dubhe.anvilcraft.AnvilCraft;
-import net.minecraft.core.HolderSet;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.data.worldgen.BootstrapContext;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.trading.TradeSet;
 import net.minecraft.world.item.trading.VillagerTrade;
 import net.minecraft.world.level.storage.loot.providers.number.ints.ContextIntProviders;
@@ -24,56 +24,30 @@ public class ModTradeSets {
     }
 
     public static void bootstrap(BootstrapContext<TradeSet> context) {
-        // Level 1: 2 trades
-        ModTradeSets.register(context, ModTradeSets.JEWELER_LEVEL_1, HolderSet.direct(
-            context.lookup(Registries.VILLAGER_TRADE).getOrThrow(ModVillagerTrades.AMETHYST_SHARD_FOR_EMERALD),
-            context.lookup(Registries.VILLAGER_TRADE).getOrThrow(ModVillagerTrades.EMERALD_FOR_TINTED_GLASS)
-        ));
-
-        // Level 2: 2 trades
-        ModTradeSets.register(context, ModTradeSets.JEWELER_LEVEL_2, HolderSet.direct(
-            context.lookup(Registries.VILLAGER_TRADE).getOrThrow(ModVillagerTrades.SEA_LANTERN_FOR_EMERALD),
-            context.lookup(Registries.VILLAGER_TRADE).getOrThrow(ModVillagerTrades.AMBER_FOR_EMERALD)
-        ));
-
-        // 固定模板交易也写入集合，供配方查看器枚举。
-        ModTradeSets.register(context, ModTradeSets.JEWELER_LEVEL_3, 1, HolderSet.direct(
-            context.lookup(Registries.VILLAGER_TRADE).getOrThrow(ModVillagerTrades.TOPAZ_BLOCK_FOR_EMERALD),
-            context.lookup(Registries.VILLAGER_TRADE).getOrThrow(ModVillagerTrades.SAPPHIRE_BLOCK_FOR_EMERALD),
-            context.lookup(Registries.VILLAGER_TRADE).getOrThrow(ModVillagerTrades.RUBY_BLOCK_FOR_EMERALD),
-            context.lookup(Registries.VILLAGER_TRADE).getOrThrow(ModVillagerTrades.EMERALD_FOR_ROYAL_STEEL_TEMPLATE)
-        ));
-
-        // 固定鹦鹉螺壳交易也写入集合，供配方查看器枚举。
-        ModTradeSets.register(context, ModTradeSets.JEWELER_LEVEL_4, 1, HolderSet.direct(
-            context.lookup(Registries.VILLAGER_TRADE).getOrThrow(ModVillagerTrades.MOB_AMBER_FOR_EMERALD),
-            context.lookup(Registries.VILLAGER_TRADE).getOrThrow(ModVillagerTrades.RESENTFUL_AMBER_FOR_EMERALD),
-            context.lookup(Registries.VILLAGER_TRADE).getOrThrow(ModVillagerTrades.NAUTILUS_SHELL_FOR_EMERALD)
-        ));
-
-        // Level 5: 2 trades
-        ModTradeSets.register(context, ModTradeSets.JEWELER_LEVEL_5, HolderSet.direct(
-            context.lookup(Registries.VILLAGER_TRADE).getOrThrow(ModVillagerTrades.EMERALD_FOR_GEODE),
-            context.lookup(Registries.VILLAGER_TRADE).getOrThrow(ModVillagerTrades.EMERALD_FOR_AMULET_BOX)
-        ));
+        ModTradeSets.register(context, ModTradeSets.JEWELER_LEVEL_1, ModVillagerTradeTags.JEWELER_LEVEL_1);
+        ModTradeSets.register(context, ModTradeSets.JEWELER_LEVEL_2, ModVillagerTradeTags.JEWELER_LEVEL_2);
+        ModTradeSets.register(context, ModTradeSets.JEWELER_LEVEL_3, 1, ModVillagerTradeTags.JEWELER_LEVEL_3);
+        ModTradeSets.register(context, ModTradeSets.JEWELER_LEVEL_4, 1, ModVillagerTradeTags.JEWELER_LEVEL_4);
+        ModTradeSets.register(context, ModTradeSets.JEWELER_LEVEL_5, ModVillagerTradeTags.JEWELER_LEVEL_5);
     }
 
     private static void register(
         BootstrapContext<TradeSet> context,
         ResourceKey<TradeSet> key,
-        HolderSet<VillagerTrade> trades
+        TagKey<VillagerTrade> trades
     ) {
-        ModTradeSets.register(context, key, 2, trades);
+        // 原版无重复抽取会在候选耗尽时停止，标签追加的交易也会全部选中。
+        ModTradeSets.register(context, key, Integer.MAX_VALUE, trades);
     }
 
     private static void register(
         BootstrapContext<TradeSet> context,
         ResourceKey<TradeSet> key,
         int count,
-        HolderSet<VillagerTrade> trades
+        TagKey<VillagerTrade> trades
     ) {
         context.register(key, new TradeSet(
-            trades,
+            context.lookup(Registries.VILLAGER_TRADE).getOrThrow(trades),
             ContextIntProviders.exactly(count),
             false,
             Optional.of(key.identifier().withPrefix("trade_set/"))
