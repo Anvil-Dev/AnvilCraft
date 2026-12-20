@@ -13,6 +13,7 @@ import dev.dubhe.anvilcraft.api.StoragePortManager;
 import dev.dubhe.anvilcraft.api.TerminalSourceManager;
 import dev.dubhe.anvilcraft.api.fluid.FluidHandlerWrapper;
 import dev.dubhe.anvilcraft.api.item.ICannotFitInStationItem;
+import dev.dubhe.anvilcraft.api.itemhandler.unlimited.LinkedStorageItems;
 import dev.dubhe.anvilcraft.api.itemhandler.unlimited.SpaceSizeItemStacksResourceHandler;
 import dev.dubhe.anvilcraft.api.itemhandler.unlimited.TypeLimitItemStacksResourceHandler;
 import dev.dubhe.anvilcraft.api.itemhandler.unlimited.UnlimitedItemStacksResourceHandler;
@@ -6916,6 +6917,20 @@ public final class StorageServerStub {
             Map<UnlimitedItemStacksResourceHandler.ResourceKey, Entry> merged = new HashMap<>();
             for (int storageIndex = 0; storageIndex < this.storages.size(); storageIndex++) {
                 UnlimitedItemStacksResourceHandler items = this.storages.get(storageIndex).getAvailableItems();
+                if (items instanceof LinkedStorageItems linked) {
+                    for (Map.Entry<UnlimitedItemStacksResourceHandler.ResourceKey, Long> entry
+                        : linked.collectCounts(Integer.MAX_VALUE).entrySet()) {
+                        UnlimitedItemStacksResourceHandler.ResourceKey key = entry.getKey();
+                        Entry mergedEntry = merged.get(key);
+                        if (mergedEntry == null) {
+                            mergedEntry = new Entry(key.stack().copyWithCount(1), 0);
+                            merged.put(key, mergedEntry);
+                            entries.add(mergedEntry);
+                        }
+                        mergedEntry.amount += entry.getValue();
+                    }
+                    continue;
+                }
                 for (int slot = 0; slot < items.size(); slot++) {
                     if (items.getAmountAsLong(slot) <= 0) {
                         continue;

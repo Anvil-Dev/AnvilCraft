@@ -110,8 +110,7 @@ public enum StoragePortProvider implements IServerExtensionProvider<ItemStack> {
     private List<ViewGroup<ItemStack>> consolidatorGroups(StoragePortConsolidatorBlockEntity consolidator) {
         UnlimitedItemStacksResourceHandler storage = consolidator.getDirectStorageHandler();
         if (storage == null) {
-            Map<ResourceKey, Long> exposed = collectItemCounts(
-                consolidator.getItemHandler(), ItemCollector.MAX_SIZE);
+            Map<ResourceKey, Long> exposed = consolidator.collectPortItemCounts(ItemCollector.MAX_SIZE);
             return exposed.isEmpty() ? List.of() : List.of(this.group("storage", exposed));
         }
         List<ViewGroup<ItemStack>> groups = new ArrayList<>();

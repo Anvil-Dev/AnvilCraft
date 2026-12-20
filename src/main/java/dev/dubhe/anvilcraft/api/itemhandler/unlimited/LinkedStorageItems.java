@@ -42,7 +42,7 @@ public class LinkedStorageItems extends UnlimitedItemStacksResourceHandler {
     }
 
     /**
-     * 一次遍历统计 Jade 预览需要的物品种类与数量，避免逐槽重复解析端口归属与核心容器。
+     * 一次遍历统计物品种类与数量，避免逐槽重复解析端口归属与核心容器。
      */
     public Map<ResourceKey, Long> collectCounts(int maxTypes) {
         Map<ResourceKey, Long> counts = new LinkedHashMap<>();
