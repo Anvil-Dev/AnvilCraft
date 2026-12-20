@@ -20,6 +20,9 @@ dependencies {
     compileOnly(libs.xaero.minimap) { transitive = false }
     compileOnly(libs.xaero.worldmap) { transitive = false }
 
+    // Aleeve Atlas optional map integration
+    compileOnly(libs.aleeve.atlas) { transitive = false }
+
     // EMI optional integration
     compileOnly(libs.emi) { transitive = false }
 
