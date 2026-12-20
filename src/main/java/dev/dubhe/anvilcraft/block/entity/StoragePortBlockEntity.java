@@ -6,6 +6,7 @@ import dev.dubhe.anvilcraft.api.StoragePortManager;
 import dev.dubhe.anvilcraft.api.item.ICannotFitInStationItem;
 import dev.dubhe.anvilcraft.api.itemhandler.IItemHandlerHolder;
 import dev.dubhe.anvilcraft.api.itemhandler.unlimited.UnlimitedItemStacksResourceHandler;
+import dev.dubhe.anvilcraft.api.itemhandler.unlimited.UnlimitedItemStacksResourceHandler.ResourceKey;
 import dev.dubhe.anvilcraft.api.storage.StoragePortTopologies;
 import dev.dubhe.anvilcraft.block.AbstractStoragePortBlock;
 import dev.dubhe.anvilcraft.block.StoragePortBlock;
@@ -41,6 +42,8 @@ import net.neoforged.neoforge.items.IItemHandler;
 import net.neoforged.neoforge.items.ItemStackHandler;
 
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 import javax.annotation.Nullable;
 
@@ -598,6 +601,45 @@ public class StoragePortBlockEntity extends BlockEntity implements IItemHandlerH
             }
         }
         return count;
+    }
+
+    /**
+     * 一次遍历汇总本端口对外暴露的物品数量，连链标记端口仅解析一次核心容器并保留完整 long 数量。
+     */
+    public void collectExposedItemCounts(
+        Map<ResourceKey, Long> counts,
+        int maxTypes,
+        @Nullable UUID sharedStorageId,
+        Set<ResourceKey> sharedMarks
+    ) {
+        if (counts.size() >= maxTypes) {
+            return;
+        }
+        ItemStack mark = this.markedItem;
+        if (!mark.isEmpty()) {
+            UnlimitedItemStacksResourceHandler core = this.getCoreHandler();
+            if (core != null) {
+                ResourceKey key = ResourceKey.of(mark);
+                if (sharedStorageId != null && sharedStorageId.equals(this.storageId) && !sharedMarks.add(key)) {
+                    return;
+                }
+                long count = core.count(mark);
+                if (count > 0) {
+                    counts.merge(key, count, Long::sum);
+                }
+                return;
+            }
+        }
+        for (int slot = 0; slot < BUFFER_SLOTS && counts.size() < maxTypes; slot++) {
+            ItemStack stack = this.buffer.getStackInSlot(slot);
+            if (stack.isEmpty()) {
+                continue;
+            }
+            if (!mark.isEmpty() && !ItemStack.isSameItemSameComponents(mark, stack)) {
+                continue;
+            }
+            counts.merge(ResourceKey.of(stack), (long) stack.getCount(), Long::sum);
+        }
     }
 
     @Override

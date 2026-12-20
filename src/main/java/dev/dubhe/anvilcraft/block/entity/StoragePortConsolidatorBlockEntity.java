@@ -687,15 +687,7 @@ public class StoragePortConsolidatorBlockEntity extends BlockEntity
             if (counts.size() >= maxTypes) {
                 break;
             }
-            IItemHandler handler = port.getItemHandler();
-            int slots = this.itemSlots(port, marks);
-            for (int slot = 0; slot < slots && counts.size() < maxTypes; slot++) {
-                ItemStack stack = handler.getStackInSlot(slot);
-                if (stack.isEmpty()) {
-                    continue;
-                }
-                counts.merge(ResourceKey.of(stack), (long) stack.getCount(), Long::sum);
-            }
+            port.collectExposedItemCounts(counts, maxTypes, this.storageId, marks);
         }
         return counts;
     }
