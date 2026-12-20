@@ -13,8 +13,10 @@ ageratum = "1.0.1+build.177"
 sodium = "0.9.4+mc26.4"
 iris = "1.11.4+26.1-neoforge"
 curios = "17.0.2+26.3"
+aleeveAtlas = "0.0.1+build.83"
 
 [libraries]
+aleeve-atlas = { group = "dev.dubhe.map", name = "aleeve_atlas-neoforge-26.4.1", version.ref = "aleeveAtlas" }
 xaero-minimap = { group = "maven.modrinth", name = "xaeros-minimap", version = "neoforge-26.4-26.6.3" }
 xaero-worldmap = { group = "maven.modrinth", name = "xaeros-world-map", version = "neoforge-26.4-1.47.4" }
 emi = { group = "curse.maven", name = "emi-unofficial-port-unstable-1544558", version.ref = "emi" }

@@ -287,7 +287,7 @@ public class AnvilCraftClientConfig {
     public UISettings ui = new UISettings();
 
     public static class UISettings {
-        @Comment("Controls whether to show Overseer loaded chunks on Xaero's World Map and Minimap")
+        @Comment("Controls whether to show Overseer loaded chunks on supported maps (Xaero's Map and Aleeve Atlas)")
         public volatile boolean showOverseerMapHighlights = true;
 
         @Comment("Controls the Goggle info activation mode")
