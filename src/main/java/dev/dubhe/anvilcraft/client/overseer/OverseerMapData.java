@@ -1,6 +1,7 @@
 package dev.dubhe.anvilcraft.client.overseer;
 
 import dev.dubhe.anvilcraft.AnvilCraft;
+import dev.dubhe.anvilcraft.integration.atlas.OverseerAtlasOverlay;
 import dev.dubhe.anvilcraft.integration.xaero.OverseerMinimapHighlighter;
 import dev.dubhe.anvilcraft.integration.xaero.OverseerWorldMapHighlighter;
 import dev.dubhe.anvilcraft.network.OverseerSyncPacket;
@@ -14,7 +15,9 @@ import net.neoforged.fml.config.ModConfigs;
 import net.neoforged.neoforge.common.ModConfigSpec;
 
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.Map;
+import java.util.Set;
 
 public class OverseerMapData {
     private static final Map<ResourceKey<Level>, Map<BlockPos, Map<Long, Integer>>> SOURCES = new HashMap<>();
@@ -45,6 +48,9 @@ public class OverseerMapData {
         lastVisible = visible;
         if (ModList.get().isLoaded("xaeroworldmap")) dimensions.keySet().forEach(OverseerWorldMapHighlighter::refresh);
         if (ModList.get().isLoaded("xaerominimap")) OverseerMinimapHighlighter.refresh();
+        if (ModList.get().isLoaded("aleeve_atlas")) {
+            OverseerAtlasOverlay.syncAll(dimensions.keySet());
+        }
     }
 
     public static void update(OverseerSyncPacket packet) {
@@ -65,11 +71,33 @@ public class OverseerMapData {
         dimensions = Map.copyOf(next);
         if (ModList.get().isLoaded("xaeroworldmap")) OverseerWorldMapHighlighter.refresh(packet.dimension());
         if (ModList.get().isLoaded("xaerominimap")) OverseerMinimapHighlighter.refresh();
+        if (ModList.get().isLoaded("aleeve_atlas")) {
+            OverseerAtlasOverlay.syncDimension(packet.dimension());
+        }
     }
 
     public static Map<Long, Integer> region(ResourceKey<Level> dimension, int regionX, int regionZ) {
         if (!isVisible()) return Map.of();
         return dimensions.getOrDefault(dimension, DimensionData.EMPTY).regions().getOrDefault(ChunkPos.pack(regionX, regionZ), Map.of());
+    }
+
+    public static Map<Integer, Set<ChunkPos>> chunksByFlags(ResourceKey<Level> dimension) {
+        if (!isVisible()) {
+            return Map.of();
+        }
+        DimensionData data = dimensions.get(dimension);
+        if (data == null || data.regions().isEmpty()) {
+            return Map.of();
+        }
+        Map<Integer, Set<ChunkPos>> grouped = new HashMap<>();
+        for (Map<Long, Integer> chunks : data.regions().values()) {
+            chunks.forEach((packed, flags) -> {
+                ChunkPos chunk = new ChunkPos(ChunkPos.getX(packed), ChunkPos.getZ(packed));
+                grouped.computeIfAbsent(flags, key -> new HashSet<>()).add(chunk);
+            });
+        }
+        grouped.replaceAll((flags, chunks) -> Set.copyOf(chunks));
+        return Map.copyOf(grouped);
     }
 
     public static int flags(ResourceKey<Level> dimension, int chunkX, int chunkZ) {
@@ -87,5 +115,8 @@ public class OverseerMapData {
     public static void clear() {
         SOURCES.clear();
         dimensions = Map.of();
+        if (ModList.get().isLoaded("aleeve_atlas")) {
+            OverseerAtlasOverlay.clear();
+        }
     }
 }

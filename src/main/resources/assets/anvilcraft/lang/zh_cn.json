@@ -3737,7 +3737,7 @@
   "anvilcraft.configuration.ui.show_overseer_map_highlights": "显示监督者加载地图高亮",
   "map.anvilcraft.overseer.hide": "隐藏监督者加载的区块",
   "map.anvilcraft.overseer.show": "显示监督者加载的区块",
-  "anvilcraft.configuration.ui.show_overseer_map_highlights.tooltip": "控制是否在 Xaero 的世界地图和小地图上显示监督者加载的区块",
+  "anvilcraft.configuration.ui.show_overseer_map_highlights.tooltip": "控制是否在支持的地图（Xaero 地图与袖里舆图）上显示监督者加载的区块",
   "config.jade.plugin_anvilcraft.control_valve": "控制阀",
   "screen.anvilcraft.storage.count_with_capacity": "数量：%1$s / %2$s",
   "screen.anvilcraft.storage.crafting.clear.left": "左键点击：将未使用的物品移入仓储",
