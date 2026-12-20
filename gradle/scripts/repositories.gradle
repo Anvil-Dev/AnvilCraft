@@ -9,12 +9,14 @@ repositories {
                 content {
                     includeGroup "dev.anvilcraft.lib"
                     includeGroup "dev.anvilcraft.resource"
+                    includeGroup "dev.dubhe.map"
                 }
             }
         )
         filter {
             includeGroup "dev.anvilcraft.lib"
             includeGroup "dev.anvilcraft.resource"
+            includeGroup "dev.dubhe.map"
         }
     }
     maven { // Sodium, Embeddium, Iris, Jade
