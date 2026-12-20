@@ -40,7 +40,9 @@ import net.neoforged.neoforge.server.ServerLifecycleHooks;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashSet;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
 import java.util.UUID;
@@ -669,6 +671,25 @@ public class StoragePortConsolidatorBlockEntity extends BlockEntity
     }
 
     private record PortSlot(IItemHandler handler, int slot) {
+    }
+
+    /**
+     * 一次遍历汇总相连端口对外暴露的物品，避免逐槽重复解析端口与标记。
+     * 仅在未直连仓储核心时调用。
+     */
+    public Map<ResourceKey, Long> collectPortItemCounts(int maxTypes) {
+        Map<ResourceKey, Long> counts = new LinkedHashMap<>();
+        if (maxTypes <= 0) {
+            return counts;
+        }
+        Set<ResourceKey> marks = new HashSet<>();
+        for (StoragePortBlockEntity port : this.itemPorts()) {
+            if (counts.size() >= maxTypes) {
+                break;
+            }
+            port.collectExposedItemCounts(counts, maxTypes, this.storageId, marks);
+        }
+        return counts;
     }
 
     @Override
