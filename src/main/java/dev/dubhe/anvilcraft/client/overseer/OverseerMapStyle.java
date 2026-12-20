@@ -30,7 +30,7 @@ public class OverseerMapStyle {
         };
     }
 
-    private static int color(int flags) {
+    public static int color(int flags) {
         return switch (flags) {
             case SourceFlags.DEFAULT -> 0x55CC66;
             case SourceFlags.FROST -> 0x55CCFF;
@@ -52,7 +52,13 @@ public class OverseerMapStyle {
 
     public static Component tooltip(ResourceKey<Level> dimension, int chunkX, int chunkZ) {
         int flags = OverseerMapData.flags(dimension, chunkX, chunkZ);
-        if (flags < 0) return Component.empty();
+        if (flags < 0) {
+            return Component.empty();
+        }
+        return tooltip(flags);
+    }
+
+    public static Component tooltip(int flags) {
         MutableComponent result = Component.translatable("map.anvilcraft.overseer.loaded");
         result.append(" · ").append(Component.translatable((flags & SourceFlags.NO_RANDOM_TICK) == 0
             ? "map.anvilcraft.overseer.random_tick" : "map.anvilcraft.overseer.no_random_tick"));

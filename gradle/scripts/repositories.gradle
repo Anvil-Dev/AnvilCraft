@@ -16,6 +16,7 @@ repositories {
                     includeGroup "dev.anvilcraft.lib"
                     includeGroup "dev.anvilcraft.resource"
                     includeGroup "dev.dubhe"
+                    includeGroup "dev.dubhe.map"
                 }
             },
             mavenCentral()
@@ -24,6 +25,7 @@ repositories {
             includeGroup "dev.anvilcraft.lib"
             includeGroup "dev.anvilcraft.resource"
             includeGroup "dev.dubhe"
+            includeGroup "dev.dubhe.map"
         }
     }
     maven { // Iris, Jade
