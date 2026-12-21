@@ -1,7 +1,9 @@
 package dev.dubhe.anvilcraft.integration.jei.recipe;
 
 import dev.dubhe.anvilcraft.init.block.ModBlocks;
+import dev.dubhe.anvilcraft.init.item.ModComponents;
 import dev.dubhe.anvilcraft.init.item.ModItems;
+import dev.dubhe.anvilcraft.item.property.component.StoredItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -37,7 +39,11 @@ public record UseItemOnBlockRecipe(
     }
 
     public ItemStack outputStack() {
-        return new ItemStack(this.outputBlock);
+        ItemStack result = new ItemStack(this.outputBlock);
+        if (this.outputBlock == ModBlocks.SIFTING_TABLE.get()) {
+            result.set(ModComponents.SIEVE, new StoredItem(this.toolStack()));
+        }
+        return result;
     }
 
     public static List<UseItemOnBlockRecipe> getAllRecipes() {
@@ -52,6 +58,12 @@ public record UseItemOnBlockRecipe(
             new UseItemOnBlockRecipe(
                 ModBlocks.STAMPING_PLATFORM.get(),
                 Blocks.SCAFFOLDING.asItem(),
+                ModBlocks.SIFTING_TABLE.get()
+            ),
+
+            new UseItemOnBlockRecipe(
+                ModBlocks.STAMPING_PLATFORM.get(),
+                ModBlocks.CRAB_TRAP.asItem(),
                 ModBlocks.SIFTING_TABLE.get()
             ),
 

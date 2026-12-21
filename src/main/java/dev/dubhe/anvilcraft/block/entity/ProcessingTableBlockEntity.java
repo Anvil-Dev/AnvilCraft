@@ -134,8 +134,10 @@ public abstract class ProcessingTableBlockEntity extends BlockEntity implements 
         return EMPTY_OUTPUT;
     }
 
-    private void sendUpdate() {
-        if (this.level == null || this.level.isClientSide() || this.level.getBlockEntity(this.worldPosition) != this) return;
+    protected void sendUpdate() {
+        if (this.level == null || this.level.isClientSide() || this.level.getBlockEntity(this.worldPosition) != this) {
+            return;
+        }
         this.level.sendBlockUpdated(
             this.getBlockPos(),
             this.getBlockState(),
