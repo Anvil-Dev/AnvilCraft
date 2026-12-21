@@ -296,6 +296,7 @@ import dev.dubhe.anvilcraft.item.block.TeslaTowerItem;
 import dev.dubhe.anvilcraft.item.property.component.Eternal;
 import dev.dubhe.anvilcraft.item.property.component.SavedEntity;
 import dev.dubhe.anvilcraft.item.property.component.StorageRef;
+import dev.dubhe.anvilcraft.item.property.component.StoredItem;
 import dev.dubhe.anvilcraft.util.registrater.DataGenUtil;
 import dev.dubhe.anvilcraft.util.registrater.ModelProviderUtil;
 import dev.dubhe.anvilcraft.util.registrater.PropertiesProviderUtil;
@@ -330,6 +331,7 @@ import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.ItemStackTemplate;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.Rarity;
 import net.minecraft.world.item.enchantment.Enchantments;
@@ -357,6 +359,7 @@ import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.level.material.PushReaction;
 import net.minecraft.world.level.storage.loot.LootPool;
 import net.minecraft.world.level.storage.loot.LootTable;
+import net.minecraft.world.level.storage.loot.entries.DynamicLoot;
 import net.minecraft.world.level.storage.loot.entries.LootItem;
 import net.minecraft.world.level.storage.loot.functions.CopyComponentsFunction;
 import net.minecraft.world.level.storage.loot.functions.SetItemCountFunction;
@@ -475,8 +478,11 @@ public class ModBlocks {
                 .add(LootItem.lootTableItem(ModBlocks.STAMPING_PLATFORM))))
             .withPool(tables.applyExplosionCondition(block, LootPool.lootPool()
                 .setRolls(ConstantValue.exactly(1.0f))
-                .add(LootItem.lootTableItem(Blocks.SCAFFOLDING.asItem()))))))
-        .item().transform(PropertiesProviderUtil::blockItem).build()
+                .add(DynamicLoot.dynamicEntry(SiftingTableBlock.SIEVE_DROP))))))
+        .item()
+        .properties(p -> p.component(ModComponents.SIEVE, new StoredItem(new ItemStackTemplate(Items.SCAFFOLDING))))
+        .transform(PropertiesProviderUtil::blockItem)
+        .build()
         .tag(BlockTags.MINEABLE_WITH_PICKAXE)
         .register();
 
