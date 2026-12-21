@@ -576,10 +576,12 @@ public class ItemTooltipManager {
         ItemTooltipManager.NORMAL.put(ModBlocks.EXCITED_STATE_VOID_MATTER_BLOCK.asItem(), "A chunk of void... exciting void... comes from a Black Hole");
         ItemTooltipManager.NORMAL.put(ModBlocks.CREATIVE_GENERATOR.asItem(), "Provide up to 65536 kW of power, can also be used as a load");
         ItemTooltipManager.NORMAL.put(ModItems.COCOA_BUTTER.asItem(), "One hundred percent natural pure cocoa butter!");
-        ItemTooltipManager.SHIFT.put(ModBlocks.STAMPING_PLATFORM.asItem(), "Can be converted to the corresponding mode using a Grindstone, Scaffolding, Iron Trapdoor, or Anvil Hammer");
-        ItemTooltipManager.SHIFT.put(ModBlocks.CRUSHING_TABLE.asItem(), "Can be converted to the corresponding mode using a Grindstone, Scaffolding, Iron Trapdoor, or Anvil Hammer");
-        ItemTooltipManager.SHIFT.put(ModBlocks.SIFTING_TABLE.asItem(), "Can be converted to the corresponding mode using a Grindstone, Scaffolding, Iron Trapdoor, or Anvil Hammer");
-        ItemTooltipManager.SHIFT.put(ModBlocks.UNPACKING_TABLE.asItem(), "Can be converted to the corresponding mode using a Grindstone, Scaffolding, Iron Trapdoor, or Anvil Hammer");
+        String tableConversion = "Can be converted to the corresponding mode using a Grindstone, Scaffolding, Crab Trap, "
+            + "Iron Trapdoor, or Anvil Hammer";
+        ItemTooltipManager.SHIFT.put(ModBlocks.STAMPING_PLATFORM.asItem(), tableConversion);
+        ItemTooltipManager.SHIFT.put(ModBlocks.CRUSHING_TABLE.asItem(), tableConversion);
+        ItemTooltipManager.SHIFT.put(ModBlocks.SIFTING_TABLE.asItem(), tableConversion);
+        ItemTooltipManager.SHIFT.put(ModBlocks.UNPACKING_TABLE.asItem(), tableConversion);
         ItemTooltipManager.NORMAL.put(ModBlocks.CHOCOLATE_CREAM_BLOCK.asItem(), "A block of chocolate cream, use a shovel as a spoon to eat it");
         ItemTooltipManager.NORMAL.put(ModBlocks.HONEY_CREAM_BLOCK.asItem(), "A block of honey cream, use a shovel as a spoon to eat it");
         ItemTooltipManager.NORMAL.put(ModBlocks.CAKE_BLOCK.asItem(), "A block of cream cake, use a shovel as a spoon to eat it");

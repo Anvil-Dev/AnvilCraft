@@ -101,6 +101,11 @@ public class ModComponents {
         b -> b.persistent(StoredItem.CODEC).networkSynchronized(StoredItem.STREAM_CODEC)
     );
 
+    public static final DataComponentType<StoredItem> SIEVE = ModComponents.register(
+        "sieve",
+        b -> b.persistent(StoredItem.CODEC).networkSynchronized(StoredItem.STREAM_CODEC)
+    );
+
     public static final DataComponentType<SignedPlayers> SIGNED_PLAYERS = ModComponents.register(
         "signed_player", b -> b.persistent(SignedPlayers.CODEC).networkSynchronized(SignedPlayers.STREAM_CODEC)
     );
