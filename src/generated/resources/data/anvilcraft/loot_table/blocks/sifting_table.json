@@ -19,8 +19,8 @@
       },
       "entries": [
         {
-          "type": "minecraft:item",
-          "name": "minecraft:scaffolding"
+          "type": "minecraft:dynamic",
+          "name": "anvilcraft:sieve"
         }
       ],
       "rolls": 1

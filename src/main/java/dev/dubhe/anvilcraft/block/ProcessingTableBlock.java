@@ -5,6 +5,7 @@ import dev.dubhe.anvilcraft.api.block.IItemSuctionContainer;
 import dev.dubhe.anvilcraft.api.hammer.IHammerRemovable;
 import dev.dubhe.anvilcraft.api.itemhandler.ItemHandlerUtil;
 import dev.dubhe.anvilcraft.block.entity.ProcessingTableBlockEntity;
+import dev.dubhe.anvilcraft.block.entity.SiftingTableBlockEntity;
 import dev.dubhe.anvilcraft.init.block.ModBlocks;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -193,7 +194,11 @@ public abstract class ProcessingTableBlock extends Block implements
     ) {
         // 创造模式选取时指向自身方块，生存模式中键选择时统一指向冲压台的物品
         if (player.getAbilities().instabuild) {
-            return new ItemStack(this);
+            ItemStack stack = new ItemStack(this);
+            if (level.getBlockEntity(pos) instanceof SiftingTableBlockEntity table) {
+                stack.applyComponents(table.collectComponents());
+            }
+            return stack;
         }
         return ModBlocks.STAMPING_PLATFORM.asStack();
     }

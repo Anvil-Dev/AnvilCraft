@@ -1,5 +1,6 @@
 package dev.dubhe.anvilcraft.block;
 
+import dev.dubhe.anvilcraft.block.entity.SiftingTableBlockEntity;
 import dev.dubhe.anvilcraft.block.laser.LensBlock;
 import dev.dubhe.anvilcraft.init.block.ModBlocks;
 import dev.dubhe.anvilcraft.item.tool.AnvilHammerItem;
@@ -14,7 +15,6 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.phys.BlockHitResult;
@@ -42,66 +42,67 @@ public final class UseItemOnBlock {
         BlockPos pos,
         BlockHitResult hitResult
     ) {
-        if (hitResult.getDirection() == Direction.UP) return InteractionResult.TRY_WITH_EMPTY_HAND;
-        ItemStack stack = player.getItemInHand(hand);
-        if (stack.getItem() instanceof AnvilHammerItem) {
-            return tryHammerConvert(level, player, state, pos);
+        if (hitResult.getDirection() == Direction.UP) {
+            return InteractionResult.TRY_WITH_EMPTY_HAND;
         }
-        return tryItemConvert(level, player, stack, state, pos);
-    }
-
-    private static InteractionResult tryItemConvert(
-        Level level,
-        Player player,
-        ItemStack stack,
-        BlockState state,
-        BlockPos pos
-    ) {
-        Block target = null;
-        if (stack.is(Items.IRON_TRAPDOOR)) {
+        ItemStack stack = player.getItemInHand(hand);
+        boolean hammer = stack.getItem() instanceof AnvilHammerItem;
+        Block target;
+        if (hammer) {
+            target = ModBlocks.STAMPING_PLATFORM.get();
+        } else if (stack.is(Items.IRON_TRAPDOOR)) {
             target = ModBlocks.UNPACKING_TABLE.get();
-        } else if (stack.is(Blocks.SCAFFOLDING.asItem())) {
+        } else if (SiftingTableBlockEntity.isSieve(stack)) {
             target = ModBlocks.SIFTING_TABLE.get();
         } else if (stack.is(Items.GRINDSTONE)) {
             target = ModBlocks.CRUSHING_TABLE.get();
+        } else {
+            return InteractionResult.TRY_WITH_EMPTY_HAND;
         }
-        if (target == null || state.is(target)) return InteractionResult.TRY_WITH_EMPTY_HAND;
+
+        ItemStack material;
+        if (state.is(ModBlocks.SIFTING_TABLE.get())) {
+            if (!(level.getBlockEntity(pos) instanceof SiftingTableBlockEntity table)) {
+                return InteractionResult.TRY_WITH_EMPTY_HAND;
+            }
+            material = table.copySieve();
+            if (ItemStack.isSameItemSameComponents(material, stack)) {
+                return InteractionResult.TRY_WITH_EMPTY_HAND;
+            }
+        } else {
+            if (state.is(target)) {
+                return InteractionResult.TRY_WITH_EMPTY_HAND;
+            }
+            material = materialFor(state);
+        }
         if (!level.isClientSide()) {
-            ItemStack material = materialFor(state);
+            // 只更换筛时保留台面上的原料。
+            if (!state.is(target)) {
+                BlockState newState = target.defaultBlockState().setValue(
+                    BlockStateProperties.WATERLOGGED,
+                    state.getValue(BlockStateProperties.WATERLOGGED)
+                );
+                if (!level.setBlock(pos, newState, Block.UPDATE_ALL)) {
+                    return InteractionResult.TRY_WITH_EMPTY_HAND;
+                }
+            }
+            if (target == ModBlocks.SIFTING_TABLE.get()) {
+                if (!(level.getBlockEntity(pos) instanceof SiftingTableBlockEntity table)) {
+                    return InteractionResult.TRY_WITH_EMPTY_HAND;
+                }
+                table.setSieve(stack);
+            }
+            if (!hammer) {
+                stack.shrink(1);
+            }
             if (!material.isEmpty()) {
                 player.getInventory().placeItemBackInInventory(material, Prediction.SERVER_ONLY);
             }
-            stack.shrink(1);
-            BlockState newState = target.defaultBlockState().setValue(
-                BlockStateProperties.WATERLOGGED,
-                state.getValue(BlockStateProperties.WATERLOGGED)
-            );
-            level.setBlock(pos, newState, Block.UPDATE_ALL);
         }
         return level.isClientSide() ? InteractionResult.SUCCESS : InteractionResult.SUCCESS_SERVER;
     }
 
-    private static InteractionResult tryHammerConvert(
-        Level level,
-        Player player,
-        BlockState state,
-        BlockPos pos
-    ) {
-        if (state.is(ModBlocks.STAMPING_PLATFORM.get())) return InteractionResult.TRY_WITH_EMPTY_HAND;
-        if (!level.isClientSide()) {
-            BlockState stamping = ModBlocks.STAMPING_PLATFORM.get().defaultBlockState().setValue(
-                BlockStateProperties.WATERLOGGED,
-                state.getValue(BlockStateProperties.WATERLOGGED)
-            );
-            ItemStack material = materialFor(state);
-            if (!material.isEmpty()) {
-                player.getInventory().placeItemBackInInventory(material, Prediction.SERVER_ONLY);
-            }
-            level.setBlock(pos, stamping, Block.UPDATE_ALL);
-        }
-        return level.isClientSide() ? InteractionResult.SUCCESS : InteractionResult.SUCCESS_SERVER;
-    }
-
+    /** 仅有方块状态时使用默认材料；拆卸过筛台时需从方块实体取出实际安装的筛。 */
     public static ItemStack materialFor(BlockState state) {
         if (state.getBlock() instanceof LensBlock) return LensBlock.getGlassItem(state.getValue(LensBlock.TYPE));
         Item item = upgradeItem(state);
@@ -110,7 +111,9 @@ public final class UseItemOnBlock {
 
     public static Item upgradeItem(BlockState state) {
         if (state.is(ModBlocks.CRUSHING_TABLE.get())) return Items.GRINDSTONE;
-        if (state.is(ModBlocks.SIFTING_TABLE.get())) return Items.SCAFFOLDING;
+        if (state.is(ModBlocks.SIFTING_TABLE.get())) {
+            return Items.SCAFFOLDING;
+        }
         if (state.is(ModBlocks.UNPACKING_TABLE.get())) return Items.IRON_TRAPDOOR;
         return Items.AIR;
     }
