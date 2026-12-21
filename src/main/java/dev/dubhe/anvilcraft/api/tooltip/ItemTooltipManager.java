@@ -944,22 +944,12 @@ public class ItemTooltipManager {
         ItemTooltipManager.NORMAL.put(Items.IRON_TRAPDOOR, "Perform unpacking recipes");
         ItemTooltipManager.NORMAL.put(Items.SCAFFOLDING, "Perform sifting recipes");
 
-        ItemTooltipManager.SHIFT.put(
-            ModBlocks.STAMPING_PLATFORM.asItem(), """
-                                                  Can be converted to the corresponding mode using a Grindstone, Scaffolding, Iron Trapdoor, or Anvil Hammer"""
-        );
-        ItemTooltipManager.SHIFT.put(
-            ModBlocks.CRUSHING_TABLE.asItem(), """
-                                               Can be converted to the corresponding mode using a Grindstone, Scaffolding, Iron Trapdoor, or Anvil Hammer"""
-        );
-        ItemTooltipManager.SHIFT.put(
-            ModBlocks.SIFTING_TABLE.asItem(), """
-                                              Can be converted to the corresponding mode using a Grindstone, Scaffolding, Iron Trapdoor, or Anvil Hammer"""
-        );
-        ItemTooltipManager.SHIFT.put(
-            ModBlocks.UNPACKING_TABLE.asItem(), """
-                                                Can be converted to the corresponding mode using a Grindstone, Scaffolding, Iron Trapdoor, or Anvil Hammer"""
-        );
+        String tableConversion = "Can be converted to the corresponding mode using a Grindstone, Scaffolding, Crab Trap, "
+            + "Iron Trapdoor, or Anvil Hammer";
+        ItemTooltipManager.SHIFT.put(ModBlocks.STAMPING_PLATFORM.asItem(), tableConversion);
+        ItemTooltipManager.SHIFT.put(ModBlocks.CRUSHING_TABLE.asItem(), tableConversion);
+        ItemTooltipManager.SHIFT.put(ModBlocks.SIFTING_TABLE.asItem(), tableConversion);
+        ItemTooltipManager.SHIFT.put(ModBlocks.UNPACKING_TABLE.asItem(), tableConversion);
         ItemTooltipManager.SHIFT.put(
             ModItems.LASER_GUN.get(), """
                                       The laser damages mobs and can also mine blocks
