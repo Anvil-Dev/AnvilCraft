@@ -44,7 +44,7 @@ import org.jspecify.annotations.Nullable;
 /**
  * 溢流溜槽：在磁性溜槽的基础上，允许在除出入口以外的方向开口作为溢流口。
  *
- * <p>出口可输出时物品走出口，出口堵住时改从溢流口抛出（不带动量）。</p>
+ * <p>主出口优先输出，剩余物品在同一轮从已开启的溢流口送出。</p>
  */
 public class OverflowChuteBlock extends WaterloggedChuteBlock implements HammerRotateBehavior, IHammerRemovable {
     public static final EnumProperty<Direction> FACING = BlockStateProperties.FACING;
