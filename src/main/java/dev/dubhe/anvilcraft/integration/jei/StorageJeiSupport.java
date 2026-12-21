@@ -39,6 +39,7 @@ import java.util.function.Function;
 
 public final class StorageJeiSupport {
     private static @Nullable IRecipesGui recipesGui;
+    private static boolean registered;
 
     private StorageJeiSupport() {
     }
@@ -46,14 +47,20 @@ public final class StorageJeiSupport {
     public static void onRuntimeAvailable(IJeiRuntime jeiRuntime) {
         IRecipesGui gui = jeiRuntime.getGuiRuntime().getRecipesGui();
         recipesGui = gui;
-        NeoForge.EVENT_BUS.register(StorageJeiSupport.class);
+        if (!registered) {
+            NeoForge.EVENT_BUS.register(StorageJeiSupport.class);
+            registered = true;
+        }
         StorageJeiBridge.setRecipeParent(screen -> gui.isOpen() && gui.getParentScreen().orElse(null) == screen);
         StorageJeiBridge.setRecipeOpener(stonecutter -> gui.showTypes(
             stonecutter ? List.of(RecipeTypes.STONECUTTING) : List.of(RecipeTypes.CRAFTING)));
     }
 
     public static void onRuntimeUnavailable() {
-        NeoForge.EVENT_BUS.unregister(StorageJeiSupport.class);
+        if (registered) {
+            NeoForge.EVENT_BUS.unregister(StorageJeiSupport.class);
+            registered = false;
+        }
         releaseMenu();
         recipesGui = null;
         StorageJeiBridge.setRecipeParent(null);
@@ -69,7 +76,7 @@ public final class StorageJeiSupport {
         }
         // JEI 在布局加号前校验当前菜单，此时父界面的 removed 已经执行。
         var player = Minecraft.getInstance().player;
-        if (player != null && player.containerMenu == player.inventoryMenu) {
+        if (player != null && (player.containerMenu == player.inventoryMenu || player.containerMenu instanceof StorageMenu)) {
             player.containerMenu = storage.getMenu();
         }
     }
