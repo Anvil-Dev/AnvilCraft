@@ -595,12 +595,12 @@ public class StorageScreen extends AbstractContainerScreen<StorageMenu> {
             craftingTexture("crafting_clear"), 12, 12, 24, button -> this.clearCraftingInputs(true)) {
             @Override
             protected boolean isValidClickButton(MouseButtonInfo info) {
-                return info.button() == 0 || info.button() == 1;
+                return info.isLeftMouse() || info.isRightMouse();
             }
 
             @Override
             public void onClick(MouseButtonEvent event, boolean doubleClick) {
-                StorageScreen.this.clearCraftingInputs(event.button() == 0);
+                StorageScreen.this.clearCraftingInputs(event.isLeftMouse());
             }
         });
         this.setCraftingMode(this.craftingMode);
@@ -1127,14 +1127,14 @@ public class StorageScreen extends AbstractContainerScreen<StorageMenu> {
         this.recipeHead = Math.round(Math.clamp((float) (mouseY - this.top - 126) / 24, 0, 1) * rows) * 3;
     }
 
-    private boolean clickCraftingPanel(MouseButtonEvent event) {
-        if (event.button() == 0 || event.button() == 1) {
+    private boolean clickCraftingPanel(MouseButtonEvent event, int button) {
+        if (event.isLeftMouse() || event.isRightMouse()) {
             if (MathUtil.isInRange(event.x(), event.y(), this.sx(24), this.top + 132, this.sx(38), this.top + 147)
                 && StorageJeiBridge.openRecipes(true)) return true;
             if (MathUtil.isInRange(event.x(), event.y(), this.sx(65), this.top + 200, this.sx(79), this.top + 215)
                 && StorageJeiBridge.openRecipes(false)) return true;
         }
-        if (event.button() == 0 && this.recipeGridIcons.size() > 6
+        if (event.isLeftMouse() && this.recipeGridIcons.size() > 6
             && MathUtil.isInRange(event.x(), event.y(), this.sx(95), this.top + 120, this.sx(99), this.top + 156)) {
             this.recipeDragging = true;
             this.scrollCraftingRecipes(event.y());
@@ -1143,7 +1143,7 @@ public class StorageScreen extends AbstractContainerScreen<StorageMenu> {
         int slot = this.craftingSlotAt(event.x(), event.y());
         int result = this.craftingResultAt(event.x(), event.y());
         if (slot >= 0 || result >= 0) {
-            if (slot >= 0 && event.button() == 0 && !event.hasShiftDown()) {
+            if (slot >= 0 && event.isLeftMouse() && !event.hasShiftDown()) {
                 long now = Util.getMillis();
                 boolean doubleClick = slot == this.lastCraftingClickSlot && now - this.lastCraftingClickTime < 250;
                 if (doubleClick) {
@@ -1160,9 +1160,9 @@ public class StorageScreen extends AbstractContainerScreen<StorageMenu> {
             } else this.lastCraftingClickSlot = -1;
             if (this.interactionPending || !this.craftingLoaded) return true;
             if (slot >= 0 && !this.carried.isEmpty() && !event.hasShiftDown()
-                && (event.button() == 0 || event.button() == 1 || event.button() == 2 && this.player.hasInfiniteMaterials())) {
-                this.startCraftingDrag(event.button());
-            } else if (slot >= 0 && event.button() == 2) {
+                && (event.isLeftMouse() || event.isRightMouse() || event.isMiddleMouse() && this.player.hasInfiniteMaterials())) {
+                this.startCraftingDrag(button);
+            } else if (slot >= 0 && event.isMiddleMouse()) {
                 this.performCrafting(StorageClientStub.craftingCloneSlot(this.sourcePos, slot));
             } else if (slot >= 0 && event.hasShiftDown()) {
                 this.interactionPending = true;
@@ -1170,10 +1170,10 @@ public class StorageScreen extends AbstractContainerScreen<StorageMenu> {
                     this.refreshCrafting().whenCompleteAsync((ignored, failure) -> this.interactionPending = false, this.screenExecutor);
                     this.reorder(false);
                 }, this.screenExecutor);
-            } else if (event.button() == 0 || event.button() == 1) {
+            } else if (event.isLeftMouse() || event.isRightMouse()) {
                 if (slot >= 0) {
                     this.pendingCraftingPickup = slot;
-                    this.pendingCraftingButton = event.button();
+                    this.pendingCraftingButton = button;
                 } else if (event.hasShiftDown() || this.isBulkActionDown()) {
                     this.interactionPending = true;
                     this.takeCraftingBatch(result == 0, ++this.batchRequest, 0, event.hasShiftDown() ? 1 : 8);
@@ -1185,7 +1185,7 @@ public class StorageScreen extends AbstractContainerScreen<StorageMenu> {
             int x = this.sx(39) + i % 3 * 18;
             int y = this.top + 120 + i / 3 * 18;
             if (MathUtil.isInRange(event.x(), event.y(), x, y, x + 18, y + 18)) {
-                if (!this.interactionPending && event.button() == 0) {
+                if (!this.interactionPending && event.isLeftMouse()) {
                     if (this.recipeGridStonecutter) {
                         int selected = this.recipeHead + i;
                         this.crafting = this.crafting.withStonecutterSelected(selected);
@@ -1675,21 +1675,31 @@ public class StorageScreen extends AbstractContainerScreen<StorageMenu> {
         }, this.screenExecutor);
     }
 
+    // 鼠标事件使用 SDL 键号，仓储请求和背包点击使用原版容器的操作编号。
+    private static int containerButton(MouseButtonEvent event) {
+        return switch (event.button()) {
+            case InputConstants.MOUSE_BUTTON_LEFT -> 0;
+            case InputConstants.MOUSE_BUTTON_RIGHT -> 1;
+            default -> event.button();
+        };
+    }
+
     @Override
     public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
         if (this.preview != null) {
             return false;
         }
+        int button = containerButton(event);
         if (this.takePrediction != null) {
             Integer slot = this.getStorageSlot(event.x(), event.y());
-            if (slot != null && (event.button() == 0 || event.button() == 1) && event.hasShiftDown()) {
-                this.takeStorageItem(slot, event.button(), true);
+            if (slot != null && (event.isLeftMouse() || event.isRightMouse()) && event.hasShiftDown()) {
+                this.takeStorageItem(slot, button, true);
             }
             return true;
         }
         if (this.craftingPrediction.isPending()) {
             int result = this.craftingResultAt(event.x(), event.y());
-            if (result >= 0 && (event.button() == 0 || event.button() == 1) && !event.hasShiftDown() && !this.isBulkActionDown()
+            if (result >= 0 && (event.isLeftMouse() || event.isRightMouse()) && !event.hasShiftDown() && !this.isBulkActionDown()
                 && !this.craftingCloseRequested) {
                 this.takeCraftingResult(result == 0);
             }
@@ -1697,20 +1707,22 @@ public class StorageScreen extends AbstractContainerScreen<StorageMenu> {
         }
         int lastClickedInventorySlot = this.lastClickedInventorySlot;
         this.lastClickedInventorySlot = -1;
-        if (this.search != null && (event.button() == 0 || event.button() == 1)) {
+        if (this.search != null && (event.isLeftMouse() || event.isRightMouse())) {
             boolean hovered = MathUtil.isInRange(event.x(), event.y(), this.sx(6), this.top + 6, this.sx(100), this.top + 16);
             this.search.setFocused(hovered);
             this.setFocused(hovered ? this.search : null);
         }
 
-        if (event.button() == 0 && this.isOverStorageSlider(event.x(), event.y())) {
+        if (event.isLeftMouse() && this.isOverStorageSlider(event.x(), event.y())) {
             this.draggingStorageSlider = true;
             this.dragStorageSlider(event.y());
             return true;
         }
-        if (this.craftingMode && this.clickCraftingPanel(event)) return true;
+        if (this.craftingMode && this.clickCraftingPanel(event, button)) {
+            return true;
+        }
         this.lastCraftingClickSlot = -1;
-        if (event.button() == 1 && MathUtil.isInRange(event.x(), event.y(),
+        if (event.isRightMouse() && MathUtil.isInRange(event.x(), event.y(),
             this.sx(278), this.top + 139, this.sx(296), this.top + 159)) {
             this.deposit(this.fluidPourButton() == 1, event.hasShiftDown());
             return true;
@@ -1719,11 +1731,13 @@ public class StorageScreen extends AbstractContainerScreen<StorageMenu> {
             return true;
         }
 
-        if (event.button() == 0 || event.button() == 1) {
+        if (event.isLeftMouse() || event.isRightMouse()) {
             Integer fluidSlot = this.getFluidSlotAt(event.x(), event.y());
             if (fluidSlot != null && this.minecraft.gameMode != null) {
-                if (event.button() != this.fluidPourButton()) {
-                    if (!this.carried.isEmpty()) this.interactWithStorage(fluidSlot, event.button(), StorageInput.PICKUP);
+                if (button != this.fluidPourButton()) {
+                    if (!this.carried.isEmpty()) {
+                        this.interactWithStorage(fluidSlot, button, StorageInput.PICKUP);
+                    }
                     return true;
                 }
                 // 失败提示的锚点先记下，等提示真正返回时再与文本一起提交，避免旧提示先按新位置画一帧
@@ -1732,12 +1746,12 @@ public class StorageScreen extends AbstractContainerScreen<StorageMenu> {
                 StorageInput action;
                 if (event.hasShiftDown()) {
                     action = StorageInput.QUICK_MOVE_FROM_STORAGE;
-                } else if (this.isBulkActionDown() && event.button() == 0 && this.carried.isEmpty()) {
+                } else if (this.isBulkActionDown() && event.isLeftMouse() && this.carried.isEmpty()) {
                     action = StorageInput.QUICK_MOVE_STACKS_FROM_STORAGE;
                 } else {
                     action = StorageInput.FLUID_BUCKET;
                 }
-                this.interactWithStorage(fluidSlot, event.button(), action);
+                this.interactWithStorage(fluidSlot, button, action);
                 return true;
             }
             Integer storageSlot = this.getStorageSlot(event.x(), event.y());
@@ -1745,12 +1759,12 @@ public class StorageScreen extends AbstractContainerScreen<StorageMenu> {
                 StorageInput action;
                 if (event.hasShiftDown()) {
                     action = StorageInput.QUICK_MOVE_FROM_STORAGE;
-                } else if (this.isBulkActionDown() && event.button() == 0 && this.carried.isEmpty()) {
+                } else if (this.isBulkActionDown() && event.isLeftMouse() && this.carried.isEmpty()) {
                     action = StorageInput.QUICK_MOVE_STACKS_FROM_STORAGE;
                 } else {
                     action = StorageInput.PICKUP;
                 }
-                this.interactWithStorage(storageSlot, event.button(), action);
+                this.interactWithStorage(storageSlot, button, action);
                 return true;
             }
 
@@ -1763,7 +1777,7 @@ public class StorageScreen extends AbstractContainerScreen<StorageMenu> {
                     this.minecraft.gameMode.handleContainerInput(
                         this.player.inventoryMenu.containerId,
                         -999,
-                        event.button(),
+                        button,
                         ContainerInput.PICKUP,
                         this.player
                     );
@@ -1779,10 +1793,10 @@ public class StorageScreen extends AbstractContainerScreen<StorageMenu> {
             ItemStack clickedItem = this.player.getInventory().getItem(slot);
             if (!clickedItem.isEmpty()) this.lastQuickMoved = clickedItem.copy();
             if (this.isBulkActionDown()) {
-                this.moveSameToStorage(slot, event.button() == this.fluidPourButton());
+                this.moveSameToStorage(slot, button == this.fluidPourButton());
                 return true;
             }
-            boolean inventoryDoubleClick = event.button() == 0 && this.isInventoryDoubleClick(slot);
+            boolean inventoryDoubleClick = event.isLeftMouse() && this.isInventoryDoubleClick(slot);
 
             if (event.hasShiftDown()) {
                 if (inventoryDoubleClick) {
@@ -1790,12 +1804,12 @@ public class StorageScreen extends AbstractContainerScreen<StorageMenu> {
                     if (target >= 0) this.moveSameToStorage(target, this.fluidPourButton() == 0);
                     return true;
                 }
-                if (event.button() == 0 && this.carried.isEmpty()) {
+                if (event.isLeftMouse() && this.carried.isEmpty()) {
                     this.quickMoveDragging = true;
                     StorageClientStub.beginUndoGroup(this.sourcePos);
                     this.queueQuickMove(slot);
                 } else {
-                    this.interactWithStorage(slot, event.button(), StorageInput.QUICK_MOVE_TO_STORAGE);
+                    this.interactWithStorage(slot, button, StorageInput.QUICK_MOVE_TO_STORAGE);
                 }
                 return true;
             }
@@ -1805,7 +1819,7 @@ public class StorageScreen extends AbstractContainerScreen<StorageMenu> {
                     this.pickupAllSlot = this.getScreenSlot(slot);
                     return true;
                 }
-                this.startCraftingDrag(event.button());
+                this.startCraftingDrag(button);
                 return true;
             }
 
@@ -1813,13 +1827,13 @@ public class StorageScreen extends AbstractContainerScreen<StorageMenu> {
             this.minecraft.gameMode.handleContainerInput(
                 this.player.inventoryMenu.containerId,
                 this.getScreenSlot(slot),
-                event.button(),
+                button,
                 ContainerInput.PICKUP,
                 this.player
             );
             this.carried = this.player.inventoryMenu.getCarried();
             return true;
-        } else if (event.button() == 2) {
+        } else if (event.isMiddleMouse()) {
             Integer storageSlot = this.getStorageSlot(event.x(), event.y());
             if (
                 storageSlot != null
@@ -1850,7 +1864,7 @@ public class StorageScreen extends AbstractContainerScreen<StorageMenu> {
                 );
                 this.carried = this.player.inventoryMenu.getCarried();
             } else if (this.player.hasInfiniteMaterials()) {
-                this.startCraftingDrag(event.button());
+                this.startCraftingDrag(button);
             }
             return true;
         }
@@ -1864,7 +1878,7 @@ public class StorageScreen extends AbstractContainerScreen<StorageMenu> {
             return false;
         }
         if (this.draggingStorageSlider) {
-            if (event.button() == 0) {
+            if (event.isLeftMouse()) {
                 this.dragStorageSlider(event.y());
             }
             return true;
@@ -1875,10 +1889,12 @@ public class StorageScreen extends AbstractContainerScreen<StorageMenu> {
             return true;
         }
         if (this.quickMoveDragging) {
-            if (event.button() == 0 && event.hasShiftDown()) this.quickMoveDrag(event.x(), event.y());
+            if (event.isLeftMouse() && event.hasShiftDown()) {
+                this.quickMoveDrag(event.x(), event.y());
+            }
             return true;
         }
-        if (!this.quickCrafting || event.button() != this.quickCraftingButton || this.carried.isEmpty()) {
+        if (!this.quickCrafting || containerButton(event) != this.quickCraftingButton || this.carried.isEmpty()) {
             return this.dispatchMouseDragged(event, dragX, dragY);
         }
 
@@ -1908,7 +1924,7 @@ public class StorageScreen extends AbstractContainerScreen<StorageMenu> {
         if (this.preview != null) {
             return false;
         }
-        if (event.button() == 0 && this.draggingStorageSlider) {
+        if (event.isLeftMouse() && this.draggingStorageSlider) {
             this.draggingStorageSlider = false;
             return true;
         }
@@ -1922,19 +1938,20 @@ public class StorageScreen extends AbstractContainerScreen<StorageMenu> {
             int input = this.doubleCraftingPickup;
             this.doubleCraftingPickup = -1;
             this.pendingCraftingPickup = -1;
-            if (event.button() == 0) {
+            if (event.isLeftMouse()) {
                 this.queuedCraftingPickup = input;
                 this.flushCraftingPickup();
             }
             return true;
         }
+        int button = containerButton(event);
         if (this.pendingCraftingPickup >= 0) {
             int input = this.pendingCraftingPickup;
             this.pendingCraftingPickup = -1;
-            if (event.button() == this.pendingCraftingButton && !this.interactionPending) {
+            if (button == this.pendingCraftingButton && !this.interactionPending) {
                 this.performCrafting(input == 0
-                    ? StorageClientStub.craftingPutStonecutterInput(this.sourcePos, event.button(), this.carried)
-                    : StorageClientStub.craftingPutCraftingSlot(this.sourcePos, input - 1, event.button(), this.carried));
+                    ? StorageClientStub.craftingPutStonecutterInput(this.sourcePos, button, this.carried)
+                    : StorageClientStub.craftingPutCraftingSlot(this.sourcePos, input - 1, button, this.carried));
             }
             return true;
         }
@@ -1943,7 +1960,7 @@ public class StorageScreen extends AbstractContainerScreen<StorageMenu> {
             return true;
         }
         if (this.pickupAllSlot != -1) {
-            if (event.button() == 0 && this.minecraft.gameMode != null) {
+            if (event.isLeftMouse() && this.minecraft.gameMode != null) {
                 this.player.inventoryMenu.setCarried(this.carried);
                 this.minecraft.gameMode.handleContainerInput(
                     this.player.inventoryMenu.containerId,
@@ -1965,23 +1982,23 @@ public class StorageScreen extends AbstractContainerScreen<StorageMenu> {
             return false;
         }
 
-        if (event.button() == this.quickCraftingButton && this.minecraft.gameMode != null) {
+        if (button == this.quickCraftingButton && this.minecraft.gameMode != null) {
             this.player.inventoryMenu.setCarried(this.carried);
             if (!this.quickCraftInputs.isEmpty()) {
                 IntList inventory = new IntArrayList();
                 for (int i = 0; i < Inventory.INVENTORY_SIZE; i++) {
                     if (this.quickCraftSlots.contains(this.getScreenSlot(i))) inventory.add(i);
                 }
-                this.performCrafting(StorageClientStub.craftingQuickCraft(this.sourcePos, event.button(),
+                this.performCrafting(StorageClientStub.craftingQuickCraft(this.sourcePos, button,
                     new IntArrayList(this.quickCraftInputs), inventory, this.carried));
                 this.finishCraftingDrag();
                 return true;
             }
             int input = this.craftingMode ? this.craftingSlotAt(event.x(), event.y()) : -1;
-            if (this.quickCraftSlots.isEmpty() && input >= 0 && event.button() != 2) {
+            if (this.quickCraftSlots.isEmpty() && input >= 0 && !event.isMiddleMouse()) {
                 this.performCrafting(input == 0
-                    ? StorageClientStub.craftingPutStonecutterInput(this.sourcePos, event.button(), this.carried)
-                    : StorageClientStub.craftingPutCraftingSlot(this.sourcePos, input - 1, event.button(), this.carried));
+                    ? StorageClientStub.craftingPutStonecutterInput(this.sourcePos, button, this.carried)
+                    : StorageClientStub.craftingPutCraftingSlot(this.sourcePos, input - 1, button, this.carried));
                 this.finishCraftingDrag();
                 return true;
             }
@@ -1991,13 +2008,13 @@ public class StorageScreen extends AbstractContainerScreen<StorageMenu> {
                     this.minecraft.gameMode.handleContainerInput(
                         this.player.inventoryMenu.containerId,
                         this.getScreenSlot(inventorySlot),
-                        event.button(),
+                        button,
                         ContainerInput.PICKUP,
                         this.player
                     );
                 }
             } else {
-                this.quickCraftToSlots(event.button());
+                this.quickCraftToSlots(button);
             }
             this.carried = this.player.inventoryMenu.getCarried();
         }
@@ -2540,20 +2557,22 @@ public class StorageScreen extends AbstractContainerScreen<StorageMenu> {
         var widget = child.get();
         if (widget.mouseClicked(event, doubleClick) && widget.shouldTakeFocusAfterInteraction()) {
             this.setFocused(widget);
-            if (event.button() == 0) this.setDragging(true);
+            if (event.isLeftMouse()) {
+                this.setDragging(true);
+            }
         }
         return true;
     }
 
     private void dispatchMouseReleased(MouseButtonEvent event) {
-        if (event.button() == 0 && this.isDragging()) {
+        if (event.isLeftMouse() && this.isDragging()) {
             this.setDragging(false);
             if (this.getFocused() != null) this.getFocused().mouseReleased(event);
         }
     }
 
     private boolean dispatchMouseDragged(MouseButtonEvent event, double dx, double dy) {
-        return this.getFocused() != null && this.isDragging() && event.button() == 0
+        return this.getFocused() != null && this.isDragging() && event.isLeftMouse()
             && this.getFocused().mouseDragged(event, dx, dy);
     }
 
