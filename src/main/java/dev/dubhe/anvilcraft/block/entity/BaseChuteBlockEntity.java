@@ -225,7 +225,10 @@ public abstract class BaseChuteBlockEntity
 
                 }
             }
-            if (!resetCD) resetCD = this.tryOverflowOutput();
+            // 主出口可能只接收一部分物品，剩余物品要在补货前尝试溢流。
+            if (this.tryOverflowOutput()) {
+                resetCD = true;
+            }
             // 尝试从上方容器输入
             if (this.isInputEnabled()) {
                 if (!this.inventoryFull()) {
@@ -274,9 +277,9 @@ public abstract class BaseChuteBlockEntity
     }
 
     /**
-     * 输出方向无法输出时的兜底输出，默认无兜底。
+     * 主出口处理后，尝试通过溢流口送出剩余物品。
      *
-     * <p>不受 {@link #isEnabled()} 影响，因此红石无法关闭兜底输出。</p>
+     * <p>红石只关闭主出口，溢流口不受 {@link #isEnabled()} 影响。</p>
      *
      * @return 是否成功输出（成功则重置冷却）
      */

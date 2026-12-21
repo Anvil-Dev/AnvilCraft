@@ -27,7 +27,7 @@ import java.util.List;
 /**
  * 溢流溜槽的方块实体。
  *
- * <p>出口能输出时物品照常走出口；出口堵住时把物品尽量均分地从各个溢流口送出。
+ * <p>主出口优先输出，剩余物品在同一轮尽量均分给各个溢流口。
  * 溢流口优先直接送入前方容器，没有容器时才作为掉落物抛出且不带动量。</p>
  */
 public class OverflowChuteBlockEntity extends BaseChuteBlockEntity {
@@ -80,6 +80,9 @@ public class OverflowChuteBlockEntity extends BaseChuteBlockEntity {
 
     @Override
     protected boolean tryOverflowOutput() {
+        if (this.isEmpty()) {
+            return false;
+        }
         List<Direction> ports = this.getOverflowPorts();
         if (ports.isEmpty()) return false;
         boolean moved = false;
