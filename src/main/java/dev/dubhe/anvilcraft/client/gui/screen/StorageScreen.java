@@ -211,7 +211,6 @@ public class StorageScreen extends AbstractContainerScreen<StorageMenu> {
     private final @Nullable StoragePreviewSnapshot preview;
     private final @Nullable PlayerSetting previewSettings;
     private final boolean tracksOpenState;
-    private @Nullable AbstractContainerMenu previousContainerMenu;
 
     private @Nullable EditBox search;
     private @Nullable CategoryList categories;
@@ -2488,11 +2487,6 @@ public class StorageScreen extends AbstractContainerScreen<StorageMenu> {
         this.interactionPending = this.craftingPrediction.isPending() || this.takePrediction != null;
         this.interactionSyncPending = false;
         this.carried = this.player.inventoryMenu.getCarried();
-        if (this.preview == null && this.player.containerMenu != this.menu) {
-            // JEI 只允许向玩家当前菜单执行配方转移，仓储界面需要临时接管菜单身份。
-            this.previousContainerMenu = this.player.containerMenu;
-            this.player.containerMenu = this.menu;
-        }
         if (this.craftingMode && this.craftingAutoFill != null) this.refreshCrafting();
     }
 
@@ -2528,9 +2522,6 @@ public class StorageScreen extends AbstractContainerScreen<StorageMenu> {
             SettingClientStub.update("");
         }
         super.removed();
-        if (this.player.containerMenu == this.menu && this.previousContainerMenu != null) {
-            this.player.containerMenu = this.previousContainerMenu;
-        }
     }
 
     @Override

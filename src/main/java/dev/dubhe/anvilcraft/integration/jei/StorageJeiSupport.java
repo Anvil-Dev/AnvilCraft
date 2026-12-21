@@ -16,6 +16,7 @@ import mezz.jei.api.recipe.transfer.IRecipeTransferHandlerHelper;
 import mezz.jei.api.recipe.types.IRecipeType;
 import mezz.jei.api.registration.IRecipeTransferRegistration;
 import mezz.jei.api.runtime.IJeiRuntime;
+import mezz.jei.api.runtime.IRecipesGui;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -27,6 +28,9 @@ import net.minecraft.world.item.crafting.CraftingRecipe;
 import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.item.crafting.SingleRecipeInput;
 import net.minecraft.world.item.crafting.StonecutterRecipe;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.neoforge.client.event.ScreenEvent;
+import net.neoforged.neoforge.common.NeoForge;
 import org.jspecify.annotations.Nullable;
 
 import java.util.List;
@@ -34,23 +38,54 @@ import java.util.Optional;
 import java.util.function.Function;
 
 public final class StorageJeiSupport {
-    private static @Nullable IJeiRuntime runtime;
+    private static @Nullable IRecipesGui recipesGui;
 
     private StorageJeiSupport() {
     }
 
     public static void onRuntimeAvailable(IJeiRuntime jeiRuntime) {
-        runtime = jeiRuntime;
-        StorageJeiBridge.setRecipeParent(screen -> Minecraft.getInstance().gui.screen() == jeiRuntime.getRecipesGui()
-            && jeiRuntime.getRecipesGui().getParentScreen().orElse(null) == screen);
-        StorageJeiBridge.setRecipeOpener(stonecutter -> jeiRuntime.getRecipesGui().showTypes(
+        IRecipesGui gui = jeiRuntime.getGuiRuntime().getRecipesGui();
+        recipesGui = gui;
+        NeoForge.EVENT_BUS.register(StorageJeiSupport.class);
+        StorageJeiBridge.setRecipeParent(screen -> gui.isOpen() && gui.getParentScreen().orElse(null) == screen);
+        StorageJeiBridge.setRecipeOpener(stonecutter -> gui.showTypes(
             stonecutter ? List.of(RecipeTypes.STONECUTTING) : List.of(RecipeTypes.CRAFTING)));
     }
 
     public static void onRuntimeUnavailable() {
-        runtime = null;
+        NeoForge.EVENT_BUS.unregister(StorageJeiSupport.class);
+        releaseMenu();
+        recipesGui = null;
         StorageJeiBridge.setRecipeParent(null);
         StorageJeiBridge.setRecipeOpener(null);
+    }
+
+    @SubscribeEvent
+    public static void onRecipeInit(ScreenEvent.Init.Pre event) {
+        IRecipesGui gui = recipesGui;
+        if (gui == null || event.getScreen() != gui || !gui.isOpen()
+            || !(gui.getParentScreen().orElse(null) instanceof StorageScreen storage) || storage.isPreview()) {
+            return;
+        }
+        // JEI 在布局加号前校验当前菜单，此时父界面的 removed 已经执行。
+        var player = Minecraft.getInstance().player;
+        if (player != null && player.containerMenu == player.inventoryMenu) {
+            player.containerMenu = storage.getMenu();
+        }
+    }
+
+    @SubscribeEvent
+    public static void onRecipeClose(ScreenEvent.Closing event) {
+        if (event.getScreen() == recipesGui) {
+            releaseMenu();
+        }
+    }
+
+    private static void releaseMenu() {
+        var player = Minecraft.getInstance().player;
+        if (player != null && player.containerMenu instanceof StorageMenu) {
+            player.containerMenu = player.inventoryMenu;
+        }
     }
 
     public static void registerRecipeTransferHandlers(IRecipeTransferRegistration registration) {
@@ -62,9 +97,13 @@ public final class StorageJeiSupport {
     }
 
     private static @Nullable StorageScreen storageScreen(StorageMenu menu) {
-        if (Minecraft.getInstance().gui.screen() instanceof StorageScreen screen && screen.getMenu() == menu) return screen;
-        if (runtime != null && runtime.getRecipesGui().getParentScreen().orElse(null) instanceof StorageScreen screen
-            && screen.getMenu() == menu) return screen;
+        if (Minecraft.getInstance().gui.screen() instanceof StorageScreen screen && screen.getMenu() == menu) {
+            return screen;
+        }
+        if (recipesGui != null && recipesGui.isOpen() && recipesGui.getParentScreen().orElse(null) instanceof StorageScreen screen
+            && screen.getMenu() == menu) {
+            return screen;
+        }
         return null;
     }
 
