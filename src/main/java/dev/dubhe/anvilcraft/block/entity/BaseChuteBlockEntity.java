@@ -222,7 +222,10 @@ public abstract class BaseChuteBlockEntity
                 }
             }
         }
-        if (!resetCD) resetCD = this.tryOverflowOutput();
+        // 主出口可能只接收一部分物品，剩余物品要在补货前尝试溢流。
+        if (this.tryOverflowOutput()) {
+            resetCD = true;
+        }
         // 尝试从上方容器输入
         if (!this.isInputEnabled() || this.inventoryFull()) {
             this.level.updateNeighbourForOutputSignal(this.getBlockPos(), this.getBlockState().getBlock());
