@@ -150,9 +150,12 @@ public record StructurePreviewScene(StructureTemplate template, SandboxRenderLev
             (float) Math.hypot(graphics.pose().m10(), graphics.pose().m11()));
         Vector2f first = graphics.pose().transformPosition(x0, y0, new Vector2f());
         Vector2f last = graphics.pose().transformPosition(x1, y1, new Vector2f());
+        StructurePreviewEffects effects = new StructurePreviewEffects(
+            range, scanOpacity, additional, glitchPostEffect
+        );
         var state = new StructurePreviewPipRenderer.State(level, Integer.MIN_VALUE, Integer.MAX_VALUE, transform,
             Math.round(first.x), Math.round(first.y), Math.round(last.x), Math.round(last.y),
-            scale * parentScale, graphics.peekScissorStack(), new StructurePreviewEffects(range, scanOpacity, additional, glitchPostEffect));
+            scale * parentScale, graphics.peekScissorStack(), effects);
         if (state.bounds() != null) {
             graphics.submitPictureInPictureRenderState(state);
         }

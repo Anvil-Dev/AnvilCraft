@@ -41,6 +41,7 @@ public record StructurePreviewEffects(
     ) {
         this(range, opacity, additional, null);
     }
+
     @Override
     public void submit(SubmitNodeCollector collector, PoseStack pose) {
         if (this.additional != null) {
@@ -60,7 +61,7 @@ public record StructurePreviewEffects(
             drawRangeOverlay(transform, this.range, texture);
         }
         if (this.opacity > 0) {
-            drawScanEffect(texture, state, width, height, this.opacity, guiState);
+            this.drawScanEffect(texture, state, width, height, this.opacity, guiState);
         }
     }
 
