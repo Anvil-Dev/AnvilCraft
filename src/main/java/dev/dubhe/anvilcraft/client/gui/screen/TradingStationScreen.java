@@ -231,6 +231,9 @@ public class TradingStationScreen extends AbstractContainerScreen<TradingStation
             }
         ));
         this.outputAllowed.setCurrent(this.menu.getBe().isOutputAllowed() ? 1 : 0);
+
+        // 过滤槽和储物槽共用的槽组覆盖了开关，需将槽组排在开关之后才能优先命中开关。
+        this.updateSlotWidgets();
     }
 
     @Override

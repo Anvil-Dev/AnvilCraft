@@ -97,16 +97,16 @@ public class SwitchableButton extends Button {
 
     @Override
     public void onClick(MouseButtonEvent event, boolean doubleClick) {
-        if (event.button() == 0) {
+        if (event.isLeftMouse()) {
             this.switchToNext();
-        } else if (event.button() == 1) {
+        } else if (event.isRightMouse()) {
             this.switchToPrev();
         }
     }
 
     @Override
     protected boolean isValidClickButton(MouseButtonInfo buttonInfo) {
-        return buttonInfo.button() == 0 || buttonInfo.button() == 1;
+        return buttonInfo.isLeftMouse() || buttonInfo.isRightMouse();
     }
 
     @Override
