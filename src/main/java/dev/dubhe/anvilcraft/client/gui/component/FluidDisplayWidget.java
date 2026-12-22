@@ -58,7 +58,7 @@ public class FluidDisplayWidget extends AbstractWidget {
 
     @Override
     protected boolean isValidClickButton(MouseButtonInfo event) {
-        return event.button() == 1;
+        return event.isRightMouse();
     }
 
     @Override

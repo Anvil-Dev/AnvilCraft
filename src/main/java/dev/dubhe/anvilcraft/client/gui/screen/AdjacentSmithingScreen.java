@@ -147,25 +147,27 @@ public abstract class AdjacentSmithingScreen<M extends AdjacentSmithingMenu> ext
 
     @Override
     public boolean mouseClicked(MouseButtonEvent event, boolean handled) {
+        boolean leftMouse = event.isLeftMouse();
+        boolean rightMouse = event.isRightMouse();
         double mouseX = event.x();
         double mouseY = event.y();
         if (!this.isTemplatePanelVisible()) {
             return super.mouseClicked(event, handled);
         }
         int maxScrollRow = this.maxScrollRow();
-        if (event.isLeftMouse() && maxScrollRow > 0 && this.isOverSlider(mouseX, mouseY)) {
+        if (leftMouse && maxScrollRow > 0 && this.isOverSlider(mouseX, mouseY)) {
             this.draggingSlider = true;
             this.updateScrollFromSlider(mouseY, maxScrollRow);
             return true;
         }
         ItemStack template = this.templateAt(mouseX, mouseY);
-        if (!template.isEmpty() && (event.isLeftMouse() || event.isRightMouse())) {
+        if (!template.isEmpty() && (leftMouse || rightMouse)) {
             Identifier templateId = BuiltInRegistries.ITEM.getKey(template.getItem());
             this.playTemplateClickSound();
             ClientPacketDistributor.sendToServer(new SmithingTemplatePackets.Action(
                 this.menu.containerId,
                 templateId,
-                event.isRightMouse()
+                rightMouse
             ));
             if (this.searchBox != null) {
                 this.searchBox.setFocused(false);
@@ -175,7 +177,7 @@ public abstract class AdjacentSmithingScreen<M extends AdjacentSmithingMenu> ext
         if (this.isOverTemplateGrid(mouseX, mouseY)) {
             return true;
         }
-        if (event.isLeftMouse() && this.searchBox != null && this.searchBox.isMouseOver(mouseX, mouseY)) {
+        if (leftMouse && this.searchBox != null && this.searchBox.isMouseOver(mouseX, mouseY)) {
             return super.mouseClicked(event, handled);
         }
         if (this.isOverTemplatePanel(mouseX, mouseY)) return true;

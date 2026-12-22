@@ -1,6 +1,5 @@
 package dev.dubhe.anvilcraft.client.gui.screen;
 
-import com.mojang.blaze3d.platform.InputConstants;
 import dev.anvilcraft.lib.v2.util.MathUtil;
 import dev.dubhe.anvilcraft.api.itemhandler.SlotItemHandlerWithFilter;
 import dev.dubhe.anvilcraft.block.entity.TradingStationBlockEntity;
@@ -297,7 +296,7 @@ public class TradingStationScreen extends AbstractContainerScreen<TradingStation
                     return;
                 }
             } else if (this.minecraft.hasShiftDown()
-                       && button == InputConstants.MOUSE_BUTTON_LEFT
+                       && button == 0
                        && !previousFilter.isEmpty()) {
                 this.menu.setSlotDisabled(storageSlot, false);
                 ClientPacketDistributor.sendToServer(new SlotDisableChangePacket(storageSlot, false));
@@ -307,7 +306,7 @@ public class TradingStationScreen extends AbstractContainerScreen<TradingStation
         if (slot instanceof FilterOnlySlot filterSlot) {
             ItemStack filterStack = this.menu.getCarried();
             if (filterStack.isEmpty() && !this.minecraft.hasShiftDown()) return;
-            if (!filterStack.isEmpty() && button == InputConstants.MOUSE_BUTTON_RIGHT) {
+            if (!filterStack.isEmpty() && button == 1) {
                 filterStack = filterStack.copyWithCount(1);
             } else {
                 filterStack = filterStack.copy();

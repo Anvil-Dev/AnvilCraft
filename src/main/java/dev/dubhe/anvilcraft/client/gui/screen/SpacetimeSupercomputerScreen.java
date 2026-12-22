@@ -403,10 +403,9 @@ public class SpacetimeSupercomputerScreen extends Screen {
     public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
         double mouseX = event.x();
         double mouseY = event.y();
-        int button = event.button();
         this.draggedAvailableCommandScrollBarArea = false;
         this.draggedHistoryCommandScrollBarArea = false;
-        if (button == 0) {
+        if (event.isLeftMouse()) {
             int y = (this.height - 166) / 2;
             int trackY = y + LIST_ROWS_Y;
             int trackHeight = LIST_TRACK_HEIGHT;
@@ -442,6 +441,9 @@ public class SpacetimeSupercomputerScreen extends Screen {
         int trackY = y + LIST_ROWS_Y;
         int trackHeight = LIST_TRACK_HEIGHT;
 
+        if (!event.isLeftMouse()) {
+            return this.draggedAvailableCommandScrollBarArea || this.draggedHistoryCommandScrollBarArea;
+        }
         if (this.draggedAvailableCommandScrollBarArea) {
             int maxIndex = this.spacetimeSupercomputerBlockEntity.getAvailableCommands().size() - LIST_ROWS;
             if (maxIndex > 0) {

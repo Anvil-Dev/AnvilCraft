@@ -1486,11 +1486,12 @@ public class StructureScannerScreen extends AbstractContainerScreen<StructureSca
         }
         double mouseX = event.x();
         double mouseY = event.y();
+        boolean leftMouse = event.isLeftMouse();
         this.updateNameInputEditable();
         if (this.importDropdown && this.isHovering(6, 35, 106,
             Math.max(1, Math.min(FILE_ROWS, this.filteredFiles.size())) * FILE_ROW_HEIGHT, mouseX, mouseY)) {
             int row = (int) (mouseY - this.topPos - 35) / FILE_ROW_HEIGHT + this.fileOffset;
-            if (button == 0 && row < this.filteredFiles.size()) {
+            if (leftMouse && row < this.filteredFiles.size()) {
                 this.importInput.setValue(this.filteredFiles.get(row));
                 this.importInput.moveCursorToStart(false);
             }
@@ -1512,22 +1513,27 @@ public class StructureScannerScreen extends AbstractContainerScreen<StructureSca
             }
             return true;
         }
+        boolean rightMouse = event.isRightMouse();
         if (this.blueprintVisible && this.isHovering(112, 85, 16, 16, mouseX, mouseY)) {
-            this.marker = button == 1 ? ItemStack.EMPTY : this.menu.getCarried().copyWithCount(1);
+            if (leftMouse) {
+                this.marker = this.menu.getCarried().copyWithCount(1);
+            } else if (rightMouse) {
+                this.marker = ItemStack.EMPTY;
+            }
             return true;
         }
         if (this.isReplacementVisible() && this.isHovering(36, 78, 16, 16, mouseX, mouseY)) {
-            if (button == 1) {
+            if (rightMouse) {
                 this.replacement = ItemStack.EMPTY;
-            } else if (button == 0 && this.menu.getCarried().getItem() instanceof BlockItem) {
+            } else if (leftMouse && this.menu.getCarried().getItem() instanceof BlockItem) {
                 this.replacement = this.menu.getCarried().copyWithCount(1);
-            } else if (button == 0 && StructureBlueprintEdit.cycleFacing(this.replacement)) {
+            } else if (leftMouse && StructureBlueprintEdit.cycleFacing(this.replacement)) {
                 Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK));
             }
             return true;
         }
-        if ((button == 0 || button == 1) && this.previewDragButton == -1 && this.isMouseInPreviewWindow(mouseX, mouseY)) {
-            this.previewDragButton = button;
+        if ((leftMouse || rightMouse) && this.previewDragButton == -1 && this.isMouseInPreviewWindow(mouseX, mouseY)) {
+            this.previewDragButton = leftMouse ? 0 : 1;
             this.previewDragged = false;
             this.lastMouseX = (int) mouseX;
             this.lastMouseY = (int) mouseY;
@@ -1582,19 +1588,21 @@ public class StructureScannerScreen extends AbstractContainerScreen<StructureSca
         }
         double mouseX = event.x();
         double mouseY = event.y();
-        if (button == 0 && this.previewDragButton == 0 && !this.previewDragged && !this.blueprintVisible
+        boolean leftMouse = event.isLeftMouse();
+        boolean rightMouse = event.isRightMouse();
+        if (leftMouse && this.previewDragButton == 0 && !this.previewDragged && !this.blueprintVisible
             && this.isMouseInPreviewWindow(mouseX, mouseY) && !BlueprintClientFiles.isBusy()) {
             this.selectPreviewBlock(mouseX, mouseY);
         }
-        if (button == 1 && this.previewDragButton == 1 && !this.previewDragged
+        if (rightMouse && this.previewDragButton == 1 && !this.previewDragged
             && this.isMouseInPreviewWindow(mouseX, mouseY) && !BlueprintClientFiles.isBusy()) {
             this.openPreviewGui(mouseX, mouseY);
         }
-        if (button == this.previewDragButton) {
+        if ((leftMouse || rightMouse) && this.previewDragButton == (leftMouse ? 0 : 1)) {
             this.previewDragButton = -1;
             return true;
         }
-        if (button == 0 && this.pressedButton != null) {
+        if (leftMouse && this.pressedButton != null) {
             ScannerButton pressed = this.pressedButton;
             this.pressedButton = null;
             this.setDragging(false);
@@ -1619,6 +1627,7 @@ public class StructureScannerScreen extends AbstractContainerScreen<StructureSca
         }
         double mouseX = event.x();
         double mouseY = event.y();
+
         if (button == this.previewDragButton && this.previewDragButton != -1) {
             int currentMouseX = (int) mouseX;
             int currentMouseY = (int) mouseY;

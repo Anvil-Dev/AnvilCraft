@@ -86,7 +86,7 @@ public class FluidRateSlider extends AbstractWidget {
     @Override
     public void onClick(MouseButtonEvent event, boolean doubleClick) {
         super.onClick(event, doubleClick);
-        if (!this.active || event.button() != 0 || !this.isInTrack(event.x(), event.y())) return;
+        if (!this.active || !event.isLeftMouse() || !this.isInTrack(event.x(), event.y())) return;
         this.scrolling = true;
         this.applyMouse(event.x());
     }
@@ -94,7 +94,7 @@ public class FluidRateSlider extends AbstractWidget {
     @Override
     public void onDrag(MouseButtonEvent event, double dx, double dy) {
         super.onDrag(event, dx, dy);
-        if (!this.active || !this.scrolling) return;
+        if (!this.active || !this.scrolling || !event.isLeftMouse()) return;
         this.applyMouse(event.x());
     }
 

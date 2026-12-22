@@ -156,7 +156,7 @@ public class SliderScreen extends NumberInputScreen<SliderMenu> {
 
     @Override
     public boolean mouseClicked(MouseButtonEvent event, boolean handled) {
-        if (event.button() == 0) {
+        if (event.isLeftMouse()) {
             this.sliderWidget.onClick(event, handled);
         }
         return super.mouseClicked(event, handled);
