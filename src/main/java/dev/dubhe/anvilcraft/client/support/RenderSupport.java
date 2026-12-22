@@ -2,6 +2,7 @@ package dev.dubhe.anvilcraft.client.support;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
+import dev.anvilcraft.lib.v2.rendering.glitch.GlitchPostEffect;
 import dev.anvilcraft.lib.v2.rendering.gui.GuiRenderExtras;
 import dev.dubhe.anvilcraft.block.container.storage.HyperdimensionStorageStationBlock;
 import dev.dubhe.anvilcraft.block.entity.WipBlockEntity;
@@ -405,6 +406,15 @@ public class RenderSupport {
         LevelLike level, GuiGraphicsExtractor graphics, int posX, int posY, float scaleFactor, float rotationSpeed,
         int previewSize, boolean scanEffect
     ) {
+        RenderSupport.renderLevelLikeAt(
+            level, graphics, posX, posY, scaleFactor, rotationSpeed, previewSize, scanEffect, null
+        );
+    }
+
+    public static void renderLevelLikeAt(
+        LevelLike level, GuiGraphicsExtractor graphics, int posX, int posY, float scaleFactor, float rotationSpeed,
+        int previewSize, boolean scanEffect, @Nullable GlitchPostEffect glitchPostEffect
+    ) {
         var min = level.getMinPos();
         var max = level.getMaxPos();
         var minecraft = Minecraft.getInstance();
@@ -432,7 +442,8 @@ public class RenderSupport {
         pose.translate(0.5f, 0.5f, -0.5f);
         int extent = scanEffect ? previewSize / 2 : Mth.ceil(scaleFactor);
         StructurePreviewScene.of(level).submit(graphics, new Matrix4f(pose.last().pose()).translate(-0.5f, -0.5f, -0.5f),
-            posX - extent, posY - extent, posX + extent, posY + extent, scale, Shapes.empty(), scanEffect ? 0.75f : 0);
+            posX - extent, posY - extent, posX + extent, posY + extent, scale, Shapes.empty(),
+            scanEffect ? 0.75f : 0, null, glitchPostEffect);
     }
 
     public static void renderLevelLike(

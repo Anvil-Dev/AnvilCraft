@@ -1,5 +1,6 @@
 package dev.dubhe.anvilcraft.client.support;
 
+import dev.anvilcraft.lib.v2.rendering.glitch.GlitchPostEffect;
 import dev.dubhe.anvilcraft.AnvilCraft;
 import dev.dubhe.anvilcraft.building.BlueprintNormalizer;
 import dev.dubhe.anvilcraft.building.BlueprintPlacement;
@@ -71,6 +72,9 @@ public class StructureDiskPreviewSupport {
      */
     private static final Map<UUID, CompoundTag> PENDING_PREVIEW_DATA = new HashMap<>();
 
+    @Nullable
+    private static GlitchPostEffect DISK_GLITCH_EFFECT;
+
     private record PreviewCache(
         StructureLoadUtil.StructureData structureData,
         LevelLike levelLike,
@@ -118,9 +122,10 @@ public class StructureDiskPreviewSupport {
         graphics.fill(previewX - 2, previewY - 1, previewX - 1, previewY + previewSize + 1, 0x505000ff);
         graphics.fill(previewX + previewSize + 1, previewY - 1, previewX + previewSize + 2, previewY + previewSize + 1, 0x505000ff);
 
+        boolean scanEffect = AnvilCraftClient.CONFIG.effects.renderScanPreviewExtraEffect;
         RenderSupport.renderLevelLikeAt(cache.levelLike, graphics,
             previewX + previewSize / 2, previewY + previewSize / 2, 60f * previewSize / PREVIEW_SIZE,
-            2, previewSize, AnvilCraftClient.CONFIG.effects.renderScanPreviewExtraEffect);
+            2, previewSize, scanEffect, scanEffect ? StructureDiskPreviewSupport.glitchEffect() : null);
     }
 
     /**
@@ -182,10 +187,21 @@ public class StructureDiskPreviewSupport {
         return null;
     }
 
+    private static GlitchPostEffect glitchEffect() {
+        if (StructureDiskPreviewSupport.DISK_GLITCH_EFFECT == null) {
+            StructureDiskPreviewSupport.DISK_GLITCH_EFFECT = new GlitchPostEffect();
+        }
+        return StructureDiskPreviewSupport.DISK_GLITCH_EFFECT;
+    }
+
     public static void clearCache() {
         PREVIEW_CACHE.clear();
         PENDING_PREVIEW_DATA.clear();
         StructureLoadUtil.clearClientStructureCache();
+        if (StructureDiskPreviewSupport.DISK_GLITCH_EFFECT != null) {
+            StructureDiskPreviewSupport.DISK_GLITCH_EFFECT.close();
+            StructureDiskPreviewSupport.DISK_GLITCH_EFFECT = null;
+        }
     }
 
     /**
