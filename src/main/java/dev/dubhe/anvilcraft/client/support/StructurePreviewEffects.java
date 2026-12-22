@@ -11,6 +11,7 @@ import com.mojang.renderpearl.api.buffers.GpuBuffer;
 import com.mojang.renderpearl.api.pipeline.PrimitiveTopology;
 import com.mojang.renderpearl.api.textures.GpuTextureView;
 import dev.anvilcraft.lib.v2.rendering.ALRPostEffects;
+import dev.anvilcraft.lib.v2.rendering.glitch.GlitchPostEffect;
 import dev.anvilcraft.lib.v2.rendering.preview.StructurePreviewPipRenderer;
 import dev.dubhe.anvilcraft.client.init.ModRenderPipelines;
 import net.minecraft.client.Minecraft;
@@ -32,8 +33,14 @@ import java.util.function.BiConsumer;
 
 /** 为砧库结构预览添加范围框、扫描后处理及轮盘的附加模型。 */
 public record StructurePreviewEffects(
-    VoxelShape range, float opacity, @Nullable BiConsumer<SubmitNodeCollector, PoseStack> additional
+    VoxelShape range, float opacity, @Nullable BiConsumer<SubmitNodeCollector, PoseStack> additional,
+    @Nullable GlitchPostEffect glitchPostEffect
 ) implements StructurePreviewPipRenderer.Effects {
+    public StructurePreviewEffects(
+        VoxelShape range, float opacity, @Nullable BiConsumer<SubmitNodeCollector, PoseStack> additional
+    ) {
+        this(range, opacity, additional, null);
+    }
     @Override
     public void submit(SubmitNodeCollector collector, PoseStack pose) {
         if (this.additional != null) {
@@ -110,7 +117,7 @@ public record StructurePreviewEffects(
         }
     }
 
-    private static void drawScanEffect(
+    private void drawScanEffect(
         GpuTextureView source,
         StructurePreviewPipRenderer.State state,
         int width,
@@ -118,7 +125,9 @@ public record StructurePreviewEffects(
         float opacity,
         GuiRenderState guiState
     ) {
-        var effect = ALRPostEffects.getGlitchPostEffect();
+        GlitchPostEffect effect = this.glitchPostEffect == null
+            ? ALRPostEffects.getGlitchPostEffect() : this.glitchPostEffect;
+        if (effect == null) return;
         var processed = effect.process(source, width, height);
         float u1 = (float) width / effect.getGlitchOutputTarget().width;
         float v1 = (float) height / effect.getGlitchOutputTarget().height;
