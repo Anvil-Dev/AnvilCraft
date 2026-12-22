@@ -533,6 +533,9 @@ public class CategorySettingsScreen extends Screen {
             return true;
         }
 
+        if (!leftMouse && !rightMouse) {
+            return false;
+        }
         return this.clickPlayerInventory(mouseX, mouseY);
     }
 
@@ -643,8 +646,10 @@ public class CategorySettingsScreen extends Screen {
 
     @Override
     public boolean mouseReleased(MouseButtonEvent event) {
-        this.listed.notScrolling();
-        this.alternate.notScrolling();
+        if (event.isLeftMouse()) {
+            this.listed.notScrolling();
+            this.alternate.notScrolling();
+        }
         return super.mouseReleased(event);
     }
 

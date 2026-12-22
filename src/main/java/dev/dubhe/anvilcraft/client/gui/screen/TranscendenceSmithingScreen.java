@@ -733,7 +733,9 @@ public class TranscendenceSmithingScreen extends AbstractContainerScreen<Transce
 
     @Override
     public boolean mouseReleased(MouseButtonEvent event) {
-        this.draggingSlider = false;
+        if (event.isLeftMouse()) {
+            this.draggingSlider = false;
+        }
         if (this.finishTemplateDrag(event.x(), event.y(), event.button())) {
             return true;
         }

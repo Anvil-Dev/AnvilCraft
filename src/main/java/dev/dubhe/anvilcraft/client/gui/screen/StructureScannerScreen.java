@@ -1515,7 +1515,11 @@ public class StructureScannerScreen extends AbstractContainerScreen<StructureSca
             return true;
         }
         if (this.blueprintVisible && this.isHovering(112, 85, 16, 16, mouseX, mouseY)) {
-            this.marker = rightMouse ? ItemStack.EMPTY : this.menu.getCarried().copyWithCount(1);
+            if (leftMouse) {
+                this.marker = this.menu.getCarried().copyWithCount(1);
+            } else if (rightMouse) {
+                this.marker = ItemStack.EMPTY;
+            }
             return true;
         }
         if (this.isReplacementVisible() && this.isHovering(36, 78, 16, 16, mouseX, mouseY)) {

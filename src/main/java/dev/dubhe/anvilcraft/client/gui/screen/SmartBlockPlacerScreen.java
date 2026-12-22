@@ -771,7 +771,7 @@ public class SmartBlockPlacerScreen extends AbstractContainerScreen<SmartBlockPl
         }
 
         Boolean dragTargetState = this.dragTargetState;
-        if (dragTargetState != null) {
+        if (dragTargetState != null && (leftMouse || rightMouse)) {
             boolean targetState = dragTargetState;
             for (int row = 0; row < 5; row++) {
                 for (int col = 0; col < 5; col++) {

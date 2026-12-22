@@ -113,7 +113,7 @@ public class CategoryList extends AbstractContainerWidget {
 
     @Override
     public boolean mouseDragged(MouseButtonEvent event, double dx, double dy) {
-        if (this.scrollable.isScrolling()) {
+        if (this.scrollable.isScrolling() && event.isLeftMouse()) {
             int top = this.getY();
             this.scrollable.scrollOnDrag(10, event.y(), top, top + this.getHeight());
             return true;

@@ -124,7 +124,9 @@ public final class TerminalOverlayEventListener {
             return;
         }
         var key = InvertedActionEventListener.isInverted() ? client.options.keyAttack : client.options.keyUse;
-        if (!inserting && key.isActiveAndMatches(InputConstants.Type.MOUSE.getOrCreate(event.getButton()))) {
+        boolean actionButton = key.isActiveAndMatches(InputConstants.Type.MOUSE.getOrCreate(event.getButton()));
+        if (!actionButton) return;
+        if (!inserting) {
             var target = TerminalRemoteOverlay.terminalIdOf(slot.getItem());
             if (target != null) {
                 inserting = true;

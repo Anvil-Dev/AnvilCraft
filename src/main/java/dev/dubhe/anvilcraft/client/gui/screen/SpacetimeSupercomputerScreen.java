@@ -441,6 +441,9 @@ public class SpacetimeSupercomputerScreen extends Screen {
         int trackY = y + LIST_ROWS_Y;
         int trackHeight = LIST_TRACK_HEIGHT;
 
+        if (!event.isLeftMouse()) {
+            return this.draggedAvailableCommandScrollBarArea || this.draggedHistoryCommandScrollBarArea;
+        }
         if (this.draggedAvailableCommandScrollBarArea) {
             int maxIndex = this.spacetimeSupercomputerBlockEntity.getAvailableCommands().size() - LIST_ROWS;
             if (maxIndex > 0) {
