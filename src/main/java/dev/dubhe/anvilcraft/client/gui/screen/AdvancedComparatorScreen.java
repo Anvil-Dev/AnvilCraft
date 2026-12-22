@@ -293,7 +293,7 @@ public class AdvancedComparatorScreen extends AbstractContainerScreen<AdvancedCo
 
     @Override
     public boolean mouseClicked(MouseButtonEvent event, boolean handled) {
-        if (event.button() == 0) {
+        if (event.isLeftMouse()) {
             this.draggingOutput = this.hitOutput(event.x(), event.y(), true);
             if (this.draggingOutput != OutputControl.NONE) {
                 int strength = this.draggingOutput == OutputControl.LOW ? this.menu.getLowOutput() : this.menu.getHighOutput();
@@ -315,7 +315,7 @@ public class AdvancedComparatorScreen extends AbstractContainerScreen<AdvancedCo
 
     @Override
     public boolean mouseReleased(MouseButtonEvent event) {
-        if (this.draggingOutput != OutputControl.NONE && event.button() == 0) {
+        if (this.draggingOutput != OutputControl.NONE && event.isLeftMouse()) {
             this.dragOutput(event.y());
             this.draggingOutput = OutputControl.NONE;
             return true;
