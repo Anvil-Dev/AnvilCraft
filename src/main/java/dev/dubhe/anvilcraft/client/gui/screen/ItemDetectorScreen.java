@@ -1,6 +1,5 @@
 package dev.dubhe.anvilcraft.client.gui.screen;
 
-import com.mojang.blaze3d.platform.InputConstants;
 import dev.dubhe.anvilcraft.block.entity.ItemDetectorBlockEntity.OutputMode;
 import dev.dubhe.anvilcraft.client.gui.component.CycleFilterModeButton;
 import dev.dubhe.anvilcraft.client.gui.component.ItemCollectorButton;
@@ -187,7 +186,7 @@ public class ItemDetectorScreen extends NumberInputScreen<ItemDetectorMenu>
             ItemStack filterStack = this.menu.getCarried();
             if (filterStack.isEmpty() && !this.minecraft.hasShiftDown()) return;
             int id = slot.getContainerSlot();
-            if (!filterStack.isEmpty() && buttonNum == InputConstants.MOUSE_BUTTON_RIGHT) {
+            if (!filterStack.isEmpty() && buttonNum == 1) {
                 filterStack = filterStack.copyWithCount(1);
             } else {
                 filterStack = filterStack.copy();

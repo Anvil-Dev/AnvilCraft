@@ -163,7 +163,7 @@ public class FrostGrindstoneScreen extends AbstractContainerScreen<FrostGrindsto
 
     @Override
     public boolean mouseClicked(MouseButtonEvent event, boolean handled) {
-        if (event.button() == 0) {
+        if (event.isLeftMouse()) {
             if (this.insideScrollbar(event.x(), event.y())) {
                 this.scrollable.scrolling();
                 return true;
@@ -189,7 +189,7 @@ public class FrostGrindstoneScreen extends AbstractContainerScreen<FrostGrindsto
 
     @Override
     public boolean mouseReleased(MouseButtonEvent event) {
-        if (event.button() == 0 && this.scrollable.isScrolling()) {
+        if (event.isLeftMouse() && this.scrollable.isScrolling()) {
             this.scrollable.notScrolling();
             return true;
         }
@@ -199,7 +199,7 @@ public class FrostGrindstoneScreen extends AbstractContainerScreen<FrostGrindsto
 
     @Override
     public boolean mouseDragged(MouseButtonEvent event, double dragX, double dragY) {
-        if (this.scrollable.isScrolling()) {
+        if (this.scrollable.isScrolling() && event.isLeftMouse()) {
             int top = this.topPos + 23;
             this.scrollable.scrollOnDrag(12, event.y(), top, top + 36);
             return true;

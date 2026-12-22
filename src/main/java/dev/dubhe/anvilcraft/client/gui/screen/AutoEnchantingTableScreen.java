@@ -112,7 +112,7 @@ public class AutoEnchantingTableScreen extends AbstractContainerScreen<AutoEncha
         ) {
             @Override
             public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
-                if (event.button() == InputConstants.MOUSE_BUTTON_RIGHT && this.isMouseOver(event.x(), event.y())) {
+                if (event.isRightMouse() && this.isMouseOver(event.x(), event.y())) {
                     if (!this.getValue().isEmpty()) this.setValue("");
                     return true;
                 }
@@ -140,7 +140,9 @@ public class AutoEnchantingTableScreen extends AbstractContainerScreen<AutoEncha
         ) {
             @Override
             protected boolean isValidClickButton(MouseButtonInfo event) {
-                return event.button() == (AnvilCraft.CLIENT_CONFIG.controls.invertFluidPortBucketActions ? 1 : 0);
+                return AnvilCraft.CLIENT_CONFIG.controls.invertFluidPortBucketActions
+                    ? event.isRightMouse()
+                    : event.isLeftMouse();
             }
         });
     }
@@ -524,8 +526,7 @@ public class AutoEnchantingTableScreen extends AbstractContainerScreen<AutoEncha
     public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
         double mouseX = event.x();
         double mouseY = event.y();
-        int button = event.button();
-        if (button == 0) {
+        if (event.isLeftMouse()) {
             if (this.searchBox != null && !this.insideSearchBox(mouseX, mouseY)) {
                 this.searchBox.setFocused(false);
                 this.setFocused(null);
@@ -590,8 +591,7 @@ public class AutoEnchantingTableScreen extends AbstractContainerScreen<AutoEncha
 
     @Override
     public boolean mouseReleased(MouseButtonEvent event) {
-        int button = event.button();
-        if (button == 0 && this.scrollable.isScrolling()) {
+        if (event.isLeftMouse() && this.scrollable.isScrolling()) {
             this.scrollable.notScrolling();
             return true;
         }
@@ -601,7 +601,7 @@ public class AutoEnchantingTableScreen extends AbstractContainerScreen<AutoEncha
     @Override
     public boolean mouseDragged(MouseButtonEvent event, double dragX, double dragY) {
         double mouseY = event.y();
-        if (this.scrollable.isScrolling()) {
+        if (this.scrollable.isScrolling() && event.isLeftMouse()) {
             int top = this.topPos + 32;
             this.scrollable.scrollOnDrag(12, mouseY, top, top + 36);
             return true;

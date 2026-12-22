@@ -230,7 +230,7 @@ public class CreativeLaserScreen extends NumberInputScreen<CreativeLaserMenu> {
 
     @Override
     public boolean mouseClicked(MouseButtonEvent event, boolean handled) {
-        if (event.button() == 0 && this.slider != null) {
+        if (event.isLeftMouse() && this.slider != null) {
             this.slider.onClick(event, handled);
         }
         return super.mouseClicked(event, handled);

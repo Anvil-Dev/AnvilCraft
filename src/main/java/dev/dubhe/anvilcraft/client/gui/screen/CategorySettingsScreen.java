@@ -514,38 +514,42 @@ public class CategorySettingsScreen extends Screen {
             return true;
         }
 
-        int button = event.button();
+        boolean leftMouse = event.isLeftMouse();
+        boolean rightMouse = event.isRightMouse();
         double mouseX = event.x();
         double mouseY = event.y();
-        if (button == 0 && this.insideListedScrollbar(mouseX, mouseY)) {
+        if (leftMouse && this.insideListedScrollbar(mouseX, mouseY)) {
             this.listed.scrolling();
             return true;
-        } else if (button == 0 && this.insideAlternateScrollbar(mouseX, mouseY)) {
+        } else if (leftMouse && this.insideAlternateScrollbar(mouseX, mouseY)) {
             this.alternate.scrolling();
             return true;
         }
 
-        if (this.clickListed(mouseX, mouseY, button)) {
+        if (this.clickListed(mouseX, mouseY, leftMouse, rightMouse)) {
             return true;
         }
-        if (this.clickAlternate(mouseX, mouseY, button)) {
+        if (this.clickAlternate(mouseX, mouseY, leftMouse, rightMouse)) {
             return true;
         }
 
+        if (!leftMouse && !rightMouse) {
+            return false;
+        }
         return this.clickPlayerInventory(mouseX, mouseY);
     }
 
-    private boolean clickListed(double mouseX, double mouseY, int button) {
+    private boolean clickListed(double mouseX, double mouseY, boolean leftMouse, boolean rightMouse) {
         int index = this.insideListeds(mouseX, mouseY);
         if (index == -1) {
             return false;
         }
 
-        if (button == 0) {
+        if (leftMouse) {
             CategoryEntry entry = this.draftSetting.unlist(index);
             this.alternates.add(entry.getCategory());
             return true;
-        } else if (button == 1) {
+        } else if (rightMouse) {
             this.draftSetting.pinToTop(index);
             return true;
         }
@@ -553,7 +557,7 @@ public class CategorySettingsScreen extends Screen {
         return false;
     }
 
-    private boolean clickAlternate(double mouseX, double mouseY, int button) {
+    private boolean clickAlternate(double mouseX, double mouseY, boolean leftMouse, boolean rightMouse) {
         int index = this.insideAlternates(mouseX, mouseY);
         if (index == -1) {
             return false;
@@ -564,11 +568,11 @@ public class CategorySettingsScreen extends Screen {
             return false;
         }
 
-        if (button == 0) {
+        if (leftMouse) {
             this.alternates.remove(alternate);
             this.draftSetting.list(alternate);
             return true;
-        } else if (button == 1 && this.isCustom(alternate)) {
+        } else if (rightMouse && this.isCustom(alternate)) {
             this.alternates.remove(alternate);
             this.draftSetting.custom().remove(alternate);
             return true;
@@ -616,12 +620,12 @@ public class CategorySettingsScreen extends Screen {
     @Override
     public boolean mouseDragged(MouseButtonEvent event, double dx, double dy) {
         double mouseY = event.y();
-        if (this.listed.isScrolling()) {
+        if (event.isLeftMouse() && this.listed.isScrolling()) {
             int top = this.top + 7;
             int bottom = top + 200;
             this.listed.scrollOnDrag(10, mouseY, top, bottom);
             return true;
-        } else if (this.alternate.isScrolling()) {
+        } else if (event.isLeftMouse() && this.alternate.isScrolling()) {
             int top = this.top + 7;
             int bottom = top + 120;
             this.alternate.scrollOnDrag(10, mouseY, top, bottom);
@@ -642,8 +646,10 @@ public class CategorySettingsScreen extends Screen {
 
     @Override
     public boolean mouseReleased(MouseButtonEvent event) {
-        this.listed.notScrolling();
-        this.alternate.notScrolling();
+        if (event.isLeftMouse()) {
+            this.listed.notScrolling();
+            this.alternate.notScrolling();
+        }
         return super.mouseReleased(event);
     }
 

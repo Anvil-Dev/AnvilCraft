@@ -11,6 +11,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen;
+import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.inventory.Slot;
@@ -107,7 +108,7 @@ public final class TerminalOverlayEventListener {
         Slot slot = findSlot(screen, event.getMouseX(), event.getMouseY());
         if (slot == null) return;
         if (!TerminalRemoteOverlay.isBoundTerminal(slot.getItem())) {
-            if (creativeTransfer(screen, slot, event.getButton())) {
+            if (creativeTransfer(screen, slot, event.getMouseButtonEvent())) {
                 consumedButton = event.getButton();
                 event.setCanceled(true);
             }
@@ -123,7 +124,9 @@ public final class TerminalOverlayEventListener {
             return;
         }
         var key = InvertedActionEventListener.isInverted() ? client.options.keyAttack : client.options.keyUse;
-        if (!inserting && key.isActiveAndMatches(InputConstants.Type.MOUSE.getOrCreate(event.getButton()))) {
+        boolean actionButton = key.isActiveAndMatches(InputConstants.Type.MOUSE.getOrCreate(event.getButton()));
+        if (!actionButton) return;
+        if (!inserting) {
             var target = TerminalRemoteOverlay.terminalIdOf(slot.getItem());
             if (target != null) {
                 inserting = true;
@@ -142,14 +145,15 @@ public final class TerminalOverlayEventListener {
         event.setCanceled(true);
     }
 
-    private static boolean creativeTransfer(AbstractContainerScreen<?> screen, Slot slot, int button) {
+    private static boolean creativeTransfer(AbstractContainerScreen<?> screen, Slot slot, MouseButtonEvent event) {
         var client = Minecraft.getInstance();
         if (!(screen instanceof CreativeModeInventoryScreen) || slot.container != client.player.getInventory()
             || !slot.isActive() || !slot.allowModification(client.player)) return false;
         ItemStack carried = screen.getMenu().getCarried();
         if (!(carried.getItem() instanceof TerminalItem terminal)) return false;
         boolean extract = slot.getItem().isEmpty();
-        if (button != (extract || !InvertedActionEventListener.isInverted() ? 1 : 0)) return false;
+        boolean useLeft = !extract && InvertedActionEventListener.isInverted();
+        if (useLeft ? !event.isLeftMouse() : !event.isRightMouse()) return false;
         var target = terminal.targetId(client.player, carried);
         if (target == null) return false;
         int inventorySlot = slot.getSlotIndex();

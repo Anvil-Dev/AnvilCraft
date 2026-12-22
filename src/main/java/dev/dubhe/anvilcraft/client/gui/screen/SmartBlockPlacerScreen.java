@@ -401,7 +401,7 @@ public class SmartBlockPlacerScreen extends AbstractContainerScreen<SmartBlockPl
 
         @Override
         public boolean mouseReleased(MouseButtonEvent event) {
-            if (event.button() != 0 || !this.pressState.pressedBy(0)) return false;
+            if (!event.isLeftMouse() || !this.pressState.pressedBy(0)) return false;
             if (this.pressState.release(0, this.active && this.isVisible(), this.isMouseOver(event.x(), event.y()))) this.activate(event);
             return true;
         }
@@ -666,20 +666,31 @@ public class SmartBlockPlacerScreen extends AbstractContainerScreen<SmartBlockPl
         ));
     }
 
+    private static int previewButton(MouseButtonEvent event) {
+        if (event.isLeftMouse()) {
+            return 0;
+        }
+        if (event.isRightMouse()) {
+            return 1;
+        }
+        return -1;
+    }
+
     @Override
     public boolean mouseReleased(MouseButtonEvent event) {
-        if (this.structureGuiPreview.mouseReleased(event.button())) {
+        int button = SmartBlockPlacerScreen.previewButton(event);
+        if (this.structureGuiPreview.mouseReleased(button)) {
             return true;
         }
         this.dragTargetState = null;
-        if (event.button() == this.previewDragButton) {
+        if (button != -1 && button == this.previewDragButton) {
             if (!this.previewDragged && this.isMouseInPreviewWindow(event.x(), event.y()) && this.previewScene != null) {
                 var pos = StructurePreviewRenderer.getInstance().pick(this.previewScene.level(), this.previewCamera,
                     this.previewWindowWidth, this.previewWindowHeight, event.x() - this.previewWindowX, event.y() - this.previewWindowY,
                     Integer.MIN_VALUE, Integer.MAX_VALUE, this.handbookPanX, this.handbookPanY);
                 if (pos != null) {
                     this.minecraft.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK));
-                    if (event.button() == 1 && (!this.isBlueprintMode || this.cachedBlueprintSnapshot != null)) {
+                    if (button == 1 && (!this.isBlueprintMode || this.cachedBlueprintSnapshot != null)) {
                         var anchor = this.previewBlockCenter(pos);
                         this.structureGuiPreview.open(this, this.previewScene.template(), pos, anchor.x, anchor.y);
                     }
@@ -688,7 +699,7 @@ public class SmartBlockPlacerScreen extends AbstractContainerScreen<SmartBlockPl
             this.previewDragButton = -1;
             return true;
         }
-        if (event.button() == 0 && this.pressedModeButton != null) {
+        if (button == 0 && this.pressedModeButton != null) {
             ModeButton pressed = this.pressedModeButton;
             this.pressedModeButton = null;
             this.setDragging(false);
@@ -705,14 +716,16 @@ public class SmartBlockPlacerScreen extends AbstractContainerScreen<SmartBlockPl
 
     @Override
     public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
-        if (this.structureGuiPreview.mouseClicked(event.x(), event.y(), event.button())) {
+        int button = SmartBlockPlacerScreen.previewButton(event);
+        if (this.structureGuiPreview.mouseClicked(event.x(), event.y(), button)) {
             return true;
         }
-        if (event.button() == 0) this.cancelModeButtonPress();
+        if (button == 0) {
+            this.cancelModeButtonPress();
+        }
         double mouseX = event.x();
         double mouseY = event.y();
-        int button = event.button();
-        if ((button == 0 || button == 1) && this.previewDragButton == -1 && this.isMouseInPreviewWindow(mouseX, mouseY)) {
+        if (button != -1 && this.previewDragButton == -1 && this.isMouseInPreviewWindow(mouseX, mouseY)) {
             this.previewDragButton = button;
             this.previewDragged = false;
             this.lastMouseX = (int) mouseX;
@@ -720,12 +733,14 @@ public class SmartBlockPlacerScreen extends AbstractContainerScreen<SmartBlockPl
             return true;
         }
 
-        for (int row = 0; row < 5; row++) {
-            for (int col = 0; col < 5; col++) {
-                TriStateButton btn = this.positionButtons[row][col];
-                if (btn != null && btn.isMouseOver(mouseX, mouseY)) {
-                    this.dragTargetState = !btn.isSelected();
-                    break;
+        if (button != -1) {
+            for (int row = 0; row < 5; row++) {
+                for (int col = 0; col < 5; col++) {
+                    TriStateButton btn = this.positionButtons[row][col];
+                    if (btn != null && btn.isMouseOver(mouseX, mouseY)) {
+                        this.dragTargetState = !btn.isSelected();
+                        break;
+                    }
                 }
             }
         }
@@ -734,12 +749,12 @@ public class SmartBlockPlacerScreen extends AbstractContainerScreen<SmartBlockPl
 
     @Override
     public boolean mouseDragged(MouseButtonEvent event, double dragX, double dragY) {
-        if (this.structureGuiPreview.mouseDragged(event.x(), event.y(), event.button())) {
+        int button = SmartBlockPlacerScreen.previewButton(event);
+        if (this.structureGuiPreview.mouseDragged(event.x(), event.y(), button)) {
             return true;
         }
         double mouseX = event.x();
         double mouseY = event.y();
-        int button = event.button();
         if (button == this.previewDragButton && this.previewDragButton != -1) {
             int currentMouseX = (int) mouseX;
             int currentMouseY = (int) mouseY;
@@ -764,7 +779,7 @@ public class SmartBlockPlacerScreen extends AbstractContainerScreen<SmartBlockPl
         }
 
         Boolean dragTargetState = this.dragTargetState;
-        if (dragTargetState != null) {
+        if (dragTargetState != null && button != -1) {
             boolean targetState = dragTargetState;
             for (int row = 0; row < 5; row++) {
                 for (int col = 0; col < 5; col++) {

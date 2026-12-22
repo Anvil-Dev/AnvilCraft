@@ -88,7 +88,7 @@ public class CategoryList extends AbstractContainerWidget {
 
     @Override
     public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
-        if (event.button() == 0 && this.insideScrollbar(event.x(), event.y())) {
+        if (event.isLeftMouse() && this.insideScrollbar(event.x(), event.y())) {
             this.scrollable.scrolling();
             return true;
         }
@@ -103,7 +103,7 @@ public class CategoryList extends AbstractContainerWidget {
 
     @Override
     public boolean mouseReleased(MouseButtonEvent event) {
-        if (event.button() == 0 && this.scrollable.isScrolling()) {
+        if (event.isLeftMouse() && this.scrollable.isScrolling()) {
             this.scrollable.notScrolling();
             return true;
         }
@@ -113,7 +113,7 @@ public class CategoryList extends AbstractContainerWidget {
 
     @Override
     public boolean mouseDragged(MouseButtonEvent event, double dx, double dy) {
-        if (this.scrollable.isScrolling()) {
+        if (this.scrollable.isScrolling() && event.isLeftMouse()) {
             int top = this.getY();
             this.scrollable.scrollOnDrag(10, event.y(), top, top + this.getHeight());
             return true;
