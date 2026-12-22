@@ -126,6 +126,7 @@ public class TranscendenceSmithingScreen extends AbstractContainerScreen<Transce
     private boolean draggingSlider;
     private ItemStack draggedTemplate = ItemStack.EMPTY;
     private boolean draggingTemplate;
+    private int templateDragButton = -1;
     private double templateDragX;
     private double templateDragY;
 
@@ -643,22 +644,24 @@ public class TranscendenceSmithingScreen extends AbstractContainerScreen<Transce
 
     @Override
     public boolean mouseClicked(MouseButtonEvent event, boolean handled) {
+        boolean leftMouse = event.isLeftMouse();
+        boolean rightMouse = event.isRightMouse();
         double mouseX = event.x();
         double mouseY = event.y();
-        int button = event.button();
         int maxScrollRow = this.maxScrollRow();
-        if (button == 0 && maxScrollRow > 0 && this.isOverSlider(mouseX, mouseY)) {
+        if (leftMouse && maxScrollRow > 0 && this.isOverSlider(mouseX, mouseY)) {
             this.draggingSlider = true;
             this.updateScrollFromSlider(mouseY, maxScrollRow);
             return true;
         }
         ItemStack template = this.templateAt(mouseX, mouseY);
-        if (!template.isEmpty() && (button == 0 || button == 1)) {
+        if (!template.isEmpty() && (leftMouse || rightMouse)) {
             if (this.searchBox != null) {
                 this.searchBox.setFocused(false);
             }
-            if (button == 0 && this.menu.isAddedTemplate(template)) {
+            if (leftMouse && this.menu.isAddedTemplate(template)) {
                 this.draggedTemplate = template.copyWithCount(1);
+                this.templateDragButton = event.button();
                 this.draggingTemplate = false;
                 this.templateDragX = mouseX;
                 this.templateDragY = mouseY;
@@ -669,12 +672,12 @@ public class TranscendenceSmithingScreen extends AbstractContainerScreen<Transce
             ClientPacketDistributor.sendToServer(new TranscendenceSmithingPackets.TemplateAction(
                 this.menu.containerId,
                 templateId,
-                button == 1
+                rightMouse
             ));
             return true;
         }
         if (this.isOverTemplateGrid(mouseX, mouseY)) return true;
-        if (button == 0 && this.searchBox != null && this.searchBox.isMouseOver(mouseX, mouseY)) {
+        if (leftMouse && this.searchBox != null && this.searchBox.isMouseOver(mouseX, mouseY)) {
             return super.mouseClicked(event, handled);
         }
         if (this.isOverTemplatePanel(mouseX, mouseY)) return true;
@@ -696,7 +699,7 @@ public class TranscendenceSmithingScreen extends AbstractContainerScreen<Transce
     }
 
     private boolean finishTemplateDrag(double mouseX, double mouseY, int button) {
-        if (button != 0 || this.draggedTemplate.isEmpty()) {
+        if (button != this.templateDragButton || this.draggedTemplate.isEmpty()) {
             return false;
         }
         this.moveTemplateDrag(mouseX, mouseY, button);
@@ -710,11 +713,12 @@ public class TranscendenceSmithingScreen extends AbstractContainerScreen<Transce
         }
         this.draggedTemplate = ItemStack.EMPTY;
         this.draggingTemplate = false;
+        this.templateDragButton = -1;
         return true;
     }
 
     private boolean moveTemplateDrag(double mouseX, double mouseY, int button) {
-        if (button != 0 || this.draggedTemplate.isEmpty()) {
+        if (button != this.templateDragButton || this.draggedTemplate.isEmpty()) {
             return false;
         }
         double dx = mouseX - this.templateDragX;
@@ -741,7 +745,7 @@ public class TranscendenceSmithingScreen extends AbstractContainerScreen<Transce
         if (this.moveTemplateDrag(event.x(), event.y(), event.button())) {
             return true;
         }
-        if (this.draggingSlider && event.button() == 0) {
+        if (this.draggingSlider && event.isLeftMouse()) {
             this.updateScrollFromSlider(event.y(), this.maxScrollRow());
             return true;
         }

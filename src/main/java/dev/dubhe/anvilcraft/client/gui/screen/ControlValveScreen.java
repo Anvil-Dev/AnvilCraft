@@ -266,14 +266,14 @@ public class ControlValveScreen extends NumberInputScreen<ControlValveMenu> impl
 
     @Override
     public boolean mouseClicked(MouseButtonEvent event, boolean handled) {
-        if (event.button() == 0 && this.isHovering(
+        if (event.isLeftMouse() && this.isHovering(
             ControlValveScreen.FILTER_X, ControlValveScreen.FILTER_Y, 16, 16, event.x(), event.y())) {
             ItemStack carried = this.getMenu().getCarried();
             if (carried.is(ModItems.FILTER)) this.sendFilterItem(carried);
             else this.sendFilter(ControlValveBlockEntity.fluidOf(carried));
             return true;
         }
-        if (event.button() == 0 && !this.isLocked() && this.slider != null) {
+        if (event.isLeftMouse() && !this.isLocked() && this.slider != null) {
             this.slider.onClick(event, handled);
         }
         return super.mouseClicked(event, handled);
