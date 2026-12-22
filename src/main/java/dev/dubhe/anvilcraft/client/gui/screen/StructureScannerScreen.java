@@ -249,18 +249,19 @@ public class StructureScannerScreen extends AbstractContainerScreen<StructureSca
         this.addBlueprintWidget(new RotationButton(8, true));
         this.addBlueprintWidget(new RotationButton(26, false));
         this.importInput = this.createInput(7, 22, 102, "import_file", 128);
+        this.exportInput = this.createInput(7, 42, 102, "export_file", 128);
+        this.setImportDropdown(false);
         this.importInput.setResponder(value -> {
             this.filterFiles();
-            this.importDropdown = this.importInput.isFocused();
+            this.setImportDropdown(this.importInput.isFocused());
         });
-        this.exportInput = this.createInput(7, 42, 102, "export_file", 128);
         this.folderMode = false;
         this.exportFolderMode = false;
         this.importButton = this.addRenderableWidget(new ScannerButton(
             this.leftPos + 115, this.topPos + 18, 16, scannerTexture("import"), 6, () -> this.folderMode,
             button -> {
                 this.updateNameInputEditable();
-                this.importDropdown = false;
+                this.setImportDropdown(false);
                 if (this.folderMode) {
                     BlueprintClientFiles.uploadOrOpenDirectory(this.menu.containerId);
                 } else if (button.active) {
@@ -594,6 +595,11 @@ public class StructureScannerScreen extends AbstractContainerScreen<StructureSca
         String query = this.importInput.getValue().toLowerCase(Locale.ROOT);
         this.filteredFiles = this.importFiles.stream().filter(name -> name.toLowerCase(Locale.ROOT).contains(query)).toList();
         this.fileOffset = 0;
+    }
+
+    private void setImportDropdown(boolean open) {
+        this.importDropdown = open;
+        this.exportInput.setVisible(!open);
     }
 
     private class RotationButton extends ScannerButton {
@@ -1474,12 +1480,12 @@ public class StructureScannerScreen extends AbstractContainerScreen<StructureSca
      */
     @Override
     public boolean mouseClicked(MouseButtonEvent event, boolean handled) {
-        if (this.structureGuiPreview.mouseClicked(event.x(), event.y(), event.button())) {
+        int button = StructureScannerScreen.previewButton(event);
+        if (this.structureGuiPreview.mouseClicked(event.x(), event.y(), button)) {
             return true;
         }
         double mouseX = event.x();
         double mouseY = event.y();
-        int button = event.button();
         this.updateNameInputEditable();
         if (this.importDropdown && this.isHovering(6, 35, 106,
             Math.max(1, Math.min(FILE_ROWS, this.filteredFiles.size())) * FILE_ROW_HEIGHT, mouseX, mouseY)) {
@@ -1489,12 +1495,12 @@ public class StructureScannerScreen extends AbstractContainerScreen<StructureSca
                 this.importInput.moveCursorToStart(false);
             }
             this.clearInputFocus();
-            this.importDropdown = false;
+            this.setImportDropdown(false);
             return true;
         }
         EditBox input = this.inputAt(mouseX, mouseY);
         this.clearInputFocus();
-        this.importDropdown = false;
+        this.setImportDropdown(false);
         if (input != null) {
             this.setFocused(input);
             input.setFocused(true);
@@ -1502,7 +1508,7 @@ public class StructureScannerScreen extends AbstractContainerScreen<StructureSca
                 Math.clamp(mouseY, input.getY(), input.getY() + input.getHeight() - 1), event.buttonInfo()), handled);
             if (input == this.importInput) {
                 this.refreshFiles();
-                this.importDropdown = true;
+                this.setImportDropdown(true);
             }
             return true;
         }
@@ -1562,7 +1568,7 @@ public class StructureScannerScreen extends AbstractContainerScreen<StructureSca
         this.cachedImportedPreview = null;
         this.autoRotate = false;
         this.clearInputFocus();
-        this.importDropdown = false;
+        this.setImportDropdown(false);
     }
 
     /**
@@ -1570,12 +1576,12 @@ public class StructureScannerScreen extends AbstractContainerScreen<StructureSca
      */
     @Override
     public boolean mouseReleased(MouseButtonEvent event) {
-        if (this.structureGuiPreview.mouseReleased(event.button())) {
+        int button = StructureScannerScreen.previewButton(event);
+        if (this.structureGuiPreview.mouseReleased(button)) {
             return true;
         }
         double mouseX = event.x();
         double mouseY = event.y();
-        int button = event.button();
         if (button == 0 && this.previewDragButton == 0 && !this.previewDragged && !this.blueprintVisible
             && this.isMouseInPreviewWindow(mouseX, mouseY) && !BlueprintClientFiles.isBusy()) {
             this.selectPreviewBlock(mouseX, mouseY);
@@ -1607,12 +1613,12 @@ public class StructureScannerScreen extends AbstractContainerScreen<StructureSca
     /** 左键旋转、右键平移，拖动达到阈值后不再触发单击选块。 */
     @Override
     public boolean mouseDragged(MouseButtonEvent event, double dragX, double dragY) {
-        if (this.structureGuiPreview.mouseDragged(event.x(), event.y(), event.button())) {
+        int button = StructureScannerScreen.previewButton(event);
+        if (this.structureGuiPreview.mouseDragged(event.x(), event.y(), button)) {
             return true;
         }
         double mouseX = event.x();
         double mouseY = event.y();
-        int button = event.button();
         if (button == this.previewDragButton && this.previewDragButton != -1) {
             int currentMouseX = (int) mouseX;
             int currentMouseY = (int) mouseY;
@@ -1638,6 +1644,16 @@ public class StructureScannerScreen extends AbstractContainerScreen<StructureSca
             return true;
         }
         return super.mouseDragged(event, dragX, dragY);
+    }
+
+    private static int previewButton(MouseButtonEvent event) {
+        if (event.isLeftMouse()) {
+            return 0;
+        }
+        if (event.isRightMouse()) {
+            return 1;
+        }
+        return event.button();
     }
 
     /**
@@ -1725,7 +1741,7 @@ public class StructureScannerScreen extends AbstractContainerScreen<StructureSca
     @Override
     public boolean keyPressed(KeyEvent event) {
         if (event.isEscape() && this.importDropdown) {
-            this.importDropdown = false;
+            this.setImportDropdown(false);
             return true;
         }
         for (EditBox input : List.of(this.nameInput, this.importInput, this.exportInput)) {

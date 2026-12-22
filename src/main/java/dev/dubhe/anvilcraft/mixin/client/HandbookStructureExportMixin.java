@@ -1,5 +1,6 @@
 package dev.dubhe.anvilcraft.mixin.client;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import dev.anvilcraft.resource.ageratum.client.feat.markdown.MDRenderContext;
 import dev.anvilcraft.resource.ageratum.client.feat.markdown.component.extend.MDNBTStructureComponent;
 import dev.dubhe.anvilcraft.client.markdown.HandbookStructureExportClient;
@@ -28,7 +29,8 @@ abstract class HandbookStructureExportMixin {
     private void anvilcraft$exportClick(
         Minecraft minecraft, double x, double y, int button, int maxX, CallbackInfoReturnable<Boolean> cir
     ) {
-        if (button == 0 && this.structureTemplateCache != null && x >= maxX - 21 && x < maxX - 5 && y >= 25 && y < 41) {
+        if (button == InputConstants.MOUSE_BUTTON_LEFT && this.structureTemplateCache != null
+            && x >= maxX - 21 && x < maxX - 5 && y >= 25 && y < 41) {
             HandbookStructureExportClient.export(this.target.location(), this.structureTemplateCache);
             cir.setReturnValue(true);
         }

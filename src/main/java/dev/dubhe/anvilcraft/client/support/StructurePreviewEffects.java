@@ -133,8 +133,8 @@ public record StructurePreviewEffects(
             state.y1(),
             0,
             u1,
-            v1,
             0,
+            v1,
             tint,
             state.scissorArea(),
             null
