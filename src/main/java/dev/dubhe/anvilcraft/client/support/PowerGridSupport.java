@@ -1,5 +1,6 @@
 package dev.dubhe.anvilcraft.client.support;
 
+import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import dev.anvilcraft.lib.v2.rendering.ALRPostEffects;
@@ -11,6 +12,7 @@ import dev.dubhe.anvilcraft.client.init.ModRenderTypes;
 import dev.dubhe.anvilcraft.client.renderer.RenderState;
 import dev.dubhe.anvilcraft.constant.Constant;
 import dev.dubhe.anvilcraft.network.PowerGridSyncChunkPacket;
+import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.rendertype.RenderType;
@@ -19,6 +21,8 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
+import org.joml.Matrix4fc;
+import org.joml.Vector4f;
 import org.jspecify.annotations.Nullable;
 
 import java.util.ArrayList;
@@ -93,15 +97,49 @@ public class PowerGridSupport {
         }
         if (gridsToRender.isEmpty()) return;
         float width = lineWidth();
-        nodeCollector.submitCustomGeometry(
-            poseStack, RenderTypes.lines(), (pose, buffer) -> {
-                for (SimplePowerGrid grid : gridsToRender) {
-                    for (Line line : grid.getPowerGridBoundLines()) {
-                        renderLine(line, pose, buffer, camera, grid.getColor(), width);
+        nodeCollector.submitCustomGeometry(poseStack, RenderTypes.lines(), (pose, buffer) -> {
+            Matrix4fc modelView = RenderSystem.getModelViewMatrix();
+            Vector4f start = new Vector4f();
+            Vector4f end = new Vector4f();
+            Vector4f startView = new Vector4f();
+            Vector4f endView = new Vector4f();
+            for (SimplePowerGrid grid : gridsToRender) {
+                int color = grid.getColor();
+                for (Line line : grid.getPowerGridBoundLines()) {
+                    start.set(line.start().x - camera.x, line.start().y - camera.y, line.start().z - camera.z, 1);
+                    end.set(line.end().x - camera.x, line.end().y - camera.y, line.end().z - camera.z, 1);
+                    start.mul(modelView, startView);
+                    end.mul(modelView, endView);
+                    if (!clipToNearPlane(start, end, startView.z, endView.z)) {
+                        continue;
                     }
+                    float dx = end.x - start.x;
+                    float dy = end.y - start.y;
+                    float dz = end.z - start.z;
+                    buffer.addVertex(pose, start.x, start.y, start.z).setNormal(pose, dx, dy, dz).setColor(color).setLineWidth(width);
+                    buffer.addVertex(pose, end.x, end.y, end.z).setNormal(pose, dx, dy, dz).setColor(color).setLineWidth(width);
                 }
             }
-        );
+        });
+    }
+
+    // 线着色器在裁剪前投影并扩展线宽，跨过相机的线段会被拉成楔形。
+    private static boolean clipToNearPlane(Vector4f start, Vector4f end, float startZ, float endZ) {
+        float nearZ = -Camera.PROJECTION_Z_NEAR;
+        boolean clipStart = startZ > nearZ;
+        boolean clipEnd = endZ > nearZ;
+        if (clipStart && clipEnd) {
+            return false;
+        }
+        if (clipStart || clipEnd) {
+            float denom = endZ - startZ;
+            if (Math.abs(denom) < 1e-9f) {
+                return false;
+            }
+            float intersection = Math.clamp((nearZ - startZ) / denom, 0f, 1f);
+            start.lerp(end, intersection, clipStart ? start : end);
+        }
+        return !start.equals(end);
     }
 
     public static void submitEnhancedTransmitterLine(PoseStack poseStack, SubmitNodeCollector collector, Vec3 camera) {
