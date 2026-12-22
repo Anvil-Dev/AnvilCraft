@@ -149,28 +149,33 @@ public abstract class AdjacentSmithingScreen<M extends AdjacentSmithingMenu> ext
     public boolean mouseClicked(MouseButtonEvent event, boolean handled) {
         double mouseX = event.x();
         double mouseY = event.y();
-        int button = event.button();
-        if (!this.isTemplatePanelVisible()) return super.mouseClicked(event, handled);
+        if (!this.isTemplatePanelVisible()) {
+            return super.mouseClicked(event, handled);
+        }
         int maxScrollRow = this.maxScrollRow();
-        if (button == 0 && maxScrollRow > 0 && this.isOverSlider(mouseX, mouseY)) {
+        if (event.isLeftMouse() && maxScrollRow > 0 && this.isOverSlider(mouseX, mouseY)) {
             this.draggingSlider = true;
             this.updateScrollFromSlider(mouseY, maxScrollRow);
             return true;
         }
         ItemStack template = this.templateAt(mouseX, mouseY);
-        if (!template.isEmpty() && (button == 0 || button == 1)) {
+        if (!template.isEmpty() && (event.isLeftMouse() || event.isRightMouse())) {
             Identifier templateId = BuiltInRegistries.ITEM.getKey(template.getItem());
             this.playTemplateClickSound();
             ClientPacketDistributor.sendToServer(new SmithingTemplatePackets.Action(
                 this.menu.containerId,
                 templateId,
-                button == 1
+                event.isRightMouse()
             ));
-            if (this.searchBox != null) this.searchBox.setFocused(false);
+            if (this.searchBox != null) {
+                this.searchBox.setFocused(false);
+            }
             return true;
         }
-        if (this.isOverTemplateGrid(mouseX, mouseY)) return true;
-        if (button == 0 && this.searchBox != null && this.searchBox.isMouseOver(mouseX, mouseY)) {
+        if (this.isOverTemplateGrid(mouseX, mouseY)) {
+            return true;
+        }
+        if (event.isLeftMouse() && this.searchBox != null && this.searchBox.isMouseOver(mouseX, mouseY)) {
             return super.mouseClicked(event, handled);
         }
         if (this.isOverTemplatePanel(mouseX, mouseY)) return true;
@@ -183,13 +188,15 @@ public abstract class AdjacentSmithingScreen<M extends AdjacentSmithingMenu> ext
 
     @Override
     public boolean mouseReleased(MouseButtonEvent event) {
-        this.draggingSlider = false;
+        if (event.isLeftMouse()) {
+            this.draggingSlider = false;
+        }
         return super.mouseReleased(event);
     }
 
     @Override
     public boolean mouseDragged(MouseButtonEvent event, double dragX, double dragY) {
-        if (this.draggingSlider && event.button() == 0) {
+        if (this.draggingSlider && event.isLeftMouse()) {
             this.updateScrollFromSlider(event.y(), this.maxScrollRow());
             return true;
         }
