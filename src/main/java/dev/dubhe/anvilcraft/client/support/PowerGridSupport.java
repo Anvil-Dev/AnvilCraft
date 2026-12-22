@@ -2,6 +2,7 @@ package dev.dubhe.anvilcraft.client.support;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
+import dev.anvilcraft.lib.v2.rendering.ALRPostEffects;
 import dev.anvilcraft.lib.v2.util.client.Line;
 import dev.dubhe.anvilcraft.api.power.PowerComponentInfo;
 import dev.dubhe.anvilcraft.api.power.SimplePowerGrid;
@@ -105,7 +106,9 @@ public class PowerGridSupport {
 
     public static void submitEnhancedTransmitterLine(PoseStack poseStack, SubmitNodeCollector collector, Vec3 camera) {
         if (!RenderState.isEnhancedRenderingAvailable() || !RenderState.isBloomEffectEnabled()) return;
-        submitTransmitterLines(poseStack, collector, camera, ModRenderTypes.LINE_BLOOM);
+        SubmitNodeCollector submitNodeCollector = ALRPostEffects.getBloomPostEffect()
+            .getSubmitNodeStorage();
+        submitTransmitterLines(poseStack, submitNodeCollector, camera, ModRenderTypes.LINE_BLOOM);
     }
 
     public static void submitTransmitterLine(PoseStack poseStack, SubmitNodeCollector collector, Vec3 camera) {
