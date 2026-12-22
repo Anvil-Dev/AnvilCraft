@@ -1369,7 +1369,7 @@ public class StorageScreen extends AbstractContainerScreen<StorageMenu> {
                             FluidAmountUtil.formatExactAmount(entry.amount())));
                         // 手持容器时补上取液提示，免得玩家不知道这里能直接灌
                         if (StorageServerStub.carriedHasFluidSpace(this.carried)) {
-                            Component button = Component.translatable("key.mouse.left");
+                            Component button = this.fluidButtonName();
                             fluidLines.add(Component.translatable("tooltip.anvilcraft.storage.container.take", button));
                             fluidLines.add(Component.translatable("tooltip.anvilcraft.storage.container.take_all", button));
                         }
@@ -1411,11 +1411,6 @@ public class StorageScreen extends AbstractContainerScreen<StorageMenu> {
                         } else {
                             lines.add(Component.translatable("screen.anvilcraft.storage.count", count));
                         }
-                        if (StorageServerStub.carriedHasFluid(this.carried)) {
-                            Component button = Component.translatable("key.mouse.left");
-                            lines.add(Component.translatable("tooltip.anvilcraft.storage.container.pour", button));
-                            lines.add(Component.translatable("tooltip.anvilcraft.storage.container.pour_all", button));
-                        }
                         graphics.setTooltipForNextFrame(this.font, lines, itemStack.getTooltipImage(), itemStack,
                             mouseX, mouseY, itemStack.get(DataComponents.TOOLTIP_STYLE));
                     } else {
@@ -1441,7 +1436,7 @@ public class StorageScreen extends AbstractContainerScreen<StorageMenu> {
                 if (!MathUtil.isInRange(mouseX, mouseY, x - 2, y - 2, x + 17, y + 17)) {
                     continue;
                 }
-                Component button = Component.translatable("key.mouse.left");
+                Component button = this.fluidButtonName();
                 graphics.setTooltipForNextFrame(this.font, List.of(
                     Component.translatable("tooltip.anvilcraft.storage.container.pour", button).getVisualOrderText(),
                     Component.translatable("tooltip.anvilcraft.storage.container.pour_all", button).getVisualOrderText()
@@ -2899,6 +2894,10 @@ public class StorageScreen extends AbstractContainerScreen<StorageMenu> {
 
     private int fluidPourButton() {
         return AnvilCraft.CLIENT_CONFIG.controls.invertFluidPortBucketActions ? 1 : 0;
+    }
+
+    private Component fluidButtonName() {
+        return Component.translatable(this.fluidPourButton() == 0 ? "key.mouse.left" : "key.mouse.right");
     }
 
     private boolean isOrderPreserveKey(int keyCode) {

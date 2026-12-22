@@ -306,6 +306,10 @@ public final class StorageServerStub {
                 break;
             }
         }
+        // 取物请求的目标可能已被其他玩家取走，不能把失效的槽位当成倒液用的空白格。
+        if (slot < 0 || view.amount(slot) <= 0) {
+            return new InteractionResult(player.inventoryMenu.getCarried().copy(), false);
+        }
         return applyInteraction(player, view, slot, button, quickMove ? StorageInput.QUICK_MOVE_FROM_STORAGE : StorageInput.PICKUP,
             FluidStack.EMPTY);
     }
@@ -357,8 +361,10 @@ public final class StorageServerStub {
                 notice = outcome.notice();
             } else if ((slot < 0 || slot >= view.size() || view.amount(slot) == 0)
                        && StorageServerStub.hasFluid(shiftCarried)) {
-                // 空白格上的 Shift 没有可取的物品：手持装有流体的容器时这一下是「倒完」
-                changed = StorageServerStub.pourTankIntoFluidPort(player, view, shiftCarried, true, true) > 0;
+                // 空白格上只响应配置的倒液键，桶和储罐分别沿用各自的容器返还逻辑。
+                if (shouldPourFluid(playerId, button)) {
+                    changed = StorageServerStub.pourIntoFluidPort(player, view, shiftCarried, shiftCarried.getCount(), true, true) > 0;
+                }
             } else {
                 changed = StorageServerStub.moveStorageStackToInventory(player, view, slot);
             }

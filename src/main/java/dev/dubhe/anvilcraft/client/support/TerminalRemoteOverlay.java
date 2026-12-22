@@ -221,14 +221,13 @@ public final class TerminalRemoteOverlay {
     public static boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
         int mouseX = (int) event.x();
         int mouseY = (int) event.y();
-        int button = event.button();
         if (TerminalRemoteOverlay.searchBox != null
             && TerminalRemoteOverlay.searchBox.isMouseOver(mouseX, mouseY)) {
             TerminalRemoteOverlay.searchBox.mouseClicked(event, doubleClick);
             TerminalRemoteOverlay.searchBox.setFocused(true);
             return true;
         }
-        if (button != 0 && button != 1) {
+        if (!event.isLeftMouse() && !event.isRightMouse()) {
             return false;
         }
         if (!TerminalRemoteOverlay.isHovering()) return false;
@@ -242,7 +241,7 @@ public final class TerminalRemoteOverlay {
             return false;
         }
         TerminalRemoteOverlay.taking = true;
-        TerminalRemoteOverlay.take(slot, button, event.hasShiftDown());
+        TerminalRemoteOverlay.take(slot, event.isLeftMouse() ? 0 : 1, event.hasShiftDown());
         return true;
     }
 
