@@ -56,13 +56,13 @@ public class CategoryButton extends Button {
 
     @Override
     public void onPress(InputWithModifiers input) {
-        this.mode = this.entry().changeMode(input instanceof MouseButtonEvent event && event.button() == 1);
+        this.mode = this.entry().changeMode(input instanceof MouseButtonEvent event && event.isRightMouse());
         super.onPress(input);
     }
 
     @Override
     protected boolean isValidClickButton(MouseButtonInfo button) {
-        return button.button() == 0 || button.button() == 1;
+        return button.isLeftMouse() || button.isRightMouse();
     }
 
     protected CategoryEntry entry() {
