@@ -3,7 +3,6 @@ package dev.dubhe.anvilcraft.client;
 import com.mojang.blaze3d.pipeline.RenderTarget;
 import com.mojang.blaze3d.vertex.PoseStack;
 import dev.anvilcraft.lib.v2.integration.IntegrationHook;
-import dev.anvilcraft.lib.v2.rendering.cachedber.pipeline.CachedBlockEntityRenderingPipeline;
 import dev.anvilcraft.lib.v2.rendering.cachedber.renderer.CachedBlockEntityRenderDispatcher;
 import dev.dubhe.anvilcraft.AnvilCraft;
 import dev.dubhe.anvilcraft.client.building.BuildingRodPlacementAnimation;
@@ -21,7 +20,6 @@ import dev.dubhe.anvilcraft.client.renderer.item.ItemUseAnimationTransform;
 import dev.dubhe.anvilcraft.client.renderer.item.decoration.TerminalInsertionDecoration;
 import dev.dubhe.anvilcraft.client.renderer.item.decoration.WeatherproofChestplateDecoration;
 import dev.dubhe.anvilcraft.client.renderer.laser.CachedLaserBlockEntityRenderer;
-import dev.dubhe.anvilcraft.client.renderer.post.LaserBloomPostEffect;
 import dev.dubhe.anvilcraft.client.support.HammerPreviewEntity;
 import dev.dubhe.anvilcraft.client.support.HammerPreviewState;
 import dev.dubhe.anvilcraft.client.support.InspectionSupport;
@@ -96,9 +94,6 @@ public class AnvilCraftClient {
                 AnvilCraft.of("placement_preview"),
                 entity -> !HammerPreviewEntity.isExtracting() && (BuildingRodPlacementAnimation.hidesBlock(entity.getBlockPos())
                     || HammerPreviewState.hidesBlock(entity.getBlockPos()))
-            );
-            CachedBlockEntityRenderingPipeline.registerBloomTarget(
-                ModRenderTypes.LASER_TRANSLUCENT_BLOOM, LaserBloomPostEffect::lineTarget
             );
             CachedBlockEntityRenderDispatcher.INSTANCE.registerRenderer(
                 ModBlockEntities.CREATIVE_LASER.get(),
