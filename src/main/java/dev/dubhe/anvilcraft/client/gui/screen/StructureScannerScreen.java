@@ -1487,7 +1487,6 @@ public class StructureScannerScreen extends AbstractContainerScreen<StructureSca
         double mouseX = event.x();
         double mouseY = event.y();
         boolean leftMouse = event.isLeftMouse();
-        boolean rightMouse = event.isRightMouse();
         this.updateNameInputEditable();
         if (this.importDropdown && this.isHovering(6, 35, 106,
             Math.max(1, Math.min(FILE_ROWS, this.filteredFiles.size())) * FILE_ROW_HEIGHT, mouseX, mouseY)) {
@@ -1514,6 +1513,7 @@ public class StructureScannerScreen extends AbstractContainerScreen<StructureSca
             }
             return true;
         }
+        boolean rightMouse = event.isRightMouse();
         if (this.blueprintVisible && this.isHovering(112, 85, 16, 16, mouseX, mouseY)) {
             if (leftMouse) {
                 this.marker = this.menu.getCarried().copyWithCount(1);
