@@ -3,27 +3,23 @@ package dev.dubhe.anvilcraft.event;
 import dev.dubhe.anvilcraft.AnvilCraft;
 import dev.dubhe.anvilcraft.init.item.ModItems;
 import dev.dubhe.anvilcraft.loot.functions.CurseLootItemFunction;
-import net.minecraft.advancements.predicates.NbtPredicate;
+import dev.dubhe.anvilcraft.predicate.ZombifiedByCursePredicate;
 import net.minecraft.advancements.predicates.entity.EntityPredicate;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.storage.loot.BuiltInLootTables;
-import net.minecraft.world.level.storage.loot.LootContext;
 import net.minecraft.world.level.storage.loot.LootPool;
 import net.minecraft.world.level.storage.loot.LootTable;
 import net.minecraft.world.level.storage.loot.entries.LootItem;
 import net.minecraft.world.level.storage.loot.functions.LootItemFunction;
 import net.minecraft.world.level.storage.loot.functions.SequenceFunction;
 import net.minecraft.world.level.storage.loot.functions.SetItemCountFunction;
-import net.minecraft.world.level.storage.loot.predicates.LootItemEntityPropertyCondition;
 import net.minecraft.world.level.storage.loot.providers.number.ints.ContextIntProviders;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.neoforge.attachment.AttachmentHolder;
 import net.neoforged.neoforge.event.LootTableLoadEvent;
 
 import java.util.List;
@@ -65,21 +61,13 @@ public class LootTableEventListener {
                 .build());
         }
         if (EntityTypes.ZOMBIFIED_PIGLIN.getDefaultLootTable().orElseThrow().identifier().equals(id)) {
-            CompoundTag cursedTag = new CompoundTag();
-            cursedTag.putBoolean("anvilcraft:zombificated_by_curse", true);
-            CompoundTag attachmentTag = new CompoundTag();
-            attachmentTag.put(AttachmentHolder.ATTACHMENTS_NBT_KEY, cursedTag);
-            Holder<LootItemFunction> convertToCursed = Holder.direct(new CurseLootItemFunction(
-                Optional.of(Holder.direct(
-                    LootItemEntityPropertyCondition.hasProperties(
-                        LootContext.EntityTarget.THIS,
-                        EntityPredicate.Builder.entity()
-                            .of(event.getRegistries().lookupOrThrow(Registries.ENTITY_TYPE), EntityTypes.ZOMBIFIED_PIGLIN)
-                            .nbt(new NbtPredicate(attachmentTag))
-                            .build()
-                    ).build()
-                ))
-            ));
+            EntityPredicate cursedPiglin = EntityPredicate.Builder.entity()
+                .of(event.getRegistries().lookupOrThrow(Registries.ENTITY_TYPE), EntityTypes.ZOMBIFIED_PIGLIN)
+                .put(ZombifiedByCursePredicate.CODEC, new ZombifiedByCursePredicate())
+                .build();
+            Holder<LootItemFunction> convertToCursed = Holder.direct(
+                new CurseLootItemFunction(Optional.of(EntityPredicate.wrap(cursedPiglin)))
+            );
             table.modifier = Optional.of(
                 table.modifier
                     .<Holder<LootItemFunction>>map(existing -> Holder.direct(SequenceFunction.of(List.of(existing, convertToCursed))))
