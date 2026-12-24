@@ -305,10 +305,6 @@ public class BlockPlacerBlock extends Block implements IHammerRemovable, IHammer
             // 处理细雪桶
             if (itemEntity.getItem().is(Items.POWDER_SNOW_BUCKET)) {
                 itemEntity.setItem(new ItemStack(Items.BUCKET, count));
-            } else if (count <= 1) {
-                itemEntity.discard();
-            } else {
-                itemEntity.getItem().shrink(1);
             }
         } else {
             try (Transaction transaction = Transaction.openRoot()) {
