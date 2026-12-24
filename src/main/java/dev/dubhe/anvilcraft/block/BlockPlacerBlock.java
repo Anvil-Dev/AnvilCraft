@@ -305,13 +305,10 @@ public class BlockPlacerBlock extends Block implements IHammerRemovable, IHammer
                 // 细雪桶：替换为桶
                 itemEntity.setItem(new ItemStack(Items.BUCKET, count));
                 itemEntity.setDeltaMovement(0, 0, 0);
+            } else if (count <= 1) {
+                itemEntity.discard();
             } else {
-                // 普通物品：减少数量或移除实体
-                if (count > 1) {
-                    itemEntity.getItem().setCount(count - 1);
-                } else {
-                    itemEntity.discard();
-                }
+                itemEntity.getItem().shrink(1);
             }
         } else {
             // 容器模式：提取物品并处理细雪桶
