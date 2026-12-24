@@ -1,6 +1,7 @@
 package dev.dubhe.anvilcraft.client.support;
 
 import com.mojang.blaze3d.vertex.PoseStack;
+import dev.anvilcraft.lib.v2.rendering.glitch.GlitchPostEffect;
 import dev.anvilcraft.lib.v2.rendering.preview.StructurePreviewPipRenderer;
 import dev.anvilcraft.lib.v2.rendering.preview.ViewportCameraRig;
 import dev.anvilcraft.lib.v2.rendering.preview.level.SandboxRenderLevel;
@@ -112,6 +113,13 @@ public record StructurePreviewScene(StructureTemplate template, SandboxRenderLev
     public void submit(GuiGraphicsExtractor graphics, Matrix4f transform, int x0, int y0, int x1, int y1,
                        float scale, VoxelShape range, float scanOpacity,
                        @Nullable BiConsumer<SubmitNodeCollector, PoseStack> additional) {
+        this.submit(graphics, transform, x0, y0, x1, y1, scale, range, scanOpacity, additional, null);
+    }
+
+    public void submit(GuiGraphicsExtractor graphics, Matrix4f transform, int x0, int y0, int x1, int y1,
+                       float scale, VoxelShape range, float scanOpacity,
+                       @Nullable BiConsumer<SubmitNodeCollector, PoseStack> additional,
+                       @Nullable GlitchPostEffect glitchPostEffect) {
         BiConsumer<SubmitNodeCollector, PoseStack> draw = additional == null ? null : (collector, pose) -> {
             pose.pushPose();
             try {
@@ -122,7 +130,8 @@ public record StructurePreviewScene(StructureTemplate template, SandboxRenderLev
             }
         };
         submitNative(this.level, graphics, new Matrix4f(transform).translate(-this.offset.getX(), -this.offset.getY(), -this.offset.getZ()),
-            x0, y0, x1, y1, scale, range.move(this.offset.getX(), this.offset.getY(), this.offset.getZ()), scanOpacity, draw);
+            x0, y0, x1, y1, scale, range.move(this.offset.getX(), this.offset.getY(), this.offset.getZ()),
+            scanOpacity, draw, glitchPostEffect);
     }
 
     public static void render(SandboxRenderLevel level, ViewportCameraRig camera, GuiGraphicsExtractor graphics,
@@ -130,19 +139,23 @@ public record StructurePreviewScene(StructureTemplate template, SandboxRenderLev
         float scale = 10 * camera.getZoom();
         Matrix4f transform = new Matrix4f().translate(panX / scale, panY / scale, 0)
             .scale(1 / scale).mul(camera.buildViewMatrix());
-        submitNative(level, graphics, transform, 0, 0, width, height, scale, range, scanOpacity, null);
+        submitNative(level, graphics, transform, 0, 0, width, height, scale, range, scanOpacity, null, null);
     }
 
     private static void submitNative(SandboxRenderLevel level, GuiGraphicsExtractor graphics, Matrix4f transform,
                                int x0, int y0, int x1, int y1, float scale, VoxelShape range, float scanOpacity,
-                               @Nullable BiConsumer<SubmitNodeCollector, PoseStack> additional) {
+                               @Nullable BiConsumer<SubmitNodeCollector, PoseStack> additional,
+                               @Nullable GlitchPostEffect glitchPostEffect) {
         float parentScale = Math.max((float) Math.hypot(graphics.pose().m00(), graphics.pose().m01()),
             (float) Math.hypot(graphics.pose().m10(), graphics.pose().m11()));
         Vector2f first = graphics.pose().transformPosition(x0, y0, new Vector2f());
         Vector2f last = graphics.pose().transformPosition(x1, y1, new Vector2f());
+        StructurePreviewEffects effects = new StructurePreviewEffects(
+            range, scanOpacity, additional, glitchPostEffect
+        );
         var state = new StructurePreviewPipRenderer.State(level, Integer.MIN_VALUE, Integer.MAX_VALUE, transform,
             Math.round(first.x), Math.round(first.y), Math.round(last.x), Math.round(last.y),
-            scale * parentScale, graphics.peekScissorStack(), new StructurePreviewEffects(range, scanOpacity, additional));
+            scale * parentScale, graphics.peekScissorStack(), effects);
         if (state.bounds() != null) {
             graphics.submitPictureInPictureRenderState(state);
         }
