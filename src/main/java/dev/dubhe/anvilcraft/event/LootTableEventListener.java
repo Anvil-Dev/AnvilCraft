@@ -4,10 +4,9 @@ import com.google.common.collect.ImmutableList;
 import dev.dubhe.anvilcraft.AnvilCraft;
 import dev.dubhe.anvilcraft.init.item.ModItems;
 import dev.dubhe.anvilcraft.loot.functions.CurseLootItemFunction;
+import dev.dubhe.anvilcraft.predicate.ZombifiedByCursePredicate;
 import net.minecraft.advancements.criterion.EntityPredicate;
-import net.minecraft.advancements.criterion.NbtPredicate;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.level.block.Blocks;
@@ -24,7 +23,6 @@ import net.minecraft.world.level.storage.loot.providers.number.ConstantValue;
 import net.minecraft.world.level.storage.loot.providers.number.UniformGenerator;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.neoforge.attachment.AttachmentHolder;
 import net.neoforged.neoforge.event.LootTableLoadEvent;
 
 import java.util.List;
@@ -65,16 +63,12 @@ public class LootTableEventListener {
                 .build());
         }
         if (EntityType.ZOMBIFIED_PIGLIN.getDefaultLootTable().orElseThrow().identifier().equals(id)) {
-            CompoundTag cursedTag = new CompoundTag();
-            cursedTag.putBoolean("anvilcraft:zombificated_by_curse", true);
-            CompoundTag attachmentTag = new CompoundTag();
-            attachmentTag.put(AttachmentHolder.ATTACHMENTS_NBT_KEY, cursedTag);
             LootItemFunction convertToCursed = new CurseLootItemFunction(List.of(
                 LootItemEntityPropertyCondition.hasProperties(
                     LootContext.EntityTarget.THIS,
                     EntityPredicate.Builder.entity()
                         .of(event.getRegistries().lookupOrThrow(Registries.ENTITY_TYPE), EntityType.ZOMBIFIED_PIGLIN)
-                        .nbt(new NbtPredicate(attachmentTag))
+                        .subPredicate(new ZombifiedByCursePredicate())
                         .build()
                 ).build()
             ));
