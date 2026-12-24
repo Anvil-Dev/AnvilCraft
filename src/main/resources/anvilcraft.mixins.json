@@ -240,6 +240,7 @@
     "accessor.LevelRendererAccessor",
     "accessor.MultiPlayerGameModeAccessor",
     "accessor.ScreenAccessor",
+    "compat.JadeDisplayHelperMixin",
     "compat.JadeTooltipMixin",
     "compat.JadeScreenTooltipMixin",
     "compat.JeiJadeItemTooltipMixin",
