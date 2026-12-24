@@ -2,7 +2,6 @@ package dev.dubhe.anvilcraft.client.init;
 
 import dev.anvilcraft.lib.v2.rendering.extension.ALRRenderTypeExtension;
 import dev.dubhe.anvilcraft.AnvilCraft;
-import dev.dubhe.anvilcraft.client.renderer.post.LaserBloomPostEffect;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.renderer.Sheets;
@@ -79,7 +78,6 @@ public class ModRenderTypes {
         "anvilcraft:line_bloom",
         RenderSetup.builder(RenderPipelines.LINES)
             .setLayeringTransform(LayeringTransform.VIEW_OFFSET_Z_LAYERING)
-            .setOutputTarget(new OutputTarget("anvilcraft:line_bloom", LaserBloomPostEffect::lineTarget))
             .createRenderSetup()
     );
 

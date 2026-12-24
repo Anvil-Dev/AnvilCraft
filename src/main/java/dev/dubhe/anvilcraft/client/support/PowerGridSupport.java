@@ -1,7 +1,9 @@
 package dev.dubhe.anvilcraft.client.support;
 
+import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
+import dev.anvilcraft.lib.v2.rendering.ALRPostEffects;
 import dev.anvilcraft.lib.v2.util.client.Line;
 import dev.dubhe.anvilcraft.api.power.PowerComponentInfo;
 import dev.dubhe.anvilcraft.api.power.SimplePowerGrid;
@@ -10,6 +12,7 @@ import dev.dubhe.anvilcraft.client.init.ModRenderTypes;
 import dev.dubhe.anvilcraft.client.renderer.RenderState;
 import dev.dubhe.anvilcraft.constant.Constant;
 import dev.dubhe.anvilcraft.network.PowerGridSyncChunkPacket;
+import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.rendertype.RenderType;
@@ -18,6 +21,8 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
+import org.joml.Matrix4fc;
+import org.joml.Vector4f;
 import org.jspecify.annotations.Nullable;
 
 import java.util.ArrayList;
@@ -92,20 +97,38 @@ public class PowerGridSupport {
         }
         if (gridsToRender.isEmpty()) return;
         float width = lineWidth();
-        nodeCollector.submitCustomGeometry(
-            poseStack, RenderTypes.lines(), (pose, buffer) -> {
-                for (SimplePowerGrid grid : gridsToRender) {
-                    for (Line line : grid.getPowerGridBoundLines()) {
-                        renderLine(line, pose, buffer, camera, grid.getColor(), width);
-                    }
-                }
+        nodeCollector.submitCustomGeometry(poseStack, RenderTypes.lines(), (pose, buffer) -> {
+            GridLineRenderer renderer = new GridLineRenderer(pose, buffer, camera, width);
+            for (SimplePowerGrid grid : gridsToRender) {
+                renderer.render(grid.getPowerGridBoundLines(), grid.getColor());
             }
-        );
+        });
+    }
+
+    // 线着色器在裁剪前投影并扩展线宽，跨过相机的线段会被拉成楔形。
+    private static boolean clipToNearPlane(Vector4f start, Vector4f end, float startZ, float endZ) {
+        float nearZ = -Camera.PROJECTION_Z_NEAR;
+        boolean clipStart = startZ > nearZ;
+        boolean clipEnd = endZ > nearZ;
+        if (clipStart && clipEnd) {
+            return false;
+        }
+        if (clipStart || clipEnd) {
+            float denom = endZ - startZ;
+            if (Math.abs(denom) < 1e-9f) {
+                return false;
+            }
+            float intersection = Math.clamp((nearZ - startZ) / denom, 0f, 1f);
+            start.lerp(end, intersection, clipStart ? start : end);
+        }
+        return !start.equals(end);
     }
 
     public static void submitEnhancedTransmitterLine(PoseStack poseStack, SubmitNodeCollector collector, Vec3 camera) {
         if (!RenderState.isEnhancedRenderingAvailable() || !RenderState.isBloomEffectEnabled()) return;
-        submitTransmitterLines(poseStack, collector, camera, ModRenderTypes.LINE_BLOOM);
+        SubmitNodeCollector submitNodeCollector = ALRPostEffects.getBloomPostEffect()
+            .getSubmitNodeStorage();
+        submitTransmitterLines(poseStack, submitNodeCollector, camera, ModRenderTypes.LINE_BLOOM);
     }
 
     public static void submitTransmitterLine(PoseStack poseStack, SubmitNodeCollector collector, Vec3 camera) {
@@ -128,7 +151,7 @@ public class PowerGridSupport {
         if (lines.isEmpty()) return;
         float width = lineWidth();
         collector.submitCustomGeometry(poseStack, renderType, (pose, buffer) -> {
-            for (Line line : lines) renderLine(line, pose, buffer, camera, Constant.TRANSMITTER_LINE_COLOR, width);
+            new GridLineRenderer(pose, buffer, camera, width).render(lines, Constant.TRANSMITTER_LINE_COLOR);
         });
     }
 
@@ -136,14 +159,46 @@ public class PowerGridSupport {
         return Math.max(2.5F, Minecraft.getInstance().getWindow().getWidth() / 1920.0F * 2.5F);
     }
 
-    private static void renderLine(Line line, PoseStack.Pose pose, VertexConsumer buffer, Vec3 camera, int color, float width) {
-        float dx = (float) (line.start().x - line.end().x) / line.length();
-        float dy = (float) (line.start().y - line.end().y) / line.length();
-        float dz = (float) (line.start().z - line.end().z) / line.length();
-        buffer.addVertex(pose.pose(), (float) (line.start().x - camera.x), (float) (line.start().y - camera.y),
-            (float) (line.start().z - camera.z)).setColor(color).setLineWidth(width).setNormal(pose, dx, dy, dz);
-        buffer.addVertex(pose.pose(), (float) (line.end().x - camera.x), (float) (line.end().y - camera.y),
-            (float) (line.end().z - camera.z)).setColor(color).setLineWidth(width).setNormal(pose, dx, dy, dz);
+    private static final class GridLineRenderer {
+        private final PoseStack.Pose pose;
+        private final VertexConsumer buffer;
+        private final Vec3 camera;
+        private final float width;
+        private final Matrix4fc modelView = RenderSystem.getModelViewMatrix();
+        private final Vector4f start = new Vector4f();
+        private final Vector4f end = new Vector4f();
+        private final Vector4f scratch = new Vector4f();
+
+        private GridLineRenderer(PoseStack.Pose pose, VertexConsumer buffer, Vec3 camera, float width) {
+            this.pose = pose;
+            this.buffer = buffer;
+            this.camera = camera;
+            this.width = width;
+        }
+
+        private void render(List<Line> lines, int color) {
+            for (Line line : lines) {
+                Vec3 a = line.start();
+                Vec3 b = line.end();
+                this.start.set(a.x - this.camera.x, a.y - this.camera.y, a.z - this.camera.z, 1);
+                this.end.set(b.x - this.camera.x, b.y - this.camera.y, b.z - this.camera.z, 1);
+                float startZ = this.start.mul(this.modelView, this.scratch).z;
+                float endZ = this.end.mul(this.modelView, this.scratch).z;
+                if (!clipToNearPlane(this.start, this.end, startZ, endZ)) {
+                    continue;
+                }
+                // 顶点缓冲会把法线各分量限制在 [-1, 1]，斜向连接线需要单位方向向量。
+                Vector4f direction = this.end.sub(this.start, this.scratch).normalize();
+                this.vertex(this.start, direction, color);
+                this.vertex(this.end, direction, color);
+            }
+        }
+
+        private void vertex(Vector4f point, Vector4f direction, int color) {
+            this.buffer.addVertex(this.pose, point.x, point.y, point.z)
+                .setNormal(this.pose, direction.x, direction.y, direction.z)
+                .setColor(color).setLineWidth(this.width);
+        }
     }
 
     public static void mergeSyncChunk(PowerGridSyncChunkPacket packet) {
