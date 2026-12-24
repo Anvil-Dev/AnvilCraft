@@ -6,6 +6,7 @@ import dev.dubhe.anvilcraft.api.hammer.IHammerChangeable;
 import dev.dubhe.anvilcraft.api.hammer.IHammerRemovable;
 import dev.dubhe.anvilcraft.api.itemhandler.ItemHandlerUtil;
 import dev.dubhe.anvilcraft.block.state.Orientation;
+import dev.dubhe.anvilcraft.util.AnvilUtil;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
@@ -265,7 +266,7 @@ public class BlockPlacerBlock extends Block implements IHammerRemovable, IHammer
                     for (ItemEntity entity : entities) {
                         if (entity.getItem().getItem() instanceof BlockItem) {
                             itemEntity = entity;
-                            placeItem = entity.getItem().copy();
+                            placeItem = entity.getItem();
                             break;
                         }
                     }
@@ -284,38 +285,50 @@ public class BlockPlacerBlock extends Block implements IHammerRemovable, IHammer
         if (isInvalidBlock && blockMismatch) {
             return;
         }
-        BlockPos placePos = blockPos.relative(direction, distance);
-        // 放置方块
-        if (AnvilCraftFakePlayers.getBlockPlacer().placeBlock(
-            level,
-            placePos,
-            orientation,
-            blockItem,
-            placeItem
-        ) == InteractionResult.FAIL) {
+        // 新放置器可能在 onPlace 中沿原链取物，必须先从输入源取走本次用量。
+        ItemStack reserved;
+        if (itemHandler != null) {
+            reserved = itemHandler.extractItem(slot, 1, false);
+            if (reserved.isEmpty()) {
+                return;
+            }
+        } else if (itemEntity != null) {
+            reserved = placeItem.copyWithCount(1);
+            itemEntity.setItem(placeItem.copyWithCount(placeItem.getCount() - 1));
+        } else {
             return;
         }
-        
-        // 放置成功后，清除消耗的物品
-        boolean isPowderSnowBucket = placeItem.is(Items.POWDER_SNOW_BUCKET);
-        if (itemHandler == null) {
-            // 掉落物模式
-            int count = itemEntity.getItem().getCount();
-            if (isPowderSnowBucket) {
-                // 细雪桶：替换为桶
-                itemEntity.setItem(new ItemStack(Items.BUCKET, count));
-                itemEntity.setDeltaMovement(0, 0, 0);
-            } else if (count <= 1) {
-                itemEntity.discard();
-            } else {
-                itemEntity.getItem().shrink(1);
+
+        // 方块物品会修改传入的物品栈，保留原物品用于失败返还和细雪桶判定。
+        ItemStack toReturn = reserved;
+        try {
+            if (!ItemStack.isSameItemSameComponents(reserved, placeItem)) {
+                return;
             }
-        } else {
-            // 容器模式：提取物品并处理细雪桶
-            ItemStack extracted = itemHandler.extractItem(slot, 1, false);
-            // 处理细雪桶：替换为桶
-            if (extracted.is(Items.POWDER_SNOW_BUCKET)) {
-                itemHandler.insertItem(slot, new ItemStack(Items.BUCKET), false);
+            InteractionResult result = AnvilCraftFakePlayers.getBlockPlacer().placeBlock(
+                level, blockPos.relative(direction, distance), orientation, blockItem, reserved.copy()
+            );
+            if (result != InteractionResult.FAIL) {
+                toReturn = reserved.is(Items.POWDER_SNOW_BUCKET) ? new ItemStack(Items.BUCKET) : ItemStack.EMPTY;
+            }
+        } finally {
+            if (itemHandler != null && !toReturn.isEmpty()) {
+                toReturn = itemHandler.insertItem(slot, toReturn, false);
+            } else if (itemEntity != null && itemEntity.isAlive()) {
+                ItemStack stack = itemEntity.getItem();
+                if (stack.isEmpty() && toReturn.isEmpty()) {
+                    itemEntity.discard();
+                } else if (!toReturn.isEmpty() && (stack.isEmpty() || ItemStack.isSameItemSameComponents(stack, toReturn))) {
+                    itemEntity.setItem(toReturn.copyWithCount(stack.getCount() + 1));
+                    if (toReturn.is(Items.BUCKET)) {
+                        itemEntity.setDeltaMovement(0, 0, 0);
+                    }
+                    toReturn = ItemStack.EMPTY;
+                }
+            }
+            // 只允许提取的槽位会拒绝回填，剩余物品在输入侧返还。
+            if (!toReturn.isEmpty()) {
+                AnvilUtil.dropItems(List.of(toReturn), level, inputPos.getCenter());
             }
         }
     }
