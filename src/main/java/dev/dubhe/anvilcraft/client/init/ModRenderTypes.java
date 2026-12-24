@@ -29,8 +29,8 @@ public class ModRenderTypes {
     public static final RenderType FISH_TANK_FLUID = RenderType.create(
         "anvilcraft:fish_tank_fluid",
         RenderSetup.builder(stage -> RenderPipelines.block(
-            new RenderPipelines.BlockParameters(BlockRenderPipelineVariant.TRANSLUCENT, stage)
-        ))
+                new RenderPipelines.BlockParameters(BlockRenderPipelineVariant.TRANSLUCENT, stage)
+            ))
             .useLightmap().sortOnUpload().affectsCrumbling()
             .withTexture("Sampler0", Sheets.BLOCKS_MAPPER.sheet())
             .createRenderSetup()
@@ -72,8 +72,9 @@ public class ModRenderTypes {
     public static final RenderType LINE_BLOOM = RenderType.create(
         "anvilcraft:line_bloom",
         RenderSetup.builder(stage -> RenderPipelines.lines(
-            new RenderPipelines.LinesParameters(LineRenderPipelineVariant.TRANSLUCENT_NO_DEPTH_WRITE, stage)
-        ))
+                    new RenderPipelines.LinesParameters(LineRenderPipelineVariant.TRANSLUCENT_NO_DEPTH_WRITE, stage)
+                )
+            )
             .setLayeringTransform(LayeringTransform.VIEW_OFFSET_Z_LAYERING)
             .createRenderSetup()
     );
@@ -147,73 +148,75 @@ public class ModRenderTypes {
     private static final Identifier WHITE_TEXTURE = AnvilCraft.of("textures/misc/white.png");
 
     public static final RenderType STAR_COLOR_OVERLAY = RenderType.create(
-            "anvilcraft:star_color_overlay",
-            RenderSetup.builder(ModRenderPipelines::starColorOverlay)
-                    .useLightmap()
-                    .withTexture("Sampler0", ModRenderTypes.WHITE_TEXTURE)
-                    .createRenderSetup()
+        "anvilcraft:star_color_overlay",
+        RenderSetup.builder(ModRenderPipelines::starColorOverlay)
+            .useLightmap()
+            .withTexture("Sampler0", ModRenderTypes.WHITE_TEXTURE)
+            .createRenderSetup()
     );
 
     public static final RenderType CELESTIAL_ATMOSPHERE = RenderType.create(
-            "anvilcraft:celestial_atmosphere",
-            RenderSetup.builder(ModRenderPipelines::celestialAtmosphere)
-                    .useLightmap()
-                    .sortOnUpload()
-                    .withTexture("Sampler0", ModRenderTypes.WHITE_TEXTURE)
-                    .createRenderSetup()
+        "anvilcraft:celestial_atmosphere",
+        RenderSetup.builder(ModRenderPipelines::celestialAtmosphere)
+            .useLightmap()
+            .sortOnUpload()
+            .withTexture("Sampler0", ModRenderTypes.WHITE_TEXTURE)
+            .createRenderSetup()
     );
 
     public static final Function<Identifier, RenderType> STAR_CUTOUT =
-            Util.memoize(tex -> RenderType.create("anvilcraft:celestial_planet_cutout",
-                RenderSetup.nonOitBuilder(ModRenderPipelines.CELESTIAL_PLANET_CUTOUT)
-                    .withTexture("Sampler0", tex).useLightmap().createRenderSetup()));
+        Util.memoize(tex -> RenderType.create(
+            "anvilcraft:celestial_planet_cutout",
+            RenderSetup.nonOitBuilder(ModRenderPipelines.CELESTIAL_PLANET_CUTOUT)
+                .withTexture("Sampler0", tex).useLightmap().createRenderSetup()
+        ));
 
     /**
      * 天体环使用独立的方块半透明管线，以保持与 1.21 相同的深度和混合行为。
      * 环的正反面使用贴图中的不同象限，因此保持双面渲染。
      */
     public static final Function<Identifier, RenderType> CELESTIAL_RING = Util.memoize(
-            tex -> RenderType.create(
-                    "anvilcraft:celestial_ring",
-                    RenderSetup.builder(ModRenderPipelines::celestialRing)
-                            .withTexture("Sampler0", tex)
-                            .useLightmap()
-                            .affectsCrumbling()
-                            .createRenderSetup()
-            )
+        tex -> RenderType.create(
+            "anvilcraft:celestial_ring",
+            RenderSetup.builder(ModRenderPipelines::celestialRing)
+                .withTexture("Sampler0", tex)
+                .useLightmap()
+                .affectsCrumbling()
+                .createRenderSetup()
+        )
     );
 
     public static final Function<Identifier, RenderType> SUPERNOVA_FLASH = Util.memoize(
-            tex -> RenderType.create(
-                    "anvilcraft:supernova_flash",
-                    RenderSetup.builder(ModRenderPipelines::supernovaFlash)
-                            .useLightmap()
-                            .withTexture("Sampler0", tex)
-                            .createRenderSetup()
-            )
+        tex -> RenderType.create(
+            "anvilcraft:supernova_flash",
+            RenderSetup.builder(ModRenderPipelines::supernovaFlash)
+                .useLightmap()
+                .withTexture("Sampler0", tex)
+                .createRenderSetup()
+        )
     );
 
     public static final Function<Identifier, RenderType> CUTOUT_NO_LIGHTING = Util.memoize(
-            tex -> RenderType.create(
-                    "anvilcraft:cutout_no_lighting",
-                    RenderSetup.nonOitBuilder(CUTOUT_BLOCK_PIPELINE)
-                            .withTexture("Sampler0", tex)
-                            .useLightmap()
-                            .createRenderSetup()
-            )
+        tex -> RenderType.create(
+            "anvilcraft:cutout_no_lighting",
+            RenderSetup.nonOitBuilder(CUTOUT_BLOCK_PIPELINE)
+                .withTexture("Sampler0", tex)
+                .useLightmap()
+                .createRenderSetup()
+        )
     );
 
     public static final Function<Identifier, RenderType> TRANSLUCENT_NO_LIGHTING = Util.memoize(
-            tex -> RenderType.create(
-                    "anvilcraft:translucent_no_lighting",
-                    RenderSetup.builder(stage -> RenderPipelines.block(
-                        new RenderPipelines.BlockParameters(BlockRenderPipelineVariant.TRANSLUCENT, stage)
-                    ))
-                            .withTexture("Sampler0", tex)
-                            .useLightmap()
-                            .sortOnUpload()
-                            .createRenderSetup()
-            )
+        tex -> RenderType.create(
+            "anvilcraft:translucent_no_lighting",
+            RenderSetup.builder(stage -> RenderPipelines.block(
+                    new RenderPipelines.BlockParameters(BlockRenderPipelineVariant.TRANSLUCENT, stage)
+                ))
+                .withTexture("Sampler0", tex)
+                .useLightmap()
+                .sortOnUpload()
+                .createRenderSetup()
+        )
     );
 
     public static final RenderType ENCHANTED_GOLD_GLINT = RenderType.create(
@@ -228,8 +231,8 @@ public class ModRenderTypes {
     public static final RenderType GLASS_PIPE_FLUID = RenderType.create(
         "anvilcraft:glass_pipe_fluid",
         RenderSetup.builder(stage -> RenderPipelines.block(
-            new RenderPipelines.BlockParameters(BlockRenderPipelineVariant.TRANSLUCENT, stage)
-        ))
+                new RenderPipelines.BlockParameters(BlockRenderPipelineVariant.TRANSLUCENT, stage)
+            ))
             .withTexture("Sampler0", Sheets.BLOCKS_MAPPER.sheet())
             .useLightmap()
             .sortOnUpload()
