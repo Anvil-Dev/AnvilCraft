@@ -6,6 +6,7 @@ import dev.dubhe.anvilcraft.predicate.FallingBlockPredicate;
 import dev.dubhe.anvilcraft.predicate.InWaterOrBreathingPredicate;
 import dev.dubhe.anvilcraft.predicate.NotInLavaPredicate;
 import dev.dubhe.anvilcraft.predicate.NotInWaterPredicate;
+import dev.dubhe.anvilcraft.predicate.ZombifiedByCursePredicate;
 import net.minecraft.advancements.predicates.entity.EntitySubPredicate;
 import net.minecraft.core.registries.Registries;
 import net.neoforged.bus.api.IEventBus;
@@ -26,6 +27,8 @@ public class ModEntitySubPredicates {
         .register("not_in_water", () -> NotInWaterPredicate.CODEC);
     public static final DeferredHolder<Codec<? extends EntitySubPredicate>, Codec<NotInLavaPredicate>> NOT_IN_LAVA = REGISTER
         .register("not_in_lava", () -> NotInLavaPredicate.CODEC);
+    public static final DeferredHolder<Codec<? extends EntitySubPredicate>, Codec<ZombifiedByCursePredicate>>
+        ZOMBIFIED_BY_CURSE = REGISTER.register("zombified_by_curse", () -> ZombifiedByCursePredicate.CODEC);
 
     public static void register(IEventBus modEventBus) {
         ModEntitySubPredicates.REGISTER.register(modEventBus);
