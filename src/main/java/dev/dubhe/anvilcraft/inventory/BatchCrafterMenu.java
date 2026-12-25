@@ -61,7 +61,8 @@ public class BatchCrafterMenu extends BaseMachineMenu implements IFilterMenu, Co
                     handler::set,
                     i * 3 + j,
                     26 + j * 18,
-                    18 + i * 18
+                    18 + i * 18,
+                    Slot.Section.INPUT
                 ));
             }
         }
