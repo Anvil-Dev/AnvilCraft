@@ -39,6 +39,7 @@ import java.util.concurrent.Future;
 
 @Getter
 public class SimplePowerGrid {
+    private static final Object EXECUTOR_LOCK = new Object();
     private static @Nullable ExecutorService EXECUTOR;
     public static final Codec<SimplePowerGrid> CODEC = RecordCodecBuilder.create(ins -> ins.group(
         Codec.INT.fieldOf("hash").forGetter(o -> o.id),
@@ -53,10 +54,6 @@ public class SimplePowerGrid {
         SimplePowerGrid::encode,
         SimplePowerGrid::decode
     );
-
-    static {
-        SimplePowerGrid.recreateExecutorLimitedParallelism();
-    }
 
     private final Random random = new Random();
     private final int id;
@@ -131,16 +128,35 @@ public class SimplePowerGrid {
         return PowerGridSupport.findGrid(pos);
     }
 
-    public static void recreateExecutorLimitedParallelism() {
-        if (SimplePowerGrid.EXECUTOR != null) {
-            SimplePowerGrid.EXECUTOR.shutdownNow();
-        }
-        SimplePowerGrid.EXECUTOR = Executors.newFixedThreadPool(
+    private static ExecutorService createOutlineExecutor() {
+        return Executors.newFixedThreadPool(
             Math.max(
                 Runtime.getRuntime().availableProcessors() / 4,
                 4
-            )
+            ),
+            Thread.ofPlatform()
+                .daemon(true)
+                .name("AnvilCraft-PowerGrid-Outline-", 1)
+                .factory()
         );
+    }
+
+    public static void recreateExecutorLimitedParallelism() {
+        synchronized (SimplePowerGrid.EXECUTOR_LOCK) {
+            if (SimplePowerGrid.EXECUTOR != null) {
+                SimplePowerGrid.EXECUTOR.shutdownNow();
+            }
+            SimplePowerGrid.EXECUTOR = SimplePowerGrid.createOutlineExecutor();
+        }
+    }
+
+    public static void shutdownExecutor() {
+        synchronized (SimplePowerGrid.EXECUTOR_LOCK) {
+            if (SimplePowerGrid.EXECUTOR != null) {
+                SimplePowerGrid.EXECUTOR.shutdownNow();
+                SimplePowerGrid.EXECUTOR = null;
+            }
+        }
     }
 
     public static SimplePowerGrid decode(FriendlyByteBuf buf) {
@@ -257,29 +273,31 @@ public class SimplePowerGrid {
     }
 
     private void createMergedOutlineShape() {
-        if (SimplePowerGrid.EXECUTOR == null || SimplePowerGrid.EXECUTOR.isShutdown()) {
-            SimplePowerGrid.recreateExecutorLimitedParallelism();
-        }
-        this.shapeFuture = SimplePowerGrid.EXECUTOR.submit(() -> {
-            long startTime = System.nanoTime();
-            List<AABB> input = new ArrayList<>();
-            try {
-                for (PowerComponentInfo powerComponentInfo : this.powerComponentInfoList) {
-                    AABB boundingBox = powerComponentInfo.boundingBox();
-                    input.add(boundingBox);
-                }
-                this.powerGridBoundLines = OutlineUtil.extractOutline(input);
-            } catch (RuntimeException e) {
-                AnvilCraft.LOGGER.error("Exception thrown while building power grid shape.", e);
-            } finally {
-                double elapsedMillis = (System.nanoTime() - startTime) / 1_000_000.0;
-                AnvilCraft.LOGGER.debug(
-                    "Build power grid outline from {} shapes took {} ms",
-                    input.size(),
-                    String.format(Locale.ROOT, "%.3f", elapsedMillis)
-                );
+        synchronized (SimplePowerGrid.EXECUTOR_LOCK) {
+            if (SimplePowerGrid.EXECUTOR == null || SimplePowerGrid.EXECUTOR.isShutdown()) {
+                SimplePowerGrid.EXECUTOR = SimplePowerGrid.createOutlineExecutor();
             }
-        });
+            this.shapeFuture = SimplePowerGrid.EXECUTOR.submit(() -> {
+                long startTime = System.nanoTime();
+                List<AABB> input = new ArrayList<>();
+                try {
+                    for (PowerComponentInfo powerComponentInfo : this.powerComponentInfoList) {
+                        AABB boundingBox = powerComponentInfo.boundingBox();
+                        input.add(boundingBox);
+                    }
+                    this.powerGridBoundLines = OutlineUtil.extractOutline(input);
+                } catch (RuntimeException e) {
+                    AnvilCraft.LOGGER.error("Exception thrown while building power grid shape.", e);
+                } finally {
+                    double elapsedMillis = (System.nanoTime() - startTime) / 1_000_000.0;
+                    AnvilCraft.LOGGER.debug(
+                        "Build power grid outline from {} shapes took {} ms",
+                        input.size(),
+                        String.format(Locale.ROOT, "%.3f", elapsedMillis)
+                    );
+                }
+            });
+        }
     }
 
     private BlockPos offset(BlockPos pos) {

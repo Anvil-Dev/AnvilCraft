@@ -282,8 +282,10 @@ public class PowerGridSupport {
 
     public static void clearAllGrid() {
         PowerGridSupport.PENDING.clear();
+        PowerGridSupport.cachedLevelKey = null;
+        PowerGridSupport.cachedLevelId = null;
         synchronized (PowerGridSupport.GRID_LOCK) {
-            SimplePowerGrid.recreateExecutorLimitedParallelism();
+            SimplePowerGrid.shutdownExecutor();
             for (SimplePowerGrid value : PowerGridSupport.GRID_MAP.values()) {
                 value.destroy();
             }
