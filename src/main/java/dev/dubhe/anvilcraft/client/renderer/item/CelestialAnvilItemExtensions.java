@@ -3,7 +3,7 @@ package dev.dubhe.anvilcraft.client.renderer.item;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import dev.dubhe.anvilcraft.integration.iris.IrisState;
-import dev.dubhe.anvilcraft.mixin.accessor.LevelRendererAccessor;
+import dev.dubhe.anvilcraft.mixin.accessor.GameRendererAccessor;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.player.AvatarRenderer;
@@ -32,7 +32,7 @@ public final class CelestialAnvilItemExtensions implements IClientItemExtensions
             var client = Minecraft.getInstance();
             AvatarRenderer<?> renderer = client.getEntityRenderDispatcher().getRenderer(avatar);
             SubmitNodeCollector collector = IrisState.getHandSubmitNodeStorage(
-                ((LevelRendererAccessor) client.levelRenderer).getSubmitNodeStorage()
+                ((GameRendererAccessor) client.gameRenderer).anvilcraft$getHandAndScreenSubmitNodeStorage()
             );
             if (arm == HumanoidArm.RIGHT) {
                 renderer.submitRightHand(pose, collector, light, skin, avatar.showRightSleeve);
