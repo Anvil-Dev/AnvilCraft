@@ -60,12 +60,13 @@ public class BlockEventListener {
     /// @param event 左键方块事件
     @SubscribeEvent
     public static void anvilHammerAttack(PlayerInteractEvent.LeftClickBlock event) {
-        InteractionHand hand = event.getHand();
-        if (event.getEntity().getItemInHand(hand).getItem() instanceof AnvilHammerItem) {
-            if (!AnvilHammerItem.dropAnvil(event.getEntity(), event.getLevel(), event.getPos())) {
-                event.setCanceled(true);
-            }
+        if (event.getAction() != PlayerInteractEvent.LeftClickBlock.Action.START
+            || !(event.getItemStack().getItem() instanceof AnvilHammerItem)) {
+            return;
         }
+        // 客户端取消挖掘后不会发送中止包，服务端也必须阻止原版挖掘开始。
+        event.setCanceled(true);
+        AnvilHammerItem.dropAnvil(event.getEntity(), event.getLevel(), event.getPos());
     }
 
     @SubscribeEvent
