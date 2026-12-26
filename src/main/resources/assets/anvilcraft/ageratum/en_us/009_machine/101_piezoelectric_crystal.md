@@ -6,7 +6,7 @@ navigation:
 
 # Simple Piezoelectric Generator
 
-This is probably your first generator. It uses simple materials and can be built in the early game, even if the power output is not high.
+This machine uses simple materials and can be built in the early game, but its power output is not high.
 
 Output: 4kW per anvil; 32kW total
 
@@ -52,7 +52,7 @@ Resin blocks are as bouncy as slime blocks, but do not stick to adjacent blocks.
 
 ## Advanced Royal Anvil Downward-Bounce Piezoelectric Generator
 
-Precise timing can greatly improve power output. The machine above is an older design to look over; this is the practical one.
+You can use some timing control to greatly improve power output.
 
 Output: 75kW per anvil; 300kW total
 

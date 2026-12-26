@@ -24,7 +24,7 @@ AnvilCraft starts from vanilla's falling-anvil and anvil-smithing mechanics and 
 # Guide Book Usage
 
 <tip>
-Be sure to read this — it will greatly improve your reading experience
+Reading this section will help you quickly get familiar with the manual's common operations
 </tip>
 
 1. If this is your first time playing, it is **strongly recommended** to follow the "Main Progression" chapter. But this is not a strict requirement — feel free to read and play according to your own interests
