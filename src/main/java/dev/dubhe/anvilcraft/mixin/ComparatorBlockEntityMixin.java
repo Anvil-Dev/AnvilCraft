@@ -51,6 +51,14 @@ public abstract class ComparatorBlockEntityMixin extends BlockEntity implements 
         return lines;
     }
 
+    @Override
+    public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
+        // 玩家开始跟踪区块时，稳定的输出不会再触发信号变化通知。
+        CompoundTag tag = new CompoundTag();
+        tag.putInt("OutputSignal", this.getOutputSignal());
+        return tag;
+    }
+
     @Inject(method = "loadAdditional", at = @At("TAIL"))
     private void sendOutputToClient(CompoundTag tag, HolderLookup.Provider registries, CallbackInfo ci) {
         if (!(this.level instanceof ServerLevel)) return;
