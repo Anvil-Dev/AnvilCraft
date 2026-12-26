@@ -19,25 +19,24 @@ Build a **Giant Anvil Tree Farm** like this, and logs will continuously flow int
 <structure id="../../structures/machine/tree.nbt"/>
 
 <warning>
-The machine **_must not be rotated_**. Ensure the sapling is in the *northwest corner* of the machine, otherwise the tree cannot grow!
+The machine **_must not be rotated_**. Ensure the sapling is in the *northwest corner* of the machine, otherwise the tree cannot grow
 </warning>
 
 ## Advanced Bone Meal Tree Farm
 
 <structure id="../../structures/machine/tree_advanced.nbt"/>
 
-This tree farm is wild: it consumes about 90 stacks of bones per hour and produces over 600,000 logs per hour.
-Make sure you have an efficient skeleton spawner to supply it, and you will never run out of logs again!
+This tree farm consumes about 90 stacks of bones per hour and produces over 600,000 logs per hour.
 
 - The machine has two sections, planting and chopping, each with its own switch.
 - The planting switch is the pulse generator at the top. Set it to loop mode to start planting.
 - The chopping switch is the lever on the lower level. Turn the lever off to start chopping.
-- The machine has no built-in collection for the *logs* and *sticks* it produces. *You need to add your own collection system.*
+- The machine has no built-in collection for the *logs* and *sticks* it produces; you need to build your own collection.
 
-  <warning>
-  The machine **_must not be rotated_**. Ensure the sapling is in the *northwest corner* of the machine, otherwise the tree cannot grow!
-  </warning>
+<warning>
+The machine **_must not be rotated_**. Ensure the sapling is in the *northwest corner* of the machine, otherwise the tree cannot grow
+</warning>
 
-  <tip>
-  Click a pulse generator in the structure to view its configuration, or export the structure and paste it with a Building Rod.
-  </tip>
+<tip>
+Click a pulse generator in the structure to view its configuration, or export the structure and paste it with a Building Rod.
+</tip>
