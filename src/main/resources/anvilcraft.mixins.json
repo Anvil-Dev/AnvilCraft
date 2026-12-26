@@ -234,7 +234,7 @@
     "SoundEngineMixin",
     "SubmitNodeCollectionMixin",
     "accessor.FluidStateModelSetAccessor",
-    "accessor.LevelRendererAccessor",
+    "accessor.GameRendererAccessor",
     "accessor.MultiPlayerGameModeAccessor",
     "accessor.ScreenAccessor",
     "compat.JadeDisplayHelperMixin",
