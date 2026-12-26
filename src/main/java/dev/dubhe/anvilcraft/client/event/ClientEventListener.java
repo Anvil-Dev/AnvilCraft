@@ -19,6 +19,7 @@ import dev.dubhe.anvilcraft.client.rpc.TerminalReachabilityCache;
 import dev.dubhe.anvilcraft.client.support.AmuletSelectorSupport;
 import dev.dubhe.anvilcraft.client.support.AnvilParticleManager;
 import dev.dubhe.anvilcraft.client.support.BoxSelectionTarget;
+import dev.dubhe.anvilcraft.client.support.PowerGridSupport;
 import dev.dubhe.anvilcraft.client.support.ScreenShakeManager;
 import dev.dubhe.anvilcraft.client.support.SeismicBounceManager;
 import dev.dubhe.anvilcraft.client.support.StructureDiskPreviewSupport;
@@ -50,6 +51,7 @@ import net.neoforged.neoforge.client.event.RenderTooltipEvent;
 import net.neoforged.neoforge.client.event.ScreenEvent;
 import net.neoforged.neoforge.client.event.SubmitCustomGeometryEvent;
 import net.neoforged.neoforge.client.network.ClientPacketDistributor;
+import net.neoforged.neoforge.event.GameShuttingDownEvent;
 
 @EventBusSubscriber(modid = AnvilCraft.MOD_ID, value = Dist.CLIENT)
 public class ClientEventListener {
@@ -91,6 +93,7 @@ public class ClientEventListener {
 
     @SubscribeEvent
     public static void onClientPlayerDisconnect(ClientPlayerNetworkEvent.LoggingOut event) {
+        PowerGridSupport.clearAllGrid();
         SettingClientStub.clearCache();
         OverseerMapData.clear();
         SoundHelper.INSTANCE.clear();
@@ -101,6 +104,11 @@ public class ClientEventListener {
         TerminalJeiStorageCache.clear();
         StructureDiskPreviewSupport.clearCache();
         ItemCollectorBlockEntity.clearPoachingCollectors();
+    }
+
+    @SubscribeEvent
+    public static void onGameShuttingDown(GameShuttingDownEvent event) {
+        PowerGridSupport.clearAllGrid();
     }
 
     @SubscribeEvent

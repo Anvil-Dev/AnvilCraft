@@ -25,9 +25,19 @@ import java.util.function.Supplier;
 public class PacketSplitter {
     public static final PacketSplitter INSTANCE = new PacketSplitter();
     private static final int DEFAULT_PART_SIZE = 1640;
-    private final ExecutorService workThread = Executors.newFixedThreadPool(2);
+    private final ExecutorService workThread = Executors.newFixedThreadPool(
+        2,
+        Thread.ofPlatform()
+            .daemon(true)
+            .name("AnvilCraft-PacketSplitter-", 1)
+            .factory()
+    );
 
     public PacketSplitter() {
+    }
+
+    public void shutdown() {
+        this.workThread.shutdownNow();
     }
 
     public <T extends CustomPacketPayload> void split(
