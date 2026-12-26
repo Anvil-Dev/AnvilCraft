@@ -403,7 +403,7 @@ public final class CelestialTravelManager {
         BlockPos clamped = border.clampToBounds(origin);
         int floorY = keepRequestedY
             ? origin.getY() - 1
-            : level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, clamped.getX(), clamped.getZ()) - 1;
+            : landingHeight(level, clamped.getX(), clamped.getZ()) - 1;
         if (floorY < level.getMinY() || floorY > (level.getMaxY() + 1) - 4) return null;
 
         BlockPos floorCenter = new BlockPos(clamped.getX(), floorY, clamped.getZ());
@@ -450,13 +450,19 @@ public final class CelestialTravelManager {
         }
     }
 
+    private static int landingHeight(ServerLevel level, int x, int z) {
+        // 月壤和月岩未计入阻挡运动的高度图，按实际月表定位后仍需检查脚下和头顶空间。
+        Heightmap.Types type = MUN_LEVEL.equals(level.dimension())
+            ? Heightmap.Types.WORLD_SURFACE : Heightmap.Types.MOTION_BLOCKING_NO_LEAVES;
+        return level.getHeight(type, x, z);
+    }
+
     @Nullable
     private static BlockPos findSafeLandingInColumn(
         ServerLevel level, int x, int z, BlockPos origin, boolean keepRequestedY
     ) {
-        int height = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z);
         int preferredY = keepRequestedY && origin.getY() > level.getMinY()
-            ? origin.getY() : height;
+            ? origin.getY() : landingHeight(level, x, z);
         int minY = Math.max(level.getMinY() + 1, preferredY - 8);
         int maxY = Math.min((level.getMaxY() + 1) - 3, preferredY + 8);
         for (int y = maxY; y >= minY; y--) {
