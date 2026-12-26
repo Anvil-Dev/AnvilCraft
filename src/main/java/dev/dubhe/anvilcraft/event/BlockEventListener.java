@@ -30,6 +30,7 @@ import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.block.AnvilBlock;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.LevelEvent;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
@@ -55,16 +56,20 @@ public class BlockEventListener {
         if (event.getLevel().getBlockState(event.getPos()).is(ModBlocks.RUINS_BLOCK)) event.setUseBlock(TriState.TRUE);
     }
 
-    /// 侦听左键方块事件
-    ///
-    /// @param event 左键方块事件
+    /// 铁砧锤每次成功敲击只在命中面生成一次粒子。
     @SubscribeEvent
     public static void anvilHammerAttack(PlayerInteractEvent.LeftClickBlock event) {
-        InteractionHand hand = event.getHand();
-        if (event.getEntity().getItemInHand(hand).getItem() instanceof AnvilHammerItem) {
-            if (!AnvilHammerItem.dropAnvil(event.getEntity(), event.getLevel(), event.getPos())) {
-                event.setCanceled(true);
-            }
+        if (event.getAction() != PlayerInteractEvent.LeftClickBlock.Action.START
+            || !(event.getItemStack().getItem() instanceof AnvilHammerItem)) {
+            return;
+        }
+        // 客户端取消挖掘后不会发送中止包，服务端也必须阻止原版挖掘开始。
+        event.setCanceled(true);
+        Level level = event.getLevel();
+        BlockPos pos = event.getPos();
+        Direction face = event.getFace();
+        if (AnvilHammerItem.dropAnvil(event.getEntity(), level, pos) && face != null) {
+            level.levelEvent(LevelEvent.PARTICLES_DESTROY_PROGRESS, pos, face.ordinal());
         }
     }
 
