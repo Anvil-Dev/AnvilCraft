@@ -56,7 +56,7 @@ public abstract class ComparatorBlockEntityMixin extends BlockEntity implements 
     @Override
     public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
         CompoundTag tag = new CompoundTag();
-        tag.putInt("signal", this.getOutputSignal());
+        tag.putInt("OutputSignal", this.getOutputSignal());
         return tag;
     }
 
