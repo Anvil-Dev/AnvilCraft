@@ -164,10 +164,17 @@ public class PocketInventory extends SimpleContainer {
     }
 
     public void dropAll(Player player) {
+        // 主动丢物会重置 NeoForge 正在收集的死亡掉落，口袋需与原版背包共用这份列表。
+        var drops = player.captureDrops();
         for (int slot = 0; slot < PocketInventory.MAX_SIZE; slot++) {
-            ItemStack stack = this.removeItemNoUpdate(slot);
-            if (!stack.isEmpty()) {
-                player.drop(stack, true, Prediction.SERVER_ONLY);
+            var drop = player.createItemStackToDrop(this.removeItemNoUpdate(slot), true, false);
+            if (drop == null) {
+                continue;
+            }
+            if (drops != null) {
+                drops.add(drop);
+            } else {
+                player.level().addFreshEntity(drop);
             }
         }
     }
