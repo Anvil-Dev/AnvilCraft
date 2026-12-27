@@ -159,7 +159,7 @@ public class FallingGiantAnvilEntity extends FallingBlockEntity {
                     if (!isMovingPiston) {
                         if (canBeReplaced && canSurvive && !isFree) {
                             if (this.blockState.hasProperty(BlockStateProperties.WATERLOGGED)
-                                && this.level().getFluidState(blockPos).getType() == Fluids.WATER) {
+                                && this.level().getFluidState(blockPos).isSourceOfType(Fluids.WATER)) {
                                 this.blockState = this.blockState.setValue(BlockStateProperties.WATERLOGGED, true);
                             }
 

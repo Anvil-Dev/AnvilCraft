@@ -171,15 +171,16 @@ public class MagneticChuteBlock extends WaterloggedChuteBlock implements HammerR
             if (player != null) player.sendOverlayMessage(Component.translatable("message.anvilcraft.chute.cannot_place"));
             return null;
         }
+        boolean waterlogged = level.getFluidState(pos).isSourceOfType(Fluids.WATER);
         // 被任意溜槽指向时，直接以简易磁性溜槽形态放置
         if (SimpleMagneticChuteBlock.isPointedByChute(level, pos)) {
             return ModBlocks.SIMPLE_MAGNETIC_CHUTE.getDefaultState()
                 .setValue(SimpleMagneticChuteBlock.FACING, facing)
                 .setValue(SimpleMagneticChuteBlock.ENABLED, !level.hasNeighborSignal(pos))
-                .setValue(SimpleMagneticChuteBlock.WATERLOGGED, level.getFluidState(pos).getType() == Fluids.WATER);
+                .setValue(SimpleMagneticChuteBlock.WATERLOGGED, waterlogged);
         }
         return this.defaultBlockState()
-            .setValue(WATERLOGGED, level.getFluidState(pos).getType() == Fluids.WATER)
+            .setValue(WATERLOGGED, waterlogged)
             .setValue(MagneticChuteBlock.FACING, facing)
             .setValue(MagneticChuteBlock.ENABLED, !context.getLevel().hasNeighborSignal(context.getClickedPos()));
     }
@@ -239,7 +240,7 @@ public Property<?> getChangeableProperty(BlockState blockState) {
                 level.setBlockAndUpdate(pos, ModBlocks.SIMPLE_MAGNETIC_CHUTE.getDefaultState()
                     .setValue(SimpleMagneticChuteBlock.FACING, state.getValue(MagneticChuteBlock.FACING))
                     .setValue(SimpleMagneticChuteBlock.ENABLED, !level.hasNeighborSignal(pos))
-                    .setValue(SimpleMagneticChuteBlock.WATERLOGGED, level.getFluidState(pos).getType() == Fluids.WATER)
+                    .setValue(SimpleMagneticChuteBlock.WATERLOGGED, state.getValue(WATERLOGGED))
                     .setValue(SimpleMagneticChuteBlock.HEAD, false));
                 return;
             }

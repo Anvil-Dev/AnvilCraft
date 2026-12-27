@@ -134,7 +134,7 @@ public class BlockComparatorBlock extends Block implements IHammerRemovable, IHa
             )
             .setValue(
                 BlockComparatorBlock.WATERLOGGED,
-                context.getLevel().getFluidState(context.getClickedPos()).is(Fluids.WATER)
+                context.getLevel().getFluidState(context.getClickedPos()).isSourceOfType(Fluids.WATER)
             );
     }
 

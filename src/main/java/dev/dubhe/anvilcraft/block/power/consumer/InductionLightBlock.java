@@ -114,8 +114,7 @@ public class InductionLightBlock extends BetterBaseEntityBlock implements IHamme
             .setValue(InductionLightBlock.AXIS, context.getClickedFace().getAxis())
             .setValue(
                 InductionLightBlock.WATERLOGGED,
-                context.getLevel().getFluidState(context.getClickedPos())
-                    .getType() == Fluids.WATER
+                context.getLevel().getFluidState(context.getClickedPos()).isSourceOfType(Fluids.WATER)
             )
             .setValue(InductionLightBlock.COLOR, LightColor.PRIMARY);
     }

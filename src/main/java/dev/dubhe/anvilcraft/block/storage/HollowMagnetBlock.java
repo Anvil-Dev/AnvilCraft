@@ -92,7 +92,7 @@ public class HollowMagnetBlock extends MagnetBlock implements SimpleWaterloggedB
         FluidState fluidState = blockPlaceContext.getLevel().getFluidState(blockPos);
         BlockState state = super.getStateForPlacement(blockPlaceContext);
         state = null != state ? state : this.defaultBlockState();
-        return state.setValue(HollowMagnetBlock.WATERLOGGED, fluidState.getType() == Fluids.WATER);
+        return state.setValue(HollowMagnetBlock.WATERLOGGED, fluidState.isSourceOfType(Fluids.WATER));
     }
 
     @Override
