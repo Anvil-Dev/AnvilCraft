@@ -5,6 +5,7 @@ import dev.dubhe.anvilcraft.inventory.PocketInventory;
 import dev.dubhe.anvilcraft.inventory.PocketLayout;
 import dev.dubhe.anvilcraft.inventory.PocketSlot;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.components.inventory.SlotWidget;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.gui.screens.inventory.AbstractRecipeBookScreen;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
@@ -16,7 +17,10 @@ import net.minecraft.world.inventory.Slot;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.ModifyArg;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+
+import java.util.List;
 
 @Mixin(AbstractRecipeBookScreen.class)
 abstract class PocketRecipeScreenMixin<T extends RecipeBookMenu> extends AbstractContainerScreen<T> {
@@ -34,6 +38,21 @@ abstract class PocketRecipeScreenMixin<T extends RecipeBookMenu> extends Abstrac
                 pocket.updatePosition();
             }
         }
+    }
+
+    // 原版按整组控件计算点击范围，隐藏的口袋槽会让范围覆盖配方书按钮。
+    @ModifyArg(
+        method = "updateSlotWidgets",
+        at = @At(
+            value = "INVOKE",
+            target = "Lnet/minecraft/client/gui/screens/inventory/AbstractRecipeBookScreen;setSlotWidgets(Ljava/util/List;)V"
+        )
+    )
+    private List<SlotWidget> anvilcraft$excludeHiddenPockets(List<SlotWidget> widgets) {
+        if ((Object) this instanceof InventoryScreen) {
+            widgets.removeIf(widget -> widget.slot() instanceof PocketSlot pocket && !pocket.isActive());
+        }
+        return widgets;
     }
 
     /**
