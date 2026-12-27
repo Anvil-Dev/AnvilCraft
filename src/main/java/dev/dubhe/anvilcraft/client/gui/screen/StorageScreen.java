@@ -4642,6 +4642,9 @@ public class StorageScreen extends AbstractContainerScreen<StorageMenu> {
      */
     private void appendMissingFluidSlots() {
         for (int fluid = 0; fluid < this.fluids.size(); fluid++) {
+            if (this.fluids.get(fluid).amount() <= 0) {
+                continue;
+            }
             int slot = StorageScreen.FLUID_SLOT_BASE + fluid;
             if (!this.order.contains(slot)) {
                 this.order.add(slot);
