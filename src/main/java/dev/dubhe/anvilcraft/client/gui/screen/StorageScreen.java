@@ -2724,25 +2724,6 @@ public class StorageScreen extends AbstractContainerScreen<StorageMenu> {
         return index >= 0 && index < this.fluids.size() ? this.fluids.get(index) : null;
     }
 
-    /**
-     * 把新出现的流体补进显示顺序。
-     *
-     * <p>流体伪槽位只在首次全量快照里写进 {@code order}，之后新增的流体若只更新
-     * {@code fluids}，{@link #appendFluidSlots} 会因为 {@code order} 里没有该槽位而跳过，
-     * 表现为按住 Shift 连续倒液时界面要等下一次整体重排才显示。</p>
-     */
-    private void appendMissingFluidSlots() {
-        for (int fluid = 0; fluid < this.fluids.size(); fluid++) {
-            int slot = StorageScreen.FLUID_SLOT_BASE + fluid;
-            if (!this.order.contains(slot)) {
-                this.order.add(slot);
-            }
-            if (!this.displayOrder.contains(slot)) {
-                this.displayOrder.add(slot);
-            }
-        }
-    }
-
     private IntList appendFluidSlots(IntList itemsOnly) {
         if (this.fluids.isEmpty()) {
             return itemsOnly;
@@ -2973,24 +2954,20 @@ public class StorageScreen extends AbstractContainerScreen<StorageMenu> {
                 }
                 IntList reordered = new IntArrayList(updatedOrder);
                 this.orderLoaded = true;
-                this.syncReordered(reordered, this.scrollRow, request);
+                this.syncReordered(reordered, request);
             },
             this.screenExecutor
         );
     }
 
-    private void syncReordered(IntList reordered, int requestedScrollRow, int reorderRequest) {
+    private void syncReordered(IntList reordered, int reorderRequest) {
         boolean foldNbt = this.viewSettings().storage().getNbtDisplay() == NbtDisplayMode.FOLD;
-        int reorderedScrollRow = foldNbt
-                                 ? requestedScrollRow
-                                 : Math.clamp(requestedScrollRow, 0, this.getMaxScrollRow(reordered));
-        int request = ++this.syncRequest;
+        this.syncRequest++;
         this.syncSlots(reordered).whenCompleteAsync(
             (results, error) -> {
                 if (reorderRequest != this.reorderRequest) {
                     return;
                 }
-                if (request != this.syncRequest) return;
                 if (error != null) {
                     this.finishInteractionSync();
                     this.orderLoaded = false;
@@ -3000,10 +2977,12 @@ public class StorageScreen extends AbstractContainerScreen<StorageMenu> {
                     this.reorder(false);
                     return;
                 }
+                // 等待重排期间的滚动仍按旧顺序请求槽位，应用新顺序后应忽略这些响应。
+                this.syncRequest++;
                 this.order = reordered;
                 this.resetServerSlots(reordered);
                 this.rebuildDisplayOrder(foldNbt);
-                this.scrollRow = Math.clamp(reorderedScrollRow, 0, this.getMaxScrollRow());
+                this.scrollRow = Math.clamp(this.scrollRow, 0, this.getMaxScrollRow());
                 this.finishInteractionSync();
             },
             this.screenExecutor
@@ -3085,7 +3064,7 @@ public class StorageScreen extends AbstractContainerScreen<StorageMenu> {
                                     this.finishInteractionSync();
                                     return;
                                 }
-                                if (!currentOrder.equals(confirmedOrder) || !this.applyPreservedSyncResults(results)) {
+                                if (!currentOrder.equals(confirmedOrder) || !this.applyPreservedSyncResults(currentOrder, results)) {
                                     if (attempt < StorageScreen.MAX_PRESERVED_SYNC_ATTEMPTS) {
                                         this.syncPreservedOrder(attempt + 1);
                                     } else {
@@ -3138,8 +3117,8 @@ public class StorageScreen extends AbstractContainerScreen<StorageMenu> {
         this.version = result.version();
         this.noticeContentsVersion();
         this.fullness = result.fullness();
+        // 同步列表保留空端口的下标，滚动时沿用服务端排序确定的可见槽位。
         this.fluids = result.fluids();
-        this.appendMissingFluidSlots();
         for (StorageServerStub.StackUpdate update : result.updates()) {
             if (update.stack().isEmpty()) {
                 if (this.contents.containsKey(update.index())) {
@@ -3173,17 +3152,27 @@ public class StorageScreen extends AbstractContainerScreen<StorageMenu> {
         return true;
     }
 
-    private boolean applyPreservedSyncResults(List<StorageServerStub.SyncResult> results) {
+    private boolean applyPreservedSyncResults(IntList currentOrder, List<StorageServerStub.SyncResult> results) {
         if (this.hasInconsistentVersion(results)) {
             return false;
         }
 
         Map<ItemResource, Integer> logicalSlots = new HashMap<>();
+        IntSet fluidSlots = new IntOpenHashSet();
         for (int logicalSlot : this.order) {
-            if (logicalSlot >= StorageScreen.FLUID_SLOT_BASE) continue;
+            if (logicalSlot >= StorageScreen.FLUID_SLOT_BASE) {
+                fluidSlots.add(logicalSlot);
+                continue;
+            }
             UnlimitedItemStack stack = this.contents.get(logicalSlot);
             logicalSlots.put(ItemResource.of(stack.toStack()), logicalSlot);
             this.emptySlots.add(logicalSlot);
+        }
+        // 按住 Shift 时保留刚取空的槽位，只追加服务端排序中新增的流体。
+        for (int slot : currentOrder) {
+            if (slot >= StorageScreen.FLUID_SLOT_BASE && fluidSlots.add(slot)) {
+                this.order.add(slot);
+            }
         }
         this.serverSlots.clear();
 
@@ -3192,7 +3181,6 @@ public class StorageScreen extends AbstractContainerScreen<StorageMenu> {
             this.noticeContentsVersion();
             this.fullness = result.fullness();
             this.fluids = result.fluids();
-            this.appendMissingFluidSlots();
             for (StorageServerStub.StackUpdate update : result.updates()) {
                 if (update.stack().isEmpty()) {
                     continue;
@@ -3408,13 +3396,9 @@ public class StorageScreen extends AbstractContainerScreen<StorageMenu> {
     }
 
     private int getMaxScrollRow() {
-        return this.getMaxScrollRow(this.displayOrder);
-    }
-
-    private int getMaxScrollRow(IntList order) {
         return Math.max(
             0,
-            Math.ceilDiv(order.size(), StorageScreen.STORAGE_COLUMNS) - StorageScreen.STORAGE_ROWS
+            Math.ceilDiv(this.displayOrder.size(), StorageScreen.STORAGE_COLUMNS) - StorageScreen.STORAGE_ROWS
         );
     }
 

@@ -161,6 +161,10 @@ public class StorageFluidPortBlockEntity extends BlockEntity implements IFluidRe
         this.setChanged();
         if (this.level != null && !this.level.isClientSide()) {
             this.level.sendBlockUpdated(this.worldPosition, this.getBlockState(), this.getBlockState(), 3);
+            // 空端口的标记决定它是否占用流体下标，解除标记可能改变其他流体的下标。
+            if (this.storageId != null && this.getFluid().isEmpty()) {
+                StorageServerStub.onContentsChanged(this.storageId);
+            }
         }
     }
 
@@ -346,12 +350,8 @@ public class StorageFluidPortBlockEntity extends BlockEntity implements IFluidRe
     public void setRemoved() {
         if (this.level != null && !this.level.isClientSide()) {
             FluidNetworkManager.INSTANCE.removeContainer(this.level, this.getBlockPos());
-            UUID id = this.storageId;
-            StoragePortManager.unregister(id, this.level.dimension(), this.getBlockPos());
-            // 端口消失同样改变归属：不清缓存的话，其伪槽位会以空格子形式残留在界面上
-            if (id != null) {
-                StorageServerStub.onContentsChanged(id);
-            }
+            StoragePortManager.unregister(this.storageId, this.level.dimension(), this.getBlockPos());
+            this.storageId = null;
         }
         super.setRemoved();
     }
@@ -366,33 +366,17 @@ public class StorageFluidPortBlockEntity extends BlockEntity implements IFluidRe
         if (!(this.level instanceof ServerLevel serverLevel)) {
             return;
         }
-        UUID previousId = this.storageId;
-        // 先清掉旧存储名下的登记再重新登记：端口可能从 A 存储改挂到 B 存储（链路重排），
-        // 若不清旧条目，A 的 UI 仍会显示本端口的流体、drain(A) 还会抽走属于 B 的流体
-        StoragePortManager.unregister(previousId, serverLevel.dimension(), this.worldPosition);
-        this.storageId = null;
-
         StoragePortTopologies.ComponentSnapshot snapshot =
-            StoragePortTopologies.snapshot(this.level, this.worldPosition);
-        BlockPos core = snapshot.corePos();
-        AbstractStoragePortBlock.refreshType(this.level, this.worldPosition, core);
-        UUID id = snapshot.storageId();
-        this.storageId = id;
-        if (id != null) {
-            // 自报给注册表，供仓储 UI 反查该存储可显示的流体
-            StoragePortManager.register(id, serverLevel, this.worldPosition);
+            StoragePortTopologies.snapshot(serverLevel, this.worldPosition);
+        UUID nextId = snapshot.storageId();
+        // 注销会使仓储排序失效，周期校验时只移除已断开的连接。
+        if (!Objects.equals(this.storageId, nextId)) {
+            StoragePortManager.unregister(this.storageId, serverLevel.dimension(), this.worldPosition);
+            this.storageId = nextId;
         }
-        // 归属变化要清掉相关存储的排序缓存：伪槽位编号取自 collect() 的下标，缓存里仍留着
-        // 旧归属时的流体条目，新接上的端口流体要等到下次内容变化才出现，拆掉的端口
-        // 还会残留成空格子（点击后发出空流体，服务端静默不动）。
-        // 旧归属与新归属都要通知：由 A 改挂到 B 时 A 的界面也要移除本端口的流体。
-        if (!Objects.equals(previousId, id)) {
-            if (previousId != null) {
-                StorageServerStub.onContentsChanged(previousId);
-            }
-            if (id != null) {
-                StorageServerStub.onContentsChanged(id);
-            }
+        AbstractStoragePortBlock.refreshType(serverLevel, this.worldPosition, snapshot.corePos());
+        if (nextId != null) {
+            StoragePortManager.register(nextId, serverLevel, this.worldPosition);
         }
     }
 
