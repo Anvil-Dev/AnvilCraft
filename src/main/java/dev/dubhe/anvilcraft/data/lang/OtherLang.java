@@ -71,20 +71,32 @@ public class OtherLang {
         provider.add("enchantment.anvilcraft.smelting", "Smelting");
         provider.add("enchantment.anvilcraft.disintegration", "Disintegration");
         provider.add("death.attack.anvilcraft.laser", "%1$s was pierced by laser");
+        provider.add("death.attack.anvilcraft.laser.player", "%1$s was pierced by a laser while fighting %2$s");
+        provider.add("death.attack.anvilcraft.laser.item", "%1$s was shot by %2$s using %3$s");
         provider.add("death.attack.anvilcraft.gamma_laser", "%1$s want to be Hulk, but he's not Bruce Banner.");
+        provider.add("death.attack.anvilcraft.gamma_laser.player", "%1$s was driven into a gamma laser by %2$s");
         provider.add("death.attack.anvilcraft.falling_giant_anvil", "%1$s died due to systemic resonance caused by ground vibrations");
+        provider.add("death.attack.anvilcraft.falling_giant_anvil.player", "%1$s was shaken to death by %2$s");
         provider.add("death.attack.anvilcraft.lost_in_time", "%1$s was lost in the river of time");
+        provider.add("death.attack.anvilcraft.lost_in_time.player", "%1$s got lost in the river of time while fleeing %2$s");
+        provider.add("death.attack.anvilcraft.lost_in_time.item", "%1$s was cast into the river of time by %2$s using %3$s");
         provider.add("death.attack.anvilcraft.heater_burn", "%1$s was well done by the heater");
+        provider.add("death.attack.anvilcraft.heater_burn.player", "%1$s was cooked on a heater while escaping %2$s");
         provider.add("death.attack.anvilcraft.redhot_block", "%1$s was scorched by a scorching-hot block");
         provider.add("death.attack.anvilcraft.redhot_block.player", "%1$s stepped into the danger zone thanks to %2$s");
         provider.add("death.attack.anvilcraft.plasma_jets", "%1$s tried to high-five the plasma jets. They did not high-five back.");
+        provider.add("death.attack.anvilcraft.plasma_jets.player", "%1$s ran into a plasma jet while fleeing %2$s");
         provider.add("death.attack.anvilcraft.planetary_collapse", "%1$s was consumed by planetary collapse");
+        provider.add("death.attack.anvilcraft.planetary_collapse.player", "%1$s was caught in a planetary collapse while escaping %2$s");
         provider.add("death.attack.anvilcraft.star_contact",
             "%1$s is now part of the corona");
+        provider.add("death.attack.anvilcraft.star_contact.player", "%1$s became part of the corona while fleeing %2$s");
         provider.add("death.attack.anvilcraft.planet_contact",
             "%1$s discovered the Roche limit, in pieces");
+        provider.add("death.attack.anvilcraft.planet_contact.player", "%1$s crossed the Roche limit while escaping %2$s");
         provider.add("death.attack.anvilcraft.black_hole_contact",
             "%1$s thought they could outrun light");
+        provider.add("death.attack.anvilcraft.black_hole_contact.player", "%1$s fell into a black hole while fleeing %2$s");
 
         provider.add("item.anvilcraft.pill.tooltip",
             "Pills made together with potion to achieve corresponding effects, can be taken quickly");
