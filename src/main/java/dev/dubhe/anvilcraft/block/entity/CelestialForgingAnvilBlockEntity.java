@@ -697,7 +697,18 @@ public class CelestialForgingAnvilBlockEntity extends BlockEntity
     private final CfaGravityController gravityController = new CfaGravityController();
 
     public void startSearch() {
+        if (this.locked || this.isSearching() || this.isAcceleratorActive()) {
+            return;
+        }
         this.searchController.start(this);
+    }
+
+    private boolean clearOrphanLock() {
+        if (!this.locked || this.isAcceleratorActive() || this.isSearching() || this.celestialBodyData != null) {
+            return false;
+        }
+        this.locked = false;
+        return true;
     }
 
     public int getSearchTicksRemaining() {
@@ -733,6 +744,11 @@ public class CelestialForgingAnvilBlockEntity extends BlockEntity
 
         // 巨构逻辑由对应处理器负责。
         this.megastructureManager.serverTick(this);
+
+        if (this.clearOrphanLock()) {
+            this.setChanged();
+            this.syncToClient();
+        }
 
         // 服务端超新星闪光计时。
         if (this.supernovaFlashTicks > 0) this.supernovaFlashTicks--;
@@ -1088,6 +1104,9 @@ public class CelestialForgingAnvilBlockEntity extends BlockEntity
         // 最后读取巨构数据，使处理器能够覆盖控制器中的派生状态。
         this.megastructureManager.loadAdditional(input);
         this.megastructureManager.getActiveId(this);
+        if (this.clearOrphanLock() && this.level != null && !this.level.isClientSide()) {
+            this.setChanged();
+        }
         if (this.level != null && !this.level.isClientSide()) {
             this.syncToClient();
         }
@@ -1301,6 +1320,11 @@ public class CelestialForgingAnvilBlockEntity extends BlockEntity
         if (this.level == null || this.level.isClientSide()) return;
         if (this.isAcceleratorActive()) {
             // 恒星演化期间禁止解锁。
+            return;
+        }
+        if (!this.locked && (this.isSearching() || this.celestialBodyData == null)) {
+            this.setChanged();
+            this.syncToClient();
             return;
         }
         this.locked = !this.locked;

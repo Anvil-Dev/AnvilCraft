@@ -612,6 +612,8 @@ public class AcceleratorHandler extends BaseMegastructureHandler {
                 be.setCelestialBodyData(null);
                 be.setPlanetaryResourceSet(null);
                 be.setStellarMass(0);
+                be.setLocked(false);
+                be.removeGravitySource();
             }
             default -> {
                 // KEEP 的冷却外观继续从快照采样。
