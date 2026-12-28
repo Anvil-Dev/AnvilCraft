@@ -1692,6 +1692,12 @@ public class StorageScreen extends AbstractContainerScreen<StorageMenu> {
             boolean hovered = MathUtil.isInRange(event.x(), event.y(), this.sx(6), this.top + 6, this.sx(100), this.top + 16);
             this.search.setFocused(hovered);
             this.setFocused(hovered ? this.search : null);
+            if (hovered && event.button() == InputConstants.MOUSE_BUTTON_RIGHT) {
+                if (!this.search.getValue().isEmpty()) {
+                    this.search.setValue("");
+                }
+                return true;
+            }
         }
 
         if (event.button() == 0 && this.isOverStorageSlider(event.x(), event.y())) {
