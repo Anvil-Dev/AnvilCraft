@@ -1332,7 +1332,7 @@
   "death.attack.anvilcraft.black_hole_contact": "%1$s thought they could outrun light",
   "death.attack.anvilcraft.black_hole_contact.player": "%1$s fell into a black hole while fleeing %2$s",
   "death.attack.anvilcraft.falling_giant_anvil": "%1$s died due to systemic resonance caused by ground vibrations",
-  "death.attack.anvilcraft.falling_giant_anvil.player": "%1$s was shaken to death by a giant anvil while fighting %2$s",
+  "death.attack.anvilcraft.falling_giant_anvil.player": "%1$s was shaken to death by %2$s",
   "death.attack.anvilcraft.gamma_laser": "%1$s want to be Hulk, but he's not Bruce Banner.",
   "death.attack.anvilcraft.gamma_laser.player": "%1$s was driven into a gamma laser by %2$s",
   "death.attack.anvilcraft.heater_burn": "%1$s was well done by the heater",

@@ -76,7 +76,7 @@ public class OtherLang {
         provider.add("death.attack.anvilcraft.gamma_laser", "%1$s want to be Hulk, but he's not Bruce Banner.");
         provider.add("death.attack.anvilcraft.gamma_laser.player", "%1$s was driven into a gamma laser by %2$s");
         provider.add("death.attack.anvilcraft.falling_giant_anvil", "%1$s died due to systemic resonance caused by ground vibrations");
-        provider.add("death.attack.anvilcraft.falling_giant_anvil.player", "%1$s was shaken to death by a giant anvil while fighting %2$s");
+        provider.add("death.attack.anvilcraft.falling_giant_anvil.player", "%1$s was shaken to death by %2$s");
         provider.add("death.attack.anvilcraft.lost_in_time", "%1$s was lost in the river of time");
         provider.add("death.attack.anvilcraft.lost_in_time.player", "%1$s got lost in the river of time while fleeing %2$s");
         provider.add("death.attack.anvilcraft.lost_in_time.item", "%1$s was cast into the river of time by %2$s using %3$s");
