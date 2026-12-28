@@ -48,13 +48,13 @@ final class CfaSearchController {
             owner.isAmplify(),
             level.getRandom()
         ) == null) {
-            this.stop(true, false);
+            this.stopAndUnlock(owner, true, false);
             sync(owner);
             return;
         }
 
         if (!hasEnoughPower(owner)) {
-            this.stop(false, true);
+            this.stopAndUnlock(owner, false, true);
             sync(owner);
             return;
         }
@@ -75,7 +75,7 @@ final class CfaSearchController {
         }
         if (this.ticksRemaining <= 0) return;
         if (!enoughPower) {
-            this.stop(false, true);
+            this.stopAndUnlock(owner, false, true);
             sync(owner);
             return;
         }
@@ -84,6 +84,9 @@ final class CfaSearchController {
             this.searching = false;
             this.match(owner);
             this.failed = owner.getCelestialBodyData() == null;
+            if (this.failed) {
+                owner.setLocked(false);
+            }
             sync(owner);
         }
     }
@@ -161,6 +164,7 @@ final class CfaSearchController {
             owner.addToSearchHistory(body, resources);
         } else {
             this.ticksRemaining = 0;
+            owner.setLocked(false);
         }
         consumeSeed(owner);
         sync(owner);
@@ -244,6 +248,11 @@ final class CfaSearchController {
         this.powerInsufficient = powerInsufficient;
         this.searching = false;
         this.ticksRemaining = 0;
+    }
+
+    private void stopAndUnlock(CelestialForgingAnvilBlockEntity owner, boolean failed, boolean powerInsufficient) {
+        this.stop(failed, powerInsufficient);
+        owner.setLocked(false);
     }
 
     private static void sync(CelestialForgingAnvilBlockEntity owner) {
