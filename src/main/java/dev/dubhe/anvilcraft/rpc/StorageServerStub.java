@@ -2916,12 +2916,7 @@ public final class StorageServerStub {
         ItemStack single = stack.copyWithCount(1);
         ItemStacksResourceHandler holder = new ItemStacksResourceHandler(1);
         holder.set(0, ItemResource.of(single), 1);
-        ResourceHandler<FluidResource> handler =
-            ItemAccess.forHandlerIndexStrict(holder, 0).getCapability(Capabilities.Fluid.ITEM);
-        if (handler == null) {
-            AnvilCraft.LOGGER.warn("[储罐能力] 物品没有流体能力: {}", stack);
-        }
-        return handler;
+        return ItemAccess.forHandlerIndexStrict(holder, 0).getCapability(Capabilities.Fluid.ITEM);
     }
 
     /// 容器内现有的全部流体。
