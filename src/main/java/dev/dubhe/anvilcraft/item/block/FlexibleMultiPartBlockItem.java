@@ -15,7 +15,6 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.Property;
@@ -43,8 +42,7 @@ public class FlexibleMultiPartBlockItem<
         Level level = context.getLevel();
         for (P part : this.block.getParts()) {
             BlockPos offset = pos.offset(part.getOffset(state.getValue(this.block.getAdditionalProperty())));
-            BlockState blockState =
-                level.isWaterAt(offset) ? Blocks.WATER.defaultBlockState() : Blocks.AIR.defaultBlockState();
+            BlockState blockState = level.getFluidState(offset).createLegacyBlock();
             level.setBlock(offset, blockState, 27);
         }
         return super.placeBlock(context, state);
