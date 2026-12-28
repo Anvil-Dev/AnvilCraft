@@ -703,6 +703,9 @@ public class CelestialForgingAnvilBlockEntity extends BlockEntity implements Men
         }
     }
 
+    /**
+     * 执行锻星砧每刻服务端逻辑，包括红石同步、天体搜索、引力更新、巨构运行以及清理无天体残留锁定状态。
+     */
     public void serverTick() {
         this.normalizeRedDwarfState();
         this.syncRedstoneSignalIfChanged();
@@ -1440,7 +1443,11 @@ public class CelestialForgingAnvilBlockEntity extends BlockEntity implements Men
         this.toggleLocked(null);
     }
 
-    /// 切换锁定状态。player 为点击解锁的玩家，解锁时向其返还一半建材（自动拆除不返还）。
+    /**
+     * 切换天体锁定状态；恒星演化期间禁止解锁，搜索中、搜索失败或无天体时拒绝锁定并同步客户端状态。
+     *
+     * @param player 执行解锁的玩家，非空时向其返还已建造巨构材料的一半，为 {@code null} 时不返还
+     */
     public void toggleLocked(@Nullable Player player) {
         if (level == null || level.isClientSide()) return;
         if (this.isAcceleratorActive()) {
