@@ -170,6 +170,13 @@ public class CelestialForgingAnvilScreen extends AbstractContainerScreen<Celesti
         getMenu().getBlockEntity().setLocked(v);
     }
 
+    private boolean canToggleLock() {
+        var be = this.getMenu().getBlockEntity();
+        return this.searchState == SearchState.DONE
+            && !be.isSearching()
+            && be.getCelestialBodyData() != null;
+    }
+
     private List<?> searchHistory() {
         return getMenu().getBlockEntity().getSearchHistory();
     }
@@ -362,9 +369,11 @@ public class CelestialForgingAnvilScreen extends AbstractContainerScreen<Celesti
     /// 渲染预览区域下方的上一个/下一个/锁定按钮。
     /// 由 #renderBg 调用，并在指南渲染后再次调用以保持在上层。
     private void renderPreviewBottomButtons(GuiGraphics guiGraphics, int guiLeft, int guiTop, int relX, int relY) {
-        if (this.searchState != SearchState.DONE && this.searchState != SearchState.LOADING) return;
-        boolean hasPrev = getMenu().getBlockEntity().hasPreviousHistory();
-        boolean hasNext = getMenu().getBlockEntity().hasNextHistory();
+        if (this.searchState != SearchState.DONE) {
+            return;
+        }
+        boolean hasPrev = this.getMenu().getBlockEntity().hasPreviousHistory();
+        boolean hasNext = this.getMenu().getBlockEntity().hasNextHistory();
         /// 上一个按钮
         if (hasPrev) {
             boolean hover = this.isOverPrevButton(relX, relY);
@@ -376,9 +385,11 @@ public class CelestialForgingAnvilScreen extends AbstractContainerScreen<Celesti
             this.renderButton(guiGraphics, TEX_NEXT, guiLeft + PV_X + PV_W - 20, guiTop + PV_BOT_Y + 14, 16, 16, hover);
         }
         /// 锁定按钮
-        boolean hoverLock = this.isOverLockButton(relX, relY);
-        ResourceLocation lockTex = this.isLocked() ? TEX_LOCKED : TEX_UNLOCKED;
-        this.renderButton(guiGraphics, lockTex, guiLeft + PV_X + PV_W / 2 - 8, guiTop + PV_BOT_Y + 14, 16, 16, hoverLock);
+        if (this.canToggleLock()) {
+            boolean hoverLock = this.isOverLockButton(relX, relY);
+            ResourceLocation lockTex = this.isLocked() ? TEX_LOCKED : TEX_UNLOCKED;
+            this.renderButton(guiGraphics, lockTex, guiLeft + PV_X + PV_W / 2 - 8, guiTop + PV_BOT_Y + 14, 16, 16, hoverLock);
+        }
     }
 
     /// 渲染精灵图按钮：上半为正常状态，下半为悬停状态。
@@ -1586,9 +1597,9 @@ public class CelestialForgingAnvilScreen extends AbstractContainerScreen<Celesti
                 guiGraphics.renderTooltip(font, Component.translatable("screen.anvilcraft.cfa.search_tooltip"), x, y);
             }
         }
-        if (this.isOverLockButton(relX, relY) && (this.searchState == SearchState.DONE || this.searchState == SearchState.LOADING)) {
+        if (this.isOverLockButton(relX, relY) && this.canToggleLock()) {
             guiGraphics.renderTooltip(
-                font,
+                this.font,
                 Component.translatable(this.isLocked() ? "screen.anvilcraft.cfa.unlock" : "screen.anvilcraft.cfa.lock"),
                 x,
                 y
@@ -1726,8 +1737,8 @@ public class CelestialForgingAnvilScreen extends AbstractContainerScreen<Celesti
             }
             return true;
         }
-        if (this.isOverLockButton(relX, relY) && (this.searchState == SearchState.DONE || this.searchState == SearchState.LOADING)) {
-            if (getMenu().getBlockEntity().isAcceleratorActive()) {
+        if (this.isOverLockButton(relX, relY) && this.canToggleLock()) {
+            if (this.getMenu().getBlockEntity().isAcceleratorActive()) {
                 return true;
             }
             if (this.isLocked() && !hasShiftDown()) {
