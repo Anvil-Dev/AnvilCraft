@@ -687,7 +687,7 @@
   "config.waila.plugin_anvilcraft.warning_percent": "电力警告阈值",
   "curios.identifier.ionocraft_backpack": "飘升机背包",
   "death.attack.anvilcraft.falling_giant_anvil": "%1$s因地面震动共振身亡",
-  "death.attack.anvilcraft.falling_giant_anvil.player": "%1$s在与%2$s战斗时被落下的巨型铁砧震死了",
+  "death.attack.anvilcraft.falling_giant_anvil.player": "%1$s被%2$s震死了",
   "death.attack.anvilcraft.laser": "%1$s被激光射穿了",
   "death.attack.anvilcraft.laser.player": "%1$s在与%2$s战斗时被激光射穿了",
   "death.attack.anvilcraft.laser.item": "%1$s被%2$s用%3$s射穿了",
