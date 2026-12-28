@@ -206,7 +206,7 @@ public final class CelestialTravelManager {
             .setValue(CelestialBackGateBlock.FACING, gateFacing)
             .setValue(CelestialBackGateBlock.WATERLOGGED, reusingGate
                 ? existingGateState.getValue(CelestialBackGateBlock.WATERLOGGED)
-                : destination.getFluidState(returnPos).is(Fluids.WATER));
+                : destination.getFluidState(returnPos).isSourceOfType(Fluids.WATER));
         if (!reusingGate) {
             destination.setBlock(returnPos, gateState, 3);
         } else if (destination.getBlockState(returnPos).getValue(CelestialBackGateBlock.FACING)

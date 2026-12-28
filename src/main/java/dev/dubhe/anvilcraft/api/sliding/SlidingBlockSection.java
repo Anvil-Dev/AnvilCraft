@@ -137,7 +137,7 @@ public final class SlidingBlockSection {
                 this.dropBlock(level, pos, state, info);
                 continue;
             }
-            if (level.getFluidState(pos).getType() == Fluids.WATER
+            if (level.getFluidState(pos).isSourceOfType(Fluids.WATER)
                 && state.hasProperty(BlockStateProperties.WATERLOGGED)) {
                 state = state.setValue(BlockStateProperties.WATERLOGGED, true);
             }

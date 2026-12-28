@@ -69,7 +69,7 @@ public interface IBrokenCrystalsBudding {
                 .setValue(facingProp, chosen)
                 .trySetValue(
                     BlockStateProperties.WATERLOGGED,
-                    budState.getFluidState().getType() == Fluids.WATER
+                    budState.getFluidState().isSourceOfType(Fluids.WATER)
                 )
         );
     }

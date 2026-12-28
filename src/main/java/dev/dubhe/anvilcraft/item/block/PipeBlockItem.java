@@ -447,7 +447,7 @@ public class PipeBlockItem extends Item implements IBlockItem {
             .setValue(PipeBlock.AXIS, axis)
             .setValue(PipeBlock.HAS_END_START, hasEndStart)
             .setValue(PipeBlock.HAS_END_END, hasEndEnd)
-            .setValue(PipeBlock.WATERLOGGED, level.getFluidState(pos).getType() == Fluids.WATER);
+            .setValue(PipeBlock.WATERLOGGED, level.getFluidState(pos).isSourceOfType(Fluids.WATER));
     }
 
     /**

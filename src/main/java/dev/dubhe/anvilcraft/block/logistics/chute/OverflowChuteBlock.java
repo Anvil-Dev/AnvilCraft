@@ -237,7 +237,7 @@ public class OverflowChuteBlock extends WaterloggedChuteBlock implements HammerR
             return null;
         }
         return this.defaultBlockState()
-            .setValue(WATERLOGGED, level.getFluidState(pos).getType() == Fluids.WATER)
+            .setValue(WATERLOGGED, level.getFluidState(pos).isSourceOfType(Fluids.WATER))
             .setValue(FACING, facing)
             .setValue(ENABLED, !level.hasNeighborSignal(pos));
     }

@@ -58,12 +58,7 @@ public class CrabTrapBlock extends Block implements SimpleWaterloggedBlock, IHam
     public BlockState getStateForPlacement(BlockPlaceContext context) {
         return this.defaultBlockState()
             .setValue(CrabTrapBlock.FACING, context.getHorizontalDirection().getOpposite())
-            .setValue(
-                CrabTrapBlock.WATERLOGGED,
-                context.getLevel()
-                    .getFluidState(context.getClickedPos())
-                    .getType()
-                    == Fluids.WATER);
+            .setValue(CrabTrapBlock.WATERLOGGED, context.getLevel().getFluidState(context.getClickedPos()).isSourceOfType(Fluids.WATER));
     }
 
     @Override

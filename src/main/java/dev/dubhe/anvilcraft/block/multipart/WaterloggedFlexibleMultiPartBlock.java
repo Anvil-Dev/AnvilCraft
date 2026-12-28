@@ -41,8 +41,8 @@ public abstract class WaterloggedFlexibleMultiPartBlock<
     }
 
     protected final BlockState waterloggedStateForPlacement(BlockPlaceContext context, BlockState state) {
-        return state.setValue(
-            WaterloggedFlexibleMultiPartBlock.WATERLOGGED, context.getLevel().getFluidState(context.getClickedPos()).is(Fluids.WATER));
+        FluidState fluidState = context.getLevel().getFluidState(context.getClickedPos());
+        return state.setValue(WATERLOGGED, fluidState.isSourceOfType(Fluids.WATER));
     }
 
     @Override
@@ -57,7 +57,7 @@ public abstract class WaterloggedFlexibleMultiPartBlock<
             if (part == state.getValue(this.getPart())) continue;
             BlockPos partPos = pos.offset(this.offsetFrom(state, part));
             BlockState partState = this.placedState(part, state)
-                .setValue(WaterloggedFlexibleMultiPartBlock.WATERLOGGED, level.getFluidState(partPos).is(Fluids.WATER));
+                .setValue(WaterloggedFlexibleMultiPartBlock.WATERLOGGED, level.getFluidState(partPos).isSourceOfType(Fluids.WATER));
             level.setBlockAndUpdate(partPos, partState);
         }
     }

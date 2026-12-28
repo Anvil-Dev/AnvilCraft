@@ -429,8 +429,9 @@ public class ChuteBlock extends WaterloggedChuteBlock implements HammerRotateBeh
         if (facing == Direction.UP) return null;
         boolean success = false;
         boolean tall = false;
+        boolean waterlogged = level.getFluidState(pos).isSourceOfType(Fluids.WATER);
         BlockState result = this.defaultBlockState()
-            .setValue(WATERLOGGED, level.getFluidState(pos).getType() == Fluids.WATER)
+            .setValue(WATERLOGGED, waterlogged)
             .setValue(ChuteBlock.FACING, facing)
             .setValue(ChuteBlock.ENABLED, !level.hasNeighborSignal(pos));
         ChutePlates covers = ChutePlates.at(level, pos);
@@ -471,7 +472,7 @@ public class ChuteBlock extends WaterloggedChuteBlock implements HammerRotateBeh
                 .setValue(SimpleChuteBlock.FACING, facing)
                 .setValue(SimpleChuteBlock.TALL, tall)
                 .setValue(SimpleChuteBlock.ENABLED, !level.hasNeighborSignal(pos))
-                .setValue(SimpleChuteBlock.WATERLOGGED, level.getFluidState(pos).getType() == Fluids.WATER);
+                .setValue(SimpleChuteBlock.WATERLOGGED, waterlogged);
             result = SimpleChuteBlock.withInletModel(result, level, pos);
         }
         return result;

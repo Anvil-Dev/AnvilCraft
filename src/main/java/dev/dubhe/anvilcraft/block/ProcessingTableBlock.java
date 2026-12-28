@@ -110,7 +110,7 @@ public abstract class ProcessingTableBlock extends Block implements
         FluidState fluidState = context.getLevel().getFluidState(pos);
         BlockState state = super.getStateForPlacement(context);
         state = null != state ? state : this.defaultBlockState();
-        return state.setValue(WATERLOGGED, fluidState.getType() == Fluids.WATER);
+        return state.setValue(WATERLOGGED, fluidState.isSourceOfType(Fluids.WATER));
     }
 
     @Override
