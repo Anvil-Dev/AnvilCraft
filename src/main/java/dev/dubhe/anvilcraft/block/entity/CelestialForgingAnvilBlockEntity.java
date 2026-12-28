@@ -687,6 +687,14 @@ public class CelestialForgingAnvilBlockEntity extends BlockEntity implements Men
         this.locked = false;
     }
 
+    private boolean clearOrphanLock() {
+        if (!this.locked || this.isAcceleratorActive() || this.isSearching() || this.celestialBodyData != null) {
+            return false;
+        }
+        this.clearSearchLock();
+        return true;
+    }
+
     /** Marks search state dirty and sends the small block-entity update used by the CFA screen. */
     void markSearchStateChanged() {
         this.setChanged();
@@ -695,6 +703,9 @@ public class CelestialForgingAnvilBlockEntity extends BlockEntity implements Men
         }
     }
 
+    /**
+     * 执行锻星砧每刻服务端逻辑，包括红石同步、天体搜索、引力更新、巨构运行以及清理无天体残留锁定状态。
+     */
     public void serverTick() {
         this.normalizeRedDwarfState();
         this.syncRedstoneSignalIfChanged();
@@ -703,17 +714,16 @@ public class CelestialForgingAnvilBlockEntity extends BlockEntity implements Men
             this.supernovaFlashTicks--;
         }
         this.searchController.serverTick(this);
-        if (this.locked && !this.isAcceleratorActive() && !this.isSearching() && this.celestialBodyData == null) {
-            /// 锁定状态必须绑定有效天体；兼容清理旧版本断电后遗留的锁定状态。
-            this.clearSearchLock();
-            this.markSearchStateChanged();
-        }
 
         /// 管理恒星引力源
         this.updateGravitySource();
 
         /// 巨构建造逻辑（委托给处理类）
         this.megastructureManager.serverTick(this);
+
+        if (this.clearOrphanLock()) {
+            this.markSearchStateChanged();
+        }
     }
 
     /// Updates the physical source from the same geometry used by rendering and contact damage.
@@ -1160,6 +1170,9 @@ public class CelestialForgingAnvilBlockEntity extends BlockEntity implements Men
         this.megastructureManager.loadAdditional(tag, registries);
         // Resolve legacy name/index data once the celestial context and handlers are loaded.
         this.megastructureManager.getActiveId(this);
+        if (this.clearOrphanLock() && this.level != null && !this.level.isClientSide()) {
+            this.setChanged();
+        }
         if (level != null && !level.isClientSide()) {
             level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), 3);
         }
@@ -1317,6 +1330,7 @@ public class CelestialForgingAnvilBlockEntity extends BlockEntity implements Men
         this.supernovaEventSeed = tag.getLong("supernovaEventSeed");
         /// 将巨构建造 NBT 委托给管理器
         this.megastructureManager.readUpdateTag(tag, lookupProvider);
+        this.clearOrphanLock();
     }
 
     public int getAnvilCount(int slot) {
@@ -1429,18 +1443,22 @@ public class CelestialForgingAnvilBlockEntity extends BlockEntity implements Men
         this.toggleLocked(null);
     }
 
-    /// 切换锁定状态。player 为点击解锁的玩家，解锁时向其返还一半建材（自动拆除不返还）。
+    /**
+     * 切换天体锁定状态；恒星演化期间禁止解锁，搜索中、搜索失败或无天体时拒绝锁定并同步客户端状态。
+     *
+     * @param player 执行解锁的玩家，非空时向其返还已建造巨构材料的一半，为 {@code null} 时不返还
+     */
     public void toggleLocked(@Nullable Player player) {
         if (level == null || level.isClientSide()) return;
         if (this.isAcceleratorActive()) {
             /// 星体演化期间无法解锁
             return;
         }
-        if (!this.locked && !this.isSearching() && (this.isSearchFailed()
+        if (!this.locked && (this.isSearching() || this.isSearchFailed()
             || this.celestialBodyData == null)) {
             /// 搜索未产生有效结果时拒绝迟到的锁定请求，并同步清理客户端的乐观状态。
             this.setChanged();
-            level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), 3);
+            this.level.sendBlockUpdated(this.worldPosition, this.getBlockState(), this.getBlockState(), 3);
             return;
         }
         this.locked = !this.locked;

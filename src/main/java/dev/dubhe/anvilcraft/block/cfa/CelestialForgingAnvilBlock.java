@@ -380,6 +380,9 @@ public class CelestialForgingAnvilBlock
         blockEntityTag.remove("colliderLogisticsRoundRobin");
         blockEntityTag.remove("colliderReservedAnvil");
         blockEntityTag.remove("colliderReservedHitBlock");
+        if (!blockEntityTag.contains("celestialBody")) {
+            blockEntityTag.remove("locked");
+        }
         if (!blockEntityTag.isEmpty()) {
             BlockItem.setBlockEntityData(stack, blockEntity.getType(), blockEntityTag);
         }

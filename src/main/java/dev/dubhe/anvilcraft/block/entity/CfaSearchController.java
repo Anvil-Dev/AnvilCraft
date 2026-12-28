@@ -90,6 +90,9 @@ final class CfaSearchController {
             this.searching = false;
             this.match(owner);
             this.failed = owner.getCelestialBodyData() == null;
+            if (this.failed) {
+                owner.clearSearchLock();
+            }
             sync(owner);
         }
     }
@@ -192,6 +195,7 @@ final class CfaSearchController {
             owner.addToSearchHistory(body, resources);
         } else {
             this.ticksRemaining = 0;
+            owner.clearSearchLock();
         }
         consumeSeed(owner, capturedSeedMatches);
         sync(owner);
