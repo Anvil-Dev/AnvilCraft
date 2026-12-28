@@ -156,6 +156,13 @@ public class CelestialForgingAnvilScreen extends AbstractContainerScreen<Celesti
         getMenu().getBlockEntity().setLocked(v);
     }
 
+    private boolean canToggleLock() {
+        var be = this.getMenu().getBlockEntity();
+        return this.searchState == SearchState.DONE
+            && !be.isSearching()
+            && be.getCelestialBodyData() != null;
+    }
+
     private List<?> searchHistory() {
         return getMenu().getBlockEntity().getSearchHistory();
     }
@@ -467,7 +474,7 @@ public class CelestialForgingAnvilScreen extends AbstractContainerScreen<Celesti
         }
 
         // 锁定按钮提示。
-        if (this.isOverLockButton(rx, ry) && (this.searchState == SearchState.DONE || this.searchState == SearchState.LOADING)) {
+        if (this.isOverLockButton(rx, ry) && this.canToggleLock()) {
             graphics.setTooltipForNextFrame(
                 Component.translatable(this.isLocked() ? "screen.anvilcraft.cfa.unlock" : "screen.anvilcraft.cfa.lock"),
                 mouseX, mouseY);
@@ -874,8 +881,10 @@ public class CelestialForgingAnvilScreen extends AbstractContainerScreen<Celesti
 
     private void renderPreviewBottomButtons(GuiGraphicsExtractor graphics, int guiLeft, int guiTop,
                                             int relX, int relY) {
-        if (this.searchState != SearchState.DONE && this.searchState != SearchState.LOADING) return;
-        var be = getMenu().getBlockEntity();
+        if (this.searchState != SearchState.DONE) {
+            return;
+        }
+        var be = this.getMenu().getBlockEntity();
         boolean hasPrev = be.hasPreviousHistory();
         boolean hasNext = be.hasNextHistory();
         // 上一个天体按钮。
@@ -889,9 +898,11 @@ public class CelestialForgingAnvilScreen extends AbstractContainerScreen<Celesti
             this.renderButton(graphics, TEX_NEXT, guiLeft + PV_X + PV_W - 20, guiTop + PV_BOT_Y + 14, 16, 16, hover);
         }
         // 锁定按钮。
-        boolean hoverLock = this.isOverLockButton(relX, relY);
-        Identifier lockTex = this.isLocked() ? TEX_LOCKED : TEX_UNLOCKED;
-        this.renderButton(graphics, lockTex, guiLeft + PV_X + PV_W / 2 - 8, guiTop + PV_BOT_Y + 14, 16, 16, hoverLock);
+        if (this.canToggleLock()) {
+            boolean hoverLock = this.isOverLockButton(relX, relY);
+            Identifier lockTex = this.isLocked() ? TEX_LOCKED : TEX_UNLOCKED;
+            this.renderButton(graphics, lockTex, guiLeft + PV_X + PV_W / 2 - 8, guiTop + PV_BOT_Y + 14, 16, 16, hoverLock);
+        }
     }
 
     @SuppressWarnings("SameParameterValue")
@@ -1173,8 +1184,8 @@ public class CelestialForgingAnvilScreen extends AbstractContainerScreen<Celesti
             this.sendButtonClick(202);
             return true;
         }
-        if (this.isOverLockButton(rx, ry) && (this.searchState == SearchState.DONE || this.searchState == SearchState.LOADING)) {
-            if (getMenu().getBlockEntity().isAcceleratorActive()) {
+        if (this.isOverLockButton(rx, ry) && this.canToggleLock()) {
+            if (this.getMenu().getBlockEntity().isAcceleratorActive()) {
                 return true;
             }
             if (this.isLocked() && !this.minecraft.hasShiftDown()) {

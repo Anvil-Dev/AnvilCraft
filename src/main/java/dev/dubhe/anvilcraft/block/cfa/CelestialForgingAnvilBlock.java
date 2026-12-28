@@ -340,6 +340,9 @@ public class CelestialForgingAnvilBlock
         blockEntityTag.remove("colliderReservedAnvil");
         blockEntityTag.remove("colliderReservedHitBlock");
 
+        if (!blockEntityTag.contains("celestialBody")) {
+            blockEntityTag.remove("locked");
+        }
         if (blockEntityTag.isEmpty()) return;
         TagValueOutput output = TagValueOutput.createWithoutContext(
             new ProblemReporter.ScopedCollector(blockEntity.problemPath(), LogUtils.getLogger()));

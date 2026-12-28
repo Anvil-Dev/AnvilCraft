@@ -696,8 +696,20 @@ public class CelestialForgingAnvilBlockEntity extends BlockEntity
 
     private final CfaGravityController gravityController = new CfaGravityController();
 
+    /// 启动天体锻造搜索；已锁定、搜索中或恒星演化进行中时忽略请求。
     public void startSearch() {
+        if (this.locked || this.isSearching() || this.isAcceleratorActive()) {
+            return;
+        }
         this.searchController.start(this);
+    }
+
+    private boolean clearOrphanLock() {
+        if (!this.locked || this.isAcceleratorActive() || this.isSearching() || this.celestialBodyData != null) {
+            return false;
+        }
+        this.locked = false;
+        return true;
     }
 
     public int getSearchTicksRemaining() {
@@ -716,6 +728,7 @@ public class CelestialForgingAnvilBlockEntity extends BlockEntity
         return this.searchController.isPowerInsufficient();
     }
 
+    /// 执行锻星砧每刻服务端逻辑，包括红石同步、天体搜索、引力更新、巨构运行以及清理无天体残留锁定状态。
     public void serverTick() {
         this.normalizeRedDwarfState();
         this.syncRedstoneSignalIfChanged();
@@ -733,6 +746,11 @@ public class CelestialForgingAnvilBlockEntity extends BlockEntity
 
         // 巨构逻辑由对应处理器负责。
         this.megastructureManager.serverTick(this);
+
+        if (this.clearOrphanLock()) {
+            this.setChanged();
+            this.syncToClient();
+        }
 
         // 服务端超新星闪光计时。
         if (this.supernovaFlashTicks > 0) this.supernovaFlashTicks--;
@@ -1088,6 +1106,9 @@ public class CelestialForgingAnvilBlockEntity extends BlockEntity
         // 最后读取巨构数据，使处理器能够覆盖控制器中的派生状态。
         this.megastructureManager.loadAdditional(input);
         this.megastructureManager.getActiveId(this);
+        if (this.clearOrphanLock() && this.level != null && !this.level.isClientSide()) {
+            this.setChanged();
+        }
         if (this.level != null && !this.level.isClientSide()) {
             this.syncToClient();
         }
@@ -1297,10 +1318,18 @@ public class CelestialForgingAnvilBlockEntity extends BlockEntity
         this.toggleLocked(null);
     }
 
+    /// 切换天体锁定状态；恒星演化期间禁止解锁，搜索中或无天体时拒绝锁定并同步客户端状态。
+    ///
+    /// @param player 执行解锁的玩家；非空时向其返还已建造巨构材料的一半，为 `null` 时不返还
     public void toggleLocked(@Nullable Player player) {
         if (this.level == null || this.level.isClientSide()) return;
         if (this.isAcceleratorActive()) {
             // 恒星演化期间禁止解锁。
+            return;
+        }
+        if (!this.locked && (this.isSearching() || this.celestialBodyData == null)) {
+            this.setChanged();
+            this.syncToClient();
             return;
         }
         this.locked = !this.locked;
