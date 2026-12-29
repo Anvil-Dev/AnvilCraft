@@ -43,7 +43,7 @@ public record ConsumeBurningHeaterFuel(int fuelCostTicks) implements IRecipeOutc
 
         if (!(state.getBlock() instanceof BurningHeaterBlock)) return;
         if (state.getValue(BurningHeaterBlock.LEVEL) != 2) return;
-        LargeCauldronBlockEntity.consumeHeatingFuel(level, heaterPos, this.fuelCostTicks);
+        LargeCauldronBlockEntity.consumeHeatingFuel(context, heaterPos, this.fuelCostTicks);
     }
 
     public static class Type implements IRecipeOutcome.Type<ConsumeBurningHeaterFuel> {

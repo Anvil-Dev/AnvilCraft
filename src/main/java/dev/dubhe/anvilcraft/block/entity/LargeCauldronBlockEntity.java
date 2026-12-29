@@ -795,8 +795,8 @@ public class LargeCauldronBlockEntity extends BlockEntity
             if (!result.itemResult().isEmpty()) {
                 LargeCauldronBlockEntity.insertItem(this.output, result.itemResult());
             }
-            if (result.consumesHeat()) {
-                LargeCauldronBlockEntity.consumeHeatingFuel(level, heatingHelper.orElseThrow(), 240 * 20);
+            if (result.consumesHeat() && level.getBlockEntity(heatingHelper.orElseThrow()) instanceof BurningHeaterBlockEntity heater) {
+                this.chargeHeatingFuel(heater, 240 * 20);
             }
             consumed += result.itemCost();
             processed = true;
@@ -820,19 +820,26 @@ public class LargeCauldronBlockEntity extends BlockEntity
         return CauldronProcessing.matches(CauldronProcessing.SUPER_HEATING, state);
     }
 
-    /** 大炼药锅在本次落砧结束时统一扣费，其他加工直接扣费。 */
-    public static void consumeHeatingFuel(ServerLevel level, BlockPos helper, int ticks) {
+    /** 大炼药锅只统计已提交的加工，防止配方失败时消耗燃料。 */
+    public static void consumeHeatingFuel(InWorldRecipeContext context, BlockPos helper, int ticks) {
+        ServerLevel level = context.getLevel();
         if (!(level.getBlockEntity(helper) instanceof BurningHeaterBlockEntity heater)) {
             return;
         }
         if (level.getBlockEntity(helper.above()) instanceof LargeCauldronBlockEntity cauldron) {
-            var costs = cauldron.getMainPart().heatingCosts;
-            if (costs != null) {
-                costs.merge(heater, ticks, Math::max);
-                return;
-            }
+            var main = cauldron.getMainPart();
+            context.afterCommit(() -> main.chargeHeatingFuel(heater, ticks));
+        } else {
+            heater.consumeBurnTime(ticks);
         }
-        heater.consumeBurnTime(ticks);
+    }
+
+    private void chargeHeatingFuel(BurningHeaterBlockEntity heater, int ticks) {
+        if (this.heatingCosts != null) {
+            this.heatingCosts.merge(heater, ticks, Math::max);
+        } else {
+            heater.consumeBurnTime(ticks);
+        }
     }
 
     private boolean tryProcessFluidMixingRecipe(ServerLevel level) {
