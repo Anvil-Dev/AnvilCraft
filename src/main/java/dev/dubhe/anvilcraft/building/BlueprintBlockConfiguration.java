@@ -6,6 +6,7 @@ import dev.dubhe.anvilcraft.block.entity.ActiveSilencerBlockEntity;
 import dev.dubhe.anvilcraft.block.entity.AdvancedComparatorBlockEntity;
 import dev.dubhe.anvilcraft.block.entity.AutoEnchantingTableBlockEntity;
 import dev.dubhe.anvilcraft.block.entity.BaseChuteBlockEntity;
+import dev.dubhe.anvilcraft.block.entity.CelestialForgingAnvilBlockEntity;
 import dev.dubhe.anvilcraft.block.entity.ChargerBlockEntity;
 import dev.dubhe.anvilcraft.block.entity.DischargerBlockEntity;
 import dev.dubhe.anvilcraft.block.entity.ExpCollectorBlockEntity;
@@ -21,6 +22,7 @@ import dev.dubhe.anvilcraft.block.entity.TeslaTowerBlockEntity;
 import dev.dubhe.anvilcraft.block.entity.TradingStationBlockEntity;
 import dev.dubhe.anvilcraft.block.entity.batch.BaseBatchCraftingBlockEntity;
 import dev.dubhe.anvilcraft.block.entity.batch.BatchCrafterBlockEntity;
+import dev.dubhe.anvilcraft.block.entity.celestial.CelestialBodyType;
 import dev.dubhe.anvilcraft.block.entity.fluid.AbstractPipeBlockEntity;
 import dev.dubhe.anvilcraft.block.entity.fluid.ControlValveBlockEntity;
 import dev.dubhe.anvilcraft.init.item.ModItems;
@@ -102,6 +104,14 @@ public final class BlueprintBlockConfiguration {
             source.remove("ExtraData");
         }
         if (entity instanceof BaseChuteBlockEntity) source.remove("Cooldown");
+        if (entity instanceof CelestialForgingAnvilBlockEntity) {
+            // 增幅器由目标位置的多方块结构决定，已有恒星仍需保留增幅模式以保存天体数据。
+            source.remove("amplifierPresent");
+            String bodyType = source.getCompoundOrEmpty("celestialBody").getStringOr("bodyType", "");
+            if (CelestialBodyType.fromName(bodyType) != CelestialBodyType.STAR) {
+                source.remove("amplified");
+            }
+        }
         if (entity instanceof ChargerBlockEntity || entity instanceof DischargerBlockEntity) {
             remove(source, "TimeLeft", "TimeTotalCache", "PowerValue", "StartupCoolDown",
                 "FeCharging", "FeCharged", "FeDischarging", "FeCooldown");
