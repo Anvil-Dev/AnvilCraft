@@ -5,6 +5,7 @@ import dev.dubhe.anvilcraft.entity.ThrownHeavyHalberdEntity;
 import dev.dubhe.anvilcraft.init.enchantment.ModEnchantmentTags;
 import dev.dubhe.anvilcraft.init.item.ModComponents;
 import dev.dubhe.anvilcraft.item.property.component.Merciless;
+import dev.dubhe.anvilcraft.item.tool.trascendence.TranscendenceHeavyHalberdItem;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
@@ -311,7 +312,9 @@ public abstract class HeavyHalberdItem extends Item implements ProjectileItem, I
         int i = this.getUseDuration(stack, entityLiving) - timeLeft;
         if (i < 10) return false;
         float spinStrength = EnchantmentHelper.getTridentSpinAttackStrength(stack, player);
-        if (spinStrength > 0.0F && !player.isInWaterOrRain()) return false;
+        if (spinStrength > 0 && !this.canUseRiptide(player)) {
+            return false;
+        }
         if (isTooDamagedToUse(stack)) return false;
         Holder<SoundEvent> soundEvent = EnchantmentHelper.pickHighestLevel(stack, EnchantmentEffectComponents.TRIDENT_SOUND)
             .orElse(SoundEvents.TRIDENT_THROW);
@@ -354,6 +357,10 @@ public abstract class HeavyHalberdItem extends Item implements ProjectileItem, I
         return true;
     }
 
+    private boolean canUseRiptide(Player player) {
+        return this instanceof TranscendenceHeavyHalberdItem || player.isInWaterOrRain();
+    }
+
     @Override
     public InteractionResult use(Level level, Player player, InteractionHand hand) {
         ItemStack stack = player.getItemInHand(hand);
@@ -372,7 +379,7 @@ public abstract class HeavyHalberdItem extends Item implements ProjectileItem, I
         if (mode != HeavyHalberdMode.TRIDENT) {
             return InteractionResult.PASS;
         }
-        if (EnchantmentHelper.getTridentSpinAttackStrength(stack, player) > 0.0F && !player.isInWaterOrRain()) {
+        if (EnchantmentHelper.getTridentSpinAttackStrength(stack, player) > 0 && !this.canUseRiptide(player)) {
             return InteractionResult.FAIL;
         }
         player.startUsingItem(hand);
