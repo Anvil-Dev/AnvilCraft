@@ -8,6 +8,7 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.data.tags.TagsProvider;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.level.material.Fluid;
+import net.neoforged.neoforge.common.Tags;
 
 public class FluidTagLoader {
 
@@ -24,6 +25,8 @@ public class FluidTagLoader {
         provider.addTag(ModFluidTags.OIL)
             .add(findResourceKey(ModFluids.OIL.get()))
             .add(findResourceKey(ModFluids.FLOWING_OIL.get()));
+        provider.addTag(Tags.Fluids.HONEY)
+            .add(findResourceKey(ModFluids.HONEY.get()));
         provider.addTag(ModFluidTags.EXPERIENCE)
             .add(findResourceKey(ModFluids.EXP_FLUID.get()))
             .add(findResourceKey(ModFluids.FLOWING_EXP_FLUID.get()));
