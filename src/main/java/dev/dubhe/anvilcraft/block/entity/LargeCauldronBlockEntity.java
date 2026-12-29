@@ -84,7 +84,7 @@ import net.neoforged.neoforge.items.IItemHandler;
 import net.neoforged.neoforge.items.IItemHandlerModifiable;
 import net.neoforged.neoforge.items.ItemHandlerHelper;
 import net.neoforged.neoforge.items.ItemStackHandler;
-import org.jetbrains.annotations.Nullable;
+import org.jspecify.annotations.Nullable;
 
 import java.util.ArrayDeque;
 import java.util.ArrayList;
@@ -136,6 +136,7 @@ public class LargeCauldronBlockEntity extends BlockEntity
     private boolean processingOutput;
     private int lastImpactEntityId = Integer.MIN_VALUE;
     private long lastImpactGameTime = Long.MIN_VALUE;
+    private @Nullable Map<BurningHeaterBlockEntity, Integer> heatingCosts;
     private long recipePreviewGameTime = Long.MIN_VALUE;
     private List<RecipePreview> recipePreviewCache = List.of();
     private boolean droppedContents;
@@ -594,20 +595,34 @@ public class LargeCauldronBlockEntity extends BlockEntity
         main.lastImpactEntityId = entityId;
         main.lastImpactGameTime = gameTime;
 
-        BlockPos base = main.worldPosition.below();
+        // 提前扣费会使剩余燃烧时间不足一批的加热器在加工途中降温。
+        Map<BurningHeaterBlockEntity, Integer> costs = new HashMap<>();
+        var previous = main.heatingCosts;
+        main.heatingCosts = costs;
+        try {
+            main.processImpact(serverLevel, event);
+        } finally {
+            main.heatingCosts = previous;
+            costs.forEach(BurningHeaterBlockEntity::consumeBurnTime);
+        }
+        return true;
+    }
+
+    private void processImpact(ServerLevel serverLevel, AnvilEvent.OnLand event) {
+        BlockPos base = this.worldPosition.below();
         List<BlockPos> helpers = LargeCauldronBlockEntity.findActiveHelpers(serverLevel, base);
         List<RecipePass> itemRecipePasses = helpers.isEmpty()
             ? List.of(RecipePass.ALL)
             : List.of(RecipePass.NON_COMPRESSION, RecipePass.COMPRESSION_ONLY);
-        final List<FluidStack> initialFluids = main.fluids.copyFluids();
+        final List<FluidStack> initialFluids = this.fluids.copyFluids();
         List<Integer> initialOutputSlots = new ArrayList<>();
-        for (int slot = 0; slot < main.output.getSlots(); slot++) {
-            if (!main.output.getStackInSlot(slot).isEmpty()) {
+        for (int slot = 0; slot < this.output.getSlots(); slot++) {
+            if (!this.output.getStackInSlot(slot).isEmpty()) {
                 initialOutputSlots.add(slot);
             }
         }
         int maxProcessEfficiency = AnvilCraft.CONFIG.machines.largeCauldronMaxProcessEfficiency;
-        int processed = main.processInputs(serverLevel, base, helpers, event, itemRecipePasses, maxProcessEfficiency);
+        int processed = this.processInputs(serverLevel, base, helpers, event, itemRecipePasses, maxProcessEfficiency);
         List<BlockPos> centerCandidates = helpers.isEmpty()
             ? List.of(base.below())
             : LargeCauldronBlockEntity.orderedHelpers(base, helpers, base);
@@ -616,10 +631,10 @@ public class LargeCauldronBlockEntity extends BlockEntity
                 if (processed >= maxProcessEfficiency) {
                     break;
                 }
-                if (main.output.getStackInSlot(slot).isEmpty()) {
+                if (this.output.getStackInSlot(slot).isEmpty()) {
                     continue;
                 }
-                RecipeExecution execution = main.tryProcessItemGroup(
+                RecipeExecution execution = this.tryProcessItemGroup(
                     serverLevel,
                     base,
                     centerCandidates,
@@ -641,13 +656,13 @@ public class LargeCauldronBlockEntity extends BlockEntity
             }
         }
 
-        if (main.fluids.hasSameFluids(initialFluids)) {
+        if (this.fluids.hasSameFluids(initialFluids)) {
             while (processed < maxProcessEfficiency) {
-                if (main.tryProcessFluidMixingRecipe(serverLevel)) {
+                if (this.tryProcessFluidMixingRecipe(serverLevel)) {
                     processed++;
                     continue;
                 }
-                RecipeExecution execution = main.tryProcessFluidRecipe(
+                RecipeExecution execution = this.tryProcessFluidRecipe(
                     serverLevel,
                     base,
                     centerCandidates,
@@ -663,7 +678,6 @@ public class LargeCauldronBlockEntity extends BlockEntity
                 processed++;
             }
         }
-        return true;
     }
 
     private int processInputs(
@@ -764,7 +778,9 @@ public class LargeCauldronBlockEntity extends BlockEntity
                 ItemHandlerHelper.insertItem(this.output, result.itemResult(), false);
             }
             if (result.consumesHeat()) {
-                LargeCauldronBlockEntity.consumeHeatingFuel(level, heatingHelper.orElseThrow());
+                LargeCauldronBlockEntity.consumeHeatingFuel(
+                    level, heatingHelper.orElseThrow(), SuperHeatingRecipe.ConsumeFuel.FUEL_COST_TICKS
+                );
             }
             consumed += result.itemCost();
             processed = true;
@@ -786,10 +802,19 @@ public class LargeCauldronBlockEntity extends BlockEntity
         return CauldronProcessing.matches(CauldronProcessing.SUPER_HEATING, state);
     }
 
-    private static void consumeHeatingFuel(ServerLevel level, BlockPos helper) {
-        if (level.getBlockEntity(helper) instanceof BurningHeaterBlockEntity heater) {
-            heater.consumeBurnTime(SuperHeatingRecipe.ConsumeFuel.FUEL_COST_TICKS);
+    /** 大炼药锅在本次落砧结束时统一扣费，其他加工直接扣费。 */
+    public static void consumeHeatingFuel(ServerLevel level, BlockPos helper, int ticks) {
+        if (!(level.getBlockEntity(helper) instanceof BurningHeaterBlockEntity heater)) {
+            return;
         }
+        if (level.getBlockEntity(helper.above()) instanceof LargeCauldronBlockEntity cauldron) {
+            var costs = cauldron.getMainPart().heatingCosts;
+            if (costs != null) {
+                costs.merge(heater, ticks, Math::max);
+                return;
+            }
+        }
+        heater.consumeBurnTime(ticks);
     }
 
     private boolean tryProcessFluidMixingRecipe(ServerLevel level) {

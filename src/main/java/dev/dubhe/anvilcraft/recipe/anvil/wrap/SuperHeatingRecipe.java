@@ -12,7 +12,7 @@ import dev.dubhe.anvilcraft.AnvilCraft;
 import dev.dubhe.anvilcraft.api.recipe.CauldronProcessing;
 import dev.dubhe.anvilcraft.block.BurningHeaterBlock;
 import dev.dubhe.anvilcraft.block.HeaterBlock;
-import dev.dubhe.anvilcraft.block.entity.BurningHeaterBlockEntity;
+import dev.dubhe.anvilcraft.block.entity.LargeCauldronBlockEntity;
 import dev.dubhe.anvilcraft.init.block.ModBlocks;
 import dev.dubhe.anvilcraft.init.item.ModItems;
 import dev.dubhe.anvilcraft.init.recipe.ModRecipeOutcomeTypes;
@@ -332,8 +332,7 @@ public class SuperHeatingRecipe extends AbstractProcessRecipe<SuperHeatingRecipe
             BlockState state = level.getBlockState(heaterPos);
             if (!(state.getBlock() instanceof BurningHeaterBlock)) return;
             if (state.getValue(BurningHeaterBlock.LEVEL) != 2) return;
-            if (!(level.getBlockEntity(heaterPos) instanceof BurningHeaterBlockEntity be)) return;
-            be.consumeBurnTime(FUEL_COST_TICKS);
+            LargeCauldronBlockEntity.consumeHeatingFuel(level, heaterPos, FUEL_COST_TICKS);
         }
 
         public static class Type implements IRecipeOutcome.Type<ConsumeFuel> {
