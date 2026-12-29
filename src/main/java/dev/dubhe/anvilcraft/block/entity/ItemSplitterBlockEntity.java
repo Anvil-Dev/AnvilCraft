@@ -82,26 +82,41 @@ public class ItemSplitterBlockEntity extends BlockEntity implements IItemResourc
     }
 
     public void tick() {
-        if (this.level == null || this.level.isClientSide()) return;
-        if (this.cooldown > 0) this.cooldown--;
-        if (this.cooldown > 0) return;
-        this.cooldown = AnvilCraft.CONFIG.machines.itemSplitterInterval;
-        this.splitToContainers();
+        if (this.level == null || this.level.isClientSide()) {
+            return;
+        }
+        if (this.cooldown > 0) {
+            this.cooldown--;
+        }
+        if (this.cooldown <= 0) {
+            this.splitToContainers();
+        }
     }
 
     public void splitToContainers() {
-        if (this.level == null) return;
+        if (this.level == null) {
+            return;
+        }
+        int total = this.getTotalCount();
+        if (total == 0) {
+            return;
+        }
         List<ResourceHandler<ItemResource>> targets = this.collectReceivableContainers();
-        if (targets.isEmpty()) return;
-        int share = this.getTotalCount() / targets.size();
-        if (share <= 0) return;
+        if (targets.isEmpty() || total < targets.size()) {
+            return;
+        }
+        int share = total / targets.size();
+        boolean moved = false;
         for (ResourceHandler<ItemResource> handler : targets) {
-            this.sendShare(handler, share);
+            moved |= this.sendShare(handler, share);
+        }
+        if (moved) {
+            this.cooldown = AnvilCraft.CONFIG.machines.itemSplitterInterval;
         }
     }
 
     /// 按槽位顺序向目标容器送入指定数量的物品，可以混装多种物品；送不进去的部分留在内部。
-    private void sendShare(ResourceHandler<ItemResource> handler, int share) {
+    private boolean sendShare(ResourceHandler<ItemResource> handler, int share) {
         int remaining = share;
         for (int slot = 0; slot < this.itemHandler.size() && remaining > 0; slot++) {
             ItemResource resource = this.itemHandler.getResource(slot);
@@ -116,6 +131,7 @@ public class ItemSplitterBlockEntity extends BlockEntity implements IItemResourc
                 }
             }
         }
+        return remaining < share;
     }
 
     public boolean splitToSpace(int shares) {
