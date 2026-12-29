@@ -58,8 +58,12 @@ final class ItemCompressDisplay {
                 || count.value() <= 0) {
                 return false;
             }
+            int amount = (int) count.value();
+            if (amount <= 0) {
+                return false;
+            }
             // 分支只抽取一次，命中时整组物品一起产出。
-            var stack = spawn.item().copyWithCount((int) count.value());
+            var stack = spawn.item().copyWithCount(amount);
             outputs.add(new ChanceItemStack(stack, BinomialDistributionGenerator.binomial(1, chance)));
             return true;
         }

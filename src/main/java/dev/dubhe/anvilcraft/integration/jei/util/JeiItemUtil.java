@@ -156,6 +156,14 @@ public class JeiItemUtil {
         }
     }
 
+    /**
+     * 向 JEI 配方布局添加输出槽位并附加数量与概率提示。
+     *
+     * @param builder 配方布局构建器
+     * @param x 槽位横坐标
+     * @param y 槽位纵坐标
+     * @param stack 概率输出物品
+     */
     public static void addOutputSlot(IRecipeLayoutBuilder builder, int x, int y, ChanceItemStack stack) {
         ItemStack itemStack = stack.stack().copy();
         if (stack.count() instanceof ConstantValue) {
