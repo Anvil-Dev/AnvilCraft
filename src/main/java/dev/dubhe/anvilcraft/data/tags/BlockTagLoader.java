@@ -1,9 +1,11 @@
 package dev.dubhe.anvilcraft.data.tags;
 
 import dev.anvilcraft.lib.v2.registrum.providers.RegistrumTagsProvider;
+import dev.dubhe.anvilcraft.AnvilCraft;
 import dev.dubhe.anvilcraft.init.block.ModBlockTags;
 import dev.dubhe.anvilcraft.init.block.ModBlocks;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.world.level.block.Block;
@@ -20,6 +22,14 @@ public class BlockTagLoader {
     ///
     /// @param provider 提供器
     public static void init(RegistrumTagsProvider<Block> provider) {
+        // 高度图按方块标签判断遮挡，沿用原有的实体方块判定以排除导线等无碰撞方块。
+        var heightmap = provider.rawBuilder(BlockTags.BLOCKS_MOTION_IN_HEIGHTMAP);
+        AnvilCraft.REGISTRUM.getAll(Registries.BLOCK).stream()
+            .filter(entry -> entry.get().getStateDefinition().getPossibleStates().stream().anyMatch(state -> state.isSolid()))
+            .map(entry -> entry.getId())
+            .sorted()
+            .forEach(heightmap::addElement);
+
         var copperBlocks = provider.rawBuilder(ModBlockTags.COPPER_BLOCKS);
         Blocks.COPPER_BLOCK.forEach(block -> copperBlocks.addElement(BlockTagLoader.findId(block)));
         provider.rawBuilder(ModBlockTags.REDSTONE_TORCH)
