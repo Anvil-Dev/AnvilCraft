@@ -96,6 +96,7 @@ import net.neoforged.neoforge.fluids.FluidInstance;
 import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 import net.neoforged.neoforge.server.ServerLifecycleHooks;
+import net.neoforged.neoforge.transfer.RangedResourceHandler;
 import net.neoforged.neoforge.transfer.ResourceHandler;
 import net.neoforged.neoforge.transfer.ResourceHandlerUtil;
 import net.neoforged.neoforge.transfer.access.ItemAccess;
@@ -3029,12 +3030,10 @@ public final class StorageServerStub {
                 var acceptor = StoragePortManager.findAcceptor(storageId, fluid);
                 if (acceptor == null) continue;
                 int want = Math.min(amount, budget - poured);
-                try (Transaction transaction = Transaction.openRoot()) {
-                    int extracted = source.extract(index, resource, want, transaction);
-                    if (extracted <= 0) continue;
-                    int inserted = acceptor.insert(resource, extracted, transaction);
-                    if (inserted != extracted) continue;
-                    transaction.commit();
+                // 按端口实际接收量抽取当前槽，储罐不支持部分抽取时由事务回滚。
+                var tank = RangedResourceHandler.ofSingleIndex(source, index);
+                int inserted = ResourceHandlerUtil.move(tank, acceptor, resource::equals, want, null);
+                if (inserted > 0) {
                     moved.add(fluid.copyWithAmount(inserted));
                     poured += inserted;
                 }
