@@ -3001,6 +3001,7 @@
   "tooltip.anvilcraft.item.zinc_ingot": "A piece of lightweight metal",
   "tooltip.anvilcraft.item.zinc_nugget": "A small piece of lightweight metal",
   "tooltip.anvilcraft.item.zinc_pressure_plate": "Output a redstone signal based on the highest percentage of health of the mobs above, also a zinc plate",
+  "tooltip.anvilcraft.item_count": "%s x%s",
   "tooltip.anvilcraft.jade.infinity": "∞",
   "tooltip.anvilcraft.jade.item_detector": "Detection Range: %d",
   "tooltip.anvilcraft.jade.power_information": "Power Grid: %s",
