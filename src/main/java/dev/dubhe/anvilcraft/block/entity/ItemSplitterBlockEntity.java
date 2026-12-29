@@ -81,6 +81,7 @@ public class ItemSplitterBlockEntity extends BlockEntity implements IItemResourc
         }
     }
 
+    /// 服务端每刻递减冷却并在冷却结束后尝试向目标容器分配物品。
     public void tick() {
         if (this.level == null || this.level.isClientSide()) {
             return;
@@ -93,6 +94,7 @@ public class ItemSplitterBlockEntity extends BlockEntity implements IItemResourc
         }
     }
 
+    /// 将内部物品按目标容器数量均分发送；仅在实际送出物品后重置冷却。
     public void splitToContainers() {
         if (this.level == null) {
             return;
@@ -116,6 +118,10 @@ public class ItemSplitterBlockEntity extends BlockEntity implements IItemResourc
     }
 
     /// 按槽位顺序向目标容器送入指定数量的物品，可以混装多种物品；送不进去的部分留在内部。
+    ///
+    /// @param handler 目标容器处理器
+    /// @param share 本次计划分配的物品数量
+    /// @return 实际送出至少一件物品时返回 `true`
     private boolean sendShare(ResourceHandler<ItemResource> handler, int share) {
         int remaining = share;
         for (int slot = 0; slot < this.itemHandler.size() && remaining > 0; slot++) {
