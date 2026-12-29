@@ -1,5 +1,7 @@
 package dev.dubhe.anvilcraft.block.entity;
 
+import com.google.common.collect.Iterables;
+import dev.anvilcraft.lib.v2.recipe.AnvilLibRecipe;
 import dev.anvilcraft.lib.v2.recipe.InWorldRecipe;
 import dev.anvilcraft.lib.v2.recipe.cache.IItemHandlerCache;
 import dev.anvilcraft.lib.v2.recipe.event.InWorldRecipeEvent;
@@ -992,6 +994,15 @@ public class LargeCauldronBlockEntity extends BlockEntity
         return new RecipeExecution(executed, damageAnvil);
     }
 
+    private static int fluidBatchLimit(InWorldRecipe recipe) {
+        for (var predicate : Iterables.concat(recipe.nonConflicting(), recipe.conflicting())) {
+            if (predicate instanceof HasCauldron cauldron && cauldron.consume() > 0) {
+                return Math.min(recipe.maxEfficiency(), AnvilLibRecipe.CONFIG.inWorldRecipeMaxEfficiency);
+            }
+        }
+        return 1;
+    }
+
     private static RecipeExecution triggerOneRecipe(
         ServerLevel level,
         Vec3 contextPos,
@@ -1010,13 +1021,19 @@ public class LargeCauldronBlockEntity extends BlockEntity
             if (context == null) {
                 context = new InWorldRecipeContext(level, contextPos, anvil);
             }
-            if (!recipe.matches(context, level)) {
+            // 物品配方按主原料消耗量分组，纯流体配方在同一个上下文中连续加工一组。
+            int limit = processingInput.isEmpty() ? fluidBatchLimit(recipe) : 1;
+            int batches = 0;
+            while (batches < limit && recipe.matches(context, level)) {
+                recipe.assemble(context, level.registryAccess());
+                NeoForge.EVENT_BUS.post(
+                    new InWorldRecipeEvent(recipe.getType(), holder.id(), recipe, context)
+                );
+                batches++;
+            }
+            if (batches == 0) {
                 continue;
             }
-            recipe.assemble(context, level.registryAccess());
-            NeoForge.EVENT_BUS.post(
-                new InWorldRecipeEvent(recipe.getType(), holder.id(), recipe, context)
-            );
             boolean damageAnvil = context.get(DamageAnvil.DAMAGE_ANVIL);
             GiantAnvilBlock.SUPPRESS_DROPS.set(true);
             try {
@@ -1170,30 +1187,37 @@ public class LargeCauldronBlockEntity extends BlockEntity
         int budget = slot >= 0 ? source.get(slot).getMaxStackSize() : groups;
         while (budget > 0) {
             int used = 0;
+            boolean matched = false;
             for (var holder : recipes) {
                 InWorldRecipe recipe = holder.value();
                 if (!pass.accepts(recipe) || skipCompression && recipe instanceof ItemCompressRecipe
                     || slot >= 0 && !LargeCauldronRecipes.matchesAnchor(recipe, source.get(slot))) {
                     continue;
                 }
-                var match = CauldronPreviewMatcher.match(recipe, new PreviewState(source, slot, fluids, contextPos));
-                if (match == null || (slot >= 0 && !match.usedPrimarySlot)) {
-                    continue;
+                int limit = slot < 0 ? fluidBatchLimit(recipe) : 1;
+                for (int batch = 0; batch < limit; batch++) {
+                    var match = CauldronPreviewMatcher.match(recipe, new PreviewState(source, slot, fluids, contextPos));
+                    if (match == null || (slot >= 0 && !match.usedPrimarySlot)) {
+                        break;
+                    }
+                    if (!match.consumed.isEmpty() || !match.fluidAmounts.isEmpty()) {
+                        var total = totals.computeIfAbsent(holder, ignored -> new Consumption());
+                        match.consumed.forEach((index, count) -> {
+                            ItemStack before = source.get(index);
+                            source.set(index, before.copyWithCount(before.getCount() - count));
+                            total.items.merge(index, count, Integer::sum);
+                        });
+                        match.fluidAmounts.forEach((fluid, amount) -> total.fluids.merge(fluid, amount, Integer::sum));
+                    }
+                    for (int layer = 0; layer < fluids.size(); layer++) {
+                        fluids.set(layer, match.fluids.get(layer));
+                    }
+                    matched = true;
+                    used = slot < 0 ? 1 : match.consumed.getOrDefault(slot, 0);
                 }
-                if (!match.consumed.isEmpty() || !match.fluidAmounts.isEmpty()) {
-                    var total = totals.computeIfAbsent(holder, ignored -> new Consumption());
-                    match.consumed.forEach((index, count) -> {
-                        ItemStack before = source.get(index);
-                        source.set(index, before.copyWithCount(before.getCount() - count));
-                        total.items.merge(index, count, Integer::sum);
-                    });
-                    match.fluidAmounts.forEach((fluid, amount) -> total.fluids.merge(fluid, amount, Integer::sum));
+                if (matched) {
+                    break;
                 }
-                for (int layer = 0; layer < fluids.size(); layer++) {
-                    fluids.set(layer, match.fluids.get(layer));
-                }
-                used = slot < 0 ? 1 : match.consumed.getOrDefault(slot, 0);
-                break;
             }
             if (used == 0) {
                 break;
