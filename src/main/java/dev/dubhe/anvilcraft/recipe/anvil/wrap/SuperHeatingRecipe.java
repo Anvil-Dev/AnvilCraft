@@ -332,7 +332,7 @@ public class SuperHeatingRecipe extends AbstractProcessRecipe<SuperHeatingRecipe
             BlockState state = level.getBlockState(heaterPos);
             if (!(state.getBlock() instanceof BurningHeaterBlock)) return;
             if (state.getValue(BurningHeaterBlock.LEVEL) != 2) return;
-            LargeCauldronBlockEntity.consumeHeatingFuel(level, heaterPos, FUEL_COST_TICKS);
+            LargeCauldronBlockEntity.consumeHeatingFuel(context, heaterPos, FUEL_COST_TICKS);
         }
 
         public static class Type implements IRecipeOutcome.Type<ConsumeFuel> {
