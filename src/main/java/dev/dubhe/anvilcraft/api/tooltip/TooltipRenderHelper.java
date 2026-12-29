@@ -2,6 +2,8 @@ package dev.dubhe.anvilcraft.api.tooltip;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
+import dev.anvilcraft.lib.v2.util.Lazy;
+import dev.anvilcraft.lib.v2.util.Util;
 import dev.dubhe.anvilcraft.api.injection.IGuiGraphicsExtractorExtension;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -18,6 +20,7 @@ import org.joml.Vector2ic;
 import java.util.List;
 
 public class TooltipRenderHelper {
+    private static final Lazy<Boolean> HAS_GNETUM = new Lazy<>(() -> Util.isLoaded("gnetum"));
 
     /// 渲染外框
     public static void renderOutline(
@@ -117,9 +120,16 @@ public class TooltipRenderHelper {
         GuiGraphicsExtractor graphics, Font font, ItemStack itemStack, List<ClientTooltipComponent> components,
         int x, int y, int backgroundColor, int borderTopColor, int borderBottomColor
     ) {
-        ((IGuiGraphicsExtractorExtension) graphics).anvilcraft$deferTooltip(() -> TooltipRenderHelper.extractTooltipWithItemIcon(
+        Runnable tooltip = () -> TooltipRenderHelper.extractTooltipWithItemIcon(
             graphics, font, itemStack, components, x, y, backgroundColor, borderTopColor, borderBottomColor
-        ));
+        );
+        // Gnetum 分帧缓存 HUD 图层，推迟到 applyCursor 才绘制的提示会在复用缓存时消失。
+        if (HAS_GNETUM.get()) {
+            graphics.nextStratum();
+            tooltip.run();
+        } else {
+            ((IGuiGraphicsExtractorExtension) graphics).anvilcraft$deferTooltip(tooltip);
+        }
     }
 
     private static void extractTooltipWithItemIcon(
