@@ -133,7 +133,7 @@ public class TranscendenceGrindstoneScreen extends AbstractContainerScreen<Trans
         if (cost <= 0 || !result.hasItem()) return;
 
         Component component = Component.translatable("screen.anvilcraft.ember_grindstone.cost", cost);
-        int textColor = result.mayPickup(this.player) ? 0x80ff20 : 0xff6060;
+        int textColor = result.mayPickup(this.player) ? 0xFF80FF20 : 0xFFFF6060;
         int x = this.getImageWidth() - 1 - this.font.width(component) - 2;
         graphics.fill(x - 2, 65, this.getImageWidth() - 1, 76, 0x4f000000);
         graphics.text(this.font, component, x, 66, textColor);
