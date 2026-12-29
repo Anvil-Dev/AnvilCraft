@@ -115,7 +115,17 @@ public class TooltipRenderHelper {
             x, y, backgroundColor, borderTopColor, borderBottomColor);
     }
 
-    /** 为包含图标网格等自定义内容的浮窗复用边框与定位逻辑。 */
+    /// 为包含图标网格等自定义内容的浮窗复用边框与定位逻辑；加载 Gnetum 时在当前图层立即绘制。
+    ///
+    /// @param graphics 界面绘制提取器
+    /// @param font 字体
+    /// @param itemStack 图标物品栈
+    /// @param components 提示组件列表
+    /// @param x 横坐标
+    /// @param y 纵坐标
+    /// @param backgroundColor 背景色
+    /// @param borderTopColor 边框顶部颜色
+    /// @param borderBottomColor 边框底部颜色
     public static void renderComponentsWithItemIcon(
         GuiGraphicsExtractor graphics, Font font, ItemStack itemStack, List<ClientTooltipComponent> components,
         int x, int y, int backgroundColor, int borderTopColor, int borderBottomColor
