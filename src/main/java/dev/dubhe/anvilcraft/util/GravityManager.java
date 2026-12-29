@@ -137,6 +137,10 @@ public final class GravityManager {
         return new Vec3(local.x, -entity.getGravity(), local.z);
     }
 
+    /// 判断指定实体是否应用自定义重力体系下的表面摩擦。
+    ///
+    /// @param entity 目标实体
+    /// @return 需要应用自定义表面摩擦时返回 `true`
     public static boolean hasCustomSurfaceFriction(Entity entity) {
         if (entity.noPhysics || entity.isSpectator() || entity.isPassenger()
             || AtmosphereManager.isCreativeFlying(entity) || AccelerateManager.isControlledByRing(entity)
