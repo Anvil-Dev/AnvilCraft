@@ -1,6 +1,7 @@
 package dev.dubhe.anvilcraft.item.abnormal;
 
 import dev.dubhe.anvilcraft.init.item.ModItemTags;
+import dev.dubhe.anvilcraft.inventory.PocketInventory;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Inventory;
@@ -48,6 +49,11 @@ public interface IEnchantedGold {
             ItemStack itemStack = inventory.getItem(i);
             if (!itemStack.is(ModItemTags.ENCHANTED_GOLD)) continue;
             count += itemStack.getCount();
+        }
+        for (ItemStack stack : PocketInventory.items(player)) {
+            if (stack.is(ModItemTags.ENCHANTED_GOLD)) {
+                count += stack.getCount();
+            }
         }
         return count;
     }
