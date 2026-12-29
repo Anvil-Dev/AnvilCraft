@@ -41,9 +41,10 @@ public interface IEnchantedGold {
         return getEnchantedGoldCount(player) > 0;
     }
 
-    /**
-     * 统计玩家携带的附魔金数量
-     */
+    /// 统计玩家背包及有效口袋中携带的附魔金数量。
+    ///
+    /// @param player 目标玩家
+    /// @return 附魔金总数
     static int getEnchantedGoldCount(Player player) {
         Inventory inventory = player.getInventory();
         int count = 0;
