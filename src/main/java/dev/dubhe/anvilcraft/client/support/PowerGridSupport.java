@@ -124,6 +124,11 @@ public class PowerGridSupport {
         return !start.equals(end);
     }
 
+    /// 在启用增强渲染和泛光时提交输电杆连接线，并标记泛光后处理队列。
+    ///
+    /// @param poseStack 变换矩阵栈
+    /// @param collector 渲染提交收集器
+    /// @param camera 相机坐标
     public static void submitEnhancedTransmitterLine(PoseStack poseStack, SubmitNodeCollector collector, Vec3 camera) {
         if (!RenderState.isEnhancedRenderingAvailable() || !RenderState.isBloomEffectEnabled()) return;
         var bloom = ALRPostEffects.getBloomPostEffect();
