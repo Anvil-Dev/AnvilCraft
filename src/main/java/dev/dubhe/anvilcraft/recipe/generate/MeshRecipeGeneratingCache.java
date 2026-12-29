@@ -74,7 +74,10 @@ public class MeshRecipeGeneratingCache extends BaseGeneratingCache<MeshRecipe> {
         return this.buildRecipes(List.of());
     }
 
-    /** 为没有独立过筛配方的树叶生成配方，保留数据包占用的配方标识符。 */
+    /// 为没有独立过筛配方的树叶生成配方，保留数据包占用的配方标识符。
+    ///
+    /// @param existing 已注册的配方集合
+    /// @return 待注册的生成配方列表；无待生成配方时返回空
     public Optional<List<RecipeHolder<MeshRecipe>>> buildRecipes(Collection<RecipeHolder<?>> existing) {
         if (this.leavesAndSaplings.isEmpty()) {
             return Optional.empty();
