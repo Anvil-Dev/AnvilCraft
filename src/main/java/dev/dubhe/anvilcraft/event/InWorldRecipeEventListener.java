@@ -40,7 +40,7 @@ public class InWorldRecipeEventListener {
             manager.getRecipes()
         );
         new MeshRecipeGeneratingCache(manager.anvillib$getRegistries())
-            .buildRecipes()
+            .buildRecipes(manager.getRecipes())
             .ifPresent(recipeHolders -> {
                 for (RecipeHolder<MeshRecipe> holder : recipeHolders) {
                     init.add(new RecipeHolder<>(holder.id(), holder.value()));
