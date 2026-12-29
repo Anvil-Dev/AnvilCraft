@@ -1,5 +1,6 @@
 package dev.dubhe.anvilcraft.event;
 
+import dev.anvilcraft.lib.v2.recipe.init.recipe.LibRecipeTypes;
 import dev.dubhe.anvilcraft.AnvilCraft;
 import dev.dubhe.anvilcraft.init.recipe.ModRecipeTypes;
 import net.minecraft.world.item.crafting.RecipeType;
@@ -14,6 +15,7 @@ public class DatapackSyncEventListener {
         event.sendRecipes(
             RecipeType.CRAFTING,
             RecipeType.STONECUTTING,
+            LibRecipeTypes.IN_WORLD_RECIPE.get(),
             ModRecipeTypes.ANVIL_COLLISION_CRAFT.get(),
             ModRecipeTypes.BLOCK_COMPRESS.get(),
             ModRecipeTypes.BLOCK_CRUSH.get(),
