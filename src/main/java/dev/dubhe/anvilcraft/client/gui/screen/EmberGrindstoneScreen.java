@@ -148,9 +148,9 @@ public class EmberGrindstoneScreen extends AbstractContainerScreen<EmberGrindsto
         if (!result.hasItem()) return;
 
         Component component = Component.translatable("screen.anvilcraft.ember_grindstone.cost", cost);
-        int textColor = 0x80Ff20;
+        int textColor = 0xFF80FF20;
         if (!result.mayPickup(this.player)) {
-            textColor = 0xff6060;
+            textColor = 0xFFFF6060;
         }
 
         int k = this.getImageWidth() - 1 - this.font.width(component) - 2;
