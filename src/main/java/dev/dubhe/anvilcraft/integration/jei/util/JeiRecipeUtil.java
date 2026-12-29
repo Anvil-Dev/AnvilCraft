@@ -80,7 +80,18 @@ public class JeiRecipeUtil {
         return tooltipLines.build();
     }
 
+    /**
+     * 按数值提供器向 JEI 槽位附加数量与概率提示，单次命中默认按单个物品显示。
+     *
+     * @param slot JEI 槽位构建器
+     * @param count 最大数量
+     * @param provider 数量数值提供器
+     */
     public static void addTooltips(IRecipeSlotBuilder slot, int count, NumberProvider provider) {
+        addTooltips(slot, count, provider, 1);
+    }
+
+    static void addTooltips(IRecipeSlotBuilder slot, int count, NumberProvider provider, int stackSize) {
         ImmutableList.Builder<Component> tooltipLines = new ImmutableList.Builder<>();
 
         if (provider instanceof BinomialDistributionGenerator(NumberProvider n, NumberProvider p)) {
@@ -88,10 +99,11 @@ public class JeiRecipeUtil {
                 String chance = FORMATTER.format(NumberProviderUtil.expected(p) * 100);
                 tooltipLines.add(Component.translatable("gui.anvilcraft.category.chance", chance)
                     .withStyle(ChatFormatting.GRAY));
+                addMinMax(tooltipLines, 0, stackSize);
             } else {
                 addAvgOutput(tooltipLines, count * NumberProviderUtil.expected(provider));
+                addMinMax(tooltipLines, 0, getMax(n));
             }
-            addMinMax(tooltipLines, 0, getMax(n));
         } else if (provider.getClass() != ConstantValue.class) {
             double val = count * NumberProviderUtil.expected(provider);
             if (val != -1) {
