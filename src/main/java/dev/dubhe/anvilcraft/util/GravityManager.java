@@ -28,6 +28,7 @@ import net.minecraft.world.entity.item.FallingBlockEntity;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.Projectile;
+import net.minecraft.world.entity.vehicle.VehicleEntity;
 import net.minecraft.world.level.BlockCollisions;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
@@ -223,6 +224,11 @@ public final class GravityManager {
         }
         if (entity instanceof LivingEntity living && living.shouldDiscardFriction()) return false;
         Vec3 gravity = getNetGravityVector(entity);
+        // 部分载具自行计算重力和滑跑速度，原版重力为零时再次施加摩擦会抵消推力。
+        if (entity.isVehicle() && !(entity instanceof LivingEntity) && !(entity instanceof VehicleEntity)
+            && gravity.lengthSqr() <= VECTOR_EPSILON * VECTOR_EPSILON) {
+            return false;
+        }
         return Math.abs(gravity.x) > VECTOR_EPSILON || Math.abs(gravity.z) > VECTOR_EPSILON
             || gravity.y >= -VECTOR_EPSILON;
     }
