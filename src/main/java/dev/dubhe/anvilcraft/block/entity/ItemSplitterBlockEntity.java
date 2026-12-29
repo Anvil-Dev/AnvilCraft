@@ -30,8 +30,8 @@ import java.util.List;
 /**
  * 物品分配器的方块实体。
  *
- * <p>内部有 {@value #SLOT_COUNT} 格容量且可以混装多种物品。正前方有容器时每
- * 8 gt 把内部物品按方块均分给前方连成一线的、还能接收物品的容器；
+ * <p>内部有 {@value #SLOT_COUNT} 格容量且可以混装多种物品。正前方有容器时，
+ * 向前方连续且可接收物品的容器均分，成功后进入冷却。
  * 正前方没有容器时被铁砧砸到，则按铁砧下落高度均分到前方没有遮挡的空间中。
  * 空手右键可以取出内部物品。</p>
  *
@@ -77,16 +77,18 @@ public class ItemSplitterBlockEntity extends BlockEntity implements IItemHandler
     }
 
     /**
-     * 每 8 gt 尝试向正前方的容器均分一次。
+     * 向正前方的容器均分物品，成功后按配置进入冷却。
      */
     public void tick() {
-        if (this.level == null || this.level.isClientSide) return;
+        if (this.level == null || this.level.isClientSide) {
+            return;
+        }
         if (this.cooldown > 0) {
             this.cooldown--;
         }
-        if (this.cooldown > 0) return;
-        this.cooldown = AnvilCraft.CONFIG.machines.itemSplitterInterval;
-        this.splitToContainers();
+        if (this.cooldown <= 0) {
+            this.splitToContainers();
+        }
     }
 
     /**
@@ -97,13 +99,24 @@ public class ItemSplitterBlockEntity extends BlockEntity implements IItemHandler
      * 容器占多个格子就按多个格子计数，因此沿选取方向放置的大箱子会被选取两次。</p>
      */
     public void splitToContainers() {
-        if (this.level == null) return;
+        if (this.level == null) {
+            return;
+        }
+        int total = this.getTotalCount();
+        if (total == 0) {
+            return;
+        }
         List<IItemHandler> targets = this.collectReceivableContainers();
-        if (targets.isEmpty()) return;
-        int share = this.getTotalCount() / targets.size();
-        if (share <= 0) return;
+        if (targets.isEmpty() || total < targets.size()) {
+            return;
+        }
+        int share = total / targets.size();
+        boolean moved = false;
         for (IItemHandler handler : targets) {
-            this.sendShare(handler, share);
+            moved |= this.sendShare(handler, share);
+        }
+        if (moved) {
+            this.cooldown = AnvilCraft.CONFIG.machines.itemSplitterInterval;
         }
     }
 
@@ -114,8 +127,9 @@ public class ItemSplitterBlockEntity extends BlockEntity implements IItemHandler
      *
      * @param handler 目标容器
      * @param share   送入数量上限
+     * @return 目标容器是否接收了物品
      */
-    private void sendShare(IItemHandler handler, int share) {
+    private boolean sendShare(IItemHandler handler, int share) {
         int remaining = share;
         for (int slot = 0; slot < this.itemHandler.getSlots() && remaining > 0; slot++) {
             ItemStack stack = this.itemHandler.getStackInSlot(slot);
@@ -126,9 +140,10 @@ public class ItemSplitterBlockEntity extends BlockEntity implements IItemHandler
             int extracted = this.itemHandler.extractItem(slot, amount, false).getCount();
             if (extracted <= 0) continue;
             ItemStack leftover = ItemHandlerHelper.insertItem(handler, portion.copyWithCount(extracted), false);
-            this.insertBack(leftover);
             remaining -= extracted - leftover.getCount();
+            this.insertBack(leftover);
         }
+        return remaining < share;
     }
 
     /**
