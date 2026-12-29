@@ -2,6 +2,8 @@ package dev.dubhe.anvilcraft.api.tooltip;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
+import dev.anvilcraft.lib.v2.util.Lazy;
+import dev.anvilcraft.lib.v2.util.Util;
 import dev.dubhe.anvilcraft.api.injection.IGuiGraphicsExtractorExtension;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -18,6 +20,7 @@ import org.joml.Vector2ic;
 import java.util.List;
 
 public class TooltipRenderHelper {
+    private static final Lazy<Boolean> HAS_GNETUM = new Lazy<>(() -> Util.isLoaded("gnetum"));
 
     /// 渲染外框
     public static void renderOutline(
@@ -112,14 +115,31 @@ public class TooltipRenderHelper {
             x, y, backgroundColor, borderTopColor, borderBottomColor);
     }
 
-    /** 为包含图标网格等自定义内容的浮窗复用边框与定位逻辑。 */
+    /// 为包含图标网格等自定义内容的浮窗复用边框与定位逻辑；加载 Gnetum 时在当前图层立即绘制。
+    ///
+    /// @param graphics 界面绘制提取器
+    /// @param font 字体
+    /// @param itemStack 图标物品栈
+    /// @param components 提示组件列表
+    /// @param x 横坐标
+    /// @param y 纵坐标
+    /// @param backgroundColor 背景色
+    /// @param borderTopColor 边框顶部颜色
+    /// @param borderBottomColor 边框底部颜色
     public static void renderComponentsWithItemIcon(
         GuiGraphicsExtractor graphics, Font font, ItemStack itemStack, List<ClientTooltipComponent> components,
         int x, int y, int backgroundColor, int borderTopColor, int borderBottomColor
     ) {
-        ((IGuiGraphicsExtractorExtension) graphics).anvilcraft$deferTooltip(() -> TooltipRenderHelper.extractTooltipWithItemIcon(
+        Runnable tooltip = () -> TooltipRenderHelper.extractTooltipWithItemIcon(
             graphics, font, itemStack, components, x, y, backgroundColor, borderTopColor, borderBottomColor
-        ));
+        );
+        // Gnetum 分帧缓存 HUD 图层，推迟到 applyCursor 才绘制的提示会在复用缓存时消失。
+        if (HAS_GNETUM.get()) {
+            graphics.nextStratum();
+            tooltip.run();
+        } else {
+            ((IGuiGraphicsExtractorExtension) graphics).anvilcraft$deferTooltip(tooltip);
+        }
     }
 
     private static void extractTooltipWithItemIcon(
