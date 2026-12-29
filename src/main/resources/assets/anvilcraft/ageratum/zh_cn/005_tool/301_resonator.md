@@ -25,7 +25,7 @@ items:
 - 长按 <key id="key.anvilcraft.switch_tool_mode"/> 呼出轮盘，轮盘上有五个选项
   - 默认选择Auto，加速破坏任意方块
   - 选择对应的工具类型时，只加速破坏对应的方块，但可以执行相应的*去皮*、*耕地*等操作
-- 点按 <key id="key.anvilcraft.switch_tool_mode"/> 可沿工具模式轮盘顺时针切换 (可配置关闭)
+- 默认情况下，点按 <key id="key.anvilcraft.switch_tool_mode"/> 可顺时针切换工具模式。使用超限共振器时，点按会切换相位。要切换工具模式，请长按此键并在轮盘中选择。可在配置中关闭点按切换。
 - 共振挖掘：对任意方块长按右键一小段时间立刻挖掘下来，专治坚硬方块 (<ref item="minecraft:bedrock"/>这类方块除外)，但需要消耗工具 128 点耐久
 
 # 合成

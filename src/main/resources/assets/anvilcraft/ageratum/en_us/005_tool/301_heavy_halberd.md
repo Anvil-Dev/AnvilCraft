@@ -27,7 +27,7 @@ items:
   - Spear mode: right-click to stab (no function in MC versions without spears)
   - Sword mode: right-click to block, reducing physical damage taken
   - <ref item="minecraft:mace"/> mode: right-click has no function, but attack speed is very fast
-- Press <key id="key.anvilcraft.switch_tool_mode"/> to cycle clockwise through the tool mode radial menu (can be disabled in the config)
+- By default, tap <key id="key.anvilcraft.switch_tool_mode"/> to cycle clockwise through tool modes. On the Transcendence Heavy Halberd, tapping switches phases. To switch tool modes, hold the key and choose a mode from the radial menu. You can disable tap switching in the config.
 
 ## Crafting
 
