@@ -12,7 +12,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
-import net.minecraft.world.Containers;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -41,12 +40,10 @@ import net.minecraft.world.level.pathfinder.PathComputationType;
 import net.minecraft.world.level.storage.loot.LootParams;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
-import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.BooleanOp;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
-import net.neoforged.neoforge.items.IItemHandler;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
@@ -207,17 +204,9 @@ public class SimpleMagneticChuteBlock
 
     @Override
     public void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean movedByPiston) {
-        if (!state.is(newState.getBlock())) {
-            if (level.getBlockEntity(pos) instanceof SimpleMagneticChuteBlockEntity oldEntity) {
-                IItemHandler oldHandler = oldEntity.getItemHandler();
-                Vec3 vec3 = oldEntity.getBlockPos().getCenter();
-                for (int slot = 0; slot < oldHandler.getSlots(); slot++) {
-                    Containers.dropItemStack(level, vec3.x, vec3.y, vec3.z, oldHandler.getStackInSlot(slot));
-                }
-                level.updateNeighbourForOutputSignal(pos, this);
-            }
+        if (!state.is(newState.getBlock()) && level.getBlockEntity(pos) instanceof SimpleMagneticChuteBlockEntity chute) {
+            SimpleChuteBlock.moveOrDropItems(level, pos, state, newState, chute.getItemHandler());
         }
-        super.onRemove(state, level, pos, newState, movedByPiston);
     }
 
     @Override

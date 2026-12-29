@@ -4,9 +4,8 @@ import com.mojang.serialization.MapCodec;
 import dev.dubhe.anvilcraft.api.hammer.HammerRotateBehavior;
 import dev.dubhe.anvilcraft.api.hammer.IHammerChangeable;
 import dev.dubhe.anvilcraft.api.hammer.IHammerRemovable;
-import dev.dubhe.anvilcraft.api.itemhandler.ItemHandlerUtil;
-import dev.dubhe.anvilcraft.block.entity.ChuteBlockEntity;
 import dev.dubhe.anvilcraft.block.entity.ChutePlates;
+import dev.dubhe.anvilcraft.block.entity.FullChuteBlockEntity;
 import dev.dubhe.anvilcraft.block.entity.SimpleChuteBlockEntity;
 import dev.dubhe.anvilcraft.init.block.ModBlockEntities;
 import dev.dubhe.anvilcraft.init.block.ModBlocks;
@@ -48,7 +47,7 @@ import net.minecraft.world.phys.shapes.BooleanOp;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
-import net.neoforged.neoforge.items.IItemHandler;
+import net.neoforged.neoforge.items.ItemStackHandler;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
@@ -167,26 +166,27 @@ public class SimpleChuteBlock
 
     @Override
     public void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean movedByPiston) {
-        if (!state.is(newState.getBlock())) {
-            if (level.getBlockEntity(pos) instanceof SimpleChuteBlockEntity oldEntity) {
-                IItemHandler oldHandler = oldEntity.getItemHandler();
-                if (newState.is(ModBlocks.CHUTE.get())) {
-                    level.removeBlockEntity(pos);
-                    level.setBlock(pos, newState, 2);
-                    IItemHandler newHandler = null;
-                    if (level.getBlockEntity(pos) instanceof ChuteBlockEntity newEntity) {
-                        newHandler = newEntity.getItemHandler();
-                    }
-                    ItemHandlerUtil.exportToTarget(oldHandler, 64, stack -> true, newHandler);
-                } else level.removeBlockEntity(pos);
-                Vec3 vec3 = oldEntity.getBlockPos().getCenter();
-                for (int slot = 0; slot < oldHandler.getSlots(); slot++) {
-                    Containers.dropItemStack(level, vec3.x, vec3.y, vec3.z, oldHandler.getStackInSlot(slot));
-                }
-                level.updateNeighbourForOutputSignal(pos, this);
+        if (!state.is(newState.getBlock()) && level.getBlockEntity(pos) instanceof SimpleChuteBlockEntity chute) {
+            moveOrDropItems(level, pos, state, newState, chute.getItemHandler());
+        }
+    }
+
+    static void moveOrDropItems(Level level, BlockPos pos, BlockState state, BlockState newState, ItemStackHandler items) {
+        level.removeBlockEntity(pos);
+        if (ChutePlates.isConversion(state.getBlock(), newState.getBlock())
+            && level.getBlockEntity(pos) instanceof FullChuteBlockEntity target) {
+            // 简易形态只允许自动化写入首槽，形态切换需要保留原有的全部槽位。
+            for (int slot = 0; slot < items.getSlots(); slot++) {
+                target.getItemHandler().setStackInSlot(slot, items.getStackInSlot(slot));
+                items.setStackInSlot(slot, ItemStack.EMPTY);
+            }
+        } else {
+            Vec3 center = pos.getCenter();
+            for (int slot = 0; slot < items.getSlots(); slot++) {
+                Containers.dropItemStack(level, center.x, center.y, center.z, items.getStackInSlot(slot));
             }
         }
-
+        level.updateNeighbourForOutputSignal(pos, state.getBlock());
     }
     
     @Override
