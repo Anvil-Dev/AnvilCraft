@@ -37,8 +37,10 @@ import javax.annotation.Nullable;
 public final class StoragePortTopologies {
     /** 维度 -> 当前 tick 的位置快照。 */
     private static final Map<ResourceKey<Level>, TickCache> CACHE = new HashMap<>();
+    /** 维度 -> 拓扑版本号（仅在实际放置/破坏端口或核心时递增，不在区块加载时清空缓存）。 */
+    private static final Map<ResourceKey<Level>, Long> VERSIONS = new HashMap<>();
 
-    private record TickCache(long tick, Map<BlockPos, ComponentSnapshot> snapshots) {
+    private record TickCache(long tick, long version, Map<BlockPos, ComponentSnapshot> snapshots) {
     }
 
     /** 快照中的端口类型，只记录类型不保留方块实体。 */
@@ -53,7 +55,8 @@ public final class StoragePortTopologies {
         @Nullable BlockPos corePos,
         Set<BlockPos> ports,
         Map<PortKind, Set<BlockPos>> portsByKind,
-        long tick
+        long tick,
+        long version
     ) {
         public ComponentSnapshot {
             ports = Set.copyOf(ports);
@@ -80,9 +83,10 @@ public final class StoragePortTopologies {
         BlockPos key = start.immutable();
         long tick = level.getGameTime();
         ResourceKey<Level> dimension = level.dimension();
+        long version = VERSIONS.getOrDefault(dimension, 0L);
         TickCache tickCache = CACHE.get(dimension);
-        if (tickCache == null || tickCache.tick() != tick) {
-            tickCache = new TickCache(tick, new HashMap<>());
+        if (tickCache == null || tickCache.tick() != tick || tickCache.version() != version) {
+            tickCache = new TickCache(tick, version, new HashMap<>());
             CACHE.put(dimension, tickCache);
         }
         Map<BlockPos, ComponentSnapshot> cache = tickCache.snapshots();
@@ -90,7 +94,7 @@ public final class StoragePortTopologies {
         if (cached != null) {
             return cached;
         }
-        ComponentSnapshot snapshot = scan(serverLevel, tick, key);
+        ComponentSnapshot snapshot = scan(serverLevel, tick, version, key);
         for (BlockPos member : snapshot.ports()) {
             cache.put(member, snapshot);
         }
@@ -149,7 +153,20 @@ public final class StoragePortTopologies {
         return new StoragePortManager.LinkedPorts(snapshot.corePos(), List.copyOf(ports));
     }
 
-    private static ComponentSnapshot scan(ServerLevel level, long tick, BlockPos start) {
+    /**
+     * 在端口或核心方块被实际放置/破坏时失效当前维度的快照缓存并递增版本号。
+     * 不在区块加载（onLoad）时调用，避免大端口网在区块加载风暴中退化为 O(N²) 扫描。
+     */
+    public static void invalidate(Level level) {
+        if (!(level instanceof ServerLevel)) {
+            return;
+        }
+        ResourceKey<Level> dimension = level.dimension();
+        CACHE.remove(dimension);
+        VERSIONS.put(dimension, VERSIONS.getOrDefault(dimension, 0L) + 1L);
+    }
+
+    private static ComponentSnapshot scan(ServerLevel level, long tick, long version, BlockPos start) {
         Set<BlockPos> visited = new HashSet<>();
         Deque<BlockPos> frontier = new ArrayDeque<>();
         LinkedHashSet<BlockPos> cores = new LinkedHashSet<>();
@@ -203,7 +220,7 @@ public final class StoragePortTopologies {
                 portsByKind.computeIfAbsent(kind, ignored -> new LinkedHashSet<>()).add(pos);
             }
         }
-        return new ComponentSnapshot(id, core, ports, portsByKind, tick);
+        return new ComponentSnapshot(id, core, ports, portsByKind, tick, version);
     }
 
     @Nullable
@@ -222,9 +239,10 @@ public final class StoragePortTopologies {
 
     public static void onServerStopped() {
         CACHE.clear();
+        VERSIONS.clear();
     }
 
     private static ComponentSnapshot empty() {
-        return new ComponentSnapshot(null, null, Set.of(), Map.of(), -1L);
+        return new ComponentSnapshot(null, null, Set.of(), Map.of(), -1L, -1L);
     }
 }

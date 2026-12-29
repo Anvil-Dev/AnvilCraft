@@ -2,6 +2,7 @@ package dev.dubhe.anvilcraft.block;
 
 import dev.dubhe.anvilcraft.api.IStoragePort;
 import dev.dubhe.anvilcraft.api.hammer.IHammerRemovable;
+import dev.dubhe.anvilcraft.api.storage.StoragePortTopologies;
 import dev.dubhe.anvilcraft.block.container.storage.HyperdimensionStorageStationBlock;
 import dev.dubhe.anvilcraft.block.state.StoragePortType;
 import net.minecraft.core.BlockPos;
@@ -119,6 +120,22 @@ public abstract class AbstractStoragePortBlock extends BaseEntityBlock implement
         }
         List<IStoragePort> ports = port.interactionPorts(level);
         return port.onClick(ClickAction.PRIMARY, player, InteractionHand.MAIN_HAND, ports);
+    }
+
+    @Override
+    protected void onPlace(BlockState state, Level level, BlockPos pos, BlockState oldState, boolean movedByPiston) {
+        super.onPlace(state, level, pos, oldState, movedByPiston);
+        if (!level.isClientSide && !state.is(oldState.getBlock())) {
+            StoragePortTopologies.invalidate(level);
+        }
+    }
+
+    @Override
+    protected void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean movedByPiston) {
+        super.onRemove(state, level, pos, newState, movedByPiston);
+        if (!level.isClientSide && !state.is(newState.getBlock())) {
+            StoragePortTopologies.invalidate(level);
+        }
     }
 
     @Override

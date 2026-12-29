@@ -90,10 +90,11 @@ public class StoragePortConsolidatorBlockEntity extends BlockEntity
     private UUID fluidTargetCacheStorageId;
     /** 快照对应的端口登记版本 */
     private long fluidTargetCacheVersion = -1L;
-    /** 快照对应的相邻端口数量 */
-    private int fluidTargetCachePorts = -1;
-    /** 已应用的拓扑快照 tick；同一 tick 复用已解析的端口与标记。 */
+    /** 快照对应的相邻流体端口坐标快照 */
+    private List<BlockPos> fluidTargetCachePortPositions = List.of();
+    /** 已应用的拓扑快照 tick 与版本；同 tick 且版本未变时复用已解析的端口与标记。 */
     private long linkedRound = -1L;
+    private long linkedVersion = -1L;
     /** 标记发生变化后只需要在同轮内重建 marks。 */
     private boolean marksDirty;
     /** 直连仓储核心时的输入缓存；未直连时不使用 */
@@ -360,7 +361,7 @@ public class StoragePortConsolidatorBlockEntity extends BlockEntity
             return;
         }
         StoragePortTopologies.ComponentSnapshot snapshot = StoragePortTopologies.snapshot(this.level, this.worldPosition);
-        if (snapshot.tick() == this.linkedRound) {
+        if (snapshot.tick() == this.linkedRound && snapshot.version() == this.linkedVersion) {
             if (this.marksDirty) {
                 this.refreshMarks();
                 this.marksDirty = false;
@@ -369,6 +370,7 @@ public class StoragePortConsolidatorBlockEntity extends BlockEntity
             return;
         }
         this.linkedRound = snapshot.tick();
+        this.linkedVersion = snapshot.version();
         this.marksDirty = false;
         this.ports.clear();
         this.marks.clear();
@@ -376,12 +378,17 @@ public class StoragePortConsolidatorBlockEntity extends BlockEntity
         // 端口集合重算后快照必然过期
         this.invalidateFluidTargets();
         AbstractStoragePortBlock.refreshType(this.level, this.worldPosition, snapshot.corePos());
-        for (BlockPos pos : snapshot.portsByKind().getOrDefault(
-            StoragePortTopologies.PortKind.ITEM_PORT, Set.of())) {
+        List<BlockPos> sortedItemPorts = new ArrayList<>(snapshot.portsByKind().getOrDefault(
+            StoragePortTopologies.PortKind.ITEM_PORT, Set.of()));
+        sortedItemPorts.sort(Comparator.comparingLong(BlockPos::asLong));
+        for (BlockPos pos : sortedItemPorts) {
             if (!this.level.isLoaded(pos)) {
                 continue;
             }
             if (this.level.getBlockEntity(pos) instanceof StoragePortBlockEntity itemPort) {
+                if (!Objects.equals(itemPort.getStorageId(), snapshot.storageId())) {
+                    itemPort.syncLinkFromSnapshot(snapshot);
+                }
                 this.ports.add(pos);
                 this.marks.add(itemPort.getMarkedItem());
             }
@@ -524,7 +531,7 @@ public class StoragePortConsolidatorBlockEntity extends BlockEntity
         if (this.fluidTargetCache != null
             && Objects.equals(this.fluidTargetCacheStorageId, storageId)
             && this.fluidTargetCacheVersion == version
-            && this.fluidTargetCachePorts == this.fluidPorts.size()) {
+            && this.fluidTargetCachePortPositions.equals(this.fluidPorts)) {
             return this.fluidTargetCache;
         }
         List<PortRef> refs = new ArrayList<>();
@@ -572,7 +579,7 @@ public class StoragePortConsolidatorBlockEntity extends BlockEntity
         this.fluidTargetCache = snapshot;
         this.fluidTargetCacheStorageId = storageId;
         this.fluidTargetCacheVersion = version;
-        this.fluidTargetCachePorts = this.fluidPorts.size();
+        this.fluidTargetCachePortPositions = List.copyOf(this.fluidPorts);
         return snapshot;
     }
 
@@ -590,7 +597,7 @@ public class StoragePortConsolidatorBlockEntity extends BlockEntity
     private void invalidateFluidTargets() {
         this.fluidTargetCache = null;
         this.fluidTargetCacheVersion = -1L;
-        this.fluidTargetCachePorts = -1;
+        this.fluidTargetCachePortPositions = List.of();
     }
 
     @Nullable
@@ -631,7 +638,10 @@ public class StoragePortConsolidatorBlockEntity extends BlockEntity
                 result.add(port);
             }
         }
-        result.sort(Comparator.comparing(port -> port.getMarkedItem().isEmpty()));
+        result.sort(
+            Comparator.comparing((StoragePortBlockEntity port) -> port.getMarkedItem().isEmpty())
+                .thenComparingLong(port -> port.getBlockPos().asLong())
+        );
         return result;
     }
 
@@ -728,7 +738,22 @@ public class StoragePortConsolidatorBlockEntity extends BlockEntity
     @Override
     public void onLoad() {
         super.onLoad();
-        this.refreshLinks();
+        // 延后 1 tick 再扫描，避免区块批量加载时邻近端口尚未就绪或引发重复扫描风暴
+        this.linkedRound = -1L;
+        this.linkedVersion = -1L;
+        this.validateCountdown = 1;
+    }
+
+    @Override
+    public void onChunkUnloaded() {
+        super.onChunkUnloaded();
+        if (this.level != null) {
+            StoragePortManager.unregister(this.storageId, this.level.dimension(), this.worldPosition);
+        }
+        this.storageId = null;
+        this.linkedRound = -1L;
+        this.linkedVersion = -1L;
+        this.clearDirectCoreCache();
     }
 
     @Override

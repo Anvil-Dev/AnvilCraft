@@ -125,15 +125,14 @@ public class StoragePortBlockEntity extends BlockEntity implements IItemHandlerH
         @Override
         public ItemStack getStackInSlot(int slot) {
             ItemStack mark = StoragePortBlockEntity.this.markedItem;
-            if (this.linkedMarked()) {
-                return slot == BUFFER_SLOTS ? mark.copyWithCount((int) Math.min(Integer.MAX_VALUE,
+            if (slot == BUFFER_SLOTS) {
+                return this.linkedMarked() ? mark.copyWithCount((int) Math.min(Integer.MAX_VALUE,
                     StoragePortBlockEntity.this.getMarkedStorageCount())) : ItemStack.EMPTY;
             }
             if (slot < 0 || slot >= BUFFER_SLOTS) {
                 return ItemStack.EMPTY;
             }
-            ItemStack stack = StoragePortBlockEntity.this.buffer.getStackInSlot(slot);
-            return mark.isEmpty() || ItemStack.isSameItemSameComponents(mark, stack) ? stack : ItemStack.EMPTY;
+            return StoragePortBlockEntity.this.buffer.getStackInSlot(slot);
         }
 
         @Override
@@ -147,13 +146,18 @@ public class StoragePortBlockEntity extends BlockEntity implements IItemHandlerH
             if (amount <= 0) {
                 return ItemStack.EMPTY;
             }
-            if (this.linkedMarked()) {
+            if (slot == BUFFER_SLOTS) {
+                if (!this.linkedMarked()) {
+                    return ItemStack.EMPTY;
+                }
                 UnlimitedItemStacksResourceHandler core = StoragePortBlockEntity.this.getCoreHandler();
-                return slot == BUFFER_SLOTS && core != null
+                return core != null
                     ? core.extract(StoragePortBlockEntity.this.markedItem, amount, simulate) : ItemStack.EMPTY;
             }
-            return this.getStackInSlot(slot).isEmpty() ? ItemStack.EMPTY
-                : StoragePortBlockEntity.this.buffer.extractItem(slot, amount, simulate);
+            if (slot < 0 || slot >= BUFFER_SLOTS) {
+                return ItemStack.EMPTY;
+            }
+            return StoragePortBlockEntity.this.buffer.extractItem(slot, amount, simulate);
         }
 
         @Override
@@ -512,6 +516,16 @@ public class StoragePortBlockEntity extends BlockEntity implements IItemHandlerH
             return;
         }
         StoragePortTopologies.ComponentSnapshot snapshot = StoragePortTopologies.snapshot(this.level, this.worldPosition);
+        this.syncLinkFromSnapshot(snapshot);
+    }
+
+    /**
+     * 使用已有连通组件快照同步本端口的归属状态，避免与整合器处于不同的 20 tick 校验相位。
+     */
+    void syncLinkFromSnapshot(StoragePortTopologies.ComponentSnapshot snapshot) {
+        if (this.level == null || this.level.isClientSide) {
+            return;
+        }
         BlockPos core = snapshot.corePos();
         UUID id = snapshot.storageId();
         boolean changed = !java.util.Objects.equals(this.storageId, id);
@@ -529,7 +543,11 @@ public class StoragePortBlockEntity extends BlockEntity implements IItemHandlerH
         if (changed && this.working) {
             this.performTransfer(Integer.MAX_VALUE);
         }
+    }
 
+    @Nullable
+    UUID getStorageId() {
+        return this.storageId;
     }
 
     /** 缓存合并只遍历本端口槽位，仓储按物品索引接收。 */
@@ -620,22 +638,17 @@ public class StoragePortBlockEntity extends BlockEntity implements IItemHandlerH
             UnlimitedItemStacksResourceHandler core = this.getCoreHandler();
             if (core != null) {
                 ResourceKey key = ResourceKey.of(mark);
-                if (sharedStorageId != null && sharedStorageId.equals(this.storageId) && !sharedMarks.add(key)) {
-                    return;
+                if (sharedStorageId == null || !sharedStorageId.equals(this.storageId) || sharedMarks.add(key)) {
+                    long count = core.count(mark);
+                    if (count > 0) {
+                        counts.merge(key, count, Long::sum);
+                    }
                 }
-                long count = core.count(mark);
-                if (count > 0) {
-                    counts.merge(key, count, Long::sum);
-                }
-                return;
             }
         }
         for (int slot = 0; slot < BUFFER_SLOTS && counts.size() < maxTypes; slot++) {
             ItemStack stack = this.buffer.getStackInSlot(slot);
             if (stack.isEmpty()) {
-                continue;
-            }
-            if (!mark.isEmpty() && !ItemStack.isSameItemSameComponents(mark, stack)) {
                 continue;
             }
             counts.merge(ResourceKey.of(stack), (long) stack.getCount(), Long::sum);
