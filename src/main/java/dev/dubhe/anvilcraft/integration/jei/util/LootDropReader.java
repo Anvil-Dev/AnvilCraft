@@ -110,6 +110,12 @@ public final class LootDropReader {
                 case CHANCE_WITH_FORTUNE -> result = result
                     .withChance(condition.get("unenchanted_chance").getAsFloat())
                     .withFortune();
+                case "minecraft:table_bonus" -> {
+                    result = result.withChance(condition.getAsJsonArray("chances").get(0).getAsFloat());
+                    if ("minecraft:fortune".equals(condition.get("enchantment").getAsString())) {
+                        result = result.withFortune();
+                    }
+                }
                 case MATCH_TOOL -> result = result.withSilkTouch(isSilkTouch(condition));
                 case INVERTED -> {
                     JsonObject term = condition.getAsJsonObject("term");
