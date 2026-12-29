@@ -266,12 +266,13 @@ public final class StoragePortManager {
         return amountMb - remaining;
     }
 
-    /**
-     * 在同一事务中依次填充所有同种流体端口，使手持储罐能利用它们的合计余量。
-     * 空端口只有明确标记为目标流体时才参与，避免把本应按物品存入的桶自动倒空。
-     */
-    @Nullable
-    public static ResourceHandler<FluidResource> findAcceptor(UUID storageId, FluidStack fluid) {
+    /// 返回可合并填充所有匹配同种流体端口的处理器视图，供调用方在同一事务中依次填充。
+    /// 空端口只有明确标记为目标流体时才参与，避免把本应按物品存入的桶自动倒空。
+    ///
+    /// @param storageId 存储 ID
+    /// @param fluid 待倾入的流体
+    /// @return 可接收的流体处理器视图；无匹配端口时返回 `null`
+    public static @Nullable ResourceHandler<FluidResource> findAcceptor(UUID storageId, FluidStack fluid) {
         List<ResourceHandler<FluidResource>> handlers = new ArrayList<>();
         for (StorageFluidPortBlockEntity port : liveFluidPorts(storageId)) {
             FluidStack marked = port.getMarkedFluid();
