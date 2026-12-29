@@ -1,12 +1,9 @@
 package dev.dubhe.anvilcraft.integration.jei.category.anvil;
 
 import dev.anvilcraft.lib.v2.util.predicate.ChanceItemStack;
-import dev.anvilcraft.lib.v2.util.predicate.ItemIngredientPredicate;
 import dev.dubhe.anvilcraft.AnvilCraft;
 import dev.dubhe.anvilcraft.client.support.RenderSupport;
 import dev.dubhe.anvilcraft.init.block.ModBlocks;
-import dev.dubhe.anvilcraft.init.item.ModDataComponentPredicates;
-import dev.dubhe.anvilcraft.init.item.ModItems;
 import dev.dubhe.anvilcraft.init.recipe.ModRecipeTypes;
 import dev.dubhe.anvilcraft.integration.jei.AnvilCraftJeiPlugin;
 import dev.dubhe.anvilcraft.integration.jei.drawable.DrawableBlockStateIcon;
@@ -15,9 +12,8 @@ import dev.dubhe.anvilcraft.integration.jei.util.JeiItemUtil;
 import dev.dubhe.anvilcraft.integration.jei.util.JeiRecipeUtil;
 import dev.dubhe.anvilcraft.integration.jei.util.JeiRenderHelper;
 import dev.dubhe.anvilcraft.integration.jei.util.JeiSlotUtil;
-import dev.dubhe.anvilcraft.item.property.predicate.ItemSavedEntityPredicate;
 import dev.dubhe.anvilcraft.recipe.anvil.wrap.ItemCompressRecipe;
-import dev.dubhe.anvilcraft.recipe.transform.NumericTagValuePredicate;
+import dev.dubhe.anvilcraft.recipe.sync.RecipesRecord;
 import mezz.jei.api.gui.ITickTimer;
 import mezz.jei.api.gui.builder.IRecipeLayoutBuilder;
 import mezz.jei.api.gui.ingredient.IRecipeSlotsView;
@@ -26,21 +22,14 @@ import mezz.jei.api.recipe.IFocusGroup;
 import mezz.jei.api.recipe.types.IRecipeHolderType;
 import mezz.jei.api.registration.IRecipeCatalystRegistration;
 import mezz.jei.api.registration.IRecipeRegistration;
-import net.minecraft.advancements.predicates.DataComponentMatchers;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.core.component.DataComponentExactPredicate;
-import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.level.block.Blocks;
-import net.neoforged.neoforge.common.Tags;
 
-import java.util.ArrayList;
 import java.util.List;
-import java.util.Map;
 
 public class ItemCompressCategory extends AbstractProgressCategory<ItemCompressRecipe> {
     private final ITickTimer containerTimer;
@@ -107,32 +96,13 @@ public class ItemCompressCategory extends AbstractProgressCategory<ItemCompressR
     }
 
     public static void registerRecipes(IRecipeRegistration registration) {
-        List<RecipeHolder<ItemCompressRecipe>> recipes = new ArrayList<>(
-            JeiRecipeUtil.getRecipeHoldersFromType(ModRecipeTypes.ITEM_COMPRESS.get())
-        );
-        recipes.add(new RecipeHolder<>(
-            ResourceKey.create(Registries.RECIPE, AnvilCraft.of("item_compress/supercapacitor")),
-            specialSupercapacitorRecipe()
-        ));
-        registration.addRecipes(
-            AnvilCraftJeiPlugin.ITEM_COMPRESS, recipes);
-    }
-
-    private static ItemCompressRecipe specialSupercapacitorRecipe() {
-        ItemSavedEntityPredicate creeper = ItemSavedEntityPredicate.of(EntityTypes.CREEPER)
-            .predicate(p -> p.compare(NumericTagValuePredicate.ValueFunction.GREATER_OR_EQUAL).lhs("powered").rhs(1));
-        return ItemCompressRecipe.builder()
-            .requires(BuiltInRegistries.ITEM, Tags.BlockItems.STORAGE_BLOCKS_COPPER.item(), 2)
-            .requires(ItemIngredientPredicate.of(ModBlocks.RESIN_BLOCK.asItem())
-                .hasComponents(new DataComponentMatchers(
-                    DataComponentExactPredicate.builder().build(),
-                    Map.of(ModDataComponentPredicates.SAVED_ENTITY.get(), creeper)
-                ))
-                .build())
-            // 数据配方中充能超电容是 in_world 配方（铁砧落下 50% 概率爆炸 / 50% 产出），
-            // 该 JEI 分类无法直接收集，这里以概率结果表达
-            .result(ModItems.SUPER_CAPACITOR, 0.5f)
-            .buildRecipe();
+        var recipes = JeiRecipeUtil.getRecipeHoldersFromType(ModRecipeTypes.ITEM_COMPRESS.get());
+        var key = ResourceKey.create(Registries.RECIPE, AnvilCraft.of("item_compress/supercapacitor"));
+        var holder = RecipesRecord.CLIENTSIDE.byKey(key);
+        if (holder != null) {
+            ItemCompressDisplay.fromWorldRecipe(holder).ifPresent(recipes::add);
+        }
+        registration.addRecipes(AnvilCraftJeiPlugin.ITEM_COMPRESS, recipes);
     }
 
     public static void registerRecipeCatalysts(IRecipeCatalystRegistration registration) {

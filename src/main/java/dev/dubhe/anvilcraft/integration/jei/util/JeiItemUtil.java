@@ -163,6 +163,6 @@ public class JeiItemUtil {
             template = template.withCount(stack.getMaxCount());
         }
         IRecipeSlotBuilder slot = builder.addSlot(RecipeIngredientRole.OUTPUT, x, y).add(template);
-        JeiRecipeUtil.addTooltips(slot, stack.getMaxCount(), stack.count());
+        JeiRecipeUtil.addTooltips(slot, stack.getMaxCount(), stack.count(), template.count());
     }
 }
