@@ -17,7 +17,6 @@ import net.minecraft.world.item.component.ItemAttributeModifiers;
 
 import java.util.ArrayList;
 import java.util.List;
-import javax.annotation.Nullable;
 
 public class PocketInventory extends SimpleContainer {
     /**
@@ -30,7 +29,6 @@ public class PocketInventory extends SimpleContainer {
     public static final StreamCodec<RegistryFriendlyByteBuf, PocketInventory> STREAM_CODEC = ItemStack.OPTIONAL_STREAM_CODEC
         .apply(ByteBufCodecs.list(MAX_SIZE)).map(PocketInventory::new, PocketInventory::snapshot);
     private List<ItemStack> lastSynced = List.of();
-    private @Nullable ItemStack wornLeggings;
 
     public PocketInventory() {
         super(MAX_SIZE);
@@ -121,10 +119,7 @@ public class PocketInventory extends SimpleContainer {
 
     public void tick(Player player) {
         int capacity = capacity(player);
-        ItemStack equipped = player.getItemBySlot(EquipmentSlot.LEGS);
-        int retained = this.wornLeggings != null && this.wornLeggings != equipped ? 0 : capacity;
-        this.wornLeggings = equipped;
-        for (int slot = retained; slot < MAX_SIZE; slot++) {
+        for (int slot = capacity; slot < MAX_SIZE; slot++) {
             ItemStack returned = this.removeItemNoUpdate(slot);
             if (!returned.isEmpty()) player.getInventory().placeItemBackInInventory(returned);
         }
@@ -133,10 +128,6 @@ public class PocketInventory extends SimpleContainer {
             if (!stack.isEmpty()) stack.inventoryTick(player.level(), player, slot, false);
         }
         this.syncChanges(player);
-    }
-
-    public void rememberLeggings(Player player) {
-        if (this.wornLeggings == null) this.wornLeggings = player.getItemBySlot(EquipmentSlot.LEGS);
     }
 
     public void syncChanges(Player player) {
