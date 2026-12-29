@@ -310,6 +310,7 @@ import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.ColoredFallingBlock;
+import net.minecraft.world.level.block.FireBlock;
 import net.minecraft.world.level.block.HorizontalDirectionalBlock;
 import net.minecraft.world.level.block.LiquidBlock;
 import net.minecraft.world.level.block.RotatedPillarBlock;
@@ -4856,6 +4857,7 @@ public class ModBlocks {
 
     public static final BlockEntry<RotatedPillarBlock> PLYWOOD_BLOCK = REGISTRUM
         .block("plywood", RotatedPillarBlock::new)
+        .onRegister(block -> ((FireBlock) Blocks.FIRE).setFlammable(block, 5, 20))
         .initialProperties(() -> Blocks.OAK_PLANKS)
         .tag(BlockTags.MINEABLE_WITH_AXE, BlockTags.PLANKS)
         .blockstate((ctx, provider) -> {
@@ -4869,6 +4871,7 @@ public class ModBlocks {
 
     public static final BlockEntry<? extends StairBlock> PLYWOOD_STAIRS = REGISTRUM
         .block("plywood_stairs", properties -> new StairBlock(ModBlocks.PLYWOOD_BLOCK.getDefaultState(), properties))
+        .onRegister(block -> ((FireBlock) Blocks.FIRE).setFlammable(block, 5, 20))
         .initialProperties(ModBlocks.PLYWOOD_BLOCK::get)
         .tag(BlockTags.MINEABLE_WITH_AXE, BlockTags.STAIRS, BlockTags.WOODEN_STAIRS)
         .blockstate((ctx, provider) -> {
@@ -4886,6 +4889,7 @@ public class ModBlocks {
 
     public static final BlockEntry<? extends SlabBlock> PLYWOOD_SLAB = REGISTRUM
         .block("plywood_slab", SlabBlock::new)
+        .onRegister(block -> ((FireBlock) Blocks.FIRE).setFlammable(block, 5, 20))
         .initialProperties(ModBlocks.PLYWOOD_BLOCK::get)
         .tag(BlockTags.MINEABLE_WITH_AXE, BlockTags.SLABS, BlockTags.WOODEN_SLABS)
         .blockstate((ctx, provider) -> {
