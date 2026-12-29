@@ -5,7 +5,7 @@ import dev.anvilcraft.lib.v2.recipe.outcome.IRecipeOutcome;
 import dev.anvilcraft.lib.v2.recipe.util.InWorldRecipeContext;
 import dev.anvilcraft.lib.v2.recipe.util.InWorldRecipeData;
 import dev.dubhe.anvilcraft.AnvilCraft;
-import dev.dubhe.anvilcraft.block.entity.BurningHeaterBlockEntity;
+import dev.dubhe.anvilcraft.block.entity.LargeCauldronBlockEntity;
 import dev.dubhe.anvilcraft.block.workstation.BurningHeaterBlock;
 import dev.dubhe.anvilcraft.init.recipe.ModRecipeOutcomeTypes;
 import net.minecraft.core.BlockPos;
@@ -43,9 +43,7 @@ public record ConsumeBurningHeaterFuel(int fuelCostTicks) implements IRecipeOutc
 
         if (!(state.getBlock() instanceof BurningHeaterBlock)) return;
         if (state.getValue(BurningHeaterBlock.LEVEL) != 2) return;
-        if (!(level.getBlockEntity(heaterPos) instanceof BurningHeaterBlockEntity be)) return;
-
-        be.consumeBurnTime(this.fuelCostTicks);
+        LargeCauldronBlockEntity.consumeHeatingFuel(level, heaterPos, this.fuelCostTicks);
     }
 
     public static class Type implements IRecipeOutcome.Type<ConsumeBurningHeaterFuel> {
