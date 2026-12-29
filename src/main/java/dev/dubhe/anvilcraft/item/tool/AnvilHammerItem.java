@@ -208,8 +208,7 @@ public class AnvilHammerItem extends Item {
         if (!(item instanceof AnvilHammerItem anvilHammerItem)) return false;
         if (player.getCooldowns().isOnCooldown(stack)) return false;
         player.getCooldowns().addCooldown(stack, 5);
-        FallingBlockEntity dummyAnvilEntity = new FallingBlockEntity(EntityTypes.FALLING_BLOCK, level);
-        dummyAnvilEntity.blockState = anvilHammerItem.getAnvil().defaultBlockState();
+        FallingBlockEntity dummyAnvilEntity = new HammerAnvil(level, anvilHammerItem.getAnvil());
         if (level instanceof ServerLevel serverLevel) {
             AnvilEvent.OnLand event = new AnvilEvent.OnLand(serverLevel, blockPos.above(), dummyAnvilEntity, player.fallDistance);
             NeoForge.EVENT_BUS.post(event);
@@ -403,6 +402,14 @@ public class AnvilHammerItem extends Item {
 
     protected float getAttackDamageModifierAmount() {
         return 5;
+    }
+
+    /** 区分铁砧锤模拟的落砧和实际下落的铁砧，供配方按触发来源判定。 */
+    public static final class HammerAnvil extends FallingBlockEntity {
+        private HammerAnvil(Level level, Block anvil) {
+            super(EntityTypes.FALLING_BLOCK, level);
+            this.blockState = anvil.defaultBlockState();
+        }
     }
 
     public Block getAnvil() {
