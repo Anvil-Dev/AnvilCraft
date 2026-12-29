@@ -5,6 +5,9 @@ import dev.dubhe.anvilcraft.api.tooltip.ItemTooltipManager;
 
 public class ItemTooltipLang {
     // 禁用行长警告"""
+    /// 初始化物品提示文本的英文语言键。
+    ///
+    /// @param provider 语言数据提供器
     public static void init(RegistrumLangProvider provider) {
         ItemTooltipManager.NEED_TOOLTIP_ITEMS.forEach((item, s) -> provider.add(ItemTooltipManager.getTranslationKey(item), s));
         ItemTooltipManager.getShiftMap().forEach((item, s) -> provider.add(ItemTooltipManager.getTranslationKeyShift(item), s));
