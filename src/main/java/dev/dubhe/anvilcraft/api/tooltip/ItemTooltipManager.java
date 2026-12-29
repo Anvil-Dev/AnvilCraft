@@ -899,7 +899,8 @@ public class ItemTooltipManager {
         ItemTooltipManager.SHIFT.put(
             ModBlocks.HELIOSTATS.asItem(), """
                 Right‑click a Netherite Block or Tungsten Block with the handheld heliostat to set target block
-                After placing the heliostat, it will heat the targeted block during the day, as well as the blocks above it
+                During the day, the target and the blocks directly above and below it reach the same heat tier
+                The blocks two spaces above and below the target are one tier cooler
                 Right‑click a targeted heliostat to inherit its target"""
         );
         ItemTooltipManager.SHIFT.put(
