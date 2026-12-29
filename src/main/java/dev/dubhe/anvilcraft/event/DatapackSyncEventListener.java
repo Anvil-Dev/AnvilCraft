@@ -10,6 +10,9 @@ import net.neoforged.neoforge.event.OnDatapackSyncEvent;
 
 @EventBusSubscriber(modid = AnvilCraft.MOD_ID)
 public class DatapackSyncEventListener {
+    /// 向客户端同步 JEI 与渲染所需的配方类型。
+    ///
+    /// @param event 数据包同步事件
     @SubscribeEvent
     public static void on(OnDatapackSyncEvent event) {
         event.sendRecipes(

@@ -95,6 +95,9 @@ public class ItemCompressCategory extends AbstractProgressCategory<ItemCompressR
         );
     }
 
+    /// 注册物品压缩类别的配方及由世界内配方转换的超电容展示配方。
+    ///
+    /// @param registration JEI 配方注册器
     public static void registerRecipes(IRecipeRegistration registration) {
         var recipes = JeiRecipeUtil.getRecipeHoldersFromType(ModRecipeTypes.ITEM_COMPRESS.get());
         var key = ResourceKey.create(Registries.RECIPE, AnvilCraft.of("item_compress/supercapacitor"));
