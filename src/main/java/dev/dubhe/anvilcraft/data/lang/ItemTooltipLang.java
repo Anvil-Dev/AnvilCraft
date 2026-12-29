@@ -5,6 +5,9 @@ import dev.dubhe.anvilcraft.api.tooltip.ItemTooltipManager;
 
 public class ItemTooltipLang {
     // 禁用行长警告"""
+    /// 初始化物品提示文本的英文语言键。
+    ///
+    /// @param provider 语言数据提供器
     public static void init(RegistrumLangProvider provider) {
         ItemTooltipManager.NEED_TOOLTIP_ITEMS.forEach((item, s) -> provider.add(ItemTooltipManager.getTranslationKey(item), s));
         ItemTooltipManager.getShiftMap().forEach((item, s) -> provider.add(ItemTooltipManager.getTranslationKeyShift(item), s));
@@ -12,6 +15,7 @@ public class ItemTooltipLang {
         provider.add("tooltip.anvilcraft.item.recipe.processing.chance", "%1$s%% Chance");
         provider.add("tooltip.anvilcraft.item.resin_block.resentment", "Resentment: %s%%");
         provider.add("tooltip.anvilcraft.creative_container.content", "Content: %s");
+        provider.add("tooltip.anvilcraft.item_count", "%s x%s");
 
         provider.add("tooltip.anvilcraft.item.structure_tool.line_1", "Developer tool");
         provider.add("tooltip.anvilcraft.item.structure_tool.line_2", "Right click to select an area for multiblock recipe");
