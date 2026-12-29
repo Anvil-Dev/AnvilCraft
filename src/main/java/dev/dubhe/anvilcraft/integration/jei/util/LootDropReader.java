@@ -27,9 +27,9 @@ import java.util.Optional;
 public final class LootDropReader {
     private static final String ITEM_ENTRY = "minecraft:item";
     private static final String CHANCE = "minecraft:random_chance";
-    private static final String CHANCE_WITH_FORTUNE = "anvilcraft:random_chance_with_fortune";
+    private static final String TABLE_BONUS = "minecraft:table_bonus";
     private static final String MATCH_TOOL = "minecraft:match_tool";
-    private static final String INVERTED = "minecraft:inverted";
+    private static final String CAN_SILK_TOUCH = "minecraft:tool/can_silk_touch";
     private static final String SILK_TOUCH = "minecraft:silk_touch";
     private static final String SET_COUNT = "minecraft:set_count";
 
@@ -59,20 +59,20 @@ public final class LootDropReader {
         if (pools == null) return new Parsed(drops, false);
         for (JsonElement poolElement : pools) {
             JsonObject pool = poolElement.getAsJsonObject();
-            Condition poolCondition = readConditions(pool.getAsJsonArray("conditions"));
+            Condition poolCondition = readCondition(pool.get("condition"));
             JsonArray entries = pool.getAsJsonArray("entries");
             if (entries == null) continue;
             for (JsonElement entryElement : entries) {
                 JsonObject entry = entryElement.getAsJsonObject();
                 if (!entry.has("name") || !ITEM_ENTRY.equals(entry.get("type").getAsString())) continue;
-                Condition condition = poolCondition.merge(readConditions(entry.getAsJsonArray("conditions")));
+                Condition condition = poolCondition.merge(readCondition(entry.get("condition")));
                 if (condition.silkTouchOnly()) {
                     silkTouch = true;
                     continue;
                 }
                 Item item = readItem(entry.get("name").getAsString());
                 drops.add(new DropEntry(
-                    new ItemStack(item, readCount(entry.getAsJsonArray("functions"))),
+                    new ItemStack(item, readCount(entry.getAsJsonObject("modifier"))),
                     condition.chance(),
                     condition.fortune()
                 ));
@@ -87,42 +87,31 @@ public final class LootDropReader {
         return BuiltInRegistries.ITEM.get(id).map(Holder.Reference::value).orElse(null);
     }
 
-    private static int readCount(@Nullable JsonArray functions) {
-        int count = 1;
-        if (functions == null) return count;
-        for (JsonElement element : functions) {
-            JsonObject function = element.getAsJsonObject();
-            if (!SET_COUNT.equals(function.get("function").getAsString())) continue;
-            JsonElement value = function.get("count");
-            if (value != null && value.isJsonPrimitive()) count = value.getAsInt();
+    private static int readCount(@Nullable JsonObject modifier) {
+        if (modifier == null || !SET_COUNT.equals(modifier.get("type").getAsString())) {
+            return 1;
         }
-        return count;
+        JsonElement count = modifier.get("count");
+        return count.isJsonPrimitive() ? count.getAsInt() : 1;
     }
 
-    private static Condition readConditions(@Nullable JsonArray conditions) {
-        Condition result = Condition.DEFAULT;
-        if (conditions == null) return result;
-        for (JsonElement element : conditions) {
-            JsonObject condition = element.getAsJsonObject();
-            String type = condition.get("condition").getAsString();
-            switch (type) {
-                case CHANCE -> result = result.withChance(condition.get("chance").getAsFloat());
-                case CHANCE_WITH_FORTUNE -> result = result
-                    .withChance(condition.get("unenchanted_chance").getAsFloat())
-                    .withFortune();
-                case MATCH_TOOL -> result = result.withSilkTouch(isSilkTouch(condition));
-                case INVERTED -> {
-                    JsonObject term = condition.getAsJsonObject("term");
-                    if (term != null && MATCH_TOOL.equals(term.get("condition").getAsString())
-                        && isSilkTouch(term)) {
-                        result = result.withSilkTouch(false);
-                    }
-                }
-                default -> {
-                }
-            }
+    private static Condition readCondition(@Nullable JsonElement element) {
+        if (element == null) {
+            return Condition.DEFAULT;
         }
-        return result;
+        if (element.isJsonPrimitive()) {
+            return Condition.DEFAULT.withSilkTouch(CAN_SILK_TOUCH.equals(element.getAsString()));
+        }
+        JsonObject condition = element.getAsJsonObject();
+        return switch (condition.get("type").getAsString()) {
+            case CHANCE -> Condition.DEFAULT.withChance(condition.get("chance").getAsFloat());
+            case TABLE_BONUS -> {
+                Condition bonus = Condition.DEFAULT.withChance(condition.getAsJsonArray("chances").get(0).getAsFloat());
+                yield "minecraft:fortune".equals(condition.get("enchantment").getAsString()) ? bonus.withFortune() : bonus;
+            }
+            case MATCH_TOOL -> Condition.DEFAULT.withSilkTouch(isSilkTouch(condition));
+            default -> Condition.DEFAULT;
+        };
     }
 
     private static boolean isSilkTouch(JsonObject matchTool) {
