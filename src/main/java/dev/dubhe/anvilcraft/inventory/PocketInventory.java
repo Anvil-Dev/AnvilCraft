@@ -14,7 +14,6 @@ import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.ItemAttributeModifiers;
-import org.jspecify.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -30,7 +29,6 @@ public class PocketInventory extends SimpleContainer {
     public static final StreamCodec<RegistryFriendlyByteBuf, PocketInventory> STREAM_CODEC = ItemStack.OPTIONAL_STREAM_CODEC
         .apply(ByteBufCodecs.list(PocketInventory.MAX_SIZE)).map(PocketInventory::new, PocketInventory::snapshot);
     private List<ItemStack> lastSynced = List.of();
-    private @Nullable ItemStack wornLeggings;
 
     public PocketInventory() {
         super(PocketInventory.MAX_SIZE);
@@ -125,12 +123,12 @@ public class PocketInventory extends SimpleContainer {
         return result;
     }
 
+    /// 每刻回退超出当前容量的口袋物品，触发有效槽位物品刻更新并同步变更。
+    ///
+    /// @param player 目标玩家
     public void tick(Player player) {
         int capacity = PocketInventory.capacity(player);
-        ItemStack equipped = player.getItemBySlot(EquipmentSlot.LEGS);
-        int retained = this.wornLeggings != null && this.wornLeggings != equipped ? 0 : capacity;
-        this.wornLeggings = equipped;
-        for (int slot = retained; slot < PocketInventory.MAX_SIZE; slot++) {
+        for (int slot = capacity; slot < PocketInventory.MAX_SIZE; slot++) {
             ItemStack returned = this.removeItemNoUpdate(slot);
             if (!returned.isEmpty()) {
                 player.getInventory().placeItemBackInInventory(returned);
@@ -143,12 +141,6 @@ public class PocketInventory extends SimpleContainer {
             }
         }
         this.syncChanges(player);
-    }
-
-    public void rememberLeggings(Player player) {
-        if (this.wornLeggings == null) {
-            this.wornLeggings = player.getItemBySlot(EquipmentSlot.LEGS);
-        }
     }
 
     public void syncChanges(Player player) {
