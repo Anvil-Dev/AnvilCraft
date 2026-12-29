@@ -240,15 +240,13 @@ public final class StoragePortManager {
     }
 
     /**
-     * 找一个<b>已在存放同种流体</b>的端口处理器，用于把桶装流体自动倾倒进仓储。
+     * 查找仍可接收目标流体的端口，让储罐在后续倾倒时跳过已满的端口。
      *
-     * <p>按 #4792：只倾倒入「有相同流体」的端口；没有对应端口时返回 {@code null}，
-     * 由调用方把桶作为普通物品存入。因此本方法<b>不</b>回退到空端口——否则空端口会把
-     * 桶装流体直接吃掉，桶再也无法以物品形式入库。</p>
+     * 空端口只有明确标记为目标流体时才参与，避免把本应按物品存入的桶自动倒空。
      *
      * @param storageId 存储 ID
      * @param fluid     待倾入的流体
-     * @return 可接收的流体处理器；没有存放同种流体的端口时返回 {@code null}
+     * @return 可接收的流体处理器；没有匹配且可接收的端口时返回 {@code null}
      */
     @Nullable
     public static IFluidHandler findAcceptor(UUID storageId, FluidStack fluid) {
@@ -259,15 +257,12 @@ public final class StoragePortManager {
                 continue;
             }
             FluidStack stored = port.getFluid();
-            if (!stored.isEmpty()) {
-                if (FluidStack.isSameFluidSameComponents(stored, fluid)) {
-                    return port.getFluidHandler();
-                }
+            if (stored.isEmpty() ? marked.isEmpty() : !FluidStack.isSameFluidSameComponents(stored, fluid)) {
                 continue;
             }
-            // 空端口只有已被标记成该流体时才接收，否则无法从 UI 灌入
-            if (!marked.isEmpty()) {
-                return port.getFluidHandler();
+            IFluidHandler handler = port.getFluidHandler();
+            if (handler.fill(fluid, IFluidHandler.FluidAction.SIMULATE) > 0) {
+                return handler;
             }
         }
         return null;
