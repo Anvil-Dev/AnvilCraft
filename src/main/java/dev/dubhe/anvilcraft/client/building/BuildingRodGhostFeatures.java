@@ -15,6 +15,7 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.neoforged.neoforge.client.model.pipeline.VertexConsumerWrapper;
 
 import java.util.LinkedHashMap;
+import java.util.List;
 
 final class BuildingRodGhostFeatures extends MultiBufferSource.BufferSource implements AutoCloseable {
     private int alpha;
@@ -22,6 +23,13 @@ final class BuildingRodGhostFeatures extends MultiBufferSource.BufferSource impl
 
     BuildingRodGhostFeatures() {
         super(new ByteBufferBuilder(65536), new LinkedHashMap<>());
+        // 物品渲染器会同时写入光效层和基础层，切换共享缓冲区会使先取得的光效顶点缓冲区失效。
+        for (RenderType type : List.of(
+            RenderType.armorEntityGlint(), RenderType.glint(), RenderType.glintTranslucent(),
+            RenderType.entityGlint(), RenderType.entityGlintDirect()
+        )) {
+            this.fixedBuffers.put(BuildingRodRenderTypes.ghost(type), new ByteBufferBuilder(type.bufferSize()));
+        }
     }
 
     void renderPreview(BlockEntity entity, PoseStack pose, int alpha) {
@@ -81,5 +89,6 @@ final class BuildingRodGhostFeatures extends MultiBufferSource.BufferSource impl
     @Override
     public void close() {
         this.sharedBuffer.close();
+        this.fixedBuffers.values().forEach(ByteBufferBuilder::close);
     }
 }
