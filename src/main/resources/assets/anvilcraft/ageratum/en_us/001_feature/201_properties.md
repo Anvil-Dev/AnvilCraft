@@ -49,5 +49,5 @@ For tools such as the <ref item="anvilcraft:transcendence_resonator"/> that have
 # Providence
 
 - Comes from [Transcendium Tools](../002_material/312_transcendium.md)
-- When a tool with **Providence** triggers an allowlisted enchantment, there is a 25% chance to trigger it again, and a 5% chance to trigger it twice more (dropping three heads at once or catching three fish at once is possible)
+- When a tool with **Providence** triggers an allowlisted enchantment, it has a 25% chance to trigger it again by default. That includes a 20% chance of one extra trigger and a 5% chance of two extra triggers, for up to three in total.
   - Currently supported enchantments: Fortune, Looting, Beheading, Thorns, Luck of the Sea, Disintegration
