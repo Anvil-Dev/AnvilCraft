@@ -597,6 +597,10 @@ public class LargeCauldronBlockEntity extends BlockEntity
         return ClientboundBlockEntityDataPacket.create(this);
     }
 
+    /// 处理巨型铁砧砸击大炼药锅事件，并按本次整次砸击统一结算燃烧加热器耗时。
+    ///
+    /// @param event 铁砧落地事件
+    /// @return 是否已由大炼药锅接管该次落地事件
     public boolean handleGiantAnvilImpact(AnvilEvent.OnLand event) {
         LargeCauldronBlockEntity main = this.getMainPart();
         Level level = main.level;
@@ -823,7 +827,11 @@ public class LargeCauldronBlockEntity extends BlockEntity
         return CauldronProcessing.matches(CauldronProcessing.SUPER_HEATING, state);
     }
 
-    /** 大炼药锅只统计已提交的加工，防止配方失败时消耗燃料。 */
+    /// 扣除加热辅助方块的燃烧时间；大炼药锅路径仅统计已提交的加工，防止配方失败时消耗燃料。
+    ///
+    /// @param context 配方执行上下文
+    /// @param helper 加热辅助方块坐标
+    /// @param ticks 需要消耗的燃烧刻数
     public static void consumeHeatingFuel(InWorldRecipeContext context, BlockPos helper, int ticks) {
         ServerLevel level = context.getLevel();
         if (!(level.getBlockEntity(helper) instanceof BurningHeaterBlockEntity heater)) {
