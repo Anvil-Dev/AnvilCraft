@@ -8,6 +8,7 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.tags.TagBuilder;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.Fluids;
+import net.neoforged.neoforge.common.Tags;
 
 public class FluidTagLoader {
 
@@ -33,6 +34,8 @@ public class FluidTagLoader {
         provider.rawBuilder(ModFluidTags.OIL)
             .addElement(ModFluids.OIL.getId())
             .addElement(ModFluids.FLOWING_OIL.getId());
+        provider.rawBuilder(Tags.Fluids.HONEY)
+            .addElement(ModFluids.HONEY.getId());
         provider.rawBuilder(ModFluidTags.EXPERIENCE)
             .addElement(ModFluids.EXP_FLUID.getId())
             .addElement(ModFluids.FLOWING_EXP_FLUID.getId());
