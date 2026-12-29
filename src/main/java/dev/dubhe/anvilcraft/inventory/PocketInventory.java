@@ -124,6 +124,9 @@ public class PocketInventory extends SimpleContainer {
         return result;
     }
 
+    /// 每刻回退超出当前容量的口袋物品，触发有效槽位物品刻更新并同步变更。
+    ///
+    /// @param player 目标玩家
     public void tick(Player player) {
         int capacity = PocketInventory.capacity(player);
         for (int slot = capacity; slot < PocketInventory.MAX_SIZE; slot++) {
