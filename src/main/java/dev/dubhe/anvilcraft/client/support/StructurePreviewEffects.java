@@ -133,6 +133,8 @@ public record StructurePreviewEffects(
         float u1 = (float) width / effect.getGlitchOutputTarget().width;
         float v1 = (float) height / effect.getGlitchOutputTarget().height;
         int tint = ARGB.white(Math.clamp(opacity / 0.85f, 0.0f, 1.0f));
+        // 同一层的纹理会按哈希值排序，扫描效果必须在原始预览之后混合。
+        guiState.up();
         guiState.addBlitToCurrentLayer(new BlitRenderState(
             GuiPipeline.TEXTURED_PREMULTIPLIED_ALPHA,
             TextureSetup.singleTexture(processed, effect.getSampler()),
