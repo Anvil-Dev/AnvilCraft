@@ -5,6 +5,8 @@
   "compatibilityLevel": "JAVA_21",
   "mixins": [
     "compat.FtbUltimineMixin",
+    "compat.QuarkPistonMixin",
+    "compat.SupplementariesPistonMixin",
     "AnvilBlockMixin",
     "AnvilMenuMixin",
     "ArmorSlotMixin",
