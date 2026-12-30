@@ -2,8 +2,8 @@
 minecraft = "1.21.1"
 neoForge = "21.1.238"
 
-anvillib = "2.0.1+snapshot.824"
-ageratum = "1.0.1+build.217"
+anvillib = "2.0.1+snapshot.832"
+ageratum = "1.0.1+build.226"
 
 jei = "19.70.0.469"
 jade = "15.10.5+neoforge"
