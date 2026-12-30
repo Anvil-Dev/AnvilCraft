@@ -52,6 +52,8 @@ public final class TerminalOverlayEventListener {
             return;
         }
         if (creativePending) {
+            CONSUMED_KEYS.add(event.getKeyEvent().key());
+            Minecraft.getInstance().setLastInputType(InputType.MOUSE);
             event.setCanceled(true);
             return;
         }
@@ -59,6 +61,9 @@ public final class TerminalOverlayEventListener {
             return;
         }
         var key = event.getKeyEvent();
+        if (!key.repeat()) {
+            CONSUMED_KEYS.remove(key.key());
+        }
         boolean repeatTab = key.isCycleFocus() && key.repeat() && CONSUMED_KEYS.contains(key.key());
         if (repeatTab || TerminalRemoteOverlay.keyPressed(key)) {
             CONSUMED_KEYS.add(key.key());
