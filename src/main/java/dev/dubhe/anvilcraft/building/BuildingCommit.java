@@ -1,7 +1,9 @@
 package dev.dubhe.anvilcraft.building;
 
+import dev.anvilcraft.lib.v2.multiblock.dynamic.DynamicMultiblockManager;
 import dev.dubhe.anvilcraft.block.RedstoneWireBlock;
 import dev.dubhe.anvilcraft.block.RedstoneWireNetworkManager;
+import dev.dubhe.anvilcraft.block.cfa.CelestialForgingAnvilBlock;
 import dev.dubhe.anvilcraft.block.entity.PulseGeneratorBlockEntity;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -126,6 +128,23 @@ public final class BuildingCommit {
             for (var direction : Direction.values()) {
                 BlockPos neighbor = pos.relative(direction);
                 level.neighborChanged(pos, level.getBlockState(neighbor).getBlock(), neighbor);
+            }
+        }
+        // 放置事件早于静默写入，待邻居更新结束后只在锻星砧主方块检测一次增幅器。
+        for (var cell : cells) {
+            if (!(cell.state().getBlock() instanceof CelestialForgingAnvilBlock anvil) || !anvil.isMainPart(cell.state())) {
+                continue;
+            }
+            BlockPos pos = cell.pos();
+            BlockState state = level.getBlockState(pos);
+            if (!state.is(anvil) || !anvil.isMainPart(state)) {
+                continue;
+            }
+            DynamicMultiblockManager.onPlace(level, pos, state);
+            var multiblock = DynamicMultiblockManager.get(level).getAt(pos);
+            // 新注册的结构默认为未成型，首次检测失败时不会触发解体回调。
+            if (multiblock != null && !multiblock.isFormed()) {
+                anvil.onUnformed(level, multiblock);
             }
         }
     }
