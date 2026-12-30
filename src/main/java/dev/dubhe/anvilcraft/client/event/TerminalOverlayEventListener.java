@@ -7,6 +7,8 @@ import dev.dubhe.anvilcraft.client.init.ModKeyMappings;
 import dev.dubhe.anvilcraft.client.rpc.StorageTerminalClientStub;
 import dev.dubhe.anvilcraft.client.support.TerminalRemoteOverlay;
 import dev.dubhe.anvilcraft.item.TerminalItem;
+import it.unimi.dsi.fastutil.ints.IntOpenHashSet;
+import it.unimi.dsi.fastutil.ints.IntSet;
 import net.minecraft.client.InputType;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.Screen;
@@ -28,6 +30,7 @@ import org.jspecify.annotations.Nullable;
 
 @EventBusSubscriber(modid = AnvilCraft.MOD_ID, value = Dist.CLIENT)
 public final class TerminalOverlayEventListener {
+    private static final IntSet CONSUMED_KEYS = new IntOpenHashSet();
     private static boolean inserting;
     private static boolean creativePending;
     private static long generation;
@@ -40,26 +43,36 @@ public final class TerminalOverlayEventListener {
         return screen instanceof AbstractContainerScreen<?> && !(screen instanceof StorageScreen);
     }
 
+    /// 终端浮窗需要鼠标悬停，搜索框消费按键后恢复原版提前切换的输入模式。
+    ///
+    /// @param event 屏幕按键按下事件
     @SubscribeEvent(priority = EventPriority.HIGHEST)
     public static void onKey(ScreenEvent.KeyPressed.Pre event) {
-        if (ModKeyMappings.isDebugChordActive()) return;
-        if (eligible(event.getScreen()) && TerminalRemoteOverlay.isHovering() && event.getKeyEvent().isCycleFocus()) {
-            // 原版在派发屏幕按键事件前就会隐藏鼠标，终端搜索需要保留悬停的槽位。
-            Minecraft.getInstance().setLastInputType(InputType.MOUSE);
-            if (event.getKeyEvent().repeat()) {
-                event.setCanceled(true);
-                return;
-            }
+        if (ModKeyMappings.isDebugChordActive()) {
+            return;
         }
-        if (creativePending || eligible(event.getScreen()) && TerminalRemoteOverlay.keyPressed(event.getKeyEvent())) {
+        if (creativePending) {
+            event.setCanceled(true);
+            return;
+        }
+        if (!eligible(event.getScreen())) {
+            return;
+        }
+        var key = event.getKeyEvent();
+        boolean repeatTab = key.isCycleFocus() && key.repeat() && CONSUMED_KEYS.contains(key.key());
+        if (repeatTab || TerminalRemoteOverlay.keyPressed(key)) {
+            CONSUMED_KEYS.add(key.key());
+            Minecraft.getInstance().setLastInputType(InputType.MOUSE);
             event.setCanceled(true);
         }
     }
 
+    /// 原版在松键时也会切换输入模式，只处理浮窗已消费的按键。
+    ///
+    /// @param event 屏幕按键释放事件
     @SubscribeEvent(priority = EventPriority.HIGHEST)
     public static void onKeyReleased(ScreenEvent.KeyReleased.Pre event) {
-        if (eligible(event.getScreen()) && TerminalRemoteOverlay.isHovering()
-            && event.getKeyEvent().isCycleFocus() && !ModKeyMappings.isDebugChordActive()) {
+        if (CONSUMED_KEYS.remove(event.getKeyEvent().key())) {
             Minecraft.getInstance().setLastInputType(InputType.MOUSE);
             event.setCanceled(true);
         }
@@ -243,6 +256,7 @@ public final class TerminalOverlayEventListener {
 
     private static void clear() {
         generation++;
+        CONSUMED_KEYS.clear();
         inserting = false;
         creativePending = false;
         consumedButton = -1;
