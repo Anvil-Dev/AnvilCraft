@@ -4,6 +4,7 @@ import com.google.common.collect.HashBasedTable;
 import com.google.common.collect.MultimapBuilder;
 import com.google.common.collect.SetMultimap;
 import com.google.common.collect.Table;
+import dev.anvilcraft.lib.v2.util.predicate.ItemIngredientPredicate;
 import dev.dubhe.anvilcraft.AnvilCraft;
 import dev.dubhe.anvilcraft.recipe.anvil.wrap.MeshRecipe;
 import net.minecraft.core.Holder;
@@ -23,9 +24,12 @@ import net.minecraft.world.level.block.SaplingBlock;
 import org.slf4j.Logger;
 
 import java.util.ArrayList;
+import java.util.Collection;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 
 public class MeshRecipeGeneratingCache extends BaseGeneratingCache<MeshRecipe> {
     private static final Logger logger = logger();
@@ -67,21 +71,47 @@ public class MeshRecipeGeneratingCache extends BaseGeneratingCache<MeshRecipe> {
 
     @Override
     public Optional<List<RecipeHolder<MeshRecipe>>> buildRecipes() {
-        if (this.leavesAndSaplings.isEmpty()) return Optional.empty();
+        return this.buildRecipes(List.of());
+    }
+
+    /**
+     * 为没有独立过筛配方的树叶生成配方，保留数据包占用的配方标识符。
+     *
+     * @param existing 已注册的配方集合
+     * @return 待注册的生成配方列表；无待生成配方时返回空
+     */
+    public Optional<List<RecipeHolder<MeshRecipe>>> buildRecipes(Collection<RecipeHolder<?>> existing) {
+        if (this.leavesAndSaplings.isEmpty()) {
+            return Optional.empty();
+        }
+        Set<ResourceLocation> ids = new HashSet<>();
+        List<ItemIngredientPredicate> inputs = new ArrayList<>();
+        for (var holder : existing) {
+            ids.add(holder.id());
+            if (holder.value() instanceof MeshRecipe recipe && recipe.getInputItems().size() == 1) {
+                inputs.add(recipe.getInputItems().getFirst());
+            }
+        }
 
         List<RecipeHolder<MeshRecipe>> recipeHolders = new ArrayList<>();
 
         for (Item leaves : this.leavesAndSaplings.keySet()) {
             Optional<ResourceKey<Item>> leavesKey = BuiltInRegistries.ITEM.getResourceKey(leaves);
-            if (leavesKey.isEmpty()) continue;
+            if (leavesKey.isEmpty()) {
+                continue;
+            }
+            var leavesId = leavesKey.get().location();
+            var newId = AnvilCraft.of("mesh/generated/%s/%s".formatted(leavesId.getNamespace(), leavesId.getPath()));
+            var stack = leaves.getDefaultInstance();
+            if (ids.contains(newId) || inputs.stream().anyMatch(input -> input.testIgnoreCount(stack))) {
+                continue;
+            }
             MeshRecipe.Builder recipeBuilder = MeshRecipe.builder()
                 .requires(leaves)
                 .result(leaves.getDefaultInstance(), 0.5f);
             for (Item sapling : this.leavesAndSaplings.get(leaves)) {
                 recipeBuilder.result(sapling.getDefaultInstance(), 0.2f);
             }
-            ResourceLocation leavesId = leavesKey.get().location();
-            ResourceLocation newId = AnvilCraft.of("mesh/generated/%s/%s".formatted(leavesId.getNamespace(), leavesId.getPath()));
             recipeHolders.add(new RecipeHolder<>(newId, recipeBuilder.buildRecipe()));
         }
 

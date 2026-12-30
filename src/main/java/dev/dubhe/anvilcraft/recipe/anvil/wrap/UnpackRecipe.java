@@ -1,7 +1,9 @@
 package dev.dubhe.anvilcraft.recipe.anvil.wrap;
 
+import dev.anvilcraft.lib.v2.recipe.cache.ItemCache;
 import dev.anvilcraft.lib.v2.recipe.outcome.function.ApplyTagToComponent;
 import dev.anvilcraft.lib.v2.recipe.predicate.function.SaveComponentToTag;
+import dev.anvilcraft.lib.v2.recipe.util.InWorldRecipeContext;
 import dev.anvilcraft.lib.v2.util.predicate.BlockStatePredicate;
 import dev.anvilcraft.lib.v2.util.predicate.ChanceItemStack;
 import dev.anvilcraft.lib.v2.util.predicate.ItemIngredientPredicate;
@@ -16,6 +18,7 @@ import net.minecraft.core.component.DataComponents;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.crafting.RecipeSerializer;
 import net.minecraft.world.item.crafting.RecipeType;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.TrapDoorBlock;
 import net.minecraft.world.level.block.state.properties.Half;
@@ -31,6 +34,7 @@ import java.util.List;
  */
 @Getter
 public class UnpackRecipe extends AbstractProcessRecipe<UnpackRecipe> {
+    private static final Vec3 INPUT_RANGE = new Vec3(1, 0.25, 1);
     private static final ResourceLocation FLUID_TANK_DATA_PATH = AnvilCraft.of("fluid_tank_minecart_data");
 
     /**
@@ -46,6 +50,18 @@ public class UnpackRecipe extends AbstractProcessRecipe<UnpackRecipe> {
         super(createProperty(itemIngredients, results));
     }
 
+    @Override
+    public boolean matches(InWorldRecipeContext context, Level level) {
+        // 所有解包配方使用同一输入范围，空台仍需检查范围内的掉落物和其他可用物品来源。
+        if (!this.getInputItems().isEmpty() && context.computeByIdentity(INPUT_RANGE, () -> {
+            ItemCache cache = context.computeIfAbsent(ItemCache.ITEM_CACHE);
+            return cache.getInput(stack -> !stack.isEmpty(), context.getPos(), INPUT_RANGE).getCount() == 0;
+        })) {
+            return false;
+        }
+        return super.matches(context, level);
+    }
+
     private static Property createProperty(
         List<ItemIngredientPredicate> itemIngredients,
         List<ChanceItemStack> results
@@ -54,7 +70,7 @@ public class UnpackRecipe extends AbstractProcessRecipe<UnpackRecipe> {
         ModBlocks.UNPACKING_TABLE.get();
         Property property = new Property()
             .setItemInputOffset(Vec3.ZERO)
-            .setItemInputRange(new Vec3(1.0, 0.25, 1.0))
+            .setItemInputRange(INPUT_RANGE)
             .setInputItems(itemIngredients)
             .setItemOutputOffset(new Vec3(0.0, -1.0, 0.0))
             .setResultItems(results)

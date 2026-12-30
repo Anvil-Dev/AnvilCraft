@@ -173,14 +173,6 @@ public class FishTankBlockEntity extends BlockEntity implements IItemHandlerHold
         }
 
         @Override
-        protected int getStackLimit(int slot, ItemStack stack) {
-            if (slot < 8) {
-                return this.getSlotLimit(slot);
-            }
-            return Math.min(this.getSlotLimit(slot), stack.getMaxStackSize());
-        }
-
-        @Override
         public void setSize(int size) {
         }
 
@@ -200,31 +192,8 @@ public class FishTankBlockEntity extends BlockEntity implements IItemHandlerHold
 
         @Override
         public ItemStack insertItem(int slot, ItemStack stack, boolean simulate) {
-            if (stack.isEmpty()) return ItemStack.EMPTY;
-            if (!this.isItemValid(slot, stack)) return stack;
             this.validateSlotIndex(slot);
-
-            ItemStack existing = this.getStackInSlot(slot);
-            int limit = this.getStackLimit(slot, stack);
-
-            if (!existing.isEmpty()) {
-                if (!ItemStack.isSameItemSameComponents(stack, existing)) return stack;
-
-                limit -= existing.getCount();
-            }
-
-            if (limit <= 0) return stack;
-
-            boolean reachedLimit = stack.getCount() > limit;
-            if (!simulate) {
-                if (existing.isEmpty()) {
-                    this.setStackInSlot(slot, reachedLimit ? stack.copyWithCount(limit) : stack);
-                } else {
-                    existing.grow(reachedLimit ? limit : stack.getCount());
-                }
-                this.onContentsChanged(slot);
-            }
-            return reachedLimit ? stack.copyWithCount(stack.getCount() - limit) : ItemStack.EMPTY;
+            return slot < 8 ? stack : FishTankBlockEntity.this.input.insertItem(slot - 8, stack, simulate);
         }
 
         @Override

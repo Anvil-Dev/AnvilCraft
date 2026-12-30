@@ -27,7 +27,7 @@ items:
   - 矛模式：右键戳刺 (没有矛的MC低版本无功能)
   - 剑模式：右键格挡，减少受到的物理伤害
   - <ref item="minecraft:mace"/>模式：右键无功能，但攻速很快
-- 点按 <key id="key.anvilcraft.switch_tool_mode"/> 可沿工具模式轮盘顺时针切换 (可配置关闭)
+- 默认情况下，点按 <key id="key.anvilcraft.switch_tool_mode"/> 可顺时针切换工具模式。使用超限重戟时，点按会切换相位。要切换工具模式，请长按此键并在轮盘中选择。可在配置中关闭点按切换。
 
 ## 合成
 

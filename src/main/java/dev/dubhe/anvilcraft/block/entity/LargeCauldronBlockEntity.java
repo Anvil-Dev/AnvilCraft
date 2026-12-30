@@ -1,5 +1,7 @@
 package dev.dubhe.anvilcraft.block.entity;
 
+import com.google.common.collect.Iterables;
+import dev.anvilcraft.lib.v2.recipe.AnvilLibRecipe;
 import dev.anvilcraft.lib.v2.recipe.InWorldRecipe;
 import dev.anvilcraft.lib.v2.recipe.cache.IItemHandlerCache;
 import dev.anvilcraft.lib.v2.recipe.event.InWorldRecipeEvent;
@@ -84,7 +86,7 @@ import net.neoforged.neoforge.items.IItemHandler;
 import net.neoforged.neoforge.items.IItemHandlerModifiable;
 import net.neoforged.neoforge.items.ItemHandlerHelper;
 import net.neoforged.neoforge.items.ItemStackHandler;
-import org.jetbrains.annotations.Nullable;
+import org.jspecify.annotations.Nullable;
 
 import java.util.ArrayDeque;
 import java.util.ArrayList;
@@ -136,6 +138,7 @@ public class LargeCauldronBlockEntity extends BlockEntity
     private boolean processingOutput;
     private int lastImpactEntityId = Integer.MIN_VALUE;
     private long lastImpactGameTime = Long.MIN_VALUE;
+    private @Nullable Map<BurningHeaterBlockEntity, Integer> heatingCosts;
     private long recipePreviewGameTime = Long.MIN_VALUE;
     private List<RecipePreview> recipePreviewCache = List.of();
     private boolean droppedContents;
@@ -574,6 +577,12 @@ public class LargeCauldronBlockEntity extends BlockEntity
         return ClientboundBlockEntityDataPacket.create(this);
     }
 
+    /**
+     * 处理巨型铁砧砸击大炼药锅事件，并按本次整次砸击统一结算燃烧加热器耗时。
+     *
+     * @param event 铁砧落地事件
+     * @return 是否已由大炼药锅接管该次落地事件
+     */
     public boolean handleGiantAnvilImpact(AnvilEvent.OnLand event) {
         LargeCauldronBlockEntity main = this.getMainPart();
         Level level = main.level;
@@ -594,20 +603,34 @@ public class LargeCauldronBlockEntity extends BlockEntity
         main.lastImpactEntityId = entityId;
         main.lastImpactGameTime = gameTime;
 
-        BlockPos base = main.worldPosition.below();
+        // 提前扣费会使剩余燃烧时间不足一批的加热器在加工途中降温。
+        Map<BurningHeaterBlockEntity, Integer> costs = new HashMap<>();
+        var previous = main.heatingCosts;
+        main.heatingCosts = costs;
+        try {
+            main.processImpact(serverLevel, event);
+        } finally {
+            main.heatingCosts = previous;
+            costs.forEach(BurningHeaterBlockEntity::consumeBurnTime);
+        }
+        return true;
+    }
+
+    private void processImpact(ServerLevel serverLevel, AnvilEvent.OnLand event) {
+        BlockPos base = this.worldPosition.below();
         List<BlockPos> helpers = LargeCauldronBlockEntity.findActiveHelpers(serverLevel, base);
         List<RecipePass> itemRecipePasses = helpers.isEmpty()
             ? List.of(RecipePass.ALL)
             : List.of(RecipePass.NON_COMPRESSION, RecipePass.COMPRESSION_ONLY);
-        final List<FluidStack> initialFluids = main.fluids.copyFluids();
+        final List<FluidStack> initialFluids = this.fluids.copyFluids();
         List<Integer> initialOutputSlots = new ArrayList<>();
-        for (int slot = 0; slot < main.output.getSlots(); slot++) {
-            if (!main.output.getStackInSlot(slot).isEmpty()) {
+        for (int slot = 0; slot < this.output.getSlots(); slot++) {
+            if (!this.output.getStackInSlot(slot).isEmpty()) {
                 initialOutputSlots.add(slot);
             }
         }
         int maxProcessEfficiency = AnvilCraft.CONFIG.machines.largeCauldronMaxProcessEfficiency;
-        int processed = main.processInputs(serverLevel, base, helpers, event, itemRecipePasses, maxProcessEfficiency);
+        int processed = this.processInputs(serverLevel, base, helpers, event, itemRecipePasses, maxProcessEfficiency);
         List<BlockPos> centerCandidates = helpers.isEmpty()
             ? List.of(base.below())
             : LargeCauldronBlockEntity.orderedHelpers(base, helpers, base);
@@ -616,10 +639,10 @@ public class LargeCauldronBlockEntity extends BlockEntity
                 if (processed >= maxProcessEfficiency) {
                     break;
                 }
-                if (main.output.getStackInSlot(slot).isEmpty()) {
+                if (this.output.getStackInSlot(slot).isEmpty()) {
                     continue;
                 }
-                RecipeExecution execution = main.tryProcessItemGroup(
+                RecipeExecution execution = this.tryProcessItemGroup(
                     serverLevel,
                     base,
                     centerCandidates,
@@ -641,13 +664,13 @@ public class LargeCauldronBlockEntity extends BlockEntity
             }
         }
 
-        if (main.fluids.hasSameFluids(initialFluids)) {
+        if (this.fluids.hasSameFluids(initialFluids)) {
             while (processed < maxProcessEfficiency) {
-                if (main.tryProcessFluidMixingRecipe(serverLevel)) {
+                if (this.tryProcessFluidMixingRecipe(serverLevel)) {
                     processed++;
                     continue;
                 }
-                RecipeExecution execution = main.tryProcessFluidRecipe(
+                RecipeExecution execution = this.tryProcessFluidRecipe(
                     serverLevel,
                     base,
                     centerCandidates,
@@ -663,7 +686,6 @@ public class LargeCauldronBlockEntity extends BlockEntity
                 processed++;
             }
         }
-        return true;
     }
 
     private int processInputs(
@@ -763,8 +785,8 @@ public class LargeCauldronBlockEntity extends BlockEntity
             if (!result.itemResult().isEmpty()) {
                 ItemHandlerHelper.insertItem(this.output, result.itemResult(), false);
             }
-            if (result.consumesHeat()) {
-                LargeCauldronBlockEntity.consumeHeatingFuel(level, heatingHelper.orElseThrow());
+            if (result.consumesHeat() && level.getBlockEntity(heatingHelper.orElseThrow()) instanceof BurningHeaterBlockEntity heater) {
+                this.chargeHeatingFuel(heater, SuperHeatingRecipe.ConsumeFuel.FUEL_COST_TICKS);
             }
             consumed += result.itemCost();
             processed = true;
@@ -786,9 +808,31 @@ public class LargeCauldronBlockEntity extends BlockEntity
         return CauldronProcessing.matches(CauldronProcessing.SUPER_HEATING, state);
     }
 
-    private static void consumeHeatingFuel(ServerLevel level, BlockPos helper) {
-        if (level.getBlockEntity(helper) instanceof BurningHeaterBlockEntity heater) {
-            heater.consumeBurnTime(SuperHeatingRecipe.ConsumeFuel.FUEL_COST_TICKS);
+    /**
+     * 扣除加热辅助方块的燃烧时间；大炼药锅路径仅统计已提交的加工，防止配方失败时消耗燃料。
+     *
+     * @param context 配方执行上下文
+     * @param helper 加热辅助方块坐标
+     * @param ticks 需要消耗的燃烧刻数
+     */
+    public static void consumeHeatingFuel(InWorldRecipeContext context, BlockPos helper, int ticks) {
+        ServerLevel level = context.getLevel();
+        if (!(level.getBlockEntity(helper) instanceof BurningHeaterBlockEntity heater)) {
+            return;
+        }
+        if (level.getBlockEntity(helper.above()) instanceof LargeCauldronBlockEntity cauldron) {
+            var main = cauldron.getMainPart();
+            context.afterCommit(() -> main.chargeHeatingFuel(heater, ticks));
+        } else {
+            heater.consumeBurnTime(ticks);
+        }
+    }
+
+    private void chargeHeatingFuel(BurningHeaterBlockEntity heater, int ticks) {
+        if (this.heatingCosts != null) {
+            this.heatingCosts.merge(heater, ticks, Math::max);
+        } else {
+            heater.consumeBurnTime(ticks);
         }
     }
 
@@ -992,6 +1036,15 @@ public class LargeCauldronBlockEntity extends BlockEntity
         return new RecipeExecution(executed, damageAnvil);
     }
 
+    private static int fluidBatchLimit(InWorldRecipe recipe) {
+        for (var predicate : Iterables.concat(recipe.nonConflicting(), recipe.conflicting())) {
+            if (predicate instanceof HasCauldron cauldron && cauldron.consume() > 0) {
+                return Math.min(recipe.maxEfficiency(), AnvilLibRecipe.CONFIG.inWorldRecipeMaxEfficiency);
+            }
+        }
+        return 1;
+    }
+
     private static RecipeExecution triggerOneRecipe(
         ServerLevel level,
         Vec3 contextPos,
@@ -1010,13 +1063,19 @@ public class LargeCauldronBlockEntity extends BlockEntity
             if (context == null) {
                 context = new InWorldRecipeContext(level, contextPos, anvil);
             }
-            if (!recipe.matches(context, level)) {
+            // 物品配方按主原料消耗量分组，纯流体配方在同一个上下文中连续加工一组。
+            int limit = processingInput.isEmpty() ? fluidBatchLimit(recipe) : 1;
+            int batches = 0;
+            while (batches < limit && recipe.matches(context, level)) {
+                recipe.assemble(context, level.registryAccess());
+                NeoForge.EVENT_BUS.post(
+                    new InWorldRecipeEvent(recipe.getType(), holder.id(), recipe, context)
+                );
+                batches++;
+            }
+            if (batches == 0) {
                 continue;
             }
-            recipe.assemble(context, level.registryAccess());
-            NeoForge.EVENT_BUS.post(
-                new InWorldRecipeEvent(recipe.getType(), holder.id(), recipe, context)
-            );
             boolean damageAnvil = context.get(DamageAnvil.DAMAGE_ANVIL);
             GiantAnvilBlock.SUPPRESS_DROPS.set(true);
             try {
@@ -1170,30 +1229,37 @@ public class LargeCauldronBlockEntity extends BlockEntity
         int budget = slot >= 0 ? source.get(slot).getMaxStackSize() : groups;
         while (budget > 0) {
             int used = 0;
+            boolean matched = false;
             for (var holder : recipes) {
                 InWorldRecipe recipe = holder.value();
                 if (!pass.accepts(recipe) || skipCompression && recipe instanceof ItemCompressRecipe
                     || slot >= 0 && !LargeCauldronRecipes.matchesAnchor(recipe, source.get(slot))) {
                     continue;
                 }
-                var match = CauldronPreviewMatcher.match(recipe, new PreviewState(source, slot, fluids, contextPos));
-                if (match == null || (slot >= 0 && !match.usedPrimarySlot)) {
-                    continue;
+                int limit = slot < 0 ? fluidBatchLimit(recipe) : 1;
+                for (int batch = 0; batch < limit; batch++) {
+                    var match = CauldronPreviewMatcher.match(recipe, new PreviewState(source, slot, fluids, contextPos));
+                    if (match == null || (slot >= 0 && !match.usedPrimarySlot)) {
+                        break;
+                    }
+                    if (!match.consumed.isEmpty() || !match.fluidAmounts.isEmpty()) {
+                        var total = totals.computeIfAbsent(holder, ignored -> new Consumption());
+                        match.consumed.forEach((index, count) -> {
+                            ItemStack before = source.get(index);
+                            source.set(index, before.copyWithCount(before.getCount() - count));
+                            total.items.merge(index, count, Integer::sum);
+                        });
+                        match.fluidAmounts.forEach((fluid, amount) -> total.fluids.merge(fluid, amount, Integer::sum));
+                    }
+                    for (int layer = 0; layer < fluids.size(); layer++) {
+                        fluids.set(layer, match.fluids.get(layer));
+                    }
+                    matched = true;
+                    used = slot < 0 ? 1 : match.consumed.getOrDefault(slot, 0);
                 }
-                if (!match.consumed.isEmpty() || !match.fluidAmounts.isEmpty()) {
-                    var total = totals.computeIfAbsent(holder, ignored -> new Consumption());
-                    match.consumed.forEach((index, count) -> {
-                        ItemStack before = source.get(index);
-                        source.set(index, before.copyWithCount(before.getCount() - count));
-                        total.items.merge(index, count, Integer::sum);
-                    });
-                    match.fluidAmounts.forEach((fluid, amount) -> total.fluids.merge(fluid, amount, Integer::sum));
+                if (matched) {
+                    break;
                 }
-                for (int layer = 0; layer < fluids.size(); layer++) {
-                    fluids.set(layer, match.fluids.get(layer));
-                }
-                used = slot < 0 ? 1 : match.consumed.getOrDefault(slot, 0);
-                break;
             }
             if (used == 0) {
                 break;
