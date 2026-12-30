@@ -19,9 +19,7 @@ import dev.dubhe.anvilcraft.api.fluid.LargeCauldronFluidHandler;
 import dev.dubhe.anvilcraft.block.entity.FishTankBlockEntity;
 import dev.dubhe.anvilcraft.block.entity.LargeCauldronBlockEntity;
 import dev.dubhe.anvilcraft.block.workstation.FishTankBlock;
-import dev.dubhe.anvilcraft.entity.FallingSpectralBlockEntity;
 import dev.dubhe.anvilcraft.init.recipe.ModRecipePredicateTypes;
-import dev.dubhe.anvilcraft.item.tool.AnvilHammerItem;
 import dev.dubhe.anvilcraft.recipe.anvil.util.WrapUtils;
 import dev.dubhe.anvilcraft.util.CauldronUtil;
 import dev.dubhe.anvilcraft.util.CompatUtil;
@@ -183,9 +181,6 @@ public record HasCauldron(
         }
 
         if (cache.getBlockEntity(pos) instanceof LargeCauldronBlockEntity cauldron) {
-            if (context.getEntity() instanceof AnvilHammerItem.HammerAnvil || context.getEntity() instanceof FallingSpectralBlockEntity) {
-                return false;
-            }
             if (
                 this.consume() > LargeCauldronFluidHandler.tankCapacity()
                 || this.transforms().stream()

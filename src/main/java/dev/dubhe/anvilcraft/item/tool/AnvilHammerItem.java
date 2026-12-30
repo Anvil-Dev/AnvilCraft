@@ -201,6 +201,12 @@ public class AnvilHammerItem extends Item {
         return null;
     }
 
+    /// 用主手铁砧锤模拟落砧，让被击中的方块参与落砧配方匹配。
+    ///
+    /// @param player 挥锤的玩家
+    /// @param level 砸击所在世界
+    /// @param blockPos 被击中的方块位置
+    /// @return 是否成功挥锤
     public static boolean dropAnvil(@Nullable Player player, Level level, BlockPos blockPos) {
         if (player == null || level.isClientSide()) return false;
         ItemStack stack = player.getMainHandItem();
@@ -208,7 +214,8 @@ public class AnvilHammerItem extends Item {
         if (!(item instanceof AnvilHammerItem anvilHammerItem)) return false;
         if (player.getCooldowns().isOnCooldown(stack)) return false;
         player.getCooldowns().addCooldown(stack, 5);
-        FallingBlockEntity dummyAnvilEntity = new HammerAnvil(level, anvilHammerItem.getAnvil());
+        FallingBlockEntity dummyAnvilEntity = new FallingBlockEntity(EntityTypes.FALLING_BLOCK, level);
+        dummyAnvilEntity.blockState = anvilHammerItem.getAnvil().defaultBlockState();
         if (level instanceof ServerLevel serverLevel) {
             AnvilEvent.OnLand event = new AnvilEvent.OnLand(serverLevel, blockPos.above(), dummyAnvilEntity, player.fallDistance);
             NeoForge.EVENT_BUS.post(event);
@@ -402,14 +409,6 @@ public class AnvilHammerItem extends Item {
 
     protected float getAttackDamageModifierAmount() {
         return 5;
-    }
-
-    /** 区分铁砧锤模拟的落砧和实际下落的铁砧，供配方按触发来源判定。 */
-    public static final class HammerAnvil extends FallingBlockEntity {
-        private HammerAnvil(Level level, Block anvil) {
-            super(EntityTypes.FALLING_BLOCK, level);
-            this.blockState = anvil.defaultBlockState();
-        }
     }
 
     public Block getAnvil() {
