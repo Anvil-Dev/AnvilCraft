@@ -1,6 +1,7 @@
 package dev.dubhe.anvilcraft.item.abnormal;
 
 import dev.dubhe.anvilcraft.init.item.ModItemTags;
+import dev.dubhe.anvilcraft.inventory.PocketInventory;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
@@ -40,9 +41,10 @@ public interface IEnchantedGold {
         return getEnchantedGoldCount(player) > 0;
     }
 
-    /**
-     * 统计玩家携带的附魔金数量
-     */
+    /// 统计玩家背包及有效口袋中携带的附魔金数量。
+    ///
+    /// @param player 目标玩家
+    /// @return 附魔金总数
     static int getEnchantedGoldCount(Player player) {
         Inventory inventory = player.getInventory();
         int count = 0;
@@ -50,6 +52,11 @@ public interface IEnchantedGold {
             ItemStack itemStack = inventory.getItem(i);
             if (!itemStack.is(ModItemTags.ENCHANTED_GOLD)) continue;
             count += itemStack.getCount();
+        }
+        for (ItemStack stack : PocketInventory.items(player)) {
+            if (stack.is(ModItemTags.ENCHANTED_GOLD)) {
+                count += stack.getCount();
+            }
         }
         return count;
     }

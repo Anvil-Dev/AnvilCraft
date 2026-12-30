@@ -35,6 +35,7 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.Tooltip;
+import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.gui.components.inventory.SlotWidget;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
@@ -712,6 +713,17 @@ public class SmartBlockPlacerScreen extends AbstractContainerScreen<SmartBlockPl
     private boolean isMouseInPreviewWindow(double mouseX, double mouseY) {
         return mouseX >= this.previewWindowX && mouseX < this.previewWindowX + this.previewWindowWidth && mouseY >= this.previewWindowY
                && mouseY < this.previewWindowY + this.previewWindowHeight;
+    }
+
+    @Override
+    public Optional<GuiEventListener> getChildAt(double mouseX, double mouseY) {
+        // 磁盘槽和书槽组成的矩形包含间隙，原版只向首个命中的控件分发点击。
+        for (GuiEventListener child : this.children()) {
+            if ((child instanceof ModeButton || child instanceof TriStateButton) && child.isMouseOver(mouseX, mouseY)) {
+                return Optional.of(child);
+            }
+        }
+        return super.getChildAt(mouseX, mouseY);
     }
 
     @Override

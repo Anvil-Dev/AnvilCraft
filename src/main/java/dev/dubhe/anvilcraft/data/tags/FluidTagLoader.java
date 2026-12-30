@@ -30,6 +30,8 @@ public class FluidTagLoader {
             .addTag(ModFluidTags.CEMENT.location());
         provider.rawBuilder(ModFluidTags.OIL)
             .addElement(ModFluids.OIL.getId());
+        provider.rawBuilder(Tags.Fluids.HONEY)
+            .addElement(ModFluids.HONEY.getId());
         provider.rawBuilder(ModFluidTags.EXPERIENCE)
             .addElement(ModFluids.EXP_FLUID.getId());
         TagBuilder builder = provider.rawBuilder(ModFluidTags.CEMENT);

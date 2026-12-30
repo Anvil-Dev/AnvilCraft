@@ -1,0 +1,16 @@
+{
+  "values": {
+    "anvilcraft:plywood": {
+      "burn_odds": 20,
+      "ignite_odds": 5
+    },
+    "anvilcraft:plywood_slab": {
+      "burn_odds": 20,
+      "ignite_odds": 5
+    },
+    "anvilcraft:plywood_stairs": {
+      "burn_odds": 20,
+      "ignite_odds": 5
+    }
+  }
+}

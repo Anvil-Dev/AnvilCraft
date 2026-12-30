@@ -1,5 +1,6 @@
 package dev.dubhe.anvilcraft.event;
 
+import dev.anvilcraft.lib.v2.recipe.init.recipe.LibRecipeTypes;
 import dev.dubhe.anvilcraft.AnvilCraft;
 import dev.dubhe.anvilcraft.init.recipe.ModRecipeTypes;
 import net.minecraft.world.item.crafting.RecipeType;
@@ -9,11 +10,15 @@ import net.neoforged.neoforge.event.OnDatapackSyncEvent;
 
 @EventBusSubscriber(modid = AnvilCraft.MOD_ID)
 public class DatapackSyncEventListener {
+    /// 向客户端同步 JEI 与渲染所需的配方类型。
+    ///
+    /// @param event 数据包同步事件
     @SubscribeEvent
     public static void on(OnDatapackSyncEvent event) {
         event.sendRecipes(
             RecipeType.CRAFTING,
             RecipeType.STONECUTTING,
+            LibRecipeTypes.IN_WORLD_RECIPE.get(),
             ModRecipeTypes.ANVIL_COLLISION_CRAFT.get(),
             ModRecipeTypes.BLOCK_COMPRESS.get(),
             ModRecipeTypes.BLOCK_CRUSH.get(),
