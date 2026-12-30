@@ -4,18 +4,38 @@ import dev.anvilcraft.lib.v2.registrum.providers.RegistrumTagsProvider;
 import dev.dubhe.anvilcraft.AnvilCraft;
 import dev.dubhe.anvilcraft.init.block.ModBlockTags;
 import dev.dubhe.anvilcraft.init.block.ModBlocks;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.tags.BlockTags;
+import net.minecraft.world.level.EmptyBlockGetter;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.shapes.CollisionContext;
 import net.neoforged.neoforge.common.Tags;
 
 public class BlockTagLoader {
 
     private static Identifier findId(Block item) {
         return BuiltInRegistries.BLOCK.getKey(item);
+    }
+
+    private static boolean blocksMotionInHeightmap(BlockState state) {
+        if (state.isSolid()) {
+            return true;
+        }
+        if (!state.getBlock().hasDynamicShape()) {
+            return false;
+        }
+        // 动态形状没有碰撞缓存，按原版实心判定检查基础形状。ruins_block 依赖方块实体，在空世界中没有碰撞箱。
+        var shape = state.getCollisionShape(EmptyBlockGetter.INSTANCE, BlockPos.ZERO, CollisionContext.empty());
+        if (shape.isEmpty()) {
+            return false;
+        }
+        var bounds = shape.bounds();
+        return bounds.getSize() >= 0.7291666666666666 || bounds.getYsize() >= 1;
     }
 
     /// 初始化方块标签
@@ -25,7 +45,8 @@ public class BlockTagLoader {
         // 高度图按方块标签判断遮挡，沿用原有的实体方块判定以排除导线等无碰撞方块。
         var heightmap = provider.rawBuilder(BlockTags.BLOCKS_MOTION_IN_HEIGHTMAP);
         AnvilCraft.REGISTRUM.getAll(Registries.BLOCK).stream()
-            .filter(entry -> entry.get().getStateDefinition().getPossibleStates().stream().anyMatch(state -> state.isSolid()))
+            .filter(entry -> entry.get().getStateDefinition().getPossibleStates().stream()
+                .anyMatch(BlockTagLoader::blocksMotionInHeightmap))
             .map(entry -> entry.getId())
             .sorted()
             .forEach(heightmap::addElement);
