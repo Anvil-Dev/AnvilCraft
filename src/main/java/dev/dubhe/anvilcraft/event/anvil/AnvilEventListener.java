@@ -71,8 +71,8 @@ public class AnvilEventListener {
         TriggerUtil.anvilOnGround(level, pos);
         final BlockPos hitBlockPos = pos.below();
         final BlockState hitBlockState = level.getBlockState(hitBlockPos);
-        if (event.getEntity() instanceof FallingGiantAnvilEntity
-            && hitBlockState.is(ModBlocks.LARGE_CAULDRON)) {
+        boolean hitsLargeCauldron = hitBlockState.is(ModBlocks.LARGE_CAULDRON);
+        if (hitsLargeCauldron && event.getEntity() instanceof FallingGiantAnvilEntity) {
             LargeCauldronBlockEntity cauldron = LargeCauldronBlockEntity.getMain(level, hitBlockPos, hitBlockState);
             if (cauldron != null && cauldron.handleGiantAnvilImpact(event)) {
                 AnvilEventListener.handleBehaviors(level, hitBlockPos, hitBlockState, event);
@@ -89,7 +89,8 @@ public class AnvilEventListener {
             AnvilEventListener.brokeBlock(level, breakBlockPos, event);
             return;
         }
-        if (!ProceduralProcessStepManager.checkAnyMatches(event)) {
+        // 直接砸锅仅走巨型铁砧专用流程，砸中锅上方的方块仍可触发压榨。
+        if (!hitsLargeCauldron && !ProceduralProcessStepManager.checkAnyMatches(event)) {
             AnvilEventListener.handleNeoAnvilRecipe(event);
         }
         if (AnvilEventListener.handleBehaviors(level, hitBlockPos, hitBlockState, event)) return;

@@ -200,6 +200,12 @@ public class AnvilHammerItem extends Item {
         return null;
     }
 
+    /// 用主手铁砧锤模拟落砧，让被击中的方块参与落砧配方匹配。
+    ///
+    /// @param player 挥锤的玩家
+    /// @param level 砸击所在世界
+    /// @param blockPos 被击中的方块位置
+    /// @return 是否成功挥锤
     public static boolean dropAnvil(@Nullable Player player, Level level, BlockPos blockPos) {
         if (player == null || level.isClientSide()) return false;
         ItemStack stack = player.getMainHandItem();
