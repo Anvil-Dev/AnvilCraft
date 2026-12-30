@@ -124,11 +124,18 @@ public class PowerGridSupport {
         return !start.equals(end);
     }
 
+    /// 在启用增强渲染和泛光时提交输电杆连接线，并标记泛光后处理队列。
+    ///
+    /// @param poseStack 变换矩阵栈
+    /// @param collector 渲染提交收集器
+    /// @param camera 相机坐标
     public static void submitEnhancedTransmitterLine(PoseStack poseStack, SubmitNodeCollector collector, Vec3 camera) {
         if (!RenderState.isEnhancedRenderingAvailable() || !RenderState.isBloomEffectEnabled()) return;
-        SubmitNodeCollector submitNodeCollector = ALRPostEffects.getBloomPostEffect()
-            .getSubmitNodeStorage();
-        submitTransmitterLines(poseStack, submitNodeCollector, camera, ModRenderTypes.LINE_BLOOM);
+        var bloom = ALRPostEffects.getBloomPostEffect();
+        if (submitTransmitterLines(poseStack, bloom.getSubmitNodeStorage(), camera, ModRenderTypes.LINE_BLOOM)) {
+            // 直接写入泛光队列不会触发本帧的后处理。
+            bloom.markDirty();
+        }
     }
 
     public static void submitTransmitterLine(PoseStack poseStack, SubmitNodeCollector collector, Vec3 camera) {
@@ -136,11 +143,13 @@ public class PowerGridSupport {
         submitTransmitterLines(poseStack, collector, camera, RenderTypes.lines());
     }
 
-    private static void submitTransmitterLines(
+    private static boolean submitTransmitterLines(
         PoseStack poseStack, SubmitNodeCollector collector, Vec3 camera,
         RenderType renderType
     ) {
-        if (!AnvilCraftClient.CONFIG.graphics.renderPowerTransmitterLines || Minecraft.getInstance().level == null) return;
+        if (!AnvilCraftClient.CONFIG.graphics.renderPowerTransmitterLines || Minecraft.getInstance().level == null) {
+            return false;
+        }
         String level = Minecraft.getInstance().level.dimension().identifier().toString();
         List<Line> lines = new ArrayList<>();
         synchronized (GRID_MAP) {
@@ -148,11 +157,14 @@ public class PowerGridSupport {
                 if (grid.shouldRender(camera) && grid.getLevel().equals(level)) lines.addAll(grid.getPowerTransmitterLines());
             }
         }
-        if (lines.isEmpty()) return;
+        if (lines.isEmpty()) {
+            return false;
+        }
         float width = lineWidth();
         collector.submitCustomGeometry(poseStack, renderType, (pose, buffer) -> {
             new GridLineRenderer(pose, buffer, camera, width).render(lines, Constant.TRANSMITTER_LINE_COLOR);
         });
+        return true;
     }
 
     private static float lineWidth() {

@@ -368,6 +368,7 @@ import net.minecraft.world.level.storage.loot.predicates.BonusLevelTableConditio
 import net.minecraft.world.level.storage.loot.predicates.LootItemRandomChanceCondition;
 import net.minecraft.world.level.storage.loot.providers.number.ConstantValue;
 import net.neoforged.neoforge.common.Tags;
+import net.neoforged.neoforge.common.extensions.IBlockExtension;
 
 import java.util.Collections;
 import java.util.EnumMap;
@@ -5157,7 +5158,7 @@ public class ModBlocks {
         .register();
 
     public static final BlockEntry<RotatedPillarBlock> PLYWOOD_BLOCK = REGISTRUM
-        .block("plywood", RotatedPillarBlock::new)
+        .<RotatedPillarBlock>block("plywood", PlywoodPillar::new)
         .initialProperties(() -> Blocks.OAK_PLANKS)
         .tag(BlockTags.MINEABLE_WITH_AXE, BlockTags.PLANKS)
         .blockstate(() -> DataGenUtil.columnBlock(AnvilCraft.of("block/plywood_side"), AnvilCraft.of("block/plywood")))
@@ -5169,7 +5170,7 @@ public class ModBlocks {
         .register();
 
     public static final BlockEntry<? extends StairBlock> PLYWOOD_STAIRS = REGISTRUM
-        .block("plywood_stairs", (properties) -> new StairBlock(ModBlocks.PLYWOOD_BLOCK.getDefaultState(), properties))
+        .block("plywood_stairs", PlywoodStairs::new)
         .initialProperties(ModBlocks.PLYWOOD_BLOCK::get)
         .tag(BlockTags.MINEABLE_WITH_AXE, BlockTags.STAIRS, BlockTags.WOODEN_STAIRS)
         .blockstate(() -> DataGenUtil
@@ -5183,7 +5184,7 @@ public class ModBlocks {
         .register();
 
     public static final BlockEntry<? extends SlabBlock> PLYWOOD_SLAB = REGISTRUM
-        .block("plywood_slab", SlabBlock::new)
+        .block("plywood_slab", PlywoodSlab::new)
         .initialProperties(ModBlocks.PLYWOOD_BLOCK::get)
         .tag(BlockTags.MINEABLE_WITH_AXE, BlockTags.SLABS, BlockTags.WOODEN_SLABS)
         .blockstate(() -> DataGenUtil
@@ -5673,6 +5674,37 @@ public class ModBlocks {
         })
         .build()
         .register();
+
+    /// 原版按方块实例查找燃烧参数，复制橡木板属性不会复制这些参数。
+    private interface Plywood extends IBlockExtension {
+        @Override
+        default int getFlammability(BlockState state, BlockGetter level, BlockPos pos, Direction direction) {
+            return state.getValueOrElse(BlockStateProperties.WATERLOGGED, false) ? 0 : 20;
+        }
+
+        @Override
+        default int getFireSpreadSpeed(BlockState state, BlockGetter level, BlockPos pos, Direction direction) {
+            return state.getValueOrElse(BlockStateProperties.WATERLOGGED, false) ? 0 : 5;
+        }
+    }
+
+    private static final class PlywoodPillar extends RotatedPillarBlock implements Plywood {
+        private PlywoodPillar(Properties properties) {
+            super(properties);
+        }
+    }
+
+    private static final class PlywoodStairs extends StairBlock implements Plywood {
+        private PlywoodStairs(Properties properties) {
+            super(ModBlocks.PLYWOOD_BLOCK.getDefaultState(), properties);
+        }
+    }
+
+    private static final class PlywoodSlab extends SlabBlock implements Plywood {
+        private PlywoodSlab(Properties properties) {
+            super(properties);
+        }
+    }
 
     public static void register() {
     }

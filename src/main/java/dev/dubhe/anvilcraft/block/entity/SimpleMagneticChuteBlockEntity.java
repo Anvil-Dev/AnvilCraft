@@ -261,5 +261,6 @@ public class SimpleMagneticChuteBlockEntity extends PlatedChuteBlockEntity imple
     @Override
     public void convertTo(MagneticChuteBlockEntity target) {
         this.getChutePlates().transferTo(target);
+        ItemHandlerUtil.exportToTarget(this.itemHandler, 64, (_, _) -> true, target.getItemHandler());
     }
 }

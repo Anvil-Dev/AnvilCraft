@@ -32,13 +32,16 @@ import java.util.List;
 
 @EventBusSubscriber(modid = AnvilCraft.MOD_ID)
 public class InWorldRecipeEventListener {
+    /// 在世界内配方管理器初始化时注册包装配方与自动生成的过筛配方。
+    ///
+    /// @param event 世界内配方管理器初始化事件
     @SubscribeEvent
     @SuppressWarnings("deprecation")
     public static void inWorldRecipe(InWorldRecipeManagerEvent.Init event) {
         RecipeManager manager = event.getRecipeManager();
         List<RecipeHolder<InWorldRecipe>> init = VanillaRecipesWrap.init(manager.getRecipes());
         new MeshRecipeGeneratingCache(manager.anvillib$getRegistries())
-            .buildRecipes()
+            .buildRecipes(manager.getRecipes())
             .ifPresent(recipeHolders -> {
                 for (RecipeHolder<MeshRecipe> holder : recipeHolders) {
                     init.add(new RecipeHolder<>(holder.id(), holder.value()));

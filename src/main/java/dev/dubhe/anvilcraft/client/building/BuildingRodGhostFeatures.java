@@ -12,6 +12,7 @@ import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.client.renderer.blockentity.state.BlockEntityRenderState;
 import net.minecraft.client.renderer.feature.FeatureRenderDispatcher;
 import net.minecraft.client.renderer.rendertype.RenderType;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.util.ARGB;
 import net.minecraft.util.LightCoordsUtil;
@@ -103,7 +104,7 @@ final class BuildingRodGhostFeatures {
     void close() {
         this.clear();
         this.features.close();
-        this.buffers.sharedBuffer.close();
+        this.buffers.close();
     }
 
     private void flush() {
@@ -119,6 +120,17 @@ final class BuildingRodGhostFeatures {
 
         private GhostBuffers() {
             super(new ByteBufferBuilder(256), new LinkedHashMap<>());
+            // 带光效的模型部件会同时写入两层，切换共享缓冲区会使先取得的顶点缓冲区失效。
+            for (RenderType type : List.of(
+                RenderTypes.armorEntityGlint(), RenderTypes.glint(), RenderTypes.glintTranslucent(), RenderTypes.entityGlint()
+            )) {
+                this.fixedBuffers.put(BuildingRodRenderTypes.ghost(type), new ByteBufferBuilder(type.bufferSize()));
+            }
+        }
+
+        private void close() {
+            this.sharedBuffer.close();
+            this.fixedBuffers.values().forEach(ByteBufferBuilder::close);
         }
 
         @Override

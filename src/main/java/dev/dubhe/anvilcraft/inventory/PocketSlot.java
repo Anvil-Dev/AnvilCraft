@@ -111,7 +111,6 @@ public class PocketSlot extends Slot {
 
         @Override
         public void setItem(int slot, ItemStack stack) {
-            PocketInventory.get(this.owner).rememberLeggings(this.owner);
             PocketInventory.get(this.owner).setItem(slot, stack);
         }
 
