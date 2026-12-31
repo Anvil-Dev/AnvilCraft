@@ -187,6 +187,13 @@ public class StorageBlockEntity extends BlockEntity {
         components.set(ModComponents.STORAGE, new StorageRef(this.storageType, this.id));
     }
 
+    @Override
+    @SuppressWarnings("deprecation")
+    public void removeComponentsFromTag(ValueOutput output) {
+        super.removeComponentsFromTag(output);
+        output.discard("storage_id");
+    }
+
     public int getComparatorSignal() {
         if (this.level == null || this.level.isClientSide() || this.id == null) return 0;
         var storage = Storages.get().get(this.id).orElse(null);
