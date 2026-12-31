@@ -12,7 +12,6 @@ import dev.dubhe.anvilcraft.recipe.sync.RecipesRecord;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.ItemStackTemplate;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.neoforged.neoforge.transfer.ResourceHandler;
@@ -314,8 +313,7 @@ public class ColliderHandler extends BaseMegastructureHandler {
         if (activeRecipe != null && be.getLevel() instanceof ServerLevel serverLevel && collisionCount > 0) {
             for (ChanceItemStack chanceStack : activeRecipe.outputItems()) {
                 for (int c = 0; c < collisionCount; c++) {
-                    ItemStackTemplate template = chanceStack.stack();
-                    ItemStack output = new ItemStack(template.item(), template.count());
+                    ItemStack output = chanceStack.getResult(serverLevel).create();
                     if (output.isEmpty()) continue;
                     ItemOutputResult result = insertOutputItem(logistics, output, this.logisticsRoundRobin);
                     if (result.remainder().getCount() < output.getCount()) {
