@@ -1,6 +1,7 @@
 package dev.dubhe.anvilcraft.building;
 
 import dev.dubhe.anvilcraft.api.fluid.IFluidHandlerHolder;
+import dev.dubhe.anvilcraft.block.entity.storage.StorageBlockEntity;
 import dev.dubhe.anvilcraft.block.placement.CompositeBlockPlacement;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
@@ -41,6 +42,9 @@ record BuildingBlockMaterial(
             throw new IllegalArgumentException("Blueprint block entity type does not match its block");
         }
         CompoundTag input = nbt.copy();
+        if (entity instanceof StorageBlockEntity) {
+            stripStorageBlueprintData(input);
+        }
         if (entity instanceof SignBlockEntity) {
             input = SignDecorationAdapter.sanitize(state, input, registries);
         }
@@ -92,6 +96,9 @@ record BuildingBlockMaterial(
         BlockEntity entity = createEntity(state);
         if (entity == null) return this;
         CompoundTag remaining = extracted.copy();
+        if (entity instanceof StorageBlockEntity) {
+            stripStorageBlueprintData(remaining);
+        }
         final CompoundTag safe = BlueprintBlockConfiguration.take(entity, remaining, registries);
         BlueprintBlockConfiguration.strip(entity, remaining, registries);
         CompoundTag defaults = entity.saveWithFullMetadata(registries);
@@ -149,6 +156,17 @@ record BuildingBlockMaterial(
                 if (compound.isEmpty()) tag.remove(key);
             } else if (value != null && value.equals(defaultValue)) {
                 tag.remove(key);
+            }
+        }
+    }
+
+    private static void stripStorageBlueprintData(CompoundTag tag) {
+        tag.remove("storage_id");
+        tag.remove(StoragePreviewSnapshot.KEY);
+        if (tag.get("components") instanceof CompoundTag components) {
+            components.remove("anvilcraft:storage");
+            if (components.isEmpty()) {
+                tag.remove("components");
             }
         }
     }
