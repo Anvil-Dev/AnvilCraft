@@ -189,6 +189,13 @@ public class StorageBlockEntity extends BlockEntity {
         builder.set(ModComponents.STORAGE, new StorageRef(this.storageType, this.id));
     }
 
+    @Override
+    @SuppressWarnings("deprecation")
+    public void removeComponentsFromTag(CompoundTag tag) {
+        super.removeComponentsFromTag(tag);
+        tag.remove("storage_id");
+    }
+
     /**
      * 计算比较器输出信号强度：按存储容量占用率换算为 0-15。
      *
