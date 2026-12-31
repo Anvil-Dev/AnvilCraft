@@ -108,14 +108,24 @@ public record StoragePreviewSnapshot(
             throw new IllegalStateException("Cannot capture a detached block entity");
         }
         CompoundTag tag = entity.saveWithFullMetadata(level.registryAccess());
-        if (entity instanceof StorageBlockEntity storage && level instanceof ServerLevel serverLevel) {
-            if (entity.getBlockState().getBlock() instanceof AbstractMultiPartBlock<?> multi && !multi.isMainPart(entity.getBlockState())) {
-                return tag;
+        if (entity instanceof StorageBlockEntity storage) {
+            // 蓝图只保存只读预览快照，不保存存储站实例 UUID，避免放置时复制出同 UUID 存储站。
+            tag.remove("storage_id");
+            if (tag.get("components") instanceof CompoundTag components) {
+                components.remove("anvilcraft:storage");
+                if (components.isEmpty()) {
+                    tag.remove("components");
+                }
             }
-            var stores = serverLevel.getServer().overworld().getDataStorage().computeIfAbsent(Storages.TYPE);
-            var snapshot = storage.getId() == null ? empty(storage.getStorageType())
-                : stores.get(storage.getId()).map(StoragePreviewSnapshot::capture).orElseGet(() -> empty(storage.getStorageType()));
-            tag.put(KEY, CODEC.encodeStart(level.registryAccess().createSerializationContext(NbtOps.INSTANCE), snapshot).getOrThrow());
+            if (level instanceof ServerLevel serverLevel) {
+                if (entity.getBlockState().getBlock() instanceof AbstractMultiPartBlock<?> multi && !multi.isMainPart(entity.getBlockState())) {
+                    return tag;
+                }
+                var stores = serverLevel.getServer().overworld().getDataStorage().computeIfAbsent(Storages.TYPE);
+                var snapshot = storage.getId() == null ? empty(storage.getStorageType())
+                    : stores.get(storage.getId()).map(StoragePreviewSnapshot::capture).orElseGet(() -> empty(storage.getStorageType()));
+                tag.put(KEY, CODEC.encodeStart(level.registryAccess().createSerializationContext(NbtOps.INSTANCE), snapshot).getOrThrow());
+            }
         }
         return tag;
     }
