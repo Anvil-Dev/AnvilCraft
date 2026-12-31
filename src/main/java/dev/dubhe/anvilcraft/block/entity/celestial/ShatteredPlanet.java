@@ -11,10 +11,15 @@ public final class ShatteredPlanet {
     }
 
     public static SpecialCelestialBodyData createBody() {
+        return createBody(9);
+    }
+
+    /** 按指定半径创建破碎行星天体数据。 */
+    public static SpecialCelestialBodyData createBody(int size) {
         return new SpecialCelestialBodyData(
             AnvilCraft.of("shattered_planet").toString(),
             "shattered_planet",
-            9,
+            size,
             0f,
             4,
             0,
