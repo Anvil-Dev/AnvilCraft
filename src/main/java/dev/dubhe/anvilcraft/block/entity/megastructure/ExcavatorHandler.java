@@ -155,11 +155,10 @@ public class ExcavatorHandler extends BaseMegastructureHandler {
             return false;
         }
 
+        int originalSize = be.getCelestialBodyData().size();
         be.clearMegastructure();
-        be.setCelestialBodyData(ShatteredPlanet.createBody());
+        be.setCelestialBodyData(ShatteredPlanet.createBody(originalSize));
         be.setPlanetaryResourceSet(ShatteredPlanet.createResources());
-        be.setAgeAnvilCount(ShatteredPlanet.AGE_ANVIL_COUNT);
-        be.setStellarMass(ShatteredPlanet.MASS_ANVIL_COUNT);
         TriggerUtil.planetDetonation(be.getLevel(), be.getBlockPos());
         be.setChanged();
         be.getLevel().sendBlockUpdated(be.getBlockPos(), be.getBlockState(), be.getBlockState(), Block.UPDATE_ALL);
