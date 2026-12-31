@@ -726,6 +726,7 @@
   "entity.anvilcraft.thrown_transcendence_heavy_halberd": "掷出的超限重戟",
   "entity.anvilcraft.villager.jeweler": "珠宝商",
   "fluid.anvilcraft.fire": "燃烧的原油（燃烧的炼药锅的内容物）",
+  "fluid.minecraft.milk": "奶",
   "gui.anvilcraft.category.anvil_collision": "铁砧撞击",
   "gui.anvilcraft.category.anvil_collision.consume": "消耗铁砧：%s",
   "gui.anvilcraft.category.anvil_collision.maxcount": "最大数量：%s",
