@@ -24,6 +24,10 @@ public interface IMegastructureHandler {
         return false;
     }
 
+    /** 巨构因增幅状态与环号不匹配被暂停时清理临时激活状态。 */
+    default void onPause(CelestialForgingAnvilBlockEntity be) {
+    }
+
     /** Releases runtime registrations without clearing persistent megastructure state. */
     default void onUnload(CelestialForgingAnvilBlockEntity be) {
     }

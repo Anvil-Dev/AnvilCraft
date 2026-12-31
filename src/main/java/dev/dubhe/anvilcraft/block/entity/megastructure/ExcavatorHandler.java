@@ -62,11 +62,7 @@ public class ExcavatorHandler extends BaseMegastructureHandler {
         List<CelestialForgingAnvilLaserInterfaceBlockEntity> laserInterfaces = findLaserInterfaces(be);
         if (this.tryShatterPlanet(be, laserInterfaces)) return;
         if (be.isAmplify()) {
-            if (this.laserActive) {
-                this.laserActive = false;
-                be.setChanged();
-                be.getLevel().sendBlockUpdated(be.getBlockPos(), be.getBlockState(), be.getBlockState(), 3);
-            }
+            this.onPause(be);
             return;
         }
         if (be.getPlanetaryResourceSet() == null) return;
@@ -206,6 +202,14 @@ public class ExcavatorHandler extends BaseMegastructureHandler {
     @Override
     public void readUpdateTag(CompoundTag tag, HolderLookup.Provider registries) {
         this.laserActive = tag.getBoolean("excavatorLaserActive");
+    }
+
+    @Override
+    public void onPause(CelestialForgingAnvilBlockEntity be) {
+        if (!this.laserActive || be.getLevel() == null) return;
+        this.laserActive = false;
+        be.setChanged();
+        be.getLevel().sendBlockUpdated(be.getBlockPos(), be.getBlockState(), be.getBlockState(), 3);
     }
 
     @Override
