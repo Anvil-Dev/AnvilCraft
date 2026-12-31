@@ -69,7 +69,8 @@ public final class CelestialRefactorRegistry {
         return nameMatch;
     }
 
-    private static boolean isRingSupported(int ring, boolean amplified) {
+    /// 判断指定环号在当前增幅状态下是否受支持。
+    public static boolean isRingSupported(int ring, boolean amplified) {
         return amplified ? ring >= 4 && ring <= 6 : ring >= 1 && ring <= 2;
     }
 }

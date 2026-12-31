@@ -34,6 +34,10 @@ public interface IMegastructureHandler {
     /** 客户端读取锻星砧更新标签中的同步数据。 */
     void readUpdateTag(CompoundTag tag, HolderLookup.Provider registries);
 
+    /// 巨构因增幅状态与环号不匹配被暂停时清理临时激活状态。
+    default void onPause(CelestialForgingAnvilBlockEntity be) {
+    }
+
     default void onUnload(CelestialForgingAnvilBlockEntity be) {
     }
 

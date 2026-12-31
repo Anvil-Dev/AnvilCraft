@@ -29,11 +29,7 @@ public class PenroseSphereHandler extends BaseMegastructureHandler {
         CelestialRefactorOption option = be.getActiveMegastructureOption();
         if (option == null || !this.name().equals(option.megastructure())) return;
         if (!be.isAmplifierPresent()) {
-            if (this.laserActive) {
-                this.laserActive = false;
-                be.setChanged();
-                be.getLevel().sendBlockUpdated(be.getBlockPos(), be.getBlockState(), be.getBlockState(), 3);
-            }
+            this.onPause(be);
             return;
         }
 
@@ -120,6 +116,14 @@ public class PenroseSphereHandler extends BaseMegastructureHandler {
     @Override
     public void readUpdateTag(CompoundTag tag, HolderLookup.Provider registries) {
         this.laserActive = tag.getBooleanOr("penroseSphereLaserActive", false);
+    }
+
+    @Override
+    public void onPause(CelestialForgingAnvilBlockEntity be) {
+        if (!this.laserActive || be.getLevel() == null) return;
+        this.laserActive = false;
+        be.setChanged();
+        be.getLevel().sendBlockUpdated(be.getBlockPos(), be.getBlockState(), be.getBlockState(), 3);
     }
 
     @Override

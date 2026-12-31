@@ -199,6 +199,14 @@ public class ExcavatorHandler extends BaseMegastructureHandler {
     }
 
     @Override
+    public void onPause(CelestialForgingAnvilBlockEntity be) {
+        if (!this.laserActive || be.getLevel() == null) return;
+        this.laserActive = false;
+        be.setChanged();
+        be.getLevel().sendBlockUpdated(be.getBlockPos(), be.getBlockState(), be.getBlockState(), 3);
+    }
+
+    @Override
     public void onClear(CelestialForgingAnvilBlockEntity be) {
         this.laserActive = false;
         this.logisticsRoundRobin = 0;
