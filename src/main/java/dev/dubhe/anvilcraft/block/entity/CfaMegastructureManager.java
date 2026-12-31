@@ -104,6 +104,11 @@ public class CfaMegastructureManager {
             && special.landing() != null;
     }
 
+    private boolean isActiveOptionSupported(CelestialForgingAnvilBlockEntity be) {
+        CelestialRefactorOption option = this.getActiveOption(be);
+        return option != null && CelestialRefactorRegistry.isRingSupported(option.ring(), be.isAmplify());
+    }
+
     public void serverTick(CelestialForgingAnvilBlockEntity be) {
         if (this.isLandingMode(be)) {
             this.clearAllLaserRequirements(be);
@@ -111,10 +116,16 @@ public class CfaMegastructureManager {
         }
         if (this.hasActiveMegastructure()) {
             IMegastructureHandler active = this.getActiveHandler(be);
-            if (active != null) {
+            boolean activeSupported = active != null && this.isActiveOptionSupported(be);
+            if (activeSupported) {
                 active.serverTick(be);
+                this.syncLaserRequirements(be);
+            } else {
+                if (active != null) {
+                    active.onPause(be);
+                }
+                this.clearAllLaserRequirements(be);
             }
-            this.syncLaserRequirements(be);
         }
         for (Megastructure megastructure : ModRegistries.MEGASTRUCTURE) {
             if (!megastructure.auxiliary()) continue;
@@ -127,7 +138,7 @@ public class CfaMegastructureManager {
 
     public void syncLaserRequirements(CelestialForgingAnvilBlockEntity be) {
         IMegastructureHandler active = this.getActiveHandler(be);
-        if (active == null || this.isLandingMode(be)) {
+        if (active == null || this.isLandingMode(be) || !this.isActiveOptionSupported(be)) {
             this.clearAllLaserRequirements(be);
             return;
         }
