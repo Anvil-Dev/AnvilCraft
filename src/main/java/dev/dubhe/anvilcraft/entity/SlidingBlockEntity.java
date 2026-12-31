@@ -46,6 +46,7 @@ public class SlidingBlockEntity extends Entity {
     private SlidingBlockSection section;
     @Getter
     private Direction moveDirection = Direction.NORTH;
+    @Getter
     private int time = 0;
 
     public SlidingBlockEntity(EntityType<? extends SlidingBlockEntity> entityType, Level level) {

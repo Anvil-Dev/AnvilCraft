@@ -295,7 +295,7 @@ public class ActivatorSlidingRailBlock extends BaseSlidingRailBlock implements I
 
     @Override
     public void onSlidingAbove(Level level, BlockPos pos, BlockState state, SlidingBlockEntity entity) {
-        if (entity.getStartPos().equals(pos.above()) && entity.tickCount <= 2) {
+        if (entity.getStartPos().equals(pos.above()) && entity.getTime() <= 2) {
             return;
         }
         level.setBlockAndUpdate(pos, state.setValue(ActivatorSlidingRailBlock.FACING, entity.getMoveDirection()));
