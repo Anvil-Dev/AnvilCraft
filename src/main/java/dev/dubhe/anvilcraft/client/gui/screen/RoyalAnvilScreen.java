@@ -67,8 +67,9 @@ public class RoyalAnvilScreen extends ItemCombinerScreen<RoyalAnvilMenu> {
 
     @Override
     public boolean keyPressed(KeyEvent event) {
-        if (event.key() == 256 && this.minecraft.player != null) {
+        if (event.isEscape() && this.minecraft.player != null) {
             this.minecraft.player.closeContainer();
+            return true;
         }
         if (this.name.keyPressed(event) || this.name.canConsumeInput()) {
             return true;
