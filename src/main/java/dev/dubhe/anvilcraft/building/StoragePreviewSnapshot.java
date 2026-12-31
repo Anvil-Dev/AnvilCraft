@@ -118,7 +118,8 @@ public record StoragePreviewSnapshot(
                 }
             }
             if (level instanceof ServerLevel serverLevel) {
-                if (entity.getBlockState().getBlock() instanceof AbstractMultiPartBlock<?> multi && !multi.isMainPart(entity.getBlockState())) {
+                if (entity.getBlockState().getBlock() instanceof AbstractMultiPartBlock<?> multi
+                    && !multi.isMainPart(entity.getBlockState())) {
                     return tag;
                 }
                 var stores = serverLevel.getServer().overworld().getDataStorage().computeIfAbsent(Storages.TYPE);
