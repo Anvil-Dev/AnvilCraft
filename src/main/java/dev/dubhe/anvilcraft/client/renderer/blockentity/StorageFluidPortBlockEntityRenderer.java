@@ -12,9 +12,12 @@ import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.util.Mth;
 import net.minecraft.world.inventory.InventoryMenu;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.client.extensions.common.IClientFluidTypeExtensions;
 import net.neoforged.neoforge.common.NeoForgeMod;
 import net.neoforged.neoforge.fluids.FluidStack;
@@ -22,10 +25,11 @@ import net.neoforged.neoforge.fluids.FluidStack;
 /**
  * 仓储流体端口渲染器：在中央玻璃窗口内渲染内部流体，液体按液面高度、气体按不透明度表示余量。
  *
- * <p>端口被标记后，还会在玻璃窗上方渲染一枚零厚度的扁平流体图标，取空后依然保留。
+ * <p>端口被标记后，还会在可见且朝向相机的玻璃窗上方渲染一枚零厚度的扁平流体图标，取空后依然保留。
  * 图标与 26.1.2 用同一套画法：按面方向画贴图四边形，贴图与配色取自流体自身。</p>
  */
 public class StorageFluidPortBlockEntityRenderer implements BlockEntityRenderer<StorageFluidPortBlockEntity> {
+    private static final Direction[] DIRECTIONS = Direction.values();
     /** 中央玻璃窗口是 2..14，比储罐更小，故在默认内缩基础上再收 2.0 像素 */
     public static final float WINDOW_INSET_PIXELS = 2.0f;
     /** 玻璃窗内缩：外框 1 像素 + 窗口再收 2 像素 */
@@ -34,12 +38,23 @@ public class StorageFluidPortBlockEntityRenderer implements BlockEntityRenderer<
     private static final float MARK_HALF = 0.9f / 16.0f;
     /** 标记图标相对方块面的距离（格），1.9 像素 */
     private static final float MARK_DEPTH = 1.9f / 16.0f;
+    /** 流体图标平面相对方块中心的法向偏移 */
+    private static final double MARK_FACE_OFFSET = 0.5 - StorageFluidPortBlockEntityRenderer.MARK_DEPTH;
+    /** 扁平流体图标的背面剔除余量，避免掠射角浮点误差闪烁 */
+    private static final double MARK_BACKFACE_MARGIN = 0.05;
     /** 图标在玻璃窗口上方的额外抬升（格），0.1 像素 */
     private static final float MARK_RISE = 0.1f / 16.0f;
     /** 图标中心在面内的偏移：落在玻璃窗口上方 */
     private static final float MARK_CENTER = 0.5f + WINDOW_EDGE + MARK_HALF + MARK_RISE;
 
+    private final BlockPos.MutableBlockPos neighborPos = new BlockPos.MutableBlockPos();
+
     public StorageFluidPortBlockEntityRenderer(BlockEntityRendererProvider.Context ignore) {
+    }
+
+    @Override
+    public int getViewDistance() {
+        return MarkedItemRenderCache.VIEW_DISTANCE;
     }
 
     @Override
@@ -59,13 +74,48 @@ public class StorageFluidPortBlockEntityRenderer implements BlockEntityRenderer<
             );
         }
         FluidStack marked = port.getMarkedFluid();
-        if (marked.isEmpty()) {
+        Level level = port.getLevel();
+        if (marked.isEmpty() || level == null) {
             return;
         }
-        // 罐里没有流体但端口认这一种：每个面都画一枚扁平流体图标
-        for (Direction direction : Direction.values()) {
+        Minecraft client = Minecraft.getInstance();
+        Vec3 cameraPosition = client.gameRenderer.getMainCamera().getPosition();
+        BlockPos pos = port.getBlockPos();
+        int visibleFaces = 0;
+        for (Direction direction : StorageFluidPortBlockEntityRenderer.DIRECTIONS) {
+            if (MarkedItemRenderCache.isFaceVisible(
+                level,
+                pos,
+                cameraPosition,
+                direction,
+                StorageFluidPortBlockEntityRenderer.MARK_FACE_OFFSET,
+                StorageFluidPortBlockEntityRenderer.MARK_BACKFACE_MARGIN,
+                this.neighborPos
+            )) {
+                visibleFaces |= 1 << direction.ordinal();
+            }
+        }
+        if (visibleFaces == 0) {
+            return;
+        }
+        IClientFluidTypeExtensions ext = IClientFluidTypeExtensions.of(marked.getFluid());
+        TextureAtlasSprite sprite = client
+            .getTextureAtlas(InventoryMenu.BLOCK_ATLAS)
+            .apply(ext.getStillTexture(marked));
+        int color = ext.getTintColor(marked);
+        // 流体自发光：取方块光与原版流体亮度的较大者
+        int blockLight = Math.max((light >> 4) & 0xF, marked.getFluidType().getLightLevel());
+        int iconLight = (light & 0xF00000) | blockLight << 4;
+        boolean opaque = (ext instanceof ModClientFluidTypeExtensionImpl impl && impl.isOpaque())
+            || marked.is(NeoForgeMod.MILK.value());
+        VertexConsumer consumer = bufferSource.getBuffer(opaque ? RenderType.cutout() : RenderType.translucent());
+        // 罐里没有流体但端口认这一种：仅在可见且朝向相机的面画一枚扁平流体图标
+        for (Direction direction : StorageFluidPortBlockEntityRenderer.DIRECTIONS) {
+            if ((visibleFaces & (1 << direction.ordinal())) == 0) {
+                continue;
+            }
             StorageFluidPortBlockEntityRenderer.renderMarkedIcon(
-                poseStack, bufferSource, light, marked, direction
+                poseStack, consumer, iconLight, color, sprite, direction
             );
         }
     }
@@ -77,22 +127,12 @@ public class StorageFluidPortBlockEntityRenderer implements BlockEntityRenderer<
      */
     private static void renderMarkedIcon(
         PoseStack poseStack,
-        MultiBufferSource bufferSource,
-        int light,
-        FluidStack fluid,
+        VertexConsumer consumer,
+        int iconLight,
+        int color,
+        TextureAtlasSprite sprite,
         Direction direction
     ) {
-        IClientFluidTypeExtensions ext = IClientFluidTypeExtensions.of(fluid.getFluid());
-        TextureAtlasSprite sprite = Minecraft.getInstance()
-            .getTextureAtlas(InventoryMenu.BLOCK_ATLAS)
-            .apply(ext.getStillTexture(fluid));
-        int color = ext.getTintColor(fluid);
-        // 流体自发光：取方块光与原版流体亮度的较大者
-        int blockLight = Math.max((light >> 4) & 0xF, fluid.getFluidType().getLightLevel());
-        int iconLight = (light & 0xF00000) | blockLight << 4;
-        boolean opaque = (ext instanceof ModClientFluidTypeExtensionImpl impl && impl.isOpaque())
-            || fluid.is(NeoForgeMod.MILK.value());
-        VertexConsumer consumer = bufferSource.getBuffer(opaque ? RenderType.cutout() : RenderType.translucent());
         float half = MARK_HALF;
         float left = 0.5f - half;
         float right = 0.5f + half;
