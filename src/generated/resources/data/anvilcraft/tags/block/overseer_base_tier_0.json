@@ -1,5 +1,6 @@
 {
   "values": [
+    "#minecraft:beacon_base_blocks",
     "minecraft:iron_block",
     "minecraft:gold_block",
     "minecraft:diamond_block",
