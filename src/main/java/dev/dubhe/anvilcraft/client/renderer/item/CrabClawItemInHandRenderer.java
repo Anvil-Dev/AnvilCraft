@@ -8,6 +8,7 @@ import dev.dubhe.anvilcraft.block.item.PipeBlockItem;
 import dev.dubhe.anvilcraft.client.support.RenderModelSupport;
 import dev.dubhe.anvilcraft.init.block.ModBlocks;
 import dev.dubhe.anvilcraft.item.HeavyHalberdItem;
+import dev.dubhe.anvilcraft.item.ResonatorItem;
 import dev.dubhe.anvilcraft.item.weapon.EnergyWeaponItem;
 import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.client.renderer.MultiBufferSource;
@@ -112,6 +113,10 @@ public class CrabClawItemInHandRenderer extends AbstractItemInHandRenderer {
      * 取反可翻转倾倒方向。
      */
     private static final float TRIDENT_THROW_CLAW_PITCH = 90f;
+    /** 共振器各模式在蟹钳上的向上偏移（缩放前），对齐重戟锤模式的钳口握持位置 */
+    private static final float RESONATOR_HOLD_Y = 0.12f;
+    /** 共振器各模式在蟹钳上的向前修正（缩放前），+Z 指向玩家 */
+    private static final float RESONATOR_HOLD_Z = -0.01f;
 
     private @Nullable BakedModel cachedHeightModel;
     private @Nullable BlockState cachedHeightState;
@@ -285,6 +290,10 @@ public class CrabClawItemInHandRenderer extends AbstractItemInHandRenderer {
                 // 重戟剑模式沿用蟹钳持握姿态；盾牌等其它格挡物品交还原版渲染，避免套用蟹钳模型
                 if (!(stack.getItem() instanceof HeavyHalberdItem)) return;
                 break;
+            case CROSSBOW:
+                // 共振器自动模式沿用蟹钳持握姿态；弩等其它物品交还原版渲染
+                if (!(stack.getItem() instanceof ResonatorItem)) return;
+                break;
             default:
                 return;
         }
@@ -337,6 +346,9 @@ public class CrabClawItemInHandRenderer extends AbstractItemInHandRenderer {
             // 重戟剑模式单独右移、上抬、后移，避免剑柄压住蟹钳
             if (CrabClawItemInHandRenderer.isSwordMode(stack)) {
                 poseStack.translate(SWORD_HOLD_X * i, SWORD_HOLD_Y, SWORD_HOLD_Z);
+            }
+            if (stack.getItem() instanceof ResonatorItem) {
+                poseStack.translate(0, RESONATOR_HOLD_Y, RESONATOR_HOLD_Z);
             }
             // 重戟三叉戟与长矛模式共用统一偏移；原版三叉戟沿用原有偏移
             if (CrabClawItemInHandRenderer.isHalberdThrustMode(stack)) {
