@@ -167,7 +167,7 @@ public class PipeNodeBlock extends PipeBlock {
         }
 
         EnumProperty<NodePipe> prop = getPropertyForDirection(neighborDir);
-        NodePipe newValue = evaluateNeighbor(level, pos, neighborDir);
+        NodePipe newValue = evaluateNeighbor(level, pos, state, neighborDir);
         if (state.getValue(prop) == newValue) {
             return;
         }
@@ -180,9 +180,10 @@ public class PipeNodeBlock extends PipeBlock {
     /**
      * 评估指定方向邻居的连接状态。
      * <ul>
-     *   <li>邻居是同类管道且对准本节点 → {@link NodePipe#PIPE}</li>
-     *   <li>邻居是异类管道、IFluidHandler 或 PumpBlock → {@link NodePipe#END}</li>
-     *   <li>其他 → {@link NodePipe#NONE}</li>
+     *   <li>邻居是同类管道且对准本节点 -&gt; {@link NodePipe#PIPE}</li>
+     *   <li>邻居是异类管道，或连接面正对节点的泵/控制阀 -&gt; {@link NodePipe#END}</li>
+     *   <li>已有容器连接且邻居仍是有效流体处理器 -&gt; 保持 {@link NodePipe#END}</li>
+     *   <li>其他（含当前为 {@link NodePipe#NONE} 时相邻的普通流体容器） -&gt; {@link NodePipe#NONE}</li>
      * </ul>
      *
      * @param level 世界
@@ -194,6 +195,18 @@ public class PipeNodeBlock extends PipeBlock {
         return evaluateNeighbor(level, pos, level.getBlockState(pos), dir);
     }
 
+    /**
+     * 基于给定方块状态评估指定方向邻居的连接状态。
+     *
+     * <p>普通流体容器不会从 {@link NodePipe#NONE} 自动建立连接；
+     * 仅当 {@code state} 在该方向已建立连接时才保留 {@link NodePipe#END}。
+     *
+     * @param level 世界
+     * @param pos   本节点位置
+     * @param state 当前或待转换的管道方块状态
+     * @param dir   评估方向
+     * @return 该方向应设置的连接状态
+     */
     public static NodePipe evaluateNeighbor(Level level, BlockPos pos, BlockState state, Direction dir) {
         BlockPos neighborPos = pos.relative(dir);
         BlockState neighborState = level.getBlockState(neighborPos);
@@ -212,10 +225,21 @@ public class PipeNodeBlock extends PipeBlock {
             // 控制阀仅在其连接面（朝向轴两端）正对节点时才形成端头连接
             return ControlValveBlock.isConnectableFace(neighborState, dir.getOpposite()) ? NodePipe.END : NodePipe.NONE;
         }
-        if (isFluidHandler(level, neighborPos)) {
+        if (shouldKeepContainerConnection(state, dir)
+            && isFluidHandlerOrConnectablePump(level, neighborPos, dir.getOpposite())) {
             return NodePipe.END;
         }
         return NodePipe.NONE;
+    }
+
+    /**
+     * 判断已有方块状态在指定方向上是否已存在可保留的容器连接。
+     */
+    private static boolean shouldKeepContainerConnection(BlockState state, Direction dir) {
+        if (state.getBlock() instanceof PipeNodeBlock) {
+            return state.getValue(getPropertyForDirection(dir)) == NodePipe.END;
+        }
+        return hasConnectionToward(state, dir);
     }
 
     /**
@@ -295,12 +319,12 @@ public class PipeNodeBlock extends PipeBlock {
     }
 
     /**
-     * 遍历全部六个方向，用 {@link #evaluateNeighbor} 计算每个方向的状态。
+     * 遍历全部六个方向，基于传入状态用 {@link #evaluateNeighbor} 计算每个方向的状态，避免丢失显式建立的容器连接。
      */
     private static BlockState scanAllDirections(BlockState state, Level level, BlockPos pos) {
         BlockState updated = state;
         for (Direction dir : Direction.values()) {
-            updated = updated.setValue(getPropertyForDirection(dir), evaluateNeighbor(level, pos, dir));
+            updated = updated.setValue(getPropertyForDirection(dir), evaluateNeighbor(level, pos, state, dir));
         }
         return updated;
     }
