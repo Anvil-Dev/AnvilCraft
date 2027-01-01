@@ -416,6 +416,8 @@
   "anvilcraft.configuration.graphics.planet_atmosphere_render_mode.tooltip": "Controls the render mode of the planet atmosphere\n\"Vanilla\" restores the original translucent atmosphere shell\n\"Standard\" enables a thicker volume atmosphere\nOn rendering failure, it falls back to \"Vanilla\" without changing this setting until resources are reloaded\nChanges take effect immediately",
   "anvilcraft.configuration.graphics.render_block_model_in_sifting_and_unpacking": "Enlarged Block Rendering in Sifting/Unpacking Tables",
   "anvilcraft.configuration.graphics.render_block_model_in_sifting_and_unpacking.tooltip": "Controls whether to render block-state items in Sifting Tables and Unpacking Tables\nWith the enlarged block model pick instead of regular scattered item rendering",
+  "anvilcraft.configuration.graphics.render_crab_claw_in_main_hand": "Render Crab Claw In Main Hand",
+  "anvilcraft.configuration.graphics.render_crab_claw_in_main_hand.tooltip": "Controls whether to render the Crab Claw model in the main hand when holding a Crab Claw in the off-hand or carrying a Building Rod",
   "anvilcraft.configuration.graphics.render_overworld_like_sky_rings": "Render Overworld Like Sky Rings",
   "anvilcraft.configuration.graphics.render_overworld_like_sky_rings.tooltip": "Controls whether to render the shared orbital rings in the Overworld-Like dimension",
   "anvilcraft.configuration.graphics.render_power_transmitter_lines": "Render Power Transmitter Lines",
