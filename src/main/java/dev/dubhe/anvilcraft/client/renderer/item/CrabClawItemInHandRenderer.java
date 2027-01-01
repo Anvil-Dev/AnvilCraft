@@ -9,6 +9,7 @@ import dev.dubhe.anvilcraft.init.block.ModBlocks;
 import dev.dubhe.anvilcraft.item.block.PipeBlockItem;
 import dev.dubhe.anvilcraft.item.tool.HeavyHalberdItem;
 import dev.dubhe.anvilcraft.item.tool.HeavyHalberdMode;
+import dev.dubhe.anvilcraft.item.tool.ResonatorItem;
 import dev.dubhe.anvilcraft.item.weapon.EnergyWeaponItem;
 import dev.dubhe.anvilcraft.mixin.client.ItemStackRenderStateAccessor;
 import net.minecraft.client.Minecraft;
@@ -81,6 +82,10 @@ public class CrabClawItemInHandRenderer extends AbstractItemInHandRenderer {
      * +Z 指向玩家，故该值越大模型越靠后。
      */
     private static final float HALBERD_THRUST_HOLD_Z = 0.15F;
+    /// 共振器各模式在蟹钳上的向上偏移（缩放前），对齐重戟锤模式的钳口握持位置
+    private static final float RESONATOR_HOLD_Y = 0.12F;
+    /// 共振器各模式在蟹钳上的向前修正（缩放前），+Z 指向玩家
+    private static final float RESONATOR_HOLD_Z = -0.01F;
     private final ModelState modelState = new ModelState();
     private List<Object> cachedModels = List.of();
     private float cachedHeight;
@@ -209,6 +214,10 @@ public class CrabClawItemInHandRenderer extends AbstractItemInHandRenderer {
                 // 重戟剑模式沿用蟹钳持握姿态；盾牌等其它格挡物品交还原版渲染，避免套用蟹钳模型
                 if (!(stack.getItem() instanceof HeavyHalberdItem)) return false;
             }
+            case CROSSBOW -> {
+                // 共振器自动模式沿用蟹钳持握姿态；弩等其它物品交还原版渲染
+                if (!(stack.getItem() instanceof ResonatorItem)) return false;
+            }
             default -> {
                 return false;
             }
@@ -246,6 +255,7 @@ public class CrabClawItemInHandRenderer extends AbstractItemInHandRenderer {
             }
             if (isMaceMode(stack)) pose.translate(MACE_HOLD_X * sign, MACE_HOLD_Y, MACE_HOLD_Z);
             if (isSwordMode(stack)) pose.translate(SWORD_HOLD_X * sign, SWORD_HOLD_Y, SWORD_HOLD_Z);
+            if (stack.getItem() instanceof ResonatorItem) pose.translate(0, RESONATOR_HOLD_Y, RESONATOR_HOLD_Z);
             if (isSpearLike(stack)) {
                 if (isVanillaSpear(stack)) {
                     pose.translate(VANILLA_SPEAR_HOLD_X * sign, 0, 0.07F);
