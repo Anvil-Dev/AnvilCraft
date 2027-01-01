@@ -1,13 +1,11 @@
 package dev.dubhe.anvilcraft.block.entity;
 
-import dev.dubhe.anvilcraft.AnvilCraft;
 import dev.dubhe.anvilcraft.api.block.entity.IConvertableBlockEntity;
 import dev.dubhe.anvilcraft.api.itemhandler.ItemHandlerUtil;
 import dev.dubhe.anvilcraft.api.itemhandler.SingleStackResourceHandler;
 import dev.dubhe.anvilcraft.block.logistics.chute.SimpleChuteBlock;
 import dev.dubhe.anvilcraft.init.block.ModBlockEntities;
 import lombok.Getter;
-import lombok.Setter;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
@@ -16,7 +14,6 @@ import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.ValueInput;
@@ -56,10 +53,15 @@ public class SimpleChuteBlockEntity extends PlatedChuteBlockEntity
                 Block.UPDATE_ALL
             );
         }
+
+        @Override
+        protected void onRootCommit(ItemStack originalState) {
+            if (SimpleChuteBlockEntity.this.level == null || SimpleChuteBlockEntity.this.level.isClientSide()) return;
+            if (originalState.isEmpty() && !this.getStack().isEmpty()) {
+                SimpleChuteBlockEntity.this.resetCooldown();
+            }
+        }
     };
-    @Setter
-    private int cooldown = 0;
-    private long tickedGameTime;
 
     public SimpleChuteBlockEntity(BlockEntityType<?> type, BlockPos pos, BlockState state) {
         super(type, pos, state);
@@ -80,14 +82,12 @@ public class SimpleChuteBlockEntity extends PlatedChuteBlockEntity
     @Override
     protected void saveAdditional(ValueOutput output) {
         super.saveAdditional(output);
-        output.putInt("Cooldown", this.cooldown);
         this.itemHandler.serialize(output.child("Inventory"));
     }
 
     @Override
     public void loadAdditional(ValueInput input) {
         super.loadAdditional(input);
-        this.cooldown = input.getIntOr("Cooldown", 0);
         this.itemHandler.deserialize(input.childOrEmpty("Inventory"));
     }
 
@@ -97,16 +97,9 @@ public class SimpleChuteBlockEntity extends PlatedChuteBlockEntity
         if (this.level == null || this.isRemoved()) {
             return;
         }
-        if (this.cooldown > 0) this.cooldown--;
-        this.tickedGameTime = this.level.getGameTime();
-        if (this.cooldown == 0 && !this.itemHandler.getResource(0).isEmpty()) {
-            this.cooldown = AnvilCraft.CONFIG.machines.chuteMaxCooldown + 1;
-        }
-        if (this.cooldown == 1) {
+        this.tickCooldown();
+        if (this.getCooldown() <= 0) {
             BlockPos targetPos = this.getBlockPos().relative(this.getOutputDirection());
-            BlockEntity targetBE = this.level.getBlockEntity(targetPos);
-            boolean isTargetEmpty = false;
-            if (targetBE != null) isTargetEmpty = this.isTargetEmpty(targetBE);
             // 尝试向朝向容器输出
             List<ResourceHandler<ItemResource>> targetList = ItemHandlerUtil.getTargetItemHandlerList(
                 targetPos,
@@ -116,74 +109,55 @@ public class SimpleChuteBlockEntity extends PlatedChuteBlockEntity
             if (targetList != null && !targetList.isEmpty()) {
                 for (ResourceHandler<ItemResource> target : targetList) {
                     boolean success = ItemHandlerUtil.exportToTarget(this.getItemHandler(), 64, (_, _) -> true, target);
-                    if (!success) continue;
-                    // 特判溜槽cd7gt
-                    if (isTargetEmpty) this.setChuteCD(targetBE);
-                    break;
+                    if (success) {
+                        this.resetCooldown();
+                        break;
+                    }
                 }
             } else {
                 Vec3 center = Vec3.atCenterOf(this.getBlockPos().relative(this.getDirection()));
-                List<ItemEntity> itemEntities = Objects.requireNonNull(this.getLevel()).getEntitiesOfClass(
-                    ItemEntity.class,
-                    new AABB(this.getBlockPos().relative(this.getDirection())).expandTowards(0, -0.5, 0),
-                    itemEntity -> !itemEntity.getItem().isEmpty()
-                );
                 AABB aabb = new AABB(
                     center.add(-0.125, -0.125, -0.125),
                     center.add(0.125, 0.125, 0.125)
                 );
-                if (!this.getLevel().noCollision(aabb)) return;
-                ItemStack stack = this.itemHandler.getStack();
-                if (stack.isEmpty()) return;
-                int sameItemCount = 0;
-                for (ItemEntity entity : itemEntities) {
-                    if (entity.getItem().getItem() == stack.getItem()) {
-                        sameItemCount += entity.getItem().getCount();
+                if (Objects.requireNonNull(this.getLevel()).noCollision(aabb)) {
+                    ItemStack stack = this.itemHandler.getStack();
+                    if (!stack.isEmpty()) {
+                        List<ItemEntity> itemEntities = this.getLevel().getEntitiesOfClass(
+                            ItemEntity.class,
+                            new AABB(this.getBlockPos().relative(this.getDirection())).expandTowards(0, -0.5, 0),
+                            itemEntity -> !itemEntity.getItem().isEmpty()
+                        );
+                        int sameItemCount = 0;
+                        for (ItemEntity entity : itemEntities) {
+                            if (entity.getItem().getItem() == stack.getItem()) {
+                                sameItemCount += entity.getItem().getCount();
+                            }
+                        }
+                        if (sameItemCount < stack.getMaxStackSize()) {
+                            int dropping = Math.min(stack.getCount(), stack.getMaxStackSize() - sameItemCount);
+                            ItemStack remaining = stack.copyWithCount(dropping);
+                            if (remaining.getCount() == 0) remaining = ItemStack.EMPTY;
+                            ItemEntity itemEntity = new ItemEntity(
+                                this.getLevel(),
+                                center.x,
+                                center.y,
+                                center.z,
+                                remaining,
+                                0,
+                                0,
+                                0
+                            );
+                            itemEntity.setDefaultPickUpDelay();
+                            this.getLevel().addFreshEntity(itemEntity);
+                            this.itemHandler.setStack(stack.copyWithCount(stack.getCount() - dropping));
+                            this.resetCooldown();
+                        }
                     }
                 }
-                if (sameItemCount >= stack.getMaxStackSize()) return;
-                int dropping = Math.min(stack.getCount(), stack.getMaxStackSize() - sameItemCount);
-                ItemStack remaining = stack.copyWithCount(dropping);
-                if (remaining.getCount() == 0) remaining = ItemStack.EMPTY;
-                ItemEntity itemEntity = new ItemEntity(
-                    this.getLevel(),
-                    center.x,
-                    center.y,
-                    center.z,
-                    remaining,
-                    0,
-                    0,
-                    0
-                );
-                itemEntity.setDefaultPickUpDelay();
-                this.getLevel().addFreshEntity(itemEntity);
-                this.itemHandler.setStack(stack.copyWithCount(stack.getCount() - dropping));
             }
         }
         this.level.updateNeighbourForOutputSignal(this.getBlockPos(), this.getBlockState().getBlock());
-    }
-
-    public boolean isTargetEmpty(BlockEntity blockEntity) {
-        if (blockEntity instanceof SimpleChuteBlockEntity chute) {
-            return chute.isEmpty();
-        }
-        if (blockEntity instanceof BaseChuteBlockEntity chute) {
-            return chute.isEmpty();
-        }
-        return false;
-    }
-
-    private void setChuteCD(BlockEntity targetBE) {
-        if (targetBE instanceof BaseChuteBlockEntity chute) {
-            int k = 0;
-            if (chute.getTickedGameTime() >= this.tickedGameTime) k++;
-            chute.setCooldown(AnvilCraft.CONFIG.machines.chuteMaxCooldown - k);
-        }
-        if (targetBE instanceof SimpleChuteBlockEntity chute) {
-            int k = 0;
-            if (chute.getTickedGameTime() >= this.tickedGameTime) k++;
-            chute.setCooldown(AnvilCraft.CONFIG.machines.chuteMaxCooldown - k);
-        }
     }
 
     private Direction getDirection() {
