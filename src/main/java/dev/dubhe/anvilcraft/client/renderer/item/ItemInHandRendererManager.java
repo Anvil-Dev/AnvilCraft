@@ -1,6 +1,7 @@
 package dev.dubhe.anvilcraft.client.renderer.item;
 
 import com.mojang.blaze3d.vertex.PoseStack;
+import dev.dubhe.anvilcraft.AnvilCraft;
 import dev.dubhe.anvilcraft.api.item.IExtraItemDisplay;
 import dev.dubhe.anvilcraft.client.building.BuildingRodItemRenderer;
 import dev.dubhe.anvilcraft.init.item.ModItems;
@@ -50,33 +51,35 @@ public class ItemInHandRendererManager extends AbstractItemInHandRenderer {
         SubmitNodeCollector collector,
         int lightCoords
     ) {
-        if (hand == InteractionHand.MAIN_HAND && BuildingRodItemRenderer.usesToolClaw(player)) {
-            this.crabClawItemRenderer.setOffHandItem(ModItems.CRAB_CLAW.asStack());
-            try {
-                if (this.crabClawItemRenderer.render(player, partialTicks, pitch, hand, swingProgress, stack,
-                    equippedProgress, poseStack, collector, lightCoords)) {
+        if (AnvilCraft.CLIENT_CONFIG.graphics.renderCrabClawInMainHand) {
+            if (hand == InteractionHand.MAIN_HAND && BuildingRodItemRenderer.usesToolClaw(player)) {
+                this.crabClawItemRenderer.setOffHandItem(ModItems.CRAB_CLAW.asStack());
+                try {
+                    if (this.crabClawItemRenderer.render(player, partialTicks, pitch, hand, swingProgress, stack,
+                        equippedProgress, poseStack, collector, lightCoords)) {
+                        return true;
+                    }
+                } finally {
+                    this.crabClawItemRenderer.setOffHandItem(this.offHandItem);
+                }
+            }
+            if (this.offHandItem.is(ModItems.CRAB_CLAW.get())
+                    && !this.mainHandItem.is(ModItems.CRAB_CLAW.get())
+            ) {
+                if (this.crabClawItemRenderer.render(
+                    player,
+                    partialTicks,
+                    pitch,
+                    hand,
+                    swingProgress,
+                    stack,
+                    equippedProgress,
+                    poseStack,
+                    collector,
+                    lightCoords
+                )) {
                     return true;
                 }
-            } finally {
-                this.crabClawItemRenderer.setOffHandItem(this.offHandItem);
-            }
-        }
-        if (this.offHandItem.is(ModItems.CRAB_CLAW.get())
-                && !this.mainHandItem.is(ModItems.CRAB_CLAW.get())
-        ) {
-            if (this.crabClawItemRenderer.render(
-                player,
-                partialTicks,
-                pitch,
-                hand,
-                swingProgress,
-                stack,
-                equippedProgress,
-                poseStack,
-                collector,
-                lightCoords
-            )) {
-                return true;
             }
         }
         if (stack.getItem() instanceof IExtraItemDisplay) {
