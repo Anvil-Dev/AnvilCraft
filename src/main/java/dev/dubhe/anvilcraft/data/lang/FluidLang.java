@@ -7,6 +7,8 @@ public class FluidLang {
         provider.add("tooltip.anvilcraft.fluid.flowing", "%s (Flowing)");
         provider.add("tooltip.anvilcraft.fluid.amount", "%s / %s");
         provider.add("fluid.anvilcraft.fire", "Burning Oil (The content of Fire Cauldron)");
+        // Fallback for NeoForge 26.4.1 omitting descriptionId on minecraft:milk
+        provider.add("fluid.minecraft.milk", "Milk");
 
         // Non-placeable fluids
         provider.add("block.anvilcraft.milk", "Milk");
