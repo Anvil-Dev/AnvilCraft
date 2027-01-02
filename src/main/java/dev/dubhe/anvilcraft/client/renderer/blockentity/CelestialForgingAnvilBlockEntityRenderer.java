@@ -21,6 +21,7 @@ import dev.dubhe.anvilcraft.block.entity.celestial.StellarTrack;
 import dev.dubhe.anvilcraft.block.entity.celestial.StellarVisualState;
 import dev.dubhe.anvilcraft.block.entity.celestial.Temperature;
 import dev.dubhe.anvilcraft.client.init.ModRenderTypes;
+import dev.dubhe.anvilcraft.client.renderer.RenderState;
 import dev.dubhe.anvilcraft.client.renderer.blockentity.celestial.CelestialBodyRenderer;
 import dev.dubhe.anvilcraft.client.renderer.blockentity.celestial.CelestialBodyTextureBakery;
 import dev.dubhe.anvilcraft.client.renderer.blockentity.celestial.CelestialModelGeometry;
@@ -39,6 +40,7 @@ import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.client.resources.model.BakedModel;
 import net.minecraft.client.resources.model.ModelResourceLocation;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.ColorRGBA;
@@ -47,10 +49,17 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
 import net.neoforged.neoforge.client.model.data.ModelData;
 
+import java.util.HashMap;
+import java.util.Map;
 import javax.annotation.Nullable;
 
+@EventBusSubscriber(modid = AnvilCraft.MOD_ID, value = Dist.CLIENT)
 @SuppressWarnings("checkstyle:VariableDeclarationUsageDistance")
 public class CelestialForgingAnvilBlockEntityRenderer implements BlockEntityRenderer<CelestialForgingAnvilBlockEntity> {
     public static final ModelResourceLocation R1 = ModelResourceLocation.standalone(AnvilCraft.of("block/celestial_forging_anvil_ring_1"));
@@ -128,11 +137,6 @@ public class CelestialForgingAnvilBlockEntityRenderer implements BlockEntityRend
     private static final ModelResourceLocation NEUTRON_STAR_MODEL = ModelResourceLocation.standalone(ResourceLocation.fromNamespaceAndPath(
         "anvilcraft",
         "block/celestial_body/neutron_star"
-    ));
-    private static final ModelResourceLocation NEUTRON_STAR_JET_MODEL =
-        ModelResourceLocation.standalone(ResourceLocation.fromNamespaceAndPath(
-        "anvilcraft",
-        "block/celestial_body/neutron_star_jet"
     ));
     private static final ModelResourceLocation BLACK_HOLE_MODEL = ModelResourceLocation.standalone(ResourceLocation.fromNamespaceAndPath(
         "anvilcraft",
@@ -609,16 +613,41 @@ public class CelestialForgingAnvilBlockEntityRenderer implements BlockEntityRend
         boolean canRender = effectiveBodyData != null
             && (itemDisplay || !effectiveBodyData.requiresAmplifier() || blockEntity.isAmplifierPresent());
         if (canRender) {
-            renderTractorBeam(beamHeight, animProgress, poseStack, multiBufferSource);
             float eventProgress = blockEntity.getStellarEventProgress(partialTick);
             float bodyCenterY = centerY;
             if (effectiveBodyData instanceof SpecialCelestialBodyData special && special.isEasterEgg()) {
                 bodyCenterY = playerHeadCenterY(special, isAmplify, bodyScaleMultiplier, animProgress);
             }
+            @Nullable NeutronStarRenderer neutron = null;
+            float bodyAngle;
+            if (effectiveBodyData instanceof StarData star && star.bodyClass() == CelestialBodyClass.NEUTRON_STAR
+                && bodyScaleMultiplier * animProgress >= 0.001f) {
+                // 进出场倍率随时间变化，乘到累计时间上会让光柱倒转。
+                double ticks = blockEntity.getBodyRotation() + (double) partialTick;
+                if (itemDisplay && blockEntity.getLevel() != null) {
+                    // 7200 刻覆盖最慢自转的两圈和完整的磁感线周期。
+                    ticks = blockEntity.getLevel().getGameTime() % 7200
+                        + (double) Minecraft.getInstance().getTimer().getGameTimeDeltaPartialTick(true);
+                }
+                neutron = new NeutronStarRenderer(star, centerY, bodyScaleMultiplier * animProgress, ticks);
+                bodyAngle = neutron.rotationDegrees();
+            } else {
+                int visualRotation = effectiveBodyData instanceof SpecialCelestialBodyData special && special.isWhiteHole()
+                    ? 1 : effectiveBodyData.rotationSpeed();
+                bodyAngle = bodyRotation * CelestialBodyData.getVisualRotationSpeed(visualRotation);
+            }
+            if (neutron != null && !itemDisplay && beamHeight > 0.01f && animProgress > 0.01f
+                && RenderState.isEnhancedRenderingAvailable()
+                && multiBufferSource == Minecraft.getInstance().renderBuffers().bufferSource()) {
+                DEFERRED_BEAMS.put(blockEntity.getBlockPos(), new DeferredBeams(beamHeight, animProgress, neutron));
+                neutron = null;
+            } else {
+                renderTractorBeam(beamHeight, animProgress, poseStack, multiBufferSource);
+            }
             this.renderCelestialBody(
                 effectiveBodyData,
                 bodyCenterY,
-                bodyRotation,
+                bodyAngle,
                 poseStack,
                 multiBufferSource,
                 packedOverlay,
@@ -629,6 +658,9 @@ public class CelestialForgingAnvilBlockEntityRenderer implements BlockEntityRend
                 eventProfile,
                 eventProgress
             );
+            if (neutron != null) {
+                neutron.submit(poseStack, multiBufferSource);
+            }
             this.renderCelestialRing(
                 effectiveBodyData,
                 centerY,
@@ -1123,7 +1155,7 @@ public class CelestialForgingAnvilBlockEntityRenderer implements BlockEntityRend
     private void renderCelestialBody(
         CelestialBodyData bodyData,
         float centerY,
-        float bodyRotation,
+        float bodyAngle,
         PoseStack poseStack,
         MultiBufferSource bufferSource,
         int packedOverlay,
@@ -1135,7 +1167,7 @@ public class CelestialForgingAnvilBlockEntityRenderer implements BlockEntityRend
         float eventProgress
     ) {
         if (CelestialBodyRenderer.defer(poseStack, (pose, deferredBuffers) -> this.renderCelestialBody(
-            bodyData, centerY, bodyRotation, pose, deferredBuffers, packedOverlay, seed,
+            bodyData, centerY, bodyAngle, pose, deferredBuffers, packedOverlay, seed,
             animProgress, bodyScale, stellarVisual, eventProfile, eventProgress
         ))) {
             return;
@@ -1158,9 +1190,7 @@ public class CelestialForgingAnvilBlockEntityRenderer implements BlockEntityRend
 
         poseStack.scale(scale, scale, scale);
         poseStack.mulPose(Axis.XP.rotationDegrees(bodyData.axialTilt()));
-        int visualRotation = bodyData instanceof SpecialCelestialBodyData special && special.isWhiteHole()
-            ? 1 : bodyData.rotationSpeed();
-        poseStack.mulPose(Axis.YP.rotationDegrees(bodyRotation * CelestialBodyData.getVisualRotationSpeed(visualRotation)));
+        poseStack.mulPose(Axis.YP.rotationDegrees(bodyAngle));
         poseStack.translate(-0.5, -0.5, -0.5);
 
         /// 复杂自定义模型（破碎、空心、血肉、智慧、错误）和玩家头颅天体
@@ -1179,7 +1209,6 @@ public class CelestialForgingAnvilBlockEntityRenderer implements BlockEntityRend
         } else if (bodyData instanceof StarData star) {
             this.renderStarModel(
                 star,
-                bodyRotation,
                 poseStack,
                 bufferSource,
                 packedOverlay,
@@ -1262,11 +1291,8 @@ public class CelestialForgingAnvilBlockEntityRenderer implements BlockEntityRend
         poseStack.popPose();
     }
 
-    /// 渲染恒星：温度驱动的自发光表面和加法光晕。
-    /// 方块图集保留 .mcmeta 动画，中子星喷流和黑洞仍使用专用模型。
     private void renderStarModel(
         StarData star,
-        float bodyRotation,
         PoseStack poseStack,
         MultiBufferSource bufferSource,
         int packedOverlay,
@@ -1275,40 +1301,19 @@ public class CelestialForgingAnvilBlockEntityRenderer implements BlockEntityRend
         @Nullable StellarEventProfile eventProfile,
         float eventProgress
     ) {
-        /// 黑洞不发出恒星表面光；中子星保留自发光和专用喷流。
         if (star.bodyClass() == CelestialBodyClass.BLACK_HOLE) {
             this.renderBakedModel(getStarModel(star), poseStack, bufferSource, packedOverlay, RenderType.translucent());
             return;
         }
-        if (star.bodyClass() == CelestialBodyClass.NEUTRON_STAR) {
-            BakedModel model = Minecraft.getInstance().getModelManager().getModel(getStarModel(star));
-            StellarEmissionRenderer.render(star, model, poseStack, bufferSource, packedOverlay,
-                stellarVisual, eventProfile, eventProgress);
-
-            /// 沿磁轴渲染相对论喷流 —— 仅限超快脉冲星。
-            /// 旋转速度 5+ = 超快（≥100倍视觉倍率），产生可观测相对论喷流所需的极端磁场。
-            if (star.rotationSpeed() >= 5) {
-                float visualSpeed = CelestialBodyData.getVisualRotationSpeed(star.rotationSpeed());
-                float extraJetRotation = bodyRotation * visualSpeed * 0.5f;
-                /// 恒星磁场强度为 4（正常）或 5（磁星）
-                float magneticTilt = star.magneticFieldStrength() >= 5 ? 15f : 10f;
-                poseStack.pushPose();
-                poseStack.translate(0.5, 0.5, 0.5);
-                poseStack.mulPose(Axis.YP.rotationDegrees(extraJetRotation));
-                poseStack.mulPose(Axis.XP.rotationDegrees(magneticTilt));
-                poseStack.translate(-0.5, -0.5, -0.5);
-                this.renderBakedModel(NEUTRON_STAR_JET_MODEL, poseStack, bufferSource, packedOverlay, RenderType.translucent());
-                poseStack.popPose();
-            }
-            return;
-        }
-
         BakedModel model = Minecraft.getInstance().getModelManager().getModel(getStarModel(star));
         if (model != Minecraft.getInstance().getModelManager().getMissingModel()) {
             StellarEmissionRenderer.render(star, model, poseStack, bufferSource, packedOverlay,
                 stellarVisual, eventProfile, eventProgress);
         }
 
+        if (star.bodyClass() == CelestialBodyClass.NEUTRON_STAR) {
+            return;
+        }
         if (stellarVisual != null) this.renderStellarWind(poseStack, bufferSource, packedOverlay, seed, stellarVisual);
         if (eventProfile != null && stellarVisual != null) {
             this.renderStellarEventLayers(
@@ -1463,6 +1468,34 @@ public class CelestialForgingAnvilBlockEntityRenderer implements BlockEntityRend
     /// 炫光层数：每层在核心外扩张、亮度递减，营造柔和发光边缘。
     private static final int BEAM_GLOW_LAYERS = 4;
     private static final float BEAM_GLOW_HALF_STEP = 0.06f; /// 每层相对核心额外加宽的半宽
+
+    private static final Map<BlockPos, DeferredBeams> DEFERRED_BEAMS = new HashMap<>();
+
+    private record DeferredBeams(float height, float progress, NeutronStarRenderer neutron) {
+    }
+
+    /** 云层会覆盖先绘制的透明光柱，世界中的中子星喷流与托举光束一起在天气之后绘制。 */
+    @SubscribeEvent
+    public static void renderDeferredBeams(RenderLevelStageEvent event) {
+        if (event.getStage() != RenderLevelStageEvent.Stage.AFTER_WEATHER || DEFERRED_BEAMS.isEmpty()) {
+            return;
+        }
+        var buffers = Minecraft.getInstance().renderBuffers().bufferSource();
+        Vec3 camera = event.getCamera().getPosition();
+        PoseStack pose = event.getPoseStack();
+        for (var entry : DEFERRED_BEAMS.entrySet()) {
+            BlockPos pos = entry.getKey();
+            DeferredBeams beams = entry.getValue();
+            pose.pushPose();
+            pose.translate(pos.getX() - camera.x, pos.getY() - camera.y, pos.getZ() - camera.z);
+            renderTractorBeam(beams.height(), beams.progress(), pose, buffers);
+            beams.neutron().render(pose, buffers);
+            pose.popPose();
+        }
+        DEFERRED_BEAMS.clear();
+        buffers.endBatch(ModRenderTypes.TRACTOR_BEAM);
+        buffers.endBatch(NeutronStarRenderer.BEAM);
+    }
 
     private static void renderTractorBeam(
         float beamHeight,
@@ -1841,6 +1874,14 @@ public class CelestialForgingAnvilBlockEntityRenderer implements BlockEntityRend
         );
         float horizontalInset = maxVisualScale * 1.5f;
         float verticalInset = maxVisualScale * 1.5f;
+        // 退场时当前天体可能已清空，光柱仍跟随平滑后的中心和尺寸。
+        if (blockEntity.getEffectiveBodyDataForRendering() instanceof StarData star
+            && star.bodyClass() == CelestialBodyClass.NEUTRON_STAR) {
+            float reach = blockEntity.getSmoothBodyScale() * NeutronStarRenderer.JET_BOUNDS;
+            maxHeight = Math.max(maxHeight, blockEntity.getSmoothCenterY() + reach);
+            horizontalInset = Math.max(horizontalInset, reach);
+            verticalInset = Math.max(verticalInset, reach);
+        }
         /// 超新星爆发：水平闪光约 16 格 + 向四面八方（含下方）射出约 12 格光束，
         /// 用以天体中心为心的对称大包围盒覆盖，避免被裁剪。
         if (blockEntity.getSupernovaFlashTicks() > 0) {
