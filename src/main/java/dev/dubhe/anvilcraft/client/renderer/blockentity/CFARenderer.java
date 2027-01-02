@@ -191,7 +191,7 @@ public class CFARenderer implements BlockEntityRenderer<CelestialForgingAnvilBlo
     /// 其条目会在下一次提取时被清理。仅在渲染线程访问。
     private static final Map<CelestialForgingAnvilBlockEntity, OcclusionKey> OCCLUSION_KEYS = new IdentityHashMap<>();
 
-    private record TractorBeamData(BlockPos pos, float beamHeight, float animationProgress) {
+    private record TractorBeamData(BlockPos pos, float beamHeight, float animationProgress, @Nullable NeutronStarRenderer neutron) {
     }
 
     @Override
@@ -218,7 +218,6 @@ public class CFARenderer implements BlockEntityRenderer<CelestialForgingAnvilBlo
             state.setBodyData(be.getCelestialBodyData());
             state.setStellarVisual(be.getStellarVisualState(0));
             this.extractBody(be, state, 0, true);
-            state.setNeutronJetModel(null);
         }
     }
 
@@ -468,7 +467,9 @@ public class CFARenderer implements BlockEntityRenderer<CelestialForgingAnvilBlo
                     cubeRadius * StellarRadiance.haloScale(exposure) * (neutron ? CelestialBodyData.NEUTRON_STAR_CORE_SCALE : 1)
                 );
             }
-            if (neutron) return star.rotationSpeed() >= 5 ? Math.max(factor, 1.503f) : factor;
+            if (neutron) {
+                return Math.max(factor, NeutronStarRenderer.JET_BOUNDS);
+            }
             if (visual != null) {
                 float strength = visual.windStrength();
                 boolean convective = "fully_convective_main_sequence".equals(visual.surfaceStyle());
@@ -669,9 +670,16 @@ public class CFARenderer implements BlockEntityRenderer<CelestialForgingAnvilBlo
                 boolean translucent = star.bodyClass() == CelestialBodyClass.BLACK_HOLE;
                 state.setBodyModel(FeatureRendererSupport.createTessellation(
                     getStarModelKey(star), translucent, false));
-                if (star.bodyClass() == CelestialBodyClass.NEUTRON_STAR && star.rotationSpeed() >= 5) {
-                    state.setNeutronJetModel(FeatureRendererSupport.createTessellation(
-                        BODY_NEUTRON_STAR_JET, true, false));
+                if (star.bodyClass() == CelestialBodyClass.NEUTRON_STAR && !state.isBodyOnlyItem()) {
+                    // 用变化的进出场倍率乘累计时间会让相位倒退，导致拖影出现在光束前方。
+                    double ticks = be.getBodyRotation() + (double) partialTicks;
+                    if (itemDisplay && be.getLevel() != null) {
+                        // 360 刻同时覆盖各档光柱、星核和磁感线的完整周期。
+                        ticks = be.getLevel().getGameTime() % 360 + (double) Minecraft.getInstance().getDeltaTracker()
+                            .getGameTimeDeltaPartialTick(true);
+                    }
+                    state.setNeutronRotation(NeutronStarRenderer.rotation(ticks, star.rotationSpeed()));
+                    state.setNeutronFieldPhase((float) (ticks % 24 / 24));
                 }
             }
             // 普通行星使用色板动态烘焙贴图。
@@ -819,8 +827,20 @@ public class CFARenderer implements BlockEntityRenderer<CelestialForgingAnvilBlo
             }
         }
 
-        // 仅记录本帧托举光束，在 AFTER_WEATHER 阶段绘制，确保光束位于云层上方。
-        if (state.isCanRenderBody() && state.getBeamHeight() > 0.01f && state.getAnimationProgress() > 0.01f) {
+        // 云层会覆盖先绘制的透明光柱，世界中的喷流与托举光束一同在云层之后提交。
+        boolean showBeam = state.isCanRenderBody() && state.getBeamHeight() > 0.01f && state.getAnimationProgress() > 0.01f;
+        @Nullable NeutronStarRenderer neutron = null;
+        if (state.isCanRenderBody() && state.getEffectiveBodyData() instanceof StarData star
+            && star.bodyClass() == CelestialBodyClass.NEUTRON_STAR
+            && state.getBodyScaleMultiplier() * state.getAnimationProgress() >= 0.001f) {
+            var renderer = new NeutronStarRenderer(state, star);
+            if (!itemDisplay && showBeam && RenderState.isEnhancedRenderingAvailable()) {
+                neutron = renderer;
+            } else {
+                renderer.submit(pose, target);
+            }
+        }
+        if (showBeam) {
             if (itemDisplay) {
                 target.submitCustomGeometry(
                     pose, ModRenderTypes.STELLAR_BEAM,
@@ -834,7 +854,7 @@ public class CFARenderer implements BlockEntityRenderer<CelestialForgingAnvilBlo
             } else {
                 DEFERRED_TRACTOR_BEAMS.put(
                     state.blockPos,
-                    new TractorBeamData(state.blockPos, state.getBeamHeight(), state.getAnimationProgress())
+                    new TractorBeamData(state.blockPos, state.getBeamHeight(), state.getAnimationProgress(), neutron)
                 );
             }
         }
@@ -1119,7 +1139,9 @@ public class CFARenderer implements BlockEntityRenderer<CelestialForgingAnvilBlo
         pose.mulPose(Axis.XP.rotationDegrees(bodyData.axialTilt()));
         int visualRotation = bodyData instanceof SpecialCelestialBodyData special && special.isWhiteHole()
             ? 1 : bodyData.rotationSpeed();
-        pose.mulPose(Axis.YP.rotationDegrees(bodyRot * CelestialBodyData.getVisualRotationSpeed(visualRotation)));
+        float angle = bodyData.bodyClass() == CelestialBodyClass.NEUTRON_STAR
+            ? state.getNeutronRotation() : bodyRot * CelestialBodyData.getVisualRotationSpeed(visualRotation);
+        pose.mulPose(Axis.YP.rotationDegrees(angle));
         pose.translate(-0.5, -0.5, -0.5);
 
         long seed = state.blockPos.asLong();
@@ -1232,18 +1254,6 @@ public class CFARenderer implements BlockEntityRenderer<CelestialForgingAnvilBlo
         if (star.bodyClass() == CelestialBodyClass.NEUTRON_STAR) {
             if (!emissive && state.getBodyModel() != null) {
                 this.tessellateModel(state.getBodyModel(), pose, collector);
-            }
-            if (state.getNeutronJetModel() != null) {
-                float visualSpeed = CelestialBodyData.getVisualRotationSpeed(star.rotationSpeed());
-                float extraJetRotation = state.getBodyRotation() * visualSpeed * 0.5f;
-                float magneticTilt = star.magneticFieldStrength() >= 5 ? 15f : 10f;
-                pose.pushPose();
-                pose.translate(0.5, 0.5, 0.5);
-                pose.mulPose(Axis.YP.rotationDegrees(extraJetRotation));
-                pose.mulPose(Axis.XP.rotationDegrees(magneticTilt));
-                pose.translate(-0.5, -0.5, -0.5);
-                this.tessellateModel(state.getNeutronJetModel(), pose, collector);
-                pose.popPose();
             }
             return;
         }
@@ -1683,6 +1693,9 @@ public class CFARenderer implements BlockEntityRenderer<CelestialForgingAnvilBlo
                 data.pos().getZ() - cameraPosition.z()
             );
             emitTractorBeam(consumer, pose.last().pose(), data.beamHeight(), data.animationProgress());
+            if (data.neutron() != null) {
+                data.neutron().render(pose.last(), consumer);
+            }
             pose.popPose();
         }
         bufferSource.endBatch(ModRenderTypes.STELLAR_BEAM);
