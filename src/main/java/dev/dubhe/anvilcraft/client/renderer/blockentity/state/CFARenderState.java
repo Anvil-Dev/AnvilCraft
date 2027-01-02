@@ -105,8 +105,8 @@ public class CFARenderState extends BlockEntityRenderState {
     // 主序星、中子星和黑洞使用的烘焙动画模型。
     @Nullable
     private BlockStateModelTessellateState bodyModel;
-    @Nullable
-    private BlockStateModelTessellateState neutronJetModel;
+    private float neutronRotation;
+    private float neutronFieldPhase;
     // 色板行星的动态烘焙贴图标识；恒星和复杂模型天体不使用。
     @Nullable
     private Identifier bodyTexture;

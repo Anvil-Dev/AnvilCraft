@@ -192,6 +192,9 @@ public final class CfaPreviewPipRenderer extends PictureInPictureRenderer<CfaPre
         }
         if (star.bodyClass() == CelestialBodyClass.NEUTRON_STAR) {
             this.submitStandalone(CFARenderer.BODY_NEUTRON_STAR, false, seed, poseStack, collector, true);
+            if (star.rotationSpeed() < 5) {
+                return;
+            }
             poseStack.pushPose();
             poseStack.translate(0.5f, 0.5f, 0.5f);
             float magneticTilt = star.magneticFieldStrength() >= 5 ? 15.0f : 10.0f;
