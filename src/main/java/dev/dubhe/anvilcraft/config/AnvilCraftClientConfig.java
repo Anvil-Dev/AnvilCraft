@@ -169,6 +169,12 @@ public class AnvilCraftClientConfig {
         @Comment("Controls whether to always display items vertically in Item Frames on horizontal surfaces")
         public boolean renderVerticalModelsInHorizontalItemFrame = false;
 
+        @Comment(
+            "Controls whether to render the Crab Claw model in the main hand when holding a Crab Claw in the off-hand "
+            + "or carrying a Building Rod"
+        )
+        public boolean renderCrabClawInMainHand = true;
+
         @Comment("Controls the time the Affect Range outline stays visible after looking away (in ticks)")
         @BoundedDiscrete(min = 0, max = 600)
         public int affectRangeOutlinePersistTicks = 100;
