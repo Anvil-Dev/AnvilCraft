@@ -122,8 +122,6 @@ public class OverflowChuteBlockEntity extends BaseChuteBlockEntity {
         if (targets == null || targets.isEmpty()) {
             return this.dropWithoutMomentum(stack, direction) ? stack.getCount() : 0;
         }
-        BlockEntity targetEntity = this.level.getBlockEntity(targetPos);
-        BlockEntity cdTarget = targetEntity != null && this.isTargetEmpty(targetEntity) ? targetEntity : null;
         int amount = stack.getCount();
         int moved = 0;
         for (ResourceHandler<ItemResource> target : targets) {
@@ -133,7 +131,6 @@ public class OverflowChuteBlockEntity extends BaseChuteBlockEntity {
             }
             if (moved >= amount) break;
         }
-        if (moved > 0 && cdTarget != null) this.setChuteCD(cdTarget);
         return moved;
     }
 

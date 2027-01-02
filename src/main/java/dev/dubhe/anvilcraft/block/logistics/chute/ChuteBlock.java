@@ -11,8 +11,7 @@ import dev.dubhe.anvilcraft.block.entity.BaseChuteBlockEntity;
 import dev.dubhe.anvilcraft.block.entity.ChuteBlockEntity;
 import dev.dubhe.anvilcraft.block.entity.ChutePlates;
 import dev.dubhe.anvilcraft.block.entity.OverflowChuteBlockEntity;
-import dev.dubhe.anvilcraft.block.entity.SimpleChuteBlockEntity;
-import dev.dubhe.anvilcraft.block.entity.SimpleMagneticChuteBlockEntity;
+import dev.dubhe.anvilcraft.block.entity.PlatedChuteBlockEntity;
 import dev.dubhe.anvilcraft.init.ModMenuTypes;
 import dev.dubhe.anvilcraft.init.block.ModBlockEntities;
 import dev.dubhe.anvilcraft.init.block.ModBlocks;
@@ -165,13 +164,12 @@ public class ChuteBlock extends WaterloggedChuteBlock implements HammerRotateBeh
         }
         int cooldown = switch (blockEntity) {
             case BaseChuteBlockEntity chute -> chute.getCooldown();
-            case SimpleChuteBlockEntity chute -> chute.getCooldown();
-            case SimpleMagneticChuteBlockEntity chute -> chute.getCooldown();
+            case PlatedChuteBlockEntity chute -> chute.getCooldown();
             case null, default -> Integer.MAX_VALUE;
         };
         if (cooldown > 0) return;
         boolean inputEnabled = blockEntity instanceof OverflowChuteBlockEntity
-            || blockEntity instanceof SimpleChuteBlockEntity || blockEntity instanceof SimpleMagneticChuteBlockEntity
+            || blockEntity instanceof PlatedChuteBlockEntity
             || state.getValue(BlockStateProperties.ENABLED);
         if (!inputEnabled) return;
         ItemStack stack = item.getItem();
@@ -185,8 +183,7 @@ public class ChuteBlock extends WaterloggedChuteBlock implements HammerRotateBeh
         int delay = AnvilCraft.CONFIG.machines.chuteMaxCooldown;
         switch (blockEntity) {
             case BaseChuteBlockEntity chute -> chute.setCooldown(delay);
-            case SimpleChuteBlockEntity chute -> chute.setCooldown(delay + 1);
-            case SimpleMagneticChuteBlockEntity chute -> chute.setCooldown(delay);
+            case PlatedChuteBlockEntity chute -> chute.setCooldown(delay);
             default -> throw new IllegalStateException("Unknown chute block entity");
         }
         level.updateNeighbourForOutputSignal(pos, state.getBlock());
