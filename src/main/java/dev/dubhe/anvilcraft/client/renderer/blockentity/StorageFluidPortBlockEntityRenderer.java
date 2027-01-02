@@ -11,7 +11,10 @@ import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.client.renderer.feature.ModelFeatureRenderer;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.state.level.CameraRenderState;
+import net.minecraft.client.renderer.texture.TextureAtlasSprite;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.transfer.fluid.FluidResource;
@@ -19,19 +22,31 @@ import org.jspecify.annotations.Nullable;
 
 public class StorageFluidPortBlockEntityRenderer
     extends BaseFluidHandlerHolderRenderer<StorageFluidPortBlockEntity, FluidHandlerRenderState> {
+    private static final Direction[] DIRECTIONS = Direction.values();
     /// 玻璃窗口相对面中心的高度，取自窗口半宽 3 像素
     private static final float WINDOW_EDGE = 3 / 16F;
     /// 标记图标半宽（像素折算），比窗口窄一圈
     private static final float ICON_HALF = 0.9F / 16F;
     /// 标记图标离面的距离：贴面往内收 1.9 像素，避免与凹槽边沿打架
     private static final float ICON_DEPTH = 1.9F / 16F;
+    /// 流体图标平面相对方块中心的法向偏移
+    private static final double ICON_FACE_OFFSET = 0.5 - StorageFluidPortBlockEntityRenderer.ICON_DEPTH;
+    /// 扁平流体图标的背面剔除余量，避免掠射角浮点误差闪烁
+    private static final double ICON_BACKFACE_MARGIN = 0.05;
     /// 图标在玻璃窗口上方的额外抬升
     private static final float ICON_RISE = 0.1F / 16F;
     /// 图标中心在面内的偏移：落在窗口上方
     private static final float ICON_CENTER = 0.5F + StorageFluidPortBlockEntityRenderer.WINDOW_EDGE
         + StorageFluidPortBlockEntityRenderer.ICON_HALF + StorageFluidPortBlockEntityRenderer.ICON_RISE;
 
+    private final BlockPos.MutableBlockPos neighborPos = new BlockPos.MutableBlockPos();
+
     public StorageFluidPortBlockEntityRenderer(BlockEntityRendererProvider.Context context) {
+    }
+
+    @Override
+    public int getViewDistance() {
+        return MarkedItemRenderCache.VIEW_DISTANCE;
     }
 
     @Override
@@ -58,6 +73,25 @@ public class StorageFluidPortBlockEntityRenderer
         FluidStack marked = port.getMarkedFluid();
         state.setMarkedResource(marked.isEmpty() ? null : FluidResource.of(marked));
         state.setFill(Math.clamp((float) stored.getAmount() / StorageFluidPortBlockEntity.CAPACITY_MB, 0F, 1F));
+        int markedVisibleFaces = 0;
+        Level level = port.getLevel();
+        if (!marked.isEmpty() && level != null) {
+            BlockPos pos = port.getBlockPos();
+            for (Direction direction : StorageFluidPortBlockEntityRenderer.DIRECTIONS) {
+                if (MarkedItemRenderCache.isFaceVisible(
+                    level,
+                    pos,
+                    cameraPosition,
+                    direction,
+                    StorageFluidPortBlockEntityRenderer.ICON_FACE_OFFSET,
+                    StorageFluidPortBlockEntityRenderer.ICON_BACKFACE_MARGIN,
+                    this.neighborPos
+                )) {
+                    markedVisibleFaces |= 1 << direction.ordinal();
+                }
+            }
+        }
+        state.setMarkedVisibleFaces(markedVisibleFaces);
     }
 
     @Override
@@ -68,32 +102,37 @@ public class StorageFluidPortBlockEntityRenderer
                 fluid, state.getAmount(), state.getFill(), 2, pose, collector, state.lightCoords, FLUID_RENDER_TYPE);
         }
         var marked = state.getMarkedResource();
-        if (marked != null) {
-            // 端口认的流体：无论罐里有没有流体，每个面都画一枚扁平图标
-            for (Direction direction : Direction.values()) {
+        int markedVisibleFaces = state.getMarkedVisibleFaces();
+        if (marked != null && markedVisibleFaces != 0) {
+            var model = FluidRenderHelper.getModel(
+                Minecraft.getInstance().getModelManager().getFluidStateModelSet(), marked.getFluid());
+            var tint = model.fluidTintSource();
+            int color = tint == null ? -1 : tint.colorAsStack(marked.toStack(Math.max(1, state.getAmount())));
+            TextureAtlasSprite sprite = model.stillMaterial().sprite();
+            RenderType type = FluidRenderHelper.renderType(marked, FLUID_RENDER_TYPE);
+            // 端口认的流体：仅在未被遮挡且朝向相机的面画一枚扁平图标
+            for (Direction direction : StorageFluidPortBlockEntityRenderer.DIRECTIONS) {
+                if ((markedVisibleFaces & (1 << direction.ordinal())) == 0) {
+                    continue;
+                }
                 StorageFluidPortBlockEntityRenderer.submitMarkedIcon(
-                    marked, state.getAmount(), direction, pose, collector, state.lightCoords);
+                    direction, pose, collector, state.lightCoords, color, sprite, type);
             }
         }
     }
 
     /// 在指定面画一枚贴面的扁平流体图标，位置在玻璃窗口上方。
     ///
-    /// <p>零厚度四边形，贴面放置，颜色与纹理取自流体本身，与储罐窗口里的流体观感一致。</p>
+    /// 零厚度四边形，贴面放置，颜色与纹理取自流体本身，与储罐窗口里的流体观感一致。
     private static void submitMarkedIcon(
-        FluidResource fluid,
-        int amount,
         Direction direction,
         PoseStack pose,
         SubmitNodeCollector collector,
-        int light
+        int light,
+        int color,
+        TextureAtlasSprite sprite,
+        RenderType type
     ) {
-        var model = FluidRenderHelper.getModel(
-            Minecraft.getInstance().getModelManager().getFluidStateModelSet(), fluid.getFluid());
-        var tint = model.fluidTintSource();
-        int color = tint == null ? -1 : tint.colorAsStack(fluid.toStack(Math.max(1, amount)));
-        var sprite = model.stillMaterial().sprite();
-        RenderType type = FluidRenderHelper.renderType(fluid, FLUID_RENDER_TYPE);
         float half = StorageFluidPortBlockEntityRenderer.ICON_HALF;
         float left = 0.5F - half;
         float right = 0.5F + half;
