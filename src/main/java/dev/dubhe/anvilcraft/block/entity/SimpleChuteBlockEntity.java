@@ -1,17 +1,14 @@
 package dev.dubhe.anvilcraft.block.entity;
 
-import dev.dubhe.anvilcraft.AnvilCraft;
 import dev.dubhe.anvilcraft.api.itemhandler.ItemHandlerUtil;
 import dev.dubhe.anvilcraft.block.SimpleChuteBlock;
 import lombok.Getter;
-import lombok.Setter;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
@@ -40,12 +37,9 @@ public class SimpleChuteBlockEntity extends PlatedChuteBlockEntity {
 
         @Override
         public void onContentsChanged(int slot) {
-            setChanged();
+            SimpleChuteBlockEntity.this.onInventoryChanged(!SimpleChuteBlockEntity.this.isEmpty());
         }
     };
-    @Setter
-    private int cooldown = 0;
-    private long tickedGameTime;
 
     public SimpleChuteBlockEntity(BlockEntityType<?> type, BlockPos pos, BlockState blockState) {
         super(type, pos, blockState);
@@ -66,15 +60,14 @@ public class SimpleChuteBlockEntity extends PlatedChuteBlockEntity {
     @Override
     protected void saveAdditional(CompoundTag tag, HolderLookup.Provider provider) {
         super.saveAdditional(tag, provider);
-        tag.putInt("Cooldown", this.cooldown);
         tag.put("Inventory", this.itemHandler.serializeNBT(provider));
     }
 
     @Override
     public void loadAdditional(CompoundTag tag, HolderLookup.Provider provider) {
         super.loadAdditional(tag, provider);
-        this.cooldown = tag.getInt("Cooldown");
         this.itemHandler.deserializeNBT(provider, tag.getCompound("Inventory"));
+        this.hasItems = !this.isEmpty();
     }
 
     /**
@@ -86,21 +79,9 @@ public class SimpleChuteBlockEntity extends PlatedChuteBlockEntity {
         if (level == null || this.isRemoved()) {
             return;
         }
-        if (this.cooldown > 0) this.cooldown--;
-        this.tickedGameTime = level.getGameTime();
-        if (this.cooldown == 0) {
-            for (int i = 0; i < this.itemHandler.getSlots(); i++) {
-                if (!this.itemHandler.getStackInSlot(i).isEmpty()) {
-                    this.cooldown = AnvilCraft.CONFIG.machines.chuteMaxCooldown + 1;
-                    break;
-                }
-            }
-        }
-        if (this.cooldown == 1) {
+        this.tickCooldown();
+        if (this.getCooldown() <= 0 && !this.isEmpty()) {
             BlockPos targetPos = getBlockPos().relative(this.getOutputDirection());
-            BlockEntity targetBE = level.getBlockEntity(targetPos);
-            boolean isTargetEmpty = false;
-            if (targetBE != null) isTargetEmpty = this.isTargetEmpty(targetBE);
             // 尝试向朝向容器输出
             List<IItemHandler> targetList = getTargetItemHandlerList(
                 targetPos,
@@ -111,8 +92,7 @@ public class SimpleChuteBlockEntity extends PlatedChuteBlockEntity {
                 for (IItemHandler target : targetList) {
                     boolean success = ItemHandlerUtil.exportToTarget(getItemHandler(), 64, stack -> true, target);
                     if (success) {
-                        // 特判溜槽cd7gt
-                        if (isTargetEmpty) this.setChuteCD(targetBE);
+                        this.resetCooldown();
                         break;
                     }
                 }
@@ -152,6 +132,7 @@ public class SimpleChuteBlockEntity extends PlatedChuteBlockEntity {
                             itemEntity.setDefaultPickUpDelay();
                             getLevel().addFreshEntity(itemEntity);
                             this.itemHandler.setStackInSlot(i, stack);
+                            this.resetCooldown();
                             break;
                         }
 
@@ -160,29 +141,6 @@ public class SimpleChuteBlockEntity extends PlatedChuteBlockEntity {
             }
         }
         level.updateNeighbourForOutputSignal(getBlockPos(), getBlockState().getBlock());
-    }
-
-    public boolean isTargetEmpty(BlockEntity blockEntity) {
-        if (blockEntity instanceof SimpleChuteBlockEntity chute) {
-            return chute.isEmpty();
-        }
-        if (blockEntity instanceof BaseChuteBlockEntity chute) {
-            return chute.isEmpty();
-        }
-        return false;
-    }
-
-    private void setChuteCD(BlockEntity targetBE) {
-        if (targetBE instanceof BaseChuteBlockEntity chute) {
-            int k = 0;
-            if (chute.getTickedGameTime() >= this.tickedGameTime) k++;
-            chute.setCooldown(AnvilCraft.CONFIG.machines.chuteMaxCooldown - k);
-        }
-        if (targetBE instanceof SimpleChuteBlockEntity chute) {
-            int k = 0;
-            if (chute.getTickedGameTime() >= this.tickedGameTime) k++;
-            chute.setCooldown(AnvilCraft.CONFIG.machines.chuteMaxCooldown - k);
-        }
     }
 
     private Direction getDirection() {
