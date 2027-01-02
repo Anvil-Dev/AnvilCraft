@@ -6,8 +6,8 @@ import dev.dubhe.anvilcraft.api.item.IDiskCloneable;
 import dev.dubhe.anvilcraft.api.itemhandler.FilteredItemStackHandler;
 import dev.dubhe.anvilcraft.api.itemhandler.IItemResourceHandlerHolder;
 import dev.dubhe.anvilcraft.api.itemhandler.ItemHandlerUtil;
+import lombok.AccessLevel;
 import lombok.Getter;
-import lombok.Setter;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.HolderGetter;
@@ -55,9 +55,11 @@ public abstract class BaseChuteBlockEntity
     private static final int EJECTED_ITEM_TRACK_TICKS = 20;
 
     private final FilteredItemStackHandler itemHandler;
-    @Setter
     private int cooldown = 0;
-    private long tickedGameTime;
+    @Getter(AccessLevel.NONE)
+    private long cooldownSetGameTime = Long.MIN_VALUE;
+    @Getter(AccessLevel.NONE)
+    private boolean hasItems = false;
     private final List<TrackedEjectedItem> trackedEjectedItems = new ArrayList<>();
 
     private static final class TrackedEjectedItem {
@@ -83,8 +85,13 @@ public abstract class BaseChuteBlockEntity
         this.itemHandler = new FilteredItemStackHandler(slotCount) {
             @Override
             protected void onContentsChanged(int index, ItemStack previousContents) {
-                assert BaseChuteBlockEntity.this.level != null;
-                if (BaseChuteBlockEntity.this.level.isClientSide()) return;
+                if (BaseChuteBlockEntity.this.level == null || BaseChuteBlockEntity.this.level.isClientSide()) return;
+                boolean nowHasItems = !BaseChuteBlockEntity.this.isEmpty();
+                boolean becameNonEmpty = !BaseChuteBlockEntity.this.hasItems && nowHasItems;
+                BaseChuteBlockEntity.this.hasItems = nowHasItems;
+                if (becameNonEmpty) {
+                    BaseChuteBlockEntity.this.resetCooldown();
+                }
                 BaseChuteBlockEntity.this.setChanged();
             }
         };
@@ -144,15 +151,32 @@ public abstract class BaseChuteBlockEntity
     protected void loadAdditional(ValueInput input) {
         super.loadAdditional(input);
         this.cooldown = input.getIntOr("Cooldown", 0);
+        this.cooldownSetGameTime = Long.MIN_VALUE;
         this.itemHandler.deserialize(input.childOrEmpty("Inventory"));
+        this.hasItems = !this.isEmpty();
+    }
+
+    /// 设置溜槽冷却，并记录设置时的游戏刻以避免同刻重复递减
+    public void setCooldown(int cooldown) {
+        this.cooldown = cooldown;
+        this.cooldownSetGameTime = this.level != null ? this.level.getGameTime() : Long.MIN_VALUE;
+    }
+
+    protected void resetCooldown() {
+        this.setCooldown(AnvilCraft.CONFIG.machines.chuteMaxCooldown);
+    }
+
+    protected void tickCooldown() {
+        if (this.level != null && this.cooldown > 0 && this.cooldownSetGameTime != this.level.getGameTime()) {
+            this.cooldown--;
+        }
     }
 
     /// 溜槽 tick
     public void tick() {
         if (this.level == null) return;
         this.tickEjectedItemTracking();
-        if (this.cooldown > 0) this.cooldown--;
-        this.tickedGameTime = this.level.getGameTime();
+        this.tickCooldown();
         boolean resetCD = false;
         if (this.cooldown > 0) {
             this.level.updateNeighbourForOutputSignal(this.getBlockPos(), this.getBlockState().getBlock());
@@ -168,12 +192,8 @@ public abstract class BaseChuteBlockEntity
             );
             if (targetList != null && !targetList.isEmpty()) {
                 for (ResourceHandler<ItemResource> target : targetList) {
-                    BlockEntity targetBE = this.level.getBlockEntity(targetPos);
-                    boolean setChuteCD = targetBE != null && this.isTargetEmpty(targetBE);
                     boolean success = ItemHandlerUtil.exportToTarget(this.getItemHandler(), 64, (_, _) -> true, target);
                     if (success) {
-                        // 特判溜槽cd7gt
-                        if (setChuteCD) this.setChuteCD(targetBE);
                         resetCD = true;
                         break;
                     }
@@ -229,7 +249,7 @@ public abstract class BaseChuteBlockEntity
         // 尝试从上方容器输入
         if (!this.isInputEnabled() || this.inventoryFull()) {
             this.level.updateNeighbourForOutputSignal(this.getBlockPos(), this.getBlockState().getBlock());
-            if (resetCD) this.cooldown = AnvilCraft.CONFIG.machines.chuteMaxCooldown;
+            if (resetCD) this.resetCooldown();
             return;
         }
         BlockPos inputPos = this.getBlockPos().relative(this.getInputDirection());
@@ -267,7 +287,7 @@ public abstract class BaseChuteBlockEntity
             }
         }
         this.level.updateNeighbourForOutputSignal(this.getBlockPos(), this.getBlockState().getBlock());
-        if (resetCD) this.cooldown = AnvilCraft.CONFIG.machines.chuteMaxCooldown;
+        if (resetCD) this.resetCooldown();
     }
 
     protected boolean isInputEnabled() {
@@ -280,29 +300,6 @@ public abstract class BaseChuteBlockEntity
 
     protected boolean tryOverflowOutput() {
         return false;
-    }
-
-    protected boolean isTargetEmpty(BlockEntity blockEntity) {
-        if (blockEntity instanceof SimpleChuteBlockEntity chute) {
-            return chute.isEmpty();
-        }
-        if (blockEntity instanceof BaseChuteBlockEntity chute) {
-            return chute.isEmpty();
-        }
-        return false;
-    }
-
-    protected void setChuteCD(BlockEntity targetBE) {
-        if (targetBE instanceof BaseChuteBlockEntity chute) {
-            int k = 0;
-            if (chute.getTickedGameTime() >= this.tickedGameTime) k++;
-            chute.setCooldown(AnvilCraft.CONFIG.machines.chuteMaxCooldown - k);
-        }
-        if (targetBE instanceof SimpleChuteBlockEntity chute) {
-            int k = 0;
-            if (chute.getTickedGameTime() >= this.tickedGameTime) k++;
-            chute.setCooldown(AnvilCraft.CONFIG.machines.chuteMaxCooldown - k);
-        }
     }
 
     /// 获取红石信号强度

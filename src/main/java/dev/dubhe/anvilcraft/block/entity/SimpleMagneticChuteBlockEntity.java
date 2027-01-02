@@ -1,13 +1,11 @@
 package dev.dubhe.anvilcraft.block.entity;
 
-import dev.dubhe.anvilcraft.AnvilCraft;
 import dev.dubhe.anvilcraft.api.block.entity.IConvertableBlockEntity;
 import dev.dubhe.anvilcraft.api.itemhandler.ItemHandlerUtil;
 import dev.dubhe.anvilcraft.api.itemhandler.SingleStackResourceHandler;
 import dev.dubhe.anvilcraft.block.logistics.chute.SimpleMagneticChuteBlock;
 import dev.dubhe.anvilcraft.init.block.ModBlockEntities;
 import lombok.Getter;
-import lombok.Setter;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
@@ -18,7 +16,6 @@ import net.minecraft.world.Containers;
 import net.minecraft.world.entity.PositionMoveRotation;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.ValueInput;
@@ -52,10 +49,18 @@ public class SimpleMagneticChuteBlockEntity extends PlatedChuteBlockEntity imple
         protected void onContentChanged(ItemStack stack) {
             SimpleMagneticChuteBlockEntity.this.setChanged();
         }
+
+        @Override
+        protected void onRootCommit(ItemStack originalState) {
+            if (SimpleMagneticChuteBlockEntity.this.level == null
+                || SimpleMagneticChuteBlockEntity.this.level.isClientSide()) {
+                return;
+            }
+            if (originalState.isEmpty() && !this.getStack().isEmpty()) {
+                SimpleMagneticChuteBlockEntity.this.resetCooldown();
+            }
+        }
     };
-    @Setter
-    private int cooldown = 0;
-    private long tickedGameTime;
     private final List<TrackedEjectedItem> trackedEjectedItems = new ArrayList<>();
 
     private static final class TrackedEjectedItem {
@@ -77,14 +82,12 @@ public class SimpleMagneticChuteBlockEntity extends PlatedChuteBlockEntity imple
     @Override
     protected void saveAdditional(ValueOutput output) {
         super.saveAdditional(output);
-        output.putInt("Cooldown", this.cooldown);
         this.itemHandler.serialize(output.child("Inventory"));
     }
 
     @Override
     public void loadAdditional(ValueInput input) {
         super.loadAdditional(input);
-        this.cooldown = input.getIntOr("Cooldown", 0);
         this.itemHandler.deserialize(input.childOrEmpty("Inventory"));
     }
 
@@ -104,11 +107,9 @@ public class SimpleMagneticChuteBlockEntity extends PlatedChuteBlockEntity imple
             return;
         }
         this.tickEjectedItemTracking();
-        if (this.cooldown > 0) this.cooldown--;
-        this.tickedGameTime = this.level.getGameTime();
+        this.tickCooldown();
         Direction facing = this.getDirection();
-        boolean resetCD = false;
-        if (this.cooldown <= 0) {
+        if (this.getCooldown() <= 0) {
             // 面向方向输出物品
             BlockPos targetPos = this.getBlockPos().relative(facing);
             List<ResourceHandler<ItemResource>> targetList = ItemHandlerUtil.getTargetItemHandlerList(
@@ -118,12 +119,9 @@ public class SimpleMagneticChuteBlockEntity extends PlatedChuteBlockEntity imple
             );
             if (targetList != null && !targetList.isEmpty()) {
                 for (ResourceHandler<ItemResource> target : targetList) {
-                    BlockEntity targetBE = this.level.getBlockEntity(targetPos);
-                    boolean setChuteCD = targetBE != null && this.isTargetEmpty(targetBE);
                     boolean success = ItemHandlerUtil.exportToTarget(this.getItemHandler(), 64, (_, _) -> true, target);
                     if (success) {
-                        if (setChuteCD) this.setChuteCD(targetBE);
-                        resetCD = true;
+                        this.resetCooldown();
                         break;
                     }
                 }
@@ -160,41 +158,13 @@ public class SimpleMagneticChuteBlockEntity extends PlatedChuteBlockEntity imple
                             this.getLevel().addFreshEntity(itemEntity);
                             this.trackEjectedItem(itemEntity);
                             this.itemHandler.setStack(stack.copyWithCount(stack.getCount() - droppedItemCount));
-                            resetCD = true;
+                            this.resetCooldown();
                         }
                     }
                 }
             }
         }
         this.level.updateNeighbourForOutputSignal(this.getBlockPos(), this.getBlockState().getBlock());
-        if (resetCD) this.cooldown = AnvilCraft.CONFIG.machines.chuteMaxCooldown;
-    }
-
-    private boolean isTargetEmpty(BlockEntity blockEntity) {
-        return switch (blockEntity) {
-            case SimpleChuteBlockEntity chute -> chute.isEmpty();
-            case BaseChuteBlockEntity chute -> chute.isEmpty();
-            case SimpleMagneticChuteBlockEntity chute -> chute.isEmpty();
-            default -> false;
-        };
-    }
-
-    private void setChuteCD(BlockEntity targetBE) {
-        if (targetBE instanceof BaseChuteBlockEntity chute) {
-            int k = 0;
-            if (chute.getTickedGameTime() >= this.tickedGameTime) k++;
-            chute.setCooldown(AnvilCraft.CONFIG.machines.chuteMaxCooldown - k);
-        }
-        if (targetBE instanceof SimpleChuteBlockEntity chute) {
-            int k = 0;
-            if (chute.getTickedGameTime() >= this.tickedGameTime) k++;
-            chute.setCooldown(AnvilCraft.CONFIG.machines.chuteMaxCooldown - k);
-        }
-        if (targetBE instanceof SimpleMagneticChuteBlockEntity chute) {
-            int k = 0;
-            if (chute.getTickedGameTime() >= this.tickedGameTime) k++;
-            chute.setCooldown(AnvilCraft.CONFIG.machines.chuteMaxCooldown - k);
-        }
     }
 
     public int getRedstoneSignal() {
