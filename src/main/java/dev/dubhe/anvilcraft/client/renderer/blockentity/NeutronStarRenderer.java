@@ -2,6 +2,7 @@ package dev.dubhe.anvilcraft.client.renderer.blockentity;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
+import dev.dubhe.anvilcraft.block.entity.celestial.CelestialBodyData;
 import dev.dubhe.anvilcraft.block.entity.celestial.StarData;
 import dev.dubhe.anvilcraft.client.init.ModRenderTypes;
 import dev.dubhe.anvilcraft.client.renderer.blockentity.state.CFARenderState;
@@ -18,18 +19,14 @@ record NeutronStarRenderer(float centerY, float scale, float axialTilt, float ro
     private static final float JET_HALF_WIDTH = 1f / 16;
     private static final float GLOW_WIDTH = 0.17f;
     static final float JET_BOUNDS = (float) Math.hypot(JET_LENGTH, GLOW_WIDTH);
-    private static final int JET_SEGMENTS = 18;
+    private static final int JET_SEGMENTS = 30;
     private static final int FIELD_SEGMENTS = 28;
     private static final int ARC_SEGMENTS = 12;
     private static final int FLARE_SEGMENTS = 16;
 
     static float rotation(double ticks, int level) {
         // 光柱每自转两圈扫过三圈，按两圈取余可保持跨周连续。
-        return (float) (ticks * degreesPerTick(level) % 720);
-    }
-
-    private static int degreesPerTick(int level) {
-        return 60 + 8 * Math.clamp(level, 0, 5);
+        return (float) (ticks * CelestialBodyData.getVisualRotationSpeed(level) % 720);
     }
 
     NeutronStarRenderer(CFARenderState state, StarData star) {
@@ -53,9 +50,12 @@ record NeutronStarRenderer(float centerY, float scale, float axialTilt, float ro
         arc(vertices, matrix, 0, 0.12f, 0.32f, sweep * 0.75f);
         arc(vertices, matrix, 2.1f, -0.02f, 0.35f, sweep);
         arc(vertices, matrix, 4.6f, -0.14f, 0.31f, sweep * 0.55f);
-        Matrix4f axis = matrix.rotateY(this.rotation * 0.5f);
-        this.jetTrails(vertices, axis, sweep);
-        axis.rotateX(this.tilt);
+        boolean hasJets = this.speedLevel >= 5;
+        if (hasJets) {
+            matrix.rotateY(this.rotation * 0.5f);
+            this.jetTrails(vertices, matrix);
+        }
+        Matrix4f axis = matrix.rotateX(this.tilt);
         Vector3f camera = new Matrix4f(axis).invert().transformPosition(new Vector3f());
         // 取磁轴两侧的轮廓，避免多条背面的磁感线叠在星核和光柱上。
         axis.rotateY((float) Math.atan2(camera.x, camera.z));
@@ -64,8 +64,10 @@ record NeutronStarRenderer(float centerY, float scale, float axialTilt, float ro
         pulse *= pulse;
         for (int side = -1; side <= 1; side += 2) {
             this.magneticField(vertices, axis, side, 1 - alignment);
-            beam(vertices, axis, side, pulse);
-            flare(vertices, axis, side, camera, pulse);
+            if (hasJets) {
+                beam(vertices, axis, side, pulse);
+                flare(vertices, axis, side, camera, pulse);
+            }
         }
     }
 
@@ -175,26 +177,22 @@ record NeutronStarRenderer(float centerY, float scale, float axialTilt, float ro
         }
     }
 
-    private void jetTrails(VertexConsumer vertices, Matrix4f matrix, float sweep) {
-        boolean fast = this.speedLevel >= 4;
+    private void jetTrails(VertexConsumer vertices, Matrix4f matrix) {
         // 高速光柱每刻扫过星核转角的 1.5 倍，保留 1.2 刻的余辉，填补相邻帧之间的空隙。
-        float span = fast ? degreesPerTick(this.speedLevel) * 1.5f * 1.2f * Mth.DEG_TO_RAD : sweep;
-        int segments = fast ? 30 : JET_SEGMENTS;
+        float span = CelestialBodyData.getVisualRotationSpeed(this.speedLevel) * 1.5f * 1.2f * Mth.DEG_TO_RAD;
         float radial = Mth.sin(this.tilt);
         float y = Mth.cos(this.tilt);
         float x0 = 0;
         float z0 = radial;
         float alpha0 = 1;
         float length0 = JET_LENGTH;
-        float boost = fast ? (this.speedLevel - 3) * 0.5f : 0;
-        float brightness = 0.46f + 0.38f * boost;
-        for (int i = 1; i <= segments; i++) {
-            float age = i / (float) segments;
+        for (int i = 1; i <= JET_SEGMENTS; i++) {
+            float age = i / (float) JET_SEGMENTS;
             float azimuth = -age * span;
             float x1 = radial * Mth.sin(azimuth);
             float z1 = radial * Mth.cos(azimuth);
             float remaining = 1 - age * age;
-            float alpha1 = (1 - age + boost * 0.8f * age * (1 - age)) * remaining;
+            float alpha1 = (1 - age + 0.8f * age * (1 - age)) * remaining;
             float length1 = JET_LENGTH * (1 - 0.075f * age);
             for (int pole = -1; pole <= 1; pole += 2) {
                 float tip0 = pole * length0;
@@ -203,14 +201,14 @@ record NeutronStarRenderer(float centerY, float scale, float axialTilt, float ro
                 float mid1 = tip1 * 0.8f;
                 float root = pole * 0.1875f;
                 vertices.addVertex(matrix, x0 * root, y * root, z0 * root).setColor(0.53f, 0.9f, 1f, 0.65f * alpha0);
-                vertices.addVertex(matrix, x0 * mid0, y * mid0, z0 * mid0).setColor(0.32f, 0.52f, 1f, brightness * alpha0);
-                vertices.addVertex(matrix, x1 * mid1, y * mid1, z1 * mid1).setColor(0.32f, 0.52f, 1f, brightness * alpha1);
+                vertices.addVertex(matrix, x0 * mid0, y * mid0, z0 * mid0).setColor(0.32f, 0.52f, 1f, 0.84f * alpha0);
+                vertices.addVertex(matrix, x1 * mid1, y * mid1, z1 * mid1).setColor(0.32f, 0.52f, 1f, 0.84f * alpha1);
                 vertices.addVertex(matrix, x1 * root, y * root, z1 * root).setColor(0.53f, 0.9f, 1f, 0.65f * alpha1);
 
-                vertices.addVertex(matrix, x0 * mid0, y * mid0, z0 * mid0).setColor(0.32f, 0.52f, 1f, brightness * alpha0);
+                vertices.addVertex(matrix, x0 * mid0, y * mid0, z0 * mid0).setColor(0.32f, 0.52f, 1f, 0.84f * alpha0);
                 vertices.addVertex(matrix, x0 * tip0, y * tip0, z0 * tip0).setColor(0.5f, 0.24f, 1f, 0f);
                 vertices.addVertex(matrix, x1 * tip1, y * tip1, z1 * tip1).setColor(0.5f, 0.24f, 1f, 0f);
-                vertices.addVertex(matrix, x1 * mid1, y * mid1, z1 * mid1).setColor(0.32f, 0.52f, 1f, brightness * alpha1);
+                vertices.addVertex(matrix, x1 * mid1, y * mid1, z1 * mid1).setColor(0.32f, 0.52f, 1f, 0.84f * alpha1);
             }
             x0 = x1;
             z0 = z1;
