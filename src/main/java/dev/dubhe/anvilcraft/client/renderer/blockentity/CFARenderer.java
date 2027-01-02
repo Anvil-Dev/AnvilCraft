@@ -826,14 +826,16 @@ public class CFARenderer implements BlockEntityRenderer<CelestialForgingAnvilBlo
             }
         }
 
-        // 云层会覆盖先绘制的透明光柱，世界中的喷流与托举光束一同在云层之后提交。
+        // 托举光束在云层之后绘制，避免远处的云遮住光束。
         boolean showBeam = state.isCanRenderBody() && state.getBeamHeight() > 0.01f && state.getAnimationProgress() > 0.01f;
         @Nullable NeutronStarRenderer neutron = null;
         if (state.isCanRenderBody() && state.getEffectiveBodyData() instanceof StarData star
             && star.bodyClass() == CelestialBodyClass.NEUTRON_STAR
             && state.getBodyScaleMultiplier() * state.getAnimationProgress() >= 0.001f) {
             var renderer = new NeutronStarRenderer(state, star);
-            if (!itemDisplay && showBeam && RenderState.isEnhancedRenderingAvailable()) {
+            // 改进透明合成会把光晕的最近深度写回主缓冲，喷流须与光晕一起合成，避免根部被裁掉。
+            if (!itemDisplay && showBeam && RenderState.isEnhancedRenderingAvailable()
+                && !Minecraft.getInstance().gameRenderer.useImprovedTransparency()) {
                 neutron = renderer;
             } else {
                 renderer.submit(pose, target);
