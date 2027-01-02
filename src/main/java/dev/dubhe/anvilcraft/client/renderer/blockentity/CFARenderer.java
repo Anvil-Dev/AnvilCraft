@@ -674,8 +674,8 @@ public class CFARenderer implements BlockEntityRenderer<CelestialForgingAnvilBlo
                     // 用变化的进出场倍率乘累计时间会让相位倒退，导致拖影出现在光束前方。
                     double ticks = be.getBodyRotation() + (double) partialTicks;
                     if (itemDisplay && be.getLevel() != null) {
-                        // 360 刻同时覆盖各档光柱、星核和磁感线的完整周期。
-                        ticks = be.getLevel().getGameTime() % 360 + (double) Minecraft.getInstance().getDeltaTracker()
+                        // 7200 刻覆盖最慢自转的两圈和完整的磁感线周期。
+                        ticks = be.getLevel().getGameTime() % 7200 + (double) Minecraft.getInstance().getDeltaTracker()
                             .getGameTimeDeltaPartialTick(true);
                     }
                     state.setNeutronRotation(NeutronStarRenderer.rotation(ticks, star.rotationSpeed()));
