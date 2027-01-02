@@ -80,7 +80,7 @@ public class SimpleChuteBlockEntity extends PlatedChuteBlockEntity {
             return;
         }
         this.tickCooldown();
-        if (this.getCooldown() <= 0) {
+        if (this.getCooldown() <= 0 && !this.isEmpty()) {
             BlockPos targetPos = getBlockPos().relative(this.getOutputDirection());
             // 尝试向朝向容器输出
             List<IItemHandler> targetList = getTargetItemHandlerList(
