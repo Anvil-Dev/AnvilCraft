@@ -3381,6 +3381,8 @@
   "anvilcraft.configuration.graphics.planet_atmosphere_render_mode.tooltip": "控制行星大气的渲染模式\n“香草”恢复原始的半透明大气壳\n“标准”启用更厚的体积大气\n渲染失败时会以不更改设置的形式回退到“香草”，直到资源重新加载\n更改会立即生效",
   "anvilcraft.configuration.graphics.render_block_model_in_sifting_and_unpacking": "过筛/解包台中的放大方块渲染",
   "anvilcraft.configuration.graphics.render_block_model_in_sifting_and_unpacking.tooltip": "控制在过筛/解包台中是否尝试将物品以方块形式渲染\n以放大的方块模型选择形式而非常规的散落物品渲染",
+  "anvilcraft.configuration.graphics.render_crab_claw_in_main_hand": "在主手渲染蟹钳",
+  "anvilcraft.configuration.graphics.render_crab_claw_in_main_hand.tooltip": "控制副手持有蟹钳或携带建筑杖时是否在主手渲染蟹钳模型，不影响直接主手持蟹钳",
   "anvilcraft.configuration.graphics.render_overworld_like_sky_rings": "渲染类主世界天空环",
   "anvilcraft.configuration.graphics.render_overworld_like_sky_rings.tooltip": "控制是否在类主世界维度渲染共享束星环",
   "anvilcraft.configuration.graphics.render_power_transmitter_lines": "渲染电力传输线",

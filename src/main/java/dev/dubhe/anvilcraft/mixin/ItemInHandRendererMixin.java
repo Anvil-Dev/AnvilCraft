@@ -6,6 +6,7 @@ import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.llamalad7.mixinextras.sugar.Local;
 import com.mojang.blaze3d.vertex.PoseStack;
+import dev.dubhe.anvilcraft.AnvilCraft;
 import dev.dubhe.anvilcraft.client.building.BuildingRodItemRenderer;
 import dev.dubhe.anvilcraft.client.event.BigRedButtonInputListener;
 import dev.dubhe.anvilcraft.client.renderer.item.ItemInHandRendererManager;
@@ -142,12 +143,14 @@ abstract class ItemInHandRendererMixin {
         Operation<Boolean> original,
         @Local(argsOnly = true) FirstPersonHandsAndItemsRenderState state
     ) {
-        if (state.offHandItem.is(ModItems.CRAB_CLAW.get())) {
-            return false;
-        }
-        var player = this.minecraft.player;
-        if (player != null && BuildingRodItemRenderer.usesToolClaw(player)) {
-            return false;
+        if (AnvilCraft.CLIENT_CONFIG.graphics.renderCrabClawInMainHand) {
+            if (state.offHandItem.is(ModItems.CRAB_CLAW.get())) {
+                return false;
+            }
+            var player = this.minecraft.player;
+            if (player != null && BuildingRodItemRenderer.usesToolClaw(player)) {
+                return false;
+            }
         }
         return original.call(instance);
     }
