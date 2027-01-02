@@ -758,8 +758,7 @@ public class CelestialForgingAnvilScreen extends AbstractContainerScreen<Celesti
             if (star.bodyClass() == CelestialBodyClass.NEUTRON_STAR
                 || star.bodyClass() == CelestialBodyClass.BLACK_HOLE) {
                 this.renderRemnantModelPreview(guiGraphics, star);
-                /// 渲染中子星射流，产生灯塔效应
-                if (star.bodyClass() == CelestialBodyClass.NEUTRON_STAR) {
+                if (star.bodyClass() == CelestialBodyClass.NEUTRON_STAR && star.rotationSpeed() >= 5) {
                     this.renderNeutronStarJetPreview(guiGraphics, star);
                 }
                 guiGraphics.pose().popPose();

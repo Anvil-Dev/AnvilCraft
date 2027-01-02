@@ -625,8 +625,8 @@ public class CelestialForgingAnvilBlockEntityRenderer implements BlockEntityRend
                 // 进出场倍率随时间变化，乘到累计时间上会让光柱倒转。
                 double ticks = blockEntity.getBodyRotation() + (double) partialTick;
                 if (itemDisplay && blockEntity.getLevel() != null) {
-                    // 360 刻覆盖所有转速下的星核、光柱和磁感线周期。
-                    ticks = blockEntity.getLevel().getGameTime() % 360
+                    // 7200 刻覆盖最慢自转的两圈和完整的磁感线周期。
+                    ticks = blockEntity.getLevel().getGameTime() % 7200
                         + (double) Minecraft.getInstance().getTimer().getGameTimeDeltaPartialTick(true);
                 }
                 neutron = new NeutronStarRenderer(star, centerY, bodyScaleMultiplier * animProgress, ticks);
