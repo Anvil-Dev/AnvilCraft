@@ -153,8 +153,9 @@ public class OverseerBlockEntity extends BlockEntity {
         return false;
     }
 
+    /// 按高阶优先返回基座方块阶位，避免同时属于 `#minecraft:beacon_base_blocks` 的高阶方块被降级为 tier 0。
     private int getBlockTier(BlockState state) {
-        for (int i = 0; i < OverseerBlockEntity.VALID_BASE_TAGS.length; i++) {
+        for (int i = OverseerBlockEntity.VALID_BASE_TAGS.length - 1; i >= 0; i--) {
             if (state.is(OverseerBlockEntity.VALID_BASE_TAGS[i])) return i;
         }
         return -1;
