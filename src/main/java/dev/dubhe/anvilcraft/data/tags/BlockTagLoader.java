@@ -379,6 +379,7 @@ public class BlockTagLoader {
             .addElement(ModBlocks.CUT_EMBER_METAL_STAIRS.getId());
 
         provider.rawBuilder(ModBlockTags.OVERSEER_BASE_TIER_0)
+            .addTag(BlockTags.BEACON_BASE_BLOCKS.location())
             .addElement(findId(Blocks.IRON_BLOCK))
             .addElement(findId(Blocks.GOLD_BLOCK))
             .addElement(findId(Blocks.DIAMOND_BLOCK))
